@@ -1,0 +1,27 @@
+{
+  "_note": "Team 3 Rev2 baseline. Units m. x from nose aft, y to starboard, z up from ground. 'src' says where each value comes from: calc = Rev2 calculation package, layout = team layout/CG model, assumed = sketch assumption (not yet sized).",
+  "main_rotor": {
+    "diameter": 16.40, "blades": 6, "rpm": 248, "x_hub": 6.85, "z_hub": 4.35,
+    "chord_eq": 0.49, "root_cutout_r_over_R": 0.20, "taper_from_r_over_R": 0.75, "taper_ratio": 0.82,
+    "src": {"diameter": "calc", "blades": "calc", "x_hub": "layout", "z_hub": "assumed"}
+  },
+  "tail_rotor": {
+    "diameter": 3.30, "candidate_diameter": 3.38, "blades": 4, "rpm": 1200, "arm": 10.20, "z_hub": 2.68, "y_offset": 0.25,
+    "src": {"diameter": "calc", "arm": "calc", "z_hub": "layout", "y_offset": "calc"}
+  },
+  "fuselage": {
+    "length": 17.60, "cabin_width": 2.55, "cabin_height": 1.95, "floor_z": 0.95, "roof_z": 2.95,
+    "boom_width": 0.80, "boom_z": 2.35, "cabin_x0": 3.40, "cabin_x1": 7.80, "cockpit_x0": 0.90,
+    "src": {"length": "layout", "cabin_x0": "layout", "cabin_width": "assumed", "cabin_height": "assumed"}
+  },
+  "cabin": {
+    "seat_rows_x": [3.80, 4.69, 5.58, 6.47], "seat_y": [-0.93, -0.47, 0.47, 0.93],
+    "seat_w": 0.46, "seat_d": 0.50, "aisle": 0.48, "pilots_x": 2.10, "pilots_y": [-0.55, 0.55],
+    "baggage_x": [8.00, 9.40], "baggage_volume_m3": 3.0,
+    "src": {"seat_rows_x": "layout", "seat_y": "layout"}
+  },
+  "gear": {"x_nose": 1.95, "x_main": 8.15, "track": 3.70, "tyre_nose": 0.62, "tyre_main": 0.78, "src": "layout"},
+  "engines": {"x": 7.35, "z": 3.05, "length": 1.30, "y": [-0.45, 0.45], "src": "layout (CT7-8A6 class)"},
+  "empennage": {"htail_x": 15.40, "htail_span": 3.20, "htail_chord": 0.75, "fin_x0": 15.60, "fin_top_z": 3.95, "src": "assumed"},
+  "deck": {"d_value_limit": 20.88, "mass_limit_kg": 12000}
+}
