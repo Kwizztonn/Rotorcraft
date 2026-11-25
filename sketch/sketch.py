@@ -2,6 +2,7 @@
 
     python sketch/sketch.py                      # writes sketch/out/team3_three_view.png and .svg
     python sketch/sketch.py other_config.json    # any config with the same keys
+    python sketch/sketch.py --slide              # larger labels for a slide -> team3_three_view_slide.png
 
 Fuselage contours are conceptual. Rotor, tail rotor, gear, cabin and envelope
 dimensions are the sized values given in the config.
@@ -17,7 +18,10 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, Polygon, Rectangle, Ellipse
 
 HERE = Path(__file__).resolve().parent
-CFG = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "team3_baseline.json"
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+SLIDE = "--slide" in sys.argv    # larger labels, no title block, for a slide
+K = 1.45 if SLIDE else 1.0
+CFG = Path(ARGS[0]) if ARGS else HERE / "team3_baseline.json"
 OUT = HERE / "out"
 c = json.loads(CFG.read_text(encoding="utf-8"))
 
@@ -44,13 +48,13 @@ def dim(ax, p0, p1, text, off=0.0, horizontal=True, fs=8, color="k"):
         ax.annotate("", (x0, y), (x1, y), arrowprops=dict(arrowstyle="<->", lw=THIN, color=color, shrinkA=0, shrinkB=0))
         for x, yy in ((x0, y0), (x1, y1)):
             ax.plot([x, x], [yy, y], lw=0.4, color=color, ls=":")
-        ax.text((x0 + x1) / 2, y + 0.12, text, ha="center", va="bottom", fontsize=fs, color=color)
+        ax.text((x0 + x1) / 2, y + 0.12, text, ha="center", va="bottom", fontsize=fs*K, color=color)
     else:
         x = x0 + off
         ax.annotate("", (x, y0), (x, y1), arrowprops=dict(arrowstyle="<->", lw=THIN, color=color, shrinkA=0, shrinkB=0))
         for xx, y in ((x0, y0), (x1, y1)):
             ax.plot([xx, x], [y, y], lw=0.4, color=color, ls=":")
-        ax.text(x + 0.12, (y0 + y1) / 2, text, ha="left", va="center", fontsize=fs, color=color, rotation=90)
+        ax.text(x + 0.12, (y0 + y1) / 2, text, ha="left", va="center", fontsize=fs*K, color=color, rotation=90)
 
 
 def side(ax):
@@ -90,8 +94,8 @@ def side(ax):
     dim(ax, (ge["x_nose"], 0), (ge["x_main"], 0), f"wheelbase {ge['x_main'] - ge['x_nose']:.2f} m", off=-0.35, fs=7)
     dim(ax, (XT + RT, ZT - RT), (XT + RT, ZT + RT), f"Ø{tr['diameter']:.2f}", horizontal=False, off=0.35, fs=7)
     dim(ax, (x_front - 0.3, 0), (x_front - 0.3, ZH), f"{ZH:.2f} m", horizontal=False, off=-0.35, fs=7)
-    ax.text(XH, ZH + 0.15, "mast x = %.2f m" % XH, ha="center", va="bottom", fontsize=7)
-    ax.set_title("Side view", loc="left", fontsize=10)
+    ax.text(XH + 0.2, 3.6, "mast x = %.2f m" % XH, ha="left", va="bottom", fontsize=7*K)
+    ax.set_title("Side view", loc="left", fontsize=10*K)
 
 
 def top(ax):
@@ -130,8 +134,8 @@ def top(ax):
     dim(ax, (fu["cabin_x0"], w), (fu["cabin_x1"], w), f"Net cabin {fu['cabin_x1'] - fu['cabin_x0']:.2f} m, 2 + 16 seats", off=1.0, fs=7)
     dim(ax, (ge["x_main"], -ge["track"] / 2), (ge["x_main"], ge["track"] / 2), f"track {ge['track']:.2f}", horizontal=False, off=2.6, fs=7)
     dim(ax, (1.0, -w), (1.0, w), f"{fu['cabin_width']:.2f}", horizontal=False, off=-2.2, fs=7)
-    ax.text(XH, -R - 0.15, f"Ø{mr['diameter']:.2f} m disc", ha="center", va="top", fontsize=7, color="C0")
-    ax.set_title("Top view", loc="left", fontsize=10)
+    ax.text(XH + 0.74 * R, -0.74 * R, f" Ø{mr['diameter']:.2f} m disc", ha="left", va="top", fontsize=7*K, color="C0")
+    ax.set_title("Top view", loc="left", fontsize=10*K)
 
 
 def front(ax):
@@ -154,11 +158,11 @@ def front(ax):
     ax.plot([-R, R], [ZH, ZH], **ROTOR)
     ax.axhline(0, color="k", lw=0.6)
     dim(ax, (-R, ZH), (R, ZH), f"Ø{mr['diameter']:.2f} m", off=0.5, fs=7)
-    dim(ax, (-ge["track"] / 2, 0), (ge["track"] / 2, 0), f"track {ge['track']:.2f} m", off=-0.6, fs=7)
-    ax.set_title("Front view", loc="left", fontsize=10)
+    dim(ax, (-ge["track"] / 2, 0), (ge["track"] / 2, 0), f"track {ge['track']:.2f} m", off=-1.0, fs=7)
+    ax.set_title("Front view", loc="left", fontsize=10*K)
 
 
-fig = plt.figure(figsize=(15, 11.5))
+fig = plt.figure(figsize=(11.5, 9.6) if SLIDE else (15, 11.5))
 gs = fig.add_gridspec(2, 2, width_ratios=[1.22, 1.0], height_ratios=[0.95, 1.25], wspace=0.12, hspace=0.12)
 a_side, a_top, a_front = fig.add_subplot(gs[0, :]), fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
 side(a_side); top(a_top); front(a_front)
@@ -169,13 +173,15 @@ for a in (a_side, a_top, a_front):
     a.set_aspect("equal")
     a.tick_params(labelsize=7)
     a.grid(True, lw=0.3, alpha=0.5)
-a_side.set_ylabel("z (m)", fontsize=8); a_top.set_ylabel("y (m)", fontsize=8); a_top.set_xlabel("x from nose (m)", fontsize=8)
-a_front.set_xlabel("y (m)", fontsize=8)
-fig.suptitle(f"Team 3 baseline, conceptual three-view to scale. Main rotor Ø{mr['diameter']:.2f} m, tail rotor Ø{tr['diameter']:.2f} m, "
-             f"D = {D:.3f} m", x=0.01, ha="left", fontsize=11)
-fig.text(0.01, 0.01, "Sized: rotors, l_TR, mast and gear stations, seat grid, track, D-value. Assumed for the sketch: fuselage contour, "
-         "hub height, cabin cross-section, empennage.", fontsize=7.5)
+a_side.set_ylabel("z (m)", fontsize=8*K); a_top.set_ylabel("y (m)", fontsize=8*K); a_top.set_xlabel("x from nose (m)", fontsize=8*K)
+a_front.set_xlabel("y (m)", fontsize=8*K)
+if not SLIDE:
+  fig.suptitle(f"Team 3 baseline, conceptual three-view to scale. Main rotor Ø{mr['diameter']:.2f} m, tail rotor Ø{tr['diameter']:.2f} m, "
+             f"D = {D:.3f} m", x=0.01, ha="left", fontsize=11*K)
+if not SLIDE:
+  fig.text(0.01, 0.01, "Sized: rotors, l_TR, mast and gear stations, seat grid, track, D-value. Assumed for the sketch: fuselage contour, "
+         "hub height, cabin cross-section, empennage.", fontsize=7.5*K)
 OUT.mkdir(exist_ok=True)
 for ext in ("png", "svg"):
-    fig.savefig(OUT / f"team3_three_view.{ext}", dpi=200, bbox_inches="tight")
+    fig.savefig(OUT / f"team3_three_view{'_slide' if SLIDE else ''}.{ext}", dpi=200, bbox_inches="tight")
 print(f"D-value {D:.3f} m, margin {LIMIT - D:.3f} m, gap {gap:.3f} m -> {OUT}")
