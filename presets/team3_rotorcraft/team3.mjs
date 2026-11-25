@@ -7,6 +7,7 @@
  *   tail hub 10.2 m behind the mast (kit 6.62 m × S). Skids are replaced by wheeled gear
  *   (nose 4.90 m ahead of the mast, mains 1.30 m behind, track 3.70 m).
  * URL: ?view=iso|side|top|front|rear  ?psi=deg  ?export=1  ?explode=1 (blocks pulled apart; screen anchors in window.__T3.anchors)
+ *      ?only=kaporta-motor,mgb (show only these kit blocks, cowling open; no gear)
  */
 const T3 = { fuselage: 17.60, kitFuselage: 11.45, R: 8.20, RT: 1.65, blades: 6, chord: 0.49, twist: -14, rpm: 248,
   xNose: 4.90, xMain: -1.30, track: 3.70, tyreNose: 0.62, tyreMain: 0.78 };
@@ -25,7 +26,9 @@ ST.renderer.setClearColor(0xf2f4f6, 0);
 ST.zemin.material.color.set(0xc9d1d8);
 
 const M = kit.heliMalzemeleri();
-const heli = kit.helikopterKur({ M });
+const ONLY = q.get('only') ? q.get('only').split(',') : null;
+const heli = kit.helikopterKur({ M, kaportaAcik: !!ONLY });
+if (ONLY) for (const b of [...heli.children]) if (b.name && !ONLY.includes(b.name)) heli.remove(b);
 for (const id of ['inis-takimi', 'kokpit']) { const b = heli.getObjectByName(id); if (b) b.visible = false; }
 const kok = new THREE.Group(); kok.add(heli); heli.scale.setScalar(S);
 ST.scene.add(kok);
@@ -49,6 +52,7 @@ function strut(a, b, r = 0.05) {
   c.position.copy(a).addScaledVector(v, 0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize());
   c.castShadow = true; return c;
 }
+if (!ONLY) {
 kok.add(wheel(T3.xNose, 0, T3.tyreNose));
 kok.add(strut(new THREE.Vector3(T3.xNose, 0, T3.tyreNose / 2), new THREE.Vector3(T3.xNose, 0, belly + 0.05)));
 for (const s of [1, -1]) {
@@ -58,6 +62,7 @@ for (const s of [1, -1]) {
   sp.rotation.z = Math.PI / 2; sp.scale.set(1, 1, 1.25); sp.position.set(T3.xMain + 0.25, s * (T3.track / 2 - 0.05), belly + 0.42);
   sp.castShadow = true; sp.receiveShadow = true; kok.add(sp);
   kok.add(strut(new THREE.Vector3(T3.xMain, y, T3.tyreMain / 2), new THREE.Vector3(T3.xMain, y, belly + 0.25), 0.07));
+}
 }
 
 /* Rotor pose: hover collective, blades at a fixed azimuth (deterministic frame). */
