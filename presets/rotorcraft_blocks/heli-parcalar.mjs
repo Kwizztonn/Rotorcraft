@@ -39,7 +39,12 @@ import {
 export { heliMalzemeleri };
 
 /* ── ÖLÇÜLER ─────────────────────────────────────────────────────────── */
+/* Team 3 change: a page may set globalThis.HELI_OLCU before importing this kit to override any of the
+   values below (rotor radius, blade count, chord, twist, rpm …). Defaults are unchanged. */
+const OLCU_EK = (typeof globalThis !== 'undefined' && globalThis.HELI_OLCU) || {};
 export const OLCU = Object.freeze({
+  palaBurulmaDeg: -10,     // doğrusal burulma (°/R), 0,75R'de 0
+  ...{
   anaRotorR: 5.5,          // Ø 11,00 m — EASA TCDS R.005 (A109); Bell 429 Ø 10,97 m (EASA TCDS IM.R.506)
   kuyrukRotorR: 1.0,       // Ø 2,00 m — EASA TCDS R.005 (A109 sonraki modeller)
   anaRotorDevir: 385,      // %100 NR = 385 dev/dk — EASA TCDS R.005 (A109)
@@ -51,6 +56,8 @@ export const OLCU = Object.freeze({
   yukseklik: 3.30,         // A109 (TCDS R.005); Bell 429 3,23 m
   kizakIz: 2.10,           // model seçimi (kaynak yok)
   gobekZ: 3.14,            // rotor göbeği yüksekliği (model; tepe kapak ≈ 3,30 m = TCDS yüksekliği)
+  },
+  ...OLCU_EK,
 });
 /* Kuyruk rotoru devir oranı. TCDS'ler kuyruk rotoru devrini vermez; oran EŞİT
    UÇ HIZI varsayımıyla türetilir: Ω_k·R_k = Ω_a·R_a  ⇒  Ω_k/Ω_a = R_a/R_k = 5,5.
@@ -902,7 +909,11 @@ function rotorBasligiKur(M) {
    7) ANA ROTOR PALALARI (4)
    ══════════════════════════════════════════════════════════════════════ */
 const PALA_KOK = 0.55;                                   // kavrama ucu (pala kökü) yarıçapı
-const burulma = (r) => rad(-10) * (r / OLCU.anaRotorR - 0.75);   // doğrusal burulma, 0,75R'de 0
+/* Team 3 change: blade stations were laid out for R = 5,5 m. Stations outboard of the cuff (r > 1,05 m) are
+   stretched linearly so the blade reaches OLCU.anaRotorR; for R = 5,5 m this is the identity. */
+const KAF = 1.05, R_TASARIM = 5.5;
+const rr = (r) => (r <= KAF ? r : KAF + (r - KAF) * (OLCU.anaRotorR - KAF) / (R_TASARIM - KAF));
+const burulma = (r) => rad(OLCU.palaBurulmaDeg) * (rr(r) / OLCU.anaRotorR - 0.75);   // doğrusal burulma, 0,75R'de 0
 /** Pala istasyonları (yerel r = global r − kök). */
 function palaIstasyonlari() {
   const c = OLCU.palaVeter, R = OLCU.anaRotorR;
@@ -910,7 +921,7 @@ function palaIstasyonlari() {
   const elips = (th) => nacaProfil(0, 0.4, 0.12, 30).map(([s, z]) => [s, Math.sign(z) * 0.5 * th * Math.sqrt(Math.max(0, 1 - (2 * s - 1) ** 2))]);
   const karis = (A, B, f) => A.map(([s, z], i) => [s * (1 - f) + B[i][0] * f, z * (1 - f) + B[i][1] * f]);
   const ist = [];
-  const ekle = (r, veter, profil, ileri = 0, yukari = 0) => ist.push({ r: r - PALA_KOK, veter, burulma: burulma(r), profil, ileri, yukari });
+  const ekle = (r, veter, profil, ileri = 0, yukari = 0) => ist.push({ r: rr(r) - PALA_KOK, veter, burulma: burulma(r), profil, ileri, yukari });
   /* kök bağlantısı (kalın elips) → manşet geçişi → profil */
   ekle(0.55, 0.13, elips(0.55));
   ekle(0.66, 0.14, elips(0.52));
@@ -928,7 +939,7 @@ function palaUcu() {
   /* ok uçlu kapak: hücum kenarı geriye süpürülür, uç hafifçe aşağı iner (anhedral) */
   for (const [r, v, t, sw, dz] of [[5.28, 0.22, 0.095, 0, 0], [5.34, 0.205, 0.092, -0.022, -0.002], [5.40, 0.185, 0.088, -0.048, -0.005],
     [5.45, 0.16, 0.084, -0.074, -0.009], [5.485, 0.13, 0.08, -0.095, -0.013], [5.50, 0.10, 0.075, -0.11, -0.016]]) {
-    ist.push({ r: r - PALA_KOK, veter: v, burulma: burulma(r), profil: nacaProfil(0.02, 0.4, t, 30), ileri: sw, yukari: dz });
+    ist.push({ r: rr(r) - PALA_KOK, veter: v, burulma: burulma(r), profil: nacaProfil(0.02, 0.4, t, 30), ileri: sw, yukari: dz });
   }
   return ist;
 }
@@ -954,7 +965,7 @@ function erozyonIstasyonlari() {
   for (let r = 1.3; r <= 5.26; r += 0.33) {
     const v = r <= 4.8 ? c : c + (0.22 - c) * (r - 4.8) / 0.48;
     const t = r <= 4.8 ? 0.12 - 0.02 * Math.max(0, r - 1.4) / 3.4 : 0.095;
-    ist.push({ r: r - PALA_KOK, veter: v, burulma: burulma(r), profil: kes(nacaProfil(0.02, 0.4, t, N), v) });
+    ist.push({ r: rr(r) - PALA_KOK, veter: v, burulma: burulma(r), profil: kes(nacaProfil(0.02, 0.4, t, N), v) });
   }
   return ist;
 }
@@ -972,7 +983,7 @@ function anaPalalarKur(M) {
     h.add(m(govdeGeo, M.kompozit), m(ucGeo, M.ucKapak), m(erGeo, M.erozyon));
     /* trim tabı: firar kenarında küçük ayar levhası */
     const r0 = 3.75, tab = kutu(M, M.metalKoyu, 0.30, 0.04, 0.004, 0.001);
-    const tb = grup(); tb.position.x = r0 - PALA_KOK; tb.rotation.x = burulma(r0); h.add(tb);
+    const tb = grup(); tb.position.x = rr(r0) - PALA_KOK; tb.rotation.x = burulma(r0); h.add(tb);
     tab.position.set(0, -0.75 * OLCU.palaVeter - 0.016, 0); tb.add(tab);
     hatve.push(h);
   }

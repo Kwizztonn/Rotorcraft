@@ -12,7 +12,7 @@ import: `core/` and `moon_advanced/vendor/` (three.js). The sibling layout is ke
 | `rotorcraft_scenes/` | Five cinematic rotorcraft scenes |
 
 Licence: code and design © Ayberk, all rights reserved (see the sunumatik README). This repository is private and
-uses the files with the author's permission for the Team 3 course project. Changes for the Team 3 aircraft are made
+was copied at the team's request for the Team 3 course project; check with the author before any wider use. Changes for the Team 3 aircraft are made
 in this repository only, in separate commits after the unchanged copy.
 
 Serve over a local server (ES modules do not load from `file://`):
