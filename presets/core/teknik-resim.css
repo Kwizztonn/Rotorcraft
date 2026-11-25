@@ -1,0 +1,29 @@
+/* TEKNİK RESİM — core/teknik-resim.mjs sınıfları. ISO 128-2 çizgi kalınlık oranı kalın : ince = 2 : 1 (burada
+   2,4 : 1,1 px); renk jetonları: --tr-murekkep (çizgi ve yazı), --tr-kagit (kâğıt, okların ve kutuların içi). */
+.tr-svg { --tr-murekkep: #1d232c; --tr-kagit: #f4f1e8; font-family: "Archivo Deck", "Source Sans 3 Deck", system-ui, sans-serif; }
+.tr-gorunur { fill: none; stroke: var(--tr-murekkep); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tr-ince-gor { stroke-width: 1.6; }
+.tr-ince, .tr-ince-yol { fill: none; stroke: var(--tr-murekkep); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.tr-gizli { fill: none; stroke: var(--tr-murekkep); stroke-width: 1.4; stroke-dasharray: 9 5; }
+.tr-eksen { fill: none; stroke: var(--tr-murekkep); stroke-width: 1; stroke-dasharray: 24 4 3 4; }
+.tr-kesit-uc { stroke: var(--tr-murekkep); stroke-width: 3.2; stroke-linecap: butt; }
+.tr-ok { fill: var(--tr-murekkep); stroke: none; }
+.tr-kutu { fill: var(--tr-kagit); stroke: var(--tr-murekkep); stroke-width: 1.1; }
+.tr-kutu-bas { fill: color-mix(in srgb, var(--tr-murekkep) 7%, var(--tr-kagit)); }
+.tr-balon-daire { fill: var(--tr-kagit); stroke: var(--tr-murekkep); stroke-width: 1.4; }
+.tr-tarama-cizgi { stroke: var(--tr-murekkep); stroke-width: 1; }
+.tr-taranmis { stroke: none; }
+.tr-cerceve { fill: none; stroke: var(--tr-murekkep); stroke-width: 2.4; }
+.tr-cerceve-dis { fill: none; stroke: var(--tr-murekkep); stroke-width: 0.8; }
+.tr-ortala { fill: none; stroke: var(--tr-murekkep); stroke-width: 2.4; }
+.tr-yazi { fill: var(--tr-murekkep); font-size: 20px; font-variant-numeric: tabular-nums; }
+.tr-olcu-yazi { paint-order: stroke; stroke: var(--tr-kagit); stroke-width: 5px; stroke-linejoin: round; }
+.tr-harf { font-size: 24px; font-weight: 700; }
+.tr-balon-no { font-weight: 700; }
+.tr-bolge { fill: color-mix(in srgb, var(--tr-murekkep) 70%, var(--tr-kagit)); }
+.tr-alan-ad { fill: color-mix(in srgb, var(--tr-murekkep) 62%, var(--tr-kagit)); }
+.tr-alan-deger { font-weight: 600; }
+.tr-alan-buyuk { font-size: 24px; font-weight: 700; }
+.tr-kagit-zemin { fill: var(--tr-kagit); }
+.tr-gorunus-ad { font-weight: 700; letter-spacing: .02em; }
+.tr-not { fill: color-mix(in srgb, var(--tr-murekkep) 78%, var(--tr-kagit)); }

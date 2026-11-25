@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="sunumatik-cati" content="rotorcraft_blocks">   <!-- katalogda rotorcraft_blocks çatısının sayfası (core/catilar.mjs) -->
+  <title>Rotorcraft Hikâye Sahneleri — rotorcraft_scenes</title>
+  <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+  <script type="importmap">{ "imports": { "three": "../moon_advanced/vendor/three.module.min.js" } }</script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="../core/mobile.css">
+  <script src="../core/dil.js"></script>   <!-- dil katmanı: EN seçiliyse çeviri (modüllerden önce) -->
+</head>
+<body>
+<main class="rk">
+  <section class="rk-sahne" id="sahne" aria-label="Rotorcraft sahne dizisi — üç boyutlu" aria-live="polite">
+    <header class="rk-ust">
+      <span class="rk-kas" id="kas">—</span>
+      <h1 id="baslik">—</h1>
+      <p id="giris">—</p>
+    </header>
+    <p class="rk-altyazi" id="altyazi">—</p>
+    <p class="rk-yukleniyor" id="yukleniyor" role="status">Sahne kuruluyor…</p>
+  </section>
+
+  <aside class="rk-panel" aria-label="Sahne gezintisi ve okuma">
+    <nav aria-label="Sahneler">
+      <ol class="rk-sahneler" id="sahneler"></ol>
+    </nav>
+    <section class="rk-bilgi" aria-labelledby="bilgi-etiket">
+      <span class="rk-bilgi-etiket" id="bilgi-etiket">—</span>
+      <strong class="rk-buyuk" id="bilgi-deger">—</strong>
+      <p class="rk-kaynak" id="bilgi-not">—</p>
+    </section>
+    <ul class="rk-maddeler" id="maddeler"></ul>
+    <div class="rk-eylem">
+      <button type="button" class="rk-dugme" id="durdur" aria-pressed="false">Hareketi durdur</button>
+      <button type="button" class="rk-dugme birincil" id="sonraki">Sonraki sahne</button>
+    </div>
+    <div data-preset-kodu></div>   <!-- preset kodu çipi panelde: köşede HUD ve kaynak satırının üstüne biniyordu -->
+  </aside>
+</main>
+<script type="module" src="../core/tr-bicim.mjs"></script>
+<script type="module" src="./app.mjs"></script>
+<script type="module" src="../core/preset-kodu.mjs"></script>   <!-- preset kodu çipi: sunumatik:<id>?… kopyala -->
+</body>
+</html>

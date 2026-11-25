@@ -1,0 +1,154 @@
+/* domain-story.css — alan pilotlarının ortak kabuğu (odak düzeni).
+   Sayfa = başlık şeridi + tek kahraman çizim (ekranın yarısından çoğu) + dar yan sütun
+   (kaynaklı kilit sayılar, ①–⑤ anlatım katmanları, kapalı "Bağıntı, kapsam ve kaynaklar").
+   ?export=1 (poster/kapak): yalnız çizim + başlık + tek satır ana fikir.
+   Çizim renkleri anlamsaldır (su, sıcak, soğuk, yapı); vurgu tonu (--acc) yalnız etkin katman
+   ve işaretler içindir. Her alan kendi --acc değerini index.html gövdesinde verir. */
+:root {
+  /* punto ölçeği (6 kademe): 12 · 14 · 18 · 20 · 26 · 40 px — mobile.css’in 11 ve 13’üyle toplam 8 */
+  color-scheme: dark;
+  --bg: #0c0f13;
+  --ink: #ece7dc;
+  --muted: #a3acb7;
+  --rule: #262d36;
+  --acc: #f2b45a;
+  /* çizim paleti — doygunluğu düşük, koyu zeminde okunur */
+  --d-line: #8f9aa6;
+  --d-faint: #3a434e;
+  --d-fill: #18202a;
+  --d-fill2: #222c38;
+  --d-water: #2f6f8f;
+  --d-water2: #173445;
+  --d-cold: #7fb8d6;
+  --d-hot: #e0896a;
+  --d-green: #79b38a;
+  --d-sand: #b9a27e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 Inter, "Segoe UI", system-ui, sans-serif;
+  min-height: 100vh;
+}
+.ds {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px 32px;
+  height: 100vh;
+  padding: 20px 32px 20px 28px;
+}
+.ds-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+}
+.ds-eyebrow {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.ds-head h1 { margin: 0; font-size: 26px; line-height: 1.1; font-weight: 650; }
+.ds-head .title-en { color: var(--muted); font-size: 14px; font-weight: 400; margin-left: 8px; }
+.ds-lede { margin: 0; flex: 1; max-width: 62ch; color: var(--ink); font-size: 18px; }
+.ds-poster { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 14px; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }   /* satır içi dolgu yer kaplamıyor, 44 px hedef girişe biniyordu */
+.ds-poster:hover, .ds-poster:focus-visible { color: var(--ink); }
+
+/* kahraman çizim */
+.ds-hero { margin: 0; min-height: 0; min-width: 0; display: flex; overflow: hidden; }
+/* çizimin zemin katmanları (deniz, gök, toprak) viewBox dışına taşar: kare harfsiz dolar */
+.ds-hero > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ds-hero text { font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+.lb { fill: var(--muted); font-size: 14px; }
+.lb.ink { fill: var(--ink); }
+.fx { fill: var(--ink); font: italic 20px "Cambria Math", Cambria, Georgia, serif; }
+.ln { fill: none; stroke: var(--d-line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ln.thin { stroke-width: 1.2; }
+.ln.faint { stroke: var(--d-faint); }
+.ln.dash { stroke-dasharray: 6 6; }
+.fl { fill: var(--d-fill); }
+.fl2 { fill: var(--d-fill2); }
+.water { fill: var(--d-water); }
+.water2 { fill: var(--d-water2); }
+.cold { stroke: var(--d-cold); }
+.hot { stroke: var(--d-hot); }
+.f-cold { fill: var(--d-cold); }
+.f-hot { fill: var(--d-hot); }
+.f-green { fill: var(--d-green); }
+.f-sand { fill: var(--d-sand); }
+.f-line { fill: var(--d-line); }
+.f-faint { fill: var(--d-faint); }
+.acc { stroke: var(--acc); }
+.f-acc { fill: var(--acc); }
+/* ok çekirdeği (core/isaretci.mjs geometrisi): renk currentColor */
+.ok { color: var(--d-line); }
+.ok.cold { color: var(--d-cold); }
+.ok.hot { color: var(--d-hot); }
+.ok.acc { color: var(--acc); }
+.ok.green { color: var(--d-green); }
+.ok.sun { color: #f2d38a; }
+.ok .okg { fill: none; stroke: currentColor; stroke-linecap: butt; }
+.ok .okb { fill: currentColor; }
+
+/* katman odağı: etkin katmanın parçaları tam, diğer katman parçaları geri çekilir */
+[data-k] { transition: opacity .25s ease; }
+svg.odak [data-k]:not(.on) { opacity: .28; }
+svg.odak [data-k].on .ln { stroke: var(--acc); }
+.isaret circle { fill: var(--bg); stroke: var(--acc); stroke-width: 2; }
+.isaret text { fill: var(--acc); font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.isaret.on circle { fill: var(--acc); }
+.isaret.on text { fill: var(--bg); }
+.isaret { cursor: pointer; }
+
+/* yan sütun */
+.ds-side { display: flex; flex-direction: column; gap: 24px; min-height: 0; overflow: auto; padding-right: 2px; }
+.ds-facts { margin: 0; display: grid; gap: 16px; }
+.ds-facts div { display: grid; gap: 2px; }
+.ds-facts dt { color: var(--muted); font-size: 14px; }
+.ds-facts dd { margin: 0; }
+.ds-facts b { font-size: 26px; font-weight: 650; letter-spacing: -.01em; }
+.ds-facts .u { font-size: 14px; color: var(--ink); margin-left: 4px; }
+.ds-facts .src { display: block; color: var(--muted); font-size: 12px; }
+.ds-layers h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.ds-tabs { display: grid; gap: 4px; }
+.ds-tabs button {
+  font: inherit; font-size: 14px; text-align: left; color: var(--ink);
+  background: none; border: 0; border-left: 2px solid var(--rule);
+  min-height: 44px; padding: 8px 12px; cursor: pointer;
+}
+.ds-tabs button:hover { border-left-color: var(--muted); }
+.ds-tabs button[aria-pressed="true"] { border-left-color: var(--acc); color: var(--acc); font-weight: 600; }
+.ds-tabs button:focus-visible, .ds-poster:focus-visible, .ds-more summary:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.ds-note { margin: 12px 0 0; font-size: 14px; color: var(--ink); min-height: 4.4em; }
+.ds-more { font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 12px; }
+.ds-more summary { cursor: pointer; color: var(--ink); min-height: 44px; display: flex; align-items: center; }
+.ds-more p, .ds-more ol { margin: 8px 0 0; }
+.ds-more ol { padding-left: 20px; }
+.ds-more li { margin: 4px 0; }
+.ds-more .formula { font: italic 20px "Cambria Math", Cambria, Georgia, serif; color: var(--ink); }
+
+/* poster / kapak: çizim tam kare, başlık sol üstte, yan sütun yok */
+body.export .ds { display: block; position: relative; padding: 0; height: 100vh; overflow: hidden; }
+body.export .ds-hero { position: absolute; inset: 0; }
+body.export .ds-head { position: absolute; left: 40px; top: 32px; z-index: 1; display: block; max-width: 760px; }
+body.export .ds-head h1 { font-size: 40px; }
+body.export .ds-head .title-en { display: block; margin: 6px 0 0; font-size: 18px; }
+body.export .ds-lede { margin-top: 12px; max-width: none; font-size: 18px; color: var(--muted); }
+body.export .ds-side, body.export .ds-poster { display: none; }
+
+@media (max-width: 860px) {
+  .ds { display: block; height: auto; padding: 16px; }
+  .ds-head { display: block; }
+  .ds-lede { margin: 8px 0; }
+  .ds-hero { margin: 8px 0 16px; }
+  .ds-hero > svg { height: auto; }
+  .ds-side { overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

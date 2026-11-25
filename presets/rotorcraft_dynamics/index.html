@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="sunumatik-cati" content="rotorcraft_blocks">   <!-- katalogda rotorcraft_blocks çatısının sayfası (core/catilar.mjs) -->
+  <title>Rotor Uçuş Rejimleri — rotorcraft_dynamics</title>
+  <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+  <script type="importmap">{ "imports": { "three": "../moon_advanced/vendor/three.module.min.js" } }</script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="../core/mobile.css">
+  <script src="../core/dil.js"></script>   <!-- dil katmanı: EN seçiliyse çeviri (modüllerden önce) -->
+</head>
+<body>
+<main class="rk">
+  <section class="rk-sahne" id="sahne" aria-label="Helikopter ve rotor diskinden geçen akış — üç boyutlu">
+    <header class="rk-ust">
+      <span class="rk-kas">Rotorcraft · uçuş rejimleri</span>
+      <h1 id="baslik">Rotor havayı aşağı iter</h1>
+      <p id="ust-not">—</p>
+    </header>
+    <p class="rk-altyazi" id="altyazi" aria-live="polite">—</p>
+    <p class="rk-yukleniyor" id="yukleniyor" role="status">Helikopter kuruluyor…</p>
+  </section>
+
+  <aside class="rk-panel" aria-label="Rejim ve okuma">
+    <nav class="rk-kipler" role="tablist" aria-label="Uçuş rejimi">
+      <button type="button" role="tab" id="sekme-hover" aria-controls="rejim" data-kip="hover">Hover</button>
+      <button type="button" role="tab" id="sekme-ileri" aria-controls="rejim" data-kip="ileri">İleri uçuş</button>
+      <button type="button" role="tab" id="sekme-otorotasyon" aria-controls="rejim" data-kip="otorotasyon">Otorotasyon</button>
+      <button type="button" role="tab" id="sekme-yer" aria-controls="rejim" data-kip="yer">Yer etkisi</button>
+    </nav>
+
+    <section class="rk-kip" id="rejim" role="tabpanel" aria-labelledby="sekme-hover">
+      <p class="rk-metin" id="rejim-metin">—</p>
+      <label class="rk-alan rk-kaydirici" for="kutle"><span>Kütle <output id="kutle-o">—</output></span>
+        <input type="range" id="kutle" min="1800" max="4000" step="50" value="3000">
+      </label>
+      <label class="rk-alan rk-kaydirici" for="hiz" id="hiz-alan"><span>İleri hız V∞ <output id="hiz-o">—</output></span>
+        <input type="range" id="hiz" min="0" max="75" step="1" value="45">
+      </label>
+      <label class="rk-alan rk-kaydirici" for="yuk" id="yuk-alan"><span>Rotor yüksekliği z <output id="yuk-o">—</output></span>
+        <input type="range" id="yuk" min="3.2" max="11" step="0.1" value="4.2">
+      </label>
+    </section>
+
+    <section class="rk-guc" aria-labelledby="guc-baslik">
+      <h2 id="guc-baslik">Güç dengesi</h2>
+      <p class="rk-yon" id="guc-yon">—</p>
+      <svg id="guc" viewBox="0 0 296 74" role="img" aria-labelledby="guc-ozet"><title id="guc-ozet">İndüklenmiş, profil ve parazit güç</title></svg>
+      <dl class="rk-olcu" id="okuma"></dl>
+    </section>
+
+    <div class="rk-eylem">
+      <button type="button" class="rk-dugme birincil" id="akis" aria-pressed="true">Akışı durdur</button>
+    </div>
+    <div data-preset-kodu></div>   <!-- preset kodu çipi panelde: köşede HUD ve kaynak satırının üstüne biniyordu -->
+  </aside>
+</main>
+<script type="module" src="../core/tr-bicim.mjs"></script>
+<script type="module" src="./app.mjs"></script>
+<script type="module" src="../core/preset-kodu.mjs"></script>   <!-- preset kodu çipi: sunumatik:<id>?… kopyala -->
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "preset": "rotorcraft_dynamics",
+  "motions": [
+    {
+      "id": "rotor-akis-izleri",
+      "type": "simulation",
+      "truthLevel": "numerical",
+      "purpose": "Hover, ileri uçuş, otorotasyon ve yer etkisinde rotor diskinden geçen akışı göstermek: hover'da aşağı (diskte v_h, uzak izde 2 v_h), otorotasyonda diskten net yukarı akış; parçacıklar eşit zaman aralığıyla yürür, sık = yavaş.",
+      "loop": true,
+      "durationMs": 8000,
+      "pauseControl": "'Akışı durdur / oynat' birincil düğmesi veya boşluk tuşu.",
+      "reducedMotion": "prefers-reduced-motion altında akış ve rotor durur; rejim, kütle, hız ve yükseklik değişiklikleri sahneyi anında yeniden kurar.",
+      "exportState": "?kip=&kutle=&hiz=&z=&t=<sn> aynı kareyi verir (parçacık konumu zamanın saf işlevi); ?export=1 paneli gizler.",
+      "accessibility": "Rejim sekmeleri role=tab ve ← →; türetilmiş bütün büyüklükler (v_h, v_i, μ, uç hızları, α, V_d, net akış, itki oranı) panelde metin; renk tek bilgi kanalı değildir.",
+      "limitations": "Büyüklükler momentum teorisinden; iz biçimi düzgün indüklenmiş hız + girdap silindiri rampası + süreklilik yaklaşımıdır, CFD/serbest iz değildir. Dikey otorotasyon ve girdap halkası durumu kapsam dışı.",
+      "model": "v_h = √(T/2ρA); Glauert v_i²(V²+v_i²) = v_h⁴; w(ζ) = v_i(1 + ζ/√(1+ζ²)); r(ζ) = R√(v_i/w); otorotasyon W·V_d = P_i + P_0 + P_p (rotor-akis.akisAlani, rejim).",
+      "solver": "RK2 (orta nokta), sabit adım dt = 0,012·R / v_maks, iz başına en çok 700 adım; tohumlar akış öncesi halka/ızgara."
+    },
+    {
+      "id": "disk-hiz-alani",
+      "type": "comparison",
+      "truthLevel": "analytic",
+      "purpose": "Rotor diskinde pala kesitine dik bağıl hızı renklendirmek: ilerleyen pala ΩR + V∞, geri çekilen ΩR − V∞, ters akış dairesi (çapı μR).",
+      "loop": false,
+      "durationMs": 0,
+      "pauseControl": "Durağan; ileri hız kaydırıcısı ile değişir.",
+      "reducedMotion": "Durağan alan; hareket içermez.",
+      "exportState": "?kip=ileri&hiz=<m/s> aynı alanı verir.",
+      "accessibility": "İlerleyen/geri çekilen uç hızı ve ters akış çapı etiket ve panelde sayı olarak.",
+      "limitations": "Çırpma ve indüklenmiş hızın kesit hızına katkısı dahil edilmez; yalnız düzlem içi bağıl hız.",
+      "model": "V(r, ψ) = Ωr + V∞·sin ψ (rotor-akis.bagilHiz); ters akış: Ωr + V∞ sin ψ < 0."
+    }
+  ]
+}

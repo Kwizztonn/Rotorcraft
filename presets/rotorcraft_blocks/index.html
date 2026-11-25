@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Helikopter Blokları — rotorcraft_blocks</title>
+  <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+  <script type="importmap">{ "imports": { "three": "../moon_advanced/vendor/three.module.min.js" } }</script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="../core/mobile.css">
+  <script src="../core/dil.js"></script>   <!-- dil katmanı: EN seçiliyse çeviri (modüllerden önce) -->
+</head>
+<body>
+<main class="rk">
+  <section class="rk-sahne" id="sahne" aria-label="Helikopter blokları — üç boyutlu stüdyo">
+    <div class="rk-etiket-katmani" id="etiketler" aria-hidden="true"></div>
+    <header class="rk-ust">
+      <span class="rk-kas">Rotorcraft · hafif çift motorlu helikopter</span>
+      <h1>Ayrı tasarlanan on blok, tek helikopter</h1>
+      <p>Ana rotor Ø 11,0 m · kuyruk rotoru Ø 2,0 m · gerçek ölçekte, sınıf-tipik oranlar.</p>
+    </header>
+    <p class="rk-altyazi" id="altyazi" aria-live="polite">—</p>
+    <p class="rk-yukleniyor" id="yukleniyor" role="status">Bloklar kuruluyor…</p>
+  </section>
+
+  <aside class="rk-panel" aria-label="Denetçi">
+    <nav class="rk-kipler" role="tablist" aria-label="Görünüm kipi">
+      <button type="button" role="tab" id="sekme-bloklar" aria-controls="kip-bloklar" data-kip="bloklar">Bloklar</button>
+      <button type="button" role="tab" id="sekme-birlestir" aria-controls="kip-birlestir" data-kip="birlestir">Birleştir</button>
+      <button type="button" role="tab" id="sekme-patlat" aria-controls="kip-patlat" data-kip="patlat">Patlat</button>
+    </nav>
+
+    <section class="rk-kip" role="tabpanel" id="kip-bloklar" aria-labelledby="sekme-bloklar">
+      <label class="rk-alan" for="blok-sec"><span>Blok</span>
+        <select id="blok-sec"></select>
+      </label>
+      <h2 id="blok-ad">—</h2>
+      <p class="rk-metin" id="blok-gorev">—</p>
+      <dl class="rk-olcu" id="blok-olcu"></dl>
+      <p class="rk-kaynak" id="blok-kaynak">—</p>
+    </section>
+
+    <section class="rk-kip" role="tabpanel" id="kip-birlestir" aria-labelledby="sekme-birlestir" hidden>
+      <p class="rk-durum" id="montaj-durum">—</p>
+      <ol class="rk-adimlar" id="montaj-adimlar"></ol>
+      <label class="rk-alan rk-kaydirici" for="montaj-zaman"><span>Montaj zamanı <output id="montaj-zaman-o">0,0 s</output></span>
+        <input type="range" id="montaj-zaman" min="0" max="12" step="0.05" value="0">
+      </label>
+    </section>
+
+    <section class="rk-kip" role="tabpanel" id="kip-patlat" aria-labelledby="sekme-patlat" hidden>
+      <label class="rk-alan rk-kaydirici" for="patlat-k"><span>Patlatma <output id="patlat-o">%100</output></span>
+        <input type="range" id="patlat-k" min="0" max="100" step="1" value="100">
+      </label>
+      <p class="rk-metin">Her blok kendi takıldığı yüzeyden çıkar: rotor sütunu mil boyunca yukarı, kuyruk rotoru kendi mili boyunca yana, motorlar kaportadan dışa. Tam açılışta parçaların kutuları çakışmaz.</p>
+      <p class="rk-kaynak" id="patlat-bilgi">—</p>
+    </section>
+
+    <section class="rk-kumanda" id="kumanda" aria-label="Rotor kumandası">
+      <h2>Rotor kumandası</h2>
+      <button type="button" class="rk-dugme" id="rotor-don" aria-pressed="false">Rotoru döndür</button>
+      <label class="rk-alan rk-kaydirici" for="kolektif"><span>Kolektif <output id="kolektif-o">6°</output></span>
+        <input type="range" id="kolektif" min="0" max="16" step="0.5" value="6">
+      </label>
+      <label class="rk-alan rk-kaydirici" for="boyuna"><span>Çevrimsel, boyuna <output id="boyuna-o">0°</output></span>
+        <input type="range" id="boyuna" min="-8" max="8" step="0.5" value="0">
+      </label>
+      <label class="rk-alan rk-kaydirici" for="yanal"><span>Çevrimsel, yanal <output id="yanal-o">0°</output></span>
+        <input type="range" id="yanal" min="-8" max="8" step="0.5" value="0">
+      </label>
+      <dl class="rk-olcu" id="rotor-olcu"></dl>
+    </section>
+
+    <div class="rk-eylem">
+      <button type="button" class="rk-dugme birincil" id="oynat">Montajı oynat</button>
+    </div>
+    <div data-preset-kodu></div>   <!-- preset kodu çipi panelde: köşede HUD ve kaynak satırının üstüne biniyordu -->
+  </aside>
+</main>
+<script type="module" src="../core/tr-bicim.mjs"></script>
+<script type="module" src="./app.mjs"></script>
+<script type="module" src="../core/preset-kodu.mjs"></script>   <!-- preset kodu çipi: sunumatik:<id>?… kopyala -->
+</body>
+</html>

@@ -1,0 +1,146 @@
+/* SAYFA PRESET KABUĞU — boarding_pass · roadmap_blocks · polaroid vitrinleri
+   Tek iş: üstte stil gezintisi + palet + kopyala, altta 1920×1080 sahne.
+   Kontroller ölçeklenen sahnenin DIŞINDA (fixed-stage-contract.md).
+   Palet jetonları sahneye [data-palette] ile gelir; kabuk kendi rengini
+   aynı jetonlardan alır ki vitrin ile slayt tek aile görünsün.            */
+
+.ps {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);   /* uzun bir seçenek adı sütunu görüntü alanından genişletmesin: sahne
+                                              sağdan kırpılıyor, yatay kaydırma da kapalı olduğundan ulaşılamıyordu */
+  background: var(--color-canvas, #f3eec8);
+  color: var(--color-ink, #473835);
+  font: 500 18px/1.3 "Archivo Deck", ui-sans-serif, system-ui, sans-serif;
+}
+
+.ps-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--color-rule, #d4cba2);
+}
+
+.ps-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.ps-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--color-ink, #473835);
+  text-decoration: none;
+}
+.ps-nav a:hover { background: color-mix(in srgb, var(--color-ink, #473835) 8%, transparent); }
+.ps-nav a[aria-current="page"] {
+  background: var(--color-ink, #473835);
+  color: var(--color-surface, #fbf7df);
+}
+.ps-nav a:focus-visible,
+.ps-eylem :focus-visible { outline: 3px solid var(--color-accent, #a34f38); outline-offset: 2px; }
+
+.ps-eylem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ps-eylem { min-width: 0; max-width: 100%; }
+.ps-eylem label { display: inline-flex; align-items: center; gap: 8px; color: var(--color-muted, #70615c); min-width: 0; max-width: 100%; }
+.ps-eylem select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-rule, #d4cba2);
+  border-radius: 999px;
+  background: var(--color-surface, #fbf7df);
+  color: var(--color-ink, #473835);
+  font: inherit;
+  min-width: 0;
+  max-width: min(100%, 26rem);   /* uzun palet adı: seçici kısalır, metin üç noktayla biter */
+  text-overflow: ellipsis;
+}
+.ps-eylem .ps-bag { color: var(--color-ink, #473835); min-height: 44px; display: inline-flex; align-items: center; }
+
+.btn-primary {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent, #a34f38);
+  color: var(--color-accent-ink, #fff8e8);
+  font: 600 18px/1 "Archivo Deck", ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+}
+.btn-secondary {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--color-ink, #473835);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink, #473835);
+  font: 600 18px/1 "Archivo Deck", ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+}
+.btn-secondary:focus-visible, .btn-primary:focus-visible { outline: 3px solid var(--color-accent, #a34f38); outline-offset: 2px; }
+.ps-durum { min-width: 9ch; color: var(--color-muted, #70615c); }
+
+.ps-kap {
+  position: relative;
+  overflow: hidden;
+  min-height: 60vh;
+}
+.ps-sahne {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--color-canvas, #f3eec8);
+  color: var(--color-ink, #473835);
+}
+
+/* Dışa aktarım: yalnız sahne, ölçeksiz */
+html[data-export="true"] .ps-bar { display: none; }
+html[data-export="true"] .ps-kap { overflow: visible; }
+
+@media print {
+  .ps-bar { display: none; }
+  .ps-sahne { position: relative; transform: none !important; }
+}
+
+/* Veri düzenleyici (core/veri-duzenleyici.mjs) — sahnenin dışında, kipli pencere */
+.ps-duzen {
+  width: min(880px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 1px solid var(--color-rule, #d4cba2);
+  border-radius: 16px;
+  background: var(--color-surface, #fbf7df);
+  color: var(--color-ink, #473835);
+  font: 500 18px/1.4 "Archivo Deck", ui-sans-serif, system-ui, sans-serif;
+}
+.ps-duzen::backdrop { background: rgba(20, 16, 14, .45); }
+.ps-duzen form { display: grid; grid-template-rows: auto 1fr auto auto; max-height: calc(100vh - 50px); }
+.ps-duzen h2 { margin: 0; padding: 18px 24px 12px; font-size: 24px; border-bottom: 1px solid var(--color-rule, #d4cba2); }
+.ps-duzen-govde { overflow-y: auto; overflow-x: hidden; padding: 16px 24px; display: grid; gap: 14px; align-content: start; }
+/* fieldset varsayılanı min-inline-size: min-content — dar ekranda diyaloğu taşırıyordu */
+.ps-duzen-grup { min-inline-size: 0; margin: 0; padding: 12px 14px 14px; border: 1px solid var(--color-rule, #d4cba2); border-radius: 12px; display: grid; gap: 10px; }
+.ps-duzen-grup legend { padding: 0 6px; font-weight: 700; }
+.ps-duzen-grup--satir, .ps-duzen-satir { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.ps-duzen-satir { padding-bottom: 10px; border-bottom: 1px dashed var(--color-rule, #d4cba2); }
+.ps-duzen-alan { display: grid; gap: 4px; flex: 1 1 160px; min-width: 0; color: var(--color-muted, #70615c); }
+.ps-duzen-alan input, .ps-duzen-alan select {
+  min-height: 44px; padding: 0 12px; border: 1px solid var(--color-rule, #d4cba2); border-radius: 10px;
+  width: 100%; min-width: 0; box-sizing: border-box;
+  background: var(--color-canvas, #f3eec8); color: var(--color-ink, #473835); font: inherit;
+}
+.ps-duzen-alan input:focus-visible, .ps-duzen-alan select:focus-visible,
+.ps-duzen-sil:focus-visible { outline: 3px solid var(--color-accent, #a34f38); outline-offset: 2px; }
+.ps-duzen-sil { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--color-muted, #70615c); font: inherit; cursor: pointer; }
+.ps-duzen-sil:hover { color: var(--color-ink, #473835); text-decoration: underline; }
+.ps-duzen-ekle { justify-self: start; }
+.ps-duzen-uyari { margin: 0; padding: 0 24px 0 44px; color: var(--color-accent, #a34f38); }
+.ps-duzen-uyari:empty { display: none; }
+.ps-duzen-alt { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px 18px; border-top: 1px solid var(--color-rule, #d4cba2); }
