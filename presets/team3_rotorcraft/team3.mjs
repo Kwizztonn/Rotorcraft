@@ -6,7 +6,7 @@
  *   main rotor Ø16.40 m, 6 blades, c = 0.49 m, twist −14°/R, 248 rpm; tail rotor Ø3.30 m, 4 blades;
  *   tail hub 10.2 m behind the mast (kit 6.62 m × S). Skids are replaced by wheeled gear
  *   (nose 4.90 m ahead of the mast, mains 1.30 m behind, track 3.70 m).
- * URL: ?view=iso|side|top|front|rear  ?psi=deg  ?export=1
+ * URL: ?view=iso|side|top|front|rear  ?psi=deg  ?export=1  ?explode=1 (blocks pulled apart; screen anchors in window.__T3.anchors)
  */
 const T3 = { fuselage: 17.60, kitFuselage: 11.45, R: 8.20, RT: 1.65, blades: 6, chord: 0.49, twist: -14, rpm: 248,
   xNose: 4.90, xMain: -1.30, track: 3.70, tyreNose: 0.62, tyreMain: 0.78 };
@@ -64,6 +64,16 @@ for (const s of [1, -1]) {
 const psi = THREE.MathUtils.degToRad(Number(q.get('psi') ?? 18));
 kit.rotorGuncelle(heli, { psi, kolektif: 9.8, boyuna: 0, yanal: 0, kuyrukHatve: 8 });
 
+/* Exploded layout: fixed, hand-chosen offsets (kit metres, before the S scaling) so the frame is deterministic. */
+const EXPLODE = q.get('explode') === '1';
+const gear = kok.children.filter((o) => o !== heli);
+if (EXPLODE) {
+  const OFF = { 'ana-palalar': [0, 0, 4.1], 'rotor-basligi': [0.2, 0, 2.95], 'mgb': [0.9, 0, 1.75], 'kaporta-motor': [-0.5, 0, 0.95],
+    'kuyruk-konisi': [-1.7, 0, 0], 'stabilizorler': [-3.1, 0, 0.25], 'kuyruk-rotoru': [-3.1, -1.9, 0.25] };
+  for (const [id, d] of Object.entries(OFF)) { const b = heli.getObjectByName(id); if (b) b.position.add(new THREE.Vector3(...d)); }
+  heli.position.z += 1.5;                                   /* lift the airframe; the wheeled gear stays on the ground */
+}
+
 const YON = { iso: [1.0, -1.25, 0.62], side: [0, -1, 0.0001], top: [0.0001, 0, 1], front: [1, 0, 0.0001], rear: [-1, -0.9, 0.45] };
 const yon = new THREE.Vector3(...(YON[q.get('view')] || YON.iso));
 kok.updateMatrixWorld(true);
@@ -73,4 +83,15 @@ for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) 
 ST.isikYerlestir(box, 0);
 ST.kadrajla(pts, yon, { pay: 1.02 });
 ST.ciz();
-window.__T3 = { S, box: { min: box.min.toArray(), max: box.max.toArray() }, ready: true };
+/* Screen anchors (CSS px) of each block's bounding-box centre, for labels drawn outside the page. */
+const anchors = {};
+const proj = (o) => {
+  const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).project(ST.camera);
+  const r = ST.renderer.domElement.getBoundingClientRect();
+  return [r.left + (c.x + 1) / 2 * r.width, r.top + (1 - c.y) / 2 * r.height];
+};
+for (const id of ['govde', 'kaporta-motor', 'mgb', 'rotor-basligi', 'ana-palalar', 'kuyruk-konisi', 'stabilizorler', 'kuyruk-rotoru']) {
+  const b = heli.getObjectByName(id); if (b) anchors[id] = proj(b);
+}
+if (gear.length) anchors['gear'] = proj(gear[gear.length - 3] || gear[0]);
+window.__T3 = { S, box: { min: box.min.toArray(), max: box.max.toArray() }, anchors, ready: true };
