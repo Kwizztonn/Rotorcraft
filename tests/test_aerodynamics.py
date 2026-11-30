@@ -1,0 +1,79 @@
+"""Hover BEMT, momentum inflow, forward trim and the level-flight balance."""
+
+import math
+
+import pytest
+
+from rotorcraft.common.constants import KNOT_M_S
+from rotorcraft.core.aircraft import AircraftModel, TailRotor, level_flight
+from rotorcraft.core.atmosphere import hot_day
+from rotorcraft.core.closed_form import hover_cp, hover_fm
+from rotorcraft.core.forward import forward_bet, momentum_inflow
+from rotorcraft.core.hover import hover_bemt
+from rotorcraft.core.rotor import RotorDesign
+
+MGW = 10374.579262349642
+
+
+def test_momentum_inflow_limits():
+    rho, area, thrust = 1.164, 211.24, 1.0e5
+    vh = math.sqrt(thrust / (2 * rho * area))
+    # Hover: v_i = v_h exactly; high speed: v_i -> T / (2 rho A V) (Glauert) within 0.1 %.
+    assert momentum_inflow(thrust, rho, area, 0.0) == pytest.approx(vh, rel=1e-12)
+    assert momentum_inflow(thrust, rho, area, 80.0) == pytest.approx(
+        thrust / (2 * rho * area * 80.0), rel=1e-3
+    )
+
+
+def test_bemt_meets_thrust_and_momentum_bound():
+    d, atm = RotorDesign(), hot_day(0.0)
+    s = hover_bemt(d, atm, 105_000.0)
+    ideal = 105_000.0 * math.sqrt(105_000.0 / (2 * atm.density_kg_m3 * d.disk_area_m2)) / 1000
+    assert s.thrust_n == pytest.approx(105_000.0, rel=1e-6)  # Brent xtol on collective
+    assert ideal < s.induced_kw + s.profile_kw  # FM < 1
+    assert 0.6 < ideal / (s.induced_kw + s.profile_kw) < 0.85
+
+
+def test_forward_trim_converges_with_small_hub_moments():
+    s = forward_bet(RotorDesign(), hot_day(1830.0), 104_000.0, 135 * KNOT_M_S, 0.0)
+    assert s.converged
+    assert s.residual < 1e-3  # normalised thrust error and first-harmonic hub moments
+
+
+def test_rev2_hover_golden():
+    # Golden values from the 25 Nov Rev2 package (results.json); 1e-9 relative.
+    s = level_flight(AircraftModel(), MGW, 0.0, 0.0)
+    assert s.installed_kw == pytest.approx(2466.6205208985116, rel=1e-9)
+    assert s.rotor.collective_deg == pytest.approx(9.82063822836037, rel=1e-9)
+    assert s.tail_thrust_n == pytest.approx(7986.396128989184, rel=1e-9)
+
+
+def test_force_balance_in_level_flight():
+    s = level_flight(AircraftModel(), MGW, 1830.0, 135 * KNOT_M_S)
+    weight = MGW * 9.80665
+    # Thrust balances weight (download vanishes at 70 m/s) and drag: tilt = atan(D/W).
+    drag = 0.5 * hot_day(1830.0).density_kg_m3 * 3.4 * (135 * KNOT_M_S) ** 2
+    assert s.pitch_deg == pytest.approx(
+        math.degrees(
+            math.atan2(drag, weight * (1 + 0.03 * math.exp(-((135 * KNOT_M_S / 25) ** 2))))
+        ),
+        rel=1e-9,
+    )
+    assert s.thrust_n > weight
+
+
+def test_tail_capacity_scales_with_cube_of_radius():
+    rho = 1.164
+    ratio = TailRotor(3.38).capacity_n(rho) / TailRotor(3.30).capacity_n(rho)
+    assert ratio == pytest.approx((3.38 / 3.30) ** 3, rel=1e-12)
+
+
+def test_tail_profile_increment_vanishes_at_reference_radius():
+    on, off = TailRotor(3.10, 0.0, True), TailRotor(3.10, 0.0, False)
+    assert on.power_kw(8000.0, 1.164) == pytest.approx(off.power_kw(8000.0, 1.164), rel=1e-12)
+
+
+def test_closed_form_ideal_limit():
+    # kappa = 1 and C_d0 = 0 give the ideal rotor, FM = 1.
+    assert float(hover_fm(0.01, 0.1, kappa=1.0, cd0=0.0)) == pytest.approx(1.0, rel=1e-12)
+    assert float(hover_cp(0.01, 0.1)) > 0.01**1.5 / math.sqrt(2)

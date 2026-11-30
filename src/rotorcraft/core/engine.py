@@ -1,0 +1,118 @@
+"""Powerplant ratings and fuel flow.
+
+RFP rating structure [BellVFS2026RFP, DDN 6]: 5-min take-off power
+P_TOP = 1.10 P_MCP and 30-s OEI power P_OEI = 1.37 P_MCP, with 4.5 %
+installation loss. The Rev2 model adds a hot-day factor (0.96) and a linear
+MCP lapse to 0.92 at 1830 m (team assumptions). Fuel flow of both engines
+is the linear team fit
+
+    m_dot_F = s (95 + 0.29 P_inst)   [kg/h, P in kW],
+
+i.e. a power-specific fuel consumption PSFC = m_dot / P that rises at part
+load, as in the lecture's turboshaft data [UUM527E-Propulsion, pp. 11, 14-16].
+"""
+
+from dataclasses import dataclass
+from typing import NamedTuple
+
+from rotorcraft.common.constants import (
+    CRUISE_LAPSE_FACTOR,
+    CT7_8A6_DRY_MASS_KG,
+    CT7_8A6_MCP_KW,
+    ENGINE_COUNT,
+    FUEL_FLOW_INTERCEPT_KG_H,
+    FUEL_FLOW_SLOPE_KG_KWH,
+    HOT_DAY_FACTOR,
+    INSTALLATION_LOSS,
+    LAPSE_REFERENCE_ALTITUDE_M,
+    OEI30_TO_MCP,
+    TOP_TO_MCP,
+)
+from rotorcraft.common.exceptions import ModelInputError
+
+__all__ = ["EngineSpec", "Powerplant", "Ratings"]
+
+
+@dataclass(frozen=True)
+class EngineSpec:
+    """Catalogue data of one engine (uninstalled, SL static).
+
+    Attributes
+    ----------
+    name : str
+        Engine designation.
+    dry_mass_kg : float
+        Dry mass.
+    mcp_kw : float
+        Maximum continuous power.
+    """
+
+    name: str = "CT7-8A6"
+    dry_mass_kg: float = CT7_8A6_DRY_MASS_KG
+    mcp_kw: float = CT7_8A6_MCP_KW
+
+    def __post_init__(self) -> None:
+        """Validate catalogue values."""
+        if self.dry_mass_kg <= 0.0 or self.mcp_kw <= 0.0:
+            raise ModelInputError(f"invalid engine data: {self}")
+
+
+class Ratings(NamedTuple):
+    """Installed power ratings at one altitude, kW.
+
+    Attributes
+    ----------
+    mcp_aeo_kw : float
+        All-engines MCP.
+    top_aeo_kw : float
+        All-engines 5-min take-off power.
+    oei30_kw : float
+        30-s OEI power of one engine.
+    """
+
+    mcp_aeo_kw: float
+    top_aeo_kw: float
+    oei30_kw: float
+
+
+@dataclass(frozen=True)
+class Powerplant:
+    """Engines, installation and fuel-flow model."""
+
+    engine: EngineSpec = EngineSpec()
+    count: int = ENGINE_COUNT
+    installation_loss: float = INSTALLATION_LOSS
+    hot_day_factor: float = HOT_DAY_FACTOR
+    cruise_lapse: float = CRUISE_LAPSE_FACTOR
+    flow_intercept_kg_h: float = FUEL_FLOW_INTERCEPT_KG_H
+    flow_slope_kg_kwh: float = FUEL_FLOW_SLOPE_KG_KWH
+    flow_scale: float = 1.0
+
+    def installed_mcp_one_kw(self, altitude_m: float) -> float:
+        """Installed MCP of one engine at altitude, kW.
+
+        P = P_MCP (1 - loss) k_hot [1 - (1 - k_lapse) h / 1830].
+        """
+        lapse = 1.0 - (1.0 - self.cruise_lapse) * altitude_m / LAPSE_REFERENCE_ALTITUDE_M
+        return self.engine.mcp_kw * (1.0 - self.installation_loss) * self.hot_day_factor * lapse
+
+    def ratings(self, altitude_m: float) -> Ratings:
+        """Installed AEO MCP, AEO TOP (1.10 MCP) and OEI 30 s (1.37 MCP)."""
+        one = self.installed_mcp_one_kw(altitude_m)
+        return Ratings(self.count * one, self.count * one * TOP_TO_MCP, one * OEI30_TO_MCP)
+
+    def fuel_flow_kg_h(self, installed_kw: float) -> float:
+        """Total fuel flow of all engines for an installed power, kg/h."""
+        return self.flow_scale * (self.flow_intercept_kg_h + self.flow_slope_kg_kwh * installed_kw)
+
+    def fuel_flow_one_engine_kg_h(self, engine_kw: float) -> float:
+        """Fuel flow of one engine (intercept split evenly), kg/h."""
+        return self.flow_scale * (
+            self.flow_intercept_kg_h / self.count + self.flow_slope_kg_kwh * engine_kw
+        )
+
+    def psfc_kg_kwh(self, installed_kw: float) -> float:
+        """Power-specific fuel consumption m_dot / P, kg/(kW h)."""
+        if installed_kw <= 0.0:
+            raise ModelInputError("power must be positive for PSFC")
+        return self.fuel_flow_kg_h(installed_kw) / installed_kw

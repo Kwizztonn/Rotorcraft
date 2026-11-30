@@ -1,0 +1,28 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format
+        language: system
+        types: [python]
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check --fix
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy (common, core, io)
+        entry: mypy src/rotorcraft/common src/rotorcraft/core src/rotorcraft/io
+        language: system
+        pass_filenames: false
+      - id: lint-imports
+        name: import-linter
+        entry: lint-imports
+        language: system
+        pass_filenames: false
+      - id: pytest-fast
+        name: pytest (not slow)
+        entry: pytest -m "not slow" -q
+        language: system
+        pass_filenames: false

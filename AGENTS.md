@@ -61,4 +61,9 @@
 - After changes: run ruff, mypy, lint-imports, fast tests; report results in 2–5 lines.
 
 ## This repo
-- New project, no code yet. When the first Python code is added, create the `src/rotorcraft/{common,core,io,app}` layout and the dev tooling given in the scientific-python-scripts skill (section 6): `[tool.ruff]`, `[tool.mypy]`, `[tool.importlinter]` and `[tool.pytest.ini_options]` in pyproject.toml, plus `.pre-commit-config.yaml`, with `pkg` = `rotorcraft`.
+- Package `src/rotorcraft/{common,core,io,app}` (see README). `core` is a faithful port of the
+  Team 3 Rev2 package; golden tests in `tests/test_sizing.py` lock the baseline (ADR 0001).
+- `python -m rotorcraft.app.cli all` rebuilds `output/review.json`, the figures and the deck;
+  the deck needs `pandoc` for native OMML equations (ADR 0002). Slide prose lives in
+  `app/deck_slides_*.py` (E501 exempt).
+- Python >= 3.12 (NumPy 2.5 stubs). Copy the current deck to `deliverables/` when it changes.
