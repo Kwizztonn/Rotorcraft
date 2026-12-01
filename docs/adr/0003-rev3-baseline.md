@@ -26,7 +26,8 @@ The instructor asked us to re-check the fuel calculation, and the team note of
 * Cruise at the RFP V_LRC (no 135 KTAS cap); the cap stays as a sensitivity.
 * Attitude and flapping from the linearised hub-moment / pendulum equilibrium
   (dynamics.flapping_trim); the minimum-weight case uses its own CG.
-* Deck rebuilt on the team's latest progress-deck template (Last.pptx).
+* Deck on the ITU course template (`templates/itu_template.pptx`); the team progress deck
+  (Last.pptx) supplied only content: layout views, CG table, gear and systems.
 
 ## Consequences
 MGW 10,371.3 kg (Rev2 10,374.6 kg), M2 keeps 10 passengers with +20.0 kg,

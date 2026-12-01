@@ -1,4 +1,4 @@
-"""Matplotlib style shared by every review figure (Team 3 progress-deck palette)."""
+"""Matplotlib style shared by every review figure (ITU deck palette)."""
 
 from pathlib import Path
 
@@ -9,10 +9,10 @@ import matplotlib.pyplot as plt
 
 __all__ = ["GREY", "LIGHT", "NAVY", "ORANGE", "RED", "TEAL", "save", "setup"]
 
-NAVY = "#102B3D"
-TEAL = "#00766E"
-ORANGE = "#B5523B"
-GREY = "#667D8F"
+NAVY = "#07294E"
+TEAL = "#1C7C8C"
+ORANGE = "#D9822B"
+GREY = "#52677C"
 RED = "#B03A2E"
 LIGHT = "#9DB4C8"
 

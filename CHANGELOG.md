@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.1 — 2026-12-01
+
+### Changed (breaking)
+- Deck back on `templates/itu_template.pptx` (ITU banner layout, Calibri, ITU palette); the
+  team progress-deck template `team3_template.pptx` and the AW189 cover photo are removed.
+  `DeckKit` drops the 0.75 canvas scaling; builders keep their 13.333 in coordinates.
+
+### Fixed
+- Flapping slide title quoted "below 5.0°" for a 4.99° peak shown as 5.0°; it now states the peak.
+- Droop slide states the blade-mass assumption behind the inertia: uniform from the hinge
+  (as in the hub stiffness) gives 10,411 kg m² instead of 12,310 and needs 2.6 kg tip mass per blade.
+
 ## 0.4.0 — 2026-12-01
 
 ### Changed (breaking)
@@ -12,8 +24,8 @@
   means "above 12 t".
 - Flapping: `dynamics.flapping_trim` (hub-moment and pendulum equilibrium) replaces the
   level-fuselage formula, which double counted the hub moment.
-- Deck rebuilt on `templates/team3_template.pptx` (team progress deck); `itu_template.pptx` removed;
-  slide order in `app.deck.ORDER`.
+- Deck rebuilt on `templates/team3_template.pptx` (team progress deck); `itu_template.pptx` removed
+  (reverted in 0.4.1); slide order in `app.deck.ORDER`.
 
 ### Added
 - `core.fuel_audit` (team law vs lecture RTM322 chart, NDARC RPTEM and S-92A+), `core.rotor_sweep`

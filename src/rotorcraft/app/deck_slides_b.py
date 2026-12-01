@@ -483,7 +483,7 @@ def s21_cg_flapping(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     light = d["cg_minimum_weight"]
     s = k.slide(
         "Cyclic Authority",
-        f"Flapping stays below {f1(max(fl['aft_deg'], fl['cruise145_flap_aft_deg'], fl['lateral_deg']) + 0.05)}° "
+        f"Flapping peaks at {f1(max(fl['aft_deg'], fl['cruise145_flap_aft_deg'], fl['lateral_deg']))}° "
         "over the CG range; the ±10° stops hold",
         "RFP §2.4 (cyclic authority, 35 kt any direction, min/max GW) · Johnson (2013) §6.21, Fig. 6.28 · DDN 2",
     )

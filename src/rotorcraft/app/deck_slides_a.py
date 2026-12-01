@@ -3,8 +3,10 @@
 from pathlib import Path
 from typing import Any
 
+from pptx.enum.text import PP_ALIGN
+
 from rotorcraft.app.deck_content import f0, f1, f2, kt, panel, pg
-from rotorcraft.app.deck_kit import GREY, MIST, NAVY, ORANGE, TEAL, TEAL_LIGHT, WHITE, DeckKit
+from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, TEAL, DeckKit
 from rotorcraft.common.units import rpm_to_rad_s
 
 __all__: list[str] = []  # builders are listed in deck.ORDER
@@ -14,45 +16,40 @@ Figs = dict[str, Path]
 
 
 def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Cover slide in the style of the team's progress deck."""
+    """Title slide on the ITU title layout."""
     s = k.title_slide()
-    k.backdrop(s, 0.64, 1.18, 0.71, 0.04, fill=TEAL_LIGHT)
-    k.text(s, 0.64, 1.4, 4.9, 0.35, ["UUM 527E ROTORCRAFT DESIGN"], size=13.3, color=TEAL_LIGHT)
+    k.text(s, 1.0, 2.2, 11.33, 0.7, ["Offshore Rotorcraft Design"], size=32, align=PP_ALIGN.CENTER)
     k.text(
         s,
-        0.61,
-        1.95,
-        4.7,
-        2.7,
-        ["Offshore", "passenger", "rotorcraft"],
-        size=50,
-        color=WHITE,
-        space_after=0,
-    )
-    k.text(
-        s, 0.64, 4.92, 4.7, 0.4, ["Team 3 · Design review Rev. 3"], size=20, color=MIST, bold=False
-    )
-    k.text(s, 0.64, 5.6, 4.4, 0.35, ["30 November 2026"], size=13.3, color=MIST, bold=False)
-    k.picture(s, assets / "cover_aw189_offshore.jpg", 5.31, 1.18, w=7.36)
-    k.text(
-        s,
-        5.31,
-        6.19,
-        7.36,
-        0.33,
-        ["Leonardo AW189 at an offshore helideck. Reference aircraft photo: Leonardo."],
-        size=10.7,
-        color=MIST,
+        1.0,
+        2.95,
+        11.33,
+        0.45,
+        ["Preliminary Design Review · Rev. 3 · Team 3"],
+        size=18,
         bold=False,
+        color=GREY,
+        align=PP_ALIGN.CENTER,
+    )
+    k.picture(s, assets / "render_assembled.jpg", 4.19, 3.5, h=2.9)
+    k.text(
+        s,
+        1.0,
+        6.6,
+        11.33,
+        0.4,
+        ["ITU · UUM 527E Rotorcraft Design · 30 November 2026"],
+        size=13,
+        align=PP_ALIGN.CENTER,
     )
     k.notes(
         s,
         "EN: Rev. 3 re-checks the fuel model, re-optimises the blade, adopts the 3.38 m tail rotor and "
         "expands the engine and helicopter selection. All numbers come from the rotorcraft Python package "
-        "on GitHub (python -m rotorcraft.app.cli all). Cover photo: Leonardo AW189.\n"
+        "on GitHub (python -m rotorcraft.app.cli all). Cover: Team 3 render.\n"
         "TR: Rev. 3 yakıt modelini yeniden denetliyor, palayı yeniden optimize ediyor, Ø3,38 m kuyruk "
         "rotorunu alıyor ve motor/helikopter seçimini genişletiyor. Tüm sayılar GitHub'daki rotorcraft "
-        "Python paketinden geliyor. Kapak fotoğrafı: Leonardo AW189.",
+        "Python paketinden geliyor. Kapak: Team 3 görseli.",
     )
 
 

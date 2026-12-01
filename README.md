@@ -43,7 +43,7 @@ src/rotorcraft/
   app/     cli, figures, equations (LaTeX -> OMML), deck builder on the Team 3 template
 tests/     physics benchmarks, invariants, Rev3 golden values (Rev2 aero goldens kept)
 assets/    renders, team-deck layout images and book figures (cited on the slides)
-templates/ Team 3 progress-deck template (Last.pptx, slides removed)
+templates/ ITU course template (13.333 x 7.5 in, theme font Calibri)
 docs/      references.bib, adr/
 ```
 

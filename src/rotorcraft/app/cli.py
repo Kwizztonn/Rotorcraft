@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None) -> None:
             data,
             figures,
             _ROOT / "assets",
-            _ROOT / "templates" / "team3_template.pptx",
+            _ROOT / "templates" / "itu_template.pptx",
             args.out / "Team3_Design_Review_Rev3.pptx",
         )
         LOG.info("Deck written to %s", deck)

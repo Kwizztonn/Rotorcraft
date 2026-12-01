@@ -12,6 +12,7 @@ from rotorcraft.common.constants import (
     MR_BLADES,
     MR_HINGE_OFFSET_M,
     MR_RADIUS_M,
+    MR_ROOT_CUT,
     PAX_MASS_KG,
     TAIL_BLADES,
     TAIL_DIAMETER_M,
@@ -93,15 +94,19 @@ def s24_inertia(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.equations(s, 7.15, 3.85, ["droop", "ireq", "ib"], size=13)
     r_tip2 = MR_BLADES * (0.96 * MR_RADIUS_M) ** 2
     tip = (need["k2"] - have) / r_tip2
+    e = d["dynamics"]["hinge_offset"]  # blade mass uniform from the hinge, as in the hub stiffness
+    from_hinge = have * (1.0 + e + e * e) / (1.0 + MR_ROOT_CUT + MR_ROOT_CUT**2)
     k.text(
         s,
         0.83,
-        5.85,
+        6.0,
         11.7,
-        0.8,
+        0.85,
         [
             f"Option: {tip:.1f} kg of tip mass per blade at 0.96R lifts I to the k = 2 requirement "
-            f"(frozen power would need {(need['k0'] - have) / r_tip2:.1f} kg); hub and drive inertia are not yet counted."
+            f"(frozen power would need {(need['k0'] - have) / r_tip2:.1f} kg); hub and drive inertia are not yet counted. "
+            f"With the blade mass uniform from the hinge instead, I = {f0(from_hinge)} kg m² and k = 3 needs "
+            f"{max(0.0, (need['k3'] - from_hinge) / r_tip2):.1f} kg per blade."
         ],
         size=13,
         bold=False,

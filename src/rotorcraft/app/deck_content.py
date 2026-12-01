@@ -124,7 +124,7 @@ def panel(
     reading: str,
     eq_size: float = 15,
 ) -> None:
-    """Right-hand 'Formulation / Interpretation' column (Last.pptx panel style)."""
+    """Right-hand 'Formulation / Interpretation' column (team progress-deck panel style)."""
     top = y
     kit.text(slide, x, y, w, 0.3, ["Formulation"], size=13.5, color=NAVY)
     y = kit.equations(slide, x, y + 0.36, equations, size=eq_size)
