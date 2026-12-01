@@ -13,35 +13,40 @@ from typing import Any
 import numpy as np
 
 from rotorcraft.common.constants import (
+    CLIMB_POWER_FACTOR,
     CREW_COUNT,
     CREW_MEMBER_MASS_KG,
     CRUISE_ALTITUDE_M,
     CT7_8A6_MCP_OUTPUT_RPM,
     D_VALUE_LIMIT_M,
+    DRIVELINE_EFFICIENCY,
     FUEL_DENSITY_KG_L,
+    G_M_S2,
     KNOT_M_S,
     M2_RADIUS_M,
+    MIN_TIP_GAP_M,
     MR_HINGE_OFFSET_M,
-    MR_HUB_STATION_M,
-    MR_TIP_TO_TAIL_GAP_M,
+    MR_HUB_HEIGHT_M,
+    MR_MAST_TILT_DEG,
     PAX_MASS_KG,
     POLAR_LIFT_SLOPE_PER_RAD,
     RESERVE_ALTITUDE_M,
+    REV2_MGW_KG,
     TAIL_ARM_M,
-    TAIL_HUB_STATION_M,
-    TAIL_LATERAL_OFFSET_M,
     TAIL_RPM,
 )
-from rotorcraft.core.aircraft import TailRotor, level_flight
+from rotorcraft.core.aircraft import TailRotor, d_value_m, level_flight, tip_gap_m
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.closed_form import forward_power_components, hover_cp
-from rotorcraft.core.dynamics import hub_stiffness_nm_rad, lock_number, rigid_modes
+from rotorcraft.core.dynamics import flapping_trim, hub_stiffness_nm_rad, lock_number, rigid_modes
 from rotorcraft.core.fleet import plan_fleet
-from rotorcraft.core.mass import cg_envelope, empty_groups
+from rotorcraft.core.fuel_audit import fuel_audit
+from rotorcraft.core.mass import cg_envelope
 from rotorcraft.core.mission import Conditions, MissionResult
 from rotorcraft.core.oei import (
     LandingProfile,
     droop_history,
+    net_shaft_kw,
     rejected_landing,
     required_inertia_kg_m2,
     static_oei_mass_limit,
@@ -52,10 +57,11 @@ from rotorcraft.core.sizing import (
     Design,
     SizedDesign,
     closure_history,
-    gear_mass_kg,
+    mass_groups,
     size_design,
     with_extra_empty,
 )
+from rotorcraft.core.trade_studies import trade_studies
 from rotorcraft.core.weights import (
     DriveInputs,
     drive_weights,
@@ -69,7 +75,7 @@ __all__ = ["mission_dict", "run_review"]
 
 _TEAM_DRIVE_KG = 625.0
 _TEAM_ENGINE_GROUP_KG = 650.0
-_MAST_TILT_DEG = 4.5  # proposed forward mast tilt (EN deck slide 17)
+_MAST_TILTS_DEG = (0.0, 1.0, 2.0, 3.0, 4.0, 4.5, 5.0, 6.0)
 _YAW_WINDS_KT = (0.0, 0.5, 1.0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 20.0, 25.0, 30.0, 35.0)
 _OEI_SPEEDS_KT = (0.0, 10.0, 20.0, 25.0, 30.0, 35.0, 40.0, 46.65, 50.0, 60.0, 70.0, 80.0)
 
@@ -130,9 +136,7 @@ def _hover(sized: SizedDesign) -> dict[str, float]:
 
 def _mass(sized: SizedDesign) -> dict[str, Any]:
     d = sized.design
-    groups = empty_groups(
-        gear_mass_kg(sized.mgw_kg), 100.0, d.aircraft.tail.added_mass_kg, d.extra_empty_kg
-    )
+    groups = mass_groups(d, sized.mgw_kg)
     r = d.aircraft.rotor
     rotor_w = rotor_weights(r.blades, r.radius_m, r.c_eq_m, r.tip_speed_m_s)
     mcp = d.powerplant.ratings(0.0).mcp_aeo_kw
@@ -189,7 +193,7 @@ def _mass(sized: SizedDesign) -> dict[str, Any]:
 def _drivetrain(sized: SizedDesign) -> dict[str, float]:
     pp, r = sized.design.powerplant, sized.design.aircraft.rotor
     rate = pp.ratings(0.0)
-    net = {k: (p - 45.0) * 0.97 for k, p in (("mcp", rate.mcp_aeo_kw), ("top", rate.top_aeo_kw))}
+    net = {"mcp": net_shaft_kw(rate.mcp_aeo_kw), "top": net_shaft_kw(rate.top_aeo_kw)}
     return {
         "engine_rpm": CT7_8A6_MCP_OUTPUT_RPM,
         "rotor_rpm": r.rpm,
@@ -255,30 +259,55 @@ def _fuel_study(sized: SizedDesign) -> dict[str, Any]:
     return out
 
 
-def _flapping(sized: SizedDesign, groups_cg: list[float], low_mass: float) -> dict[str, float]:
+def _flapping(sized: SizedDesign, cases: list[tuple[float, list[float], float]]) -> dict[str, Any]:
+    """Hover/35 kt and cruise flapping for each mast tilt (hub-moment equilibrium).
+
+    ``cases`` holds (mass, CG stations, CG height) at the maximum and minimum
+    weight [BellVFS2026RFP, §2.4: cyclic authority, 35 kt any direction].
+    """
     ac = sized.design.aircraft
     r = ac.rotor
     e = MR_HINGE_OFFSET_M / r.radius_m
     blade = rotor_weights(r.blades, r.radius_m, r.c_eq_m, r.tip_speed_m_s).blades_kg / r.blades
     k_hub = hub_stiffness_nm_rad(r.blades, e, r.radius_m, r.omega_rad_s, blade)
-    worst = {"forward_deg": 0.0, "aft_deg": 0.0, "lateral_deg": 0.0}
-    for mass in (sized.mgw_kg, low_mass):
-        for x_cg in groups_cg:
-            for b in np.arange(0.0, 360.0, 15.0):
-                u, v = (
-                    35 * KNOT_M_S * math.cos(math.radians(b)),
-                    35 * KNOT_M_S * math.sin(math.radians(b)),
-                )
-                s = level_flight(ac, mass, 0.0, u, v, x_cg_m=x_cg)
-                lon = s.pitch_deg - _MAST_TILT_DEG - math.degrees(s.hub_pitch_moment_nm / k_hub)
-                lat = s.roll_deg + math.degrees(s.hub_roll_moment_nm / k_hub)
-                worst["forward_deg"] = max(worst["forward_deg"], lon)
-                worst["aft_deg"] = max(worst["aft_deg"], -lon)
-                worst["lateral_deg"] = max(worst["lateral_deg"], abs(lat))
+    wind = 35 * KNOT_M_S
+    hover = [
+        (z, level_flight(ac, mass, 0.0, wind * math.cos(b), wind * math.sin(b), x_cg_m=x, z_cg_m=z))
+        for mass, xs, z in cases
+        for x in xs
+        for b in np.radians(np.arange(0.0, 360.0, 15.0))
+    ]
+    _, xs, z = cases[0]
+    x_mid = sum(xs) / len(xs)
+    cruise = {
+        kt: level_flight(
+            ac, sized.m1.approach_mass_kg, CRUISE_ALTITUDE_M, kt * KNOT_M_S, 0.0, 0.0, x_mid, z
+        )
+        for kt in (135, 145)
+    }
+    study = []
+    for tau in _MAST_TILTS_DEG:
+        fl = [flapping_trim(st, tau, k_hub, MR_HUB_HEIGHT_M - zc) for zc, st in hover]
+        cr = {kt: flapping_trim(st, tau, k_hub, MR_HUB_HEIGHT_M - z) for kt, st in cruise.items()}
+        study.append(
+            {
+                "mast_tilt_deg": tau,
+                "aft_deg": max(f.flap_aft_deg for f in fl),
+                "forward_deg": max(0.0, *(-f.flap_aft_deg for f in fl)),
+                "lateral_deg": max(abs(f.flap_starboard_deg) for f in fl),
+                "hover_pitch_min_deg": min(f.pitch_deg for f in fl),
+                "hover_pitch_max_deg": max(f.pitch_deg for f in fl),
+                **{f"cruise{kt}_pitch_deg": c.pitch_deg for kt, c in cr.items()},
+                **{f"cruise{kt}_flap_aft_deg": c.flap_aft_deg for kt, c in cr.items()},
+            }
+        )
+    chosen = next(row for row in study if row["mast_tilt_deg"] == MR_MAST_TILT_DEG)
     return {
-        **worst,
+        **chosen,
+        "study": study,
+        "cyclic145_deg": cruise[145].rotor.cyclic_deg,
         "hub_stiffness_nm_deg": k_hub * math.pi / 180.0,
-        "mast_tilt_deg": _MAST_TILT_DEG,
+        "cases": [{"mass_kg": m, "x_cg_m": x, "z_cg_m": zc} for m, x, zc in cases],
     }
 
 
@@ -298,9 +327,8 @@ def _yaw(sized: SizedDesign, low_mass: float) -> dict[str, Any]:
         {
             "diameter_m": d,
             "capacity_n": TailRotor(d).capacity_n(rho),
-            "gap_m": TAIL_ARM_M - ac.rotor.radius_m - d / 2.0,
-            "d_value_m": ac.rotor.radius_m
-            + math.hypot(TAIL_HUB_STATION_M + d / 2.0 - MR_HUB_STATION_M, TAIL_LATERAL_OFFSET_M),
+            "gap_m": tip_gap_m(ac.rotor.radius_m, d / 2.0),
+            "d_value_m": d_value_m(ac.rotor.radius_m, d / 2.0),
         }
         for d in (3.10, 3.30, 3.38, 3.40)
     ]
@@ -315,7 +343,7 @@ def _oei(sized: SizedDesign) -> dict[str, Any]:
     r = ac.rotor
     blade = rotor_weights(r.blades, r.radius_m, r.c_eq_m, r.tip_speed_m_s).blades_kg / r.blades
     inertia = r.blades * blade_flap_inertia(blade, r.radius_m, r.root_cut)
-    load, avail = (rate.top_aeo_kw - 45.0) * 0.97, (rate.oei30_kw - 45.0) * 0.97
+    load, avail = net_shaft_kw(rate.top_aeo_kw), net_shaft_kw(rate.oei30_kw)
     droop = {
         f"k{k}": droop_history(inertia, load, avail, r.omega_rad_s, k)[1].tolist() for k in (0, 3)
     }
@@ -341,9 +369,9 @@ def _oei(sized: SizedDesign) -> dict[str, Any]:
     vy = 80 * KNOT_M_S
     climb = {
         name: (rate.oei30_kw - level_flight(ac, res.approach_mass_kg, 0.0, vy).installed_kw)
-        * 0.97
+        * DRIVELINE_EFFICIENCY
         * 1000.0
-        / (1.12 * res.approach_mass_kg * 9.80665)
+        / (CLIMB_POWER_FACTOR * res.approach_mass_kg * G_M_S2)
         for name, res in (("m1", sized.m1), ("m2", sized.m2))
     }
     return {
@@ -390,7 +418,8 @@ def _trades(sized: SizedDesign) -> dict[str, Any]:
                 base.rotor, radius_m=radius, c_eq_m=base.rotor.c_eq_m * radius / base.rotor.radius_m
             ),
         )
-        d_val = radius + math.hypot(radius + MR_TIP_TO_TAIL_GAP_M + 3.30, TAIL_LATERAL_OFFSET_M)
+        r_tr = base.tail.radius_m
+        d_val = d_value_m(radius, r_tr, radius + MIN_TIP_GAP_M + r_tr)
         out["radius"].append(
             {
                 "radius_m": radius,
@@ -499,9 +528,7 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
     tank = sized.usable_fuel_kg
     crew = CREW_COUNT * CREW_MEMBER_MASS_KG
     low_mass = sized.empty_kg + crew + sized.m2.alternate_fuel_kg + sized.m2.final_reserve_fuel_kg
-    groups = empty_groups(
-        gear_mass_kg(sized.mgw_kg), 100.0, design.aircraft.tail.added_mass_kg, design.extra_empty_kg
-    )
+    groups = mass_groups(design, sized.mgw_kg)
     cg = {}
     for name, res in (("m1", sized.m1), ("m2", sized.m2)):
         phases = [
@@ -512,6 +539,11 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
     x_band = [
         min(p["x_min_m"] for v in cg.values() for p in v),
         max(p["x_max_m"] for v in cg.values() for p in v),
+    ]
+    light = cg_envelope(groups, 0, [("Minimum weight", low_mass)], tank)[0]
+    flap_cases = [
+        (sized.mgw_kg, x_band, cg["m1"][0]["z_m"]),
+        (low_mass, [light.x_min_m, light.x_max_m], light.z_m),
     ]
     drive_case = size_design(with_extra_empty(design, _mass(sized)["drive_increment_kg"]))
     cross = size_design(design, Conditions(crosswind_m_s=35 * KNOT_M_S))
@@ -539,9 +571,13 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "drivetrain": _drivetrain(sized),
         "speeds": _speeds(sized),
         "fuel_study": _fuel_study(sized),
+        "fuel_audit": fuel_audit(design),
+        "rev3": trade_studies(sized, low_mass),
+        "rev2_mgw_kg": REV2_MGW_KG,
         "cg": cg,
         "cg_x_band_m": x_band,
-        "flapping": _flapping(sized, x_band, low_mass),
+        "cg_minimum_weight": light.__dict__,
+        "flapping": _flapping(sized, flap_cases),
         "yaw": _yaw(sized, low_mass),
         "oei": oei,
         "dynamics": _dynamics(sized, oei["inertia_kg_m2"]),
@@ -561,9 +597,8 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
             "m1": mission_dict(cross.m1),
             "m2": mission_dict(cross.m2),
         },
-        "turning_d_value_m": design.aircraft.rotor.radius_m
-        + math.hypot(
-            TAIL_HUB_STATION_M + design.aircraft.tail.radius_m - MR_HUB_STATION_M,
-            TAIL_LATERAL_OFFSET_M,
+        "turning_d_value_m": d_value_m(
+            design.aircraft.rotor.radius_m, design.aircraft.tail.radius_m
         ),
+        "tip_gap_m": tip_gap_m(design.aircraft.rotor.radius_m, design.aircraft.tail.radius_m),
     }

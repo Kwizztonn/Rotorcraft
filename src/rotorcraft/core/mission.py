@@ -13,7 +13,7 @@ recovers k m g V_d / eta (k = 1.12 includes the anti-torque share).
 """
 
 import math
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 
 from rotorcraft.common.constants import (
     ALTERNATE_DISTANCE_M,
@@ -65,6 +65,8 @@ class Conditions:
         Extra fuel as a fraction of trip fuel.
     preflight_kg : float
         Fuel burnt before the take-off segment.
+    descent_relief_factor : float
+        k in the descent power relief k m g V_d / eta (sensitivity; climb uses 1.12).
     """
 
     crosswind_m_s: float = 0.0
@@ -75,6 +77,7 @@ class Conditions:
     cruise_cap_m_s: float | None = CRUISE_CAP_KT * KNOT_M_S
     contingency: float = 0.0
     preflight_kg: float = 0.0
+    descent_relief_factor: float = CLIMB_POWER_FACTOR
 
 
 @dataclass(frozen=True)
@@ -176,9 +179,8 @@ class _Ledger:
 
     def _descent(self, h: float, mass: float, dist: float, align: float) -> tuple[float, ...]:
         time = CRUISE_ALTITUDE_M / DESCENT_RATE_M_S
-        relief = (
-            mass * G_M_S2 * DESCENT_RATE_M_S * CLIMB_POWER_FACTOR / (DRIVELINE_EFFICIENCY * 1000.0)
-        )
+        k = self.cond.descent_relief_factor
+        relief = mass * G_M_S2 * DESCENT_RATE_M_S * k / (DRIVELINE_EFFICIENCY * 1000.0)
         power = self.model.grid(h).power_kw(mass, DESCENT_TAS_M_S) - relief
         return power, time, DESCENT_TAS_M_S, DESCENT_TAS_M_S, DESCENT_TAS_M_S * time
 
@@ -203,7 +205,7 @@ class _Ledger:
         for _ in range(SEGMENT_ITERATIONS):
             power, time, tas, gs, dist_out = self._state(kind, h, mid, dist, align)
             scale = self.cond.idle_flow_scale if kind == "IDLE" else 1.0
-            flow = self.cond.flow_scale * self.model.powerplant.fuel_flow_kg_h(power) * scale
+            flow = self.cond.flow_scale * self.model.powerplant.fuel_flow_kg_h(power, h) * scale
             burn = flow * time / HOUR_S
             mid = start - burn / 2.0
         self.rows.append(
@@ -273,8 +275,3 @@ def fly_mission(
         trip_time_s=sum(r.time_s for r in rows[:_TRIP_SEGMENTS]),
         segments=tuple(rows),
     )
-
-
-def with_flow_scale(cond: Conditions, scale: float) -> Conditions:
-    """Return conditions with a scaled fuel flow (sensitivity helper)."""
-    return replace(cond, flow_scale=scale)

@@ -35,8 +35,9 @@ from rotorcraft.common.constants import (
     DRIVELINE_EFFICIENCY,
     G_M_S2,
     OEI_RECOGNITION_S,
+    OEI_SINK_LIMIT_M_S,
 )
-from rotorcraft.common.exceptions import ConvergenceError
+from rotorcraft.common.exceptions import ConvergenceError, ModelInputError, SizingError
 from rotorcraft.common.types import FloatArray
 from rotorcraft.core.aircraft import AircraftModel, level_flight
 
@@ -44,30 +45,34 @@ __all__ = [
     "LandingProfile",
     "LandingResult",
     "droop_history",
+    "net_shaft_kw",
     "rejected_landing",
     "required_inertia_kg_m2",
     "static_oei_mass_limit",
 ]
 
-_SEARCH_MASS_KG = (7200.0, 12000.0)
+_SEARCH_MASS_KG = (4000.0, 12000.0)
 
 
 def static_oei_mass_limit(aircraft: AircraftModel, oei_kw: float, speed_m_s: float) -> float | None:
     """Largest mass the 30-s OEI power holds in level flight at sea level, kg.
 
-    Returns None when the limit lies above the 12 t search ceiling.
+    Returns None when the limit lies above the 12 t search ceiling; raises
+    SizingError when one engine cannot hold even 4 t.
     """
 
     def excess(mass: float) -> float:
         return level_flight(aircraft, mass, 0.0, speed_m_s).installed_kw - oei_kw
 
     lo, hi = _SEARCH_MASS_KG
-    if not excess(lo) < 0.0 < excess(hi):
+    if excess(hi) <= 0.0:
         return None
+    if excess(lo) >= 0.0:
+        raise SizingError(f"{oei_kw:.0f} kW cannot hold {lo:.0f} kg at {speed_m_s:.1f} m/s")
     return float(brentq(excess, lo, hi))
 
 
-def _net_shaft_kw(installed_kw: float) -> float:
+def net_shaft_kw(installed_kw: float) -> float:
     """Power delivered to the rotors: (P - P_acc) eta_drive, kW."""
     return (installed_kw - ACCESSORY_POWER_KW) * DRIVELINE_EFFICIENCY
 
@@ -152,6 +157,13 @@ class LandingProfile:
     flare_s: float = 3.0
     touchdown_sink_m_s: float = 0.75
 
+    def __post_init__(self) -> None:
+        """Enforce the RFP touchdown sink limit."""
+        if not 0.0 < self.touchdown_sink_m_s <= OEI_SINK_LIMIT_M_S:
+            raise ModelInputError(
+                f"touchdown sink {self.touchdown_sink_m_s} m/s outside (0, {OEI_SINK_LIMIT_M_S}]"
+            )
+
 
 def _smoothstep(t: FloatArray, start: float, duration: float) -> tuple[FloatArray, FloatArray]:
     """Cubic smoothstep s(t) and its time derivative."""
@@ -194,13 +206,13 @@ def rejected_landing(
     height = height[-1] - height
     grid = np.linspace(0.0, profile.speed_m_s, 25)
     level = np.array(
-        [_net_shaft_kw(level_flight(aircraft, mass_kg, 0.0, v).installed_kw) for v in grid]
+        [net_shaft_kw(level_flight(aircraft, mass_kg, 0.0, v).installed_kw) for v in grid]
     )
     shaft = (
         np.interp(speed, grid, level)
         + (CLIMB_POWER_FACTOR * mass_kg * G_M_S2 * climb + mass_kg * speed * accel) / 1000.0
     )
-    avail = _net_shaft_kw(oei_kw)
+    avail = net_shaft_kw(oei_kw)
     omega0 = aircraft.rotor.omega_rad_s
     energy = 0.5 * inertia * omega0**2 / 1000.0
     e, nr = energy, np.empty_like(t)

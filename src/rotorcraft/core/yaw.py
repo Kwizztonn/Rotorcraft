@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from rotorcraft.common.constants import KNOT_M_S, TAIL_WIND_EFFECTIVENESS
+from rotorcraft.common.constants import TAIL_WIND_EFFECTIVENESS
 from rotorcraft.common.units import KG_PER_LB, M_PER_FT
 from rotorcraft.core.aircraft import AircraftModel, TailRotor, level_flight
 from rotorcraft.core.atmosphere import hot_day
@@ -79,8 +79,3 @@ def ndarc_tail_diameter_m(main_radius_m: float, mass_kg: float) -> float:
     """NDARC historical tail-rotor diameter, 2 R_MR (0.1348 + 0.0071 W/A)."""
     disk_loading_lb_ft2 = (mass_kg / KG_PER_LB) / (math.pi * (main_radius_m / M_PER_FT) ** 2)
     return 2.0 * main_radius_m * (0.1348 + 0.0071 * disk_loading_lb_ft2)
-
-
-def knots(values: tuple[float, ...]) -> tuple[float, ...]:
-    """Wind speeds given in knots, returned in m/s."""
-    return tuple(v * KNOT_M_S for v in values)

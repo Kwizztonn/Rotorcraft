@@ -4,24 +4,24 @@ import numpy as np
 import pytest
 
 from rotorcraft.common.constants import KNOT_M_S
-from rotorcraft.core.aircraft import AircraftModel
+from rotorcraft.core.aircraft import AircraftModel, TailRotor
 from rotorcraft.core.engine import Powerplant
 from rotorcraft.core.mass import cg_envelope, empty_groups
 from rotorcraft.core.oei import LandingProfile, rejected_landing, static_oei_mass_limit
 from rotorcraft.core.performance import SpeedSchedule, power_grid
+from rotorcraft.core.rotor import RotorDesign
 from rotorcraft.core.yaw import worst_heading, yaw_sweep
 
 OEI = Powerplant().ratings(0.0).oei30_kw
 
 
+REV2 = AircraftModel(RotorDesign(twist_deg=-14.0, taper=0.82), TailRotor(3.30, 25.0))
+
+
 def test_static_oei_limit_golden():
-    # Rev2 results.json oei[0]: 9,461.04 kg at 0 kt.
-    assert static_oei_mass_limit(AircraftModel(), OEI, 0.0) == pytest.approx(
-        9461.042878507391, rel=1e-6
-    )
-    assert (
-        static_oei_mass_limit(AircraftModel(), OEI, 46.65 * KNOT_M_S) is None
-    )  # above the 12 t ceiling
+    # Rev2 results.json oei[0]: 9,461.04 kg at 0 kt (Rev2 rotor and tail).
+    assert static_oei_mass_limit(REV2, OEI, 0.0) == pytest.approx(9461.042878507391, rel=1e-6)
+    assert static_oei_mass_limit(REV2, OEI, 46.65 * KNOT_M_S) is None  # above the 12 t ceiling
 
 
 def test_rejected_landing_profile():
@@ -34,7 +34,7 @@ def test_rejected_landing_profile():
 
 
 def test_yaw_sweep_any_direction():
-    pts = yaw_sweep(AircraftModel(), 10374.58, (35 * KNOT_M_S,), step_deg=30.0)
+    pts = yaw_sweep(REV2, 10374.58, (35 * KNOT_M_S,), step_deg=30.0)
     assert len(pts) == 12
     worst = worst_heading(pts, 35 * KNOT_M_S)
     assert worst.required_n == pytest.approx(6643.9, rel=1e-3)  # Rev2 audit.json at 35 kt

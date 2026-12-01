@@ -1,20 +1,23 @@
-"""Mission ledger invariants and the Rev2 golden sizing (slow: one ~30 s run)."""
+"""Mission ledger invariants and the Rev3 golden sizing (slow: one ~30 s run)."""
 
 import pytest
 
 from rotorcraft.common.constants import M1_RADIUS_M, M2_RADIUS_M, OEI30_TO_MCP
-from rotorcraft.core.mission import Conditions
+from rotorcraft.core.mission import Conditions, _Ledger
+from rotorcraft.core.sizing import mission_model
 
 pytestmark = pytest.mark.slow
 
 
-def test_golden_rev2_closure(baseline):
-    # Rev2 revision_model.py asserts these to 1e-4 / 1e-5 kg; the port reproduces them.
-    assert baseline.mgw_kg == pytest.approx(10374.579262349642, abs=1e-6)
-    assert baseline.empty_kg == pytest.approx(7030.128414603659, abs=1e-6)
+def test_golden_rev3_closure(baseline):
+    # Rev3 regression (ADR 0003): referred fuel law, -18 deg / 0.68 blade, 3.38 m tail.
+    # Rev2 closed at 10 374.58 kg with the altitude-independent fuel law.
+    # 1e-6 kg: Brent xtol 1e-7 kg on MGW.
+    assert baseline.mgw_kg == pytest.approx(10365.84109829516, abs=1e-6)
+    assert baseline.empty_kg == pytest.approx(7053.892747782715, abs=1e-6)
     assert baseline.m2.pax == 10
-    assert baseline.m2.reserve_margin_kg == pytest.approx(1.78214677186, abs=1e-5)
-    assert baseline.m1.deck_mass_kg == pytest.approx(9897.38313842284, abs=1e-6)
+    assert baseline.m2_ten.reserve_margin_kg == pytest.approx(26.436207194068686, abs=1e-5)
+    assert baseline.m1.deck_mass_kg == pytest.approx(9902.638300781084, abs=1e-6)
 
 
 def test_m1_margin_is_zero(baseline):
@@ -50,9 +53,30 @@ def test_deck_mass_and_tank(baseline):
 def test_fuel_flow_sensitivity_sign(baseline):
     tank = baseline.usable_fuel_kg
     worse = baseline.fly(M2_RADIUS_M, 10, Conditions(flow_scale=1.01), tank)
-    assert worse.reserve_margin_kg == pytest.approx(-17.04, abs=0.01)  # 30 Nov summary value
+    # +1 % fuel flow costs 18.3 kg of M2 reserve (Rev2 30 Nov summary: 17.04 kg); 0.01 kg rounding.
+    assert worse.reserve_margin_kg == pytest.approx(8.14, abs=0.01)
 
 
 def test_oei_rating_used(baseline):
     r = baseline.design.powerplant.ratings(0.0)
     assert r.oei30_kw == pytest.approx(1736.0 * 0.955 * 0.96 * OEI30_TO_MCP, rel=1e-15)
+
+
+def test_ledger_matches_fine_integration(baseline):
+    # Mid-mass segments against a 200-step midpoint integration of dm/dt = -m_dot(P(m)).
+    model = mission_model(baseline.design, baseline.mgw_kg)
+    book = _Ledger(model, Conditions(), [], 0.0)
+    pp, n = model.powerplant, 200
+    for r in baseline.m1.segments:
+        align = -1.0 if "outbound" in r.name else 1.0
+        m = r.mass_start_kg
+        for _ in range(n):
+            mid = m
+            for _ in range(2):
+                p, t, *_ = book._state(r.kind, r.altitude_m, mid, r.distance_m / n, align)
+                t = t if r.kind in ("LRC", "BR") else t / n
+                burn = pp.fuel_flow_kg_h(p, r.altitude_m) * t / 3600.0
+                mid = m - burn / 2.0
+            m -= burn
+        # 0.05 kg: the ledger's mid-mass rule is second order; cruise legs differ by < 0.01 kg.
+        assert r.mass_start_kg - m == pytest.approx(r.fuel_kg, abs=0.05)

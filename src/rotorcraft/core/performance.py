@@ -86,7 +86,10 @@ class SpeedSchedule:
     def _flow(self, mass_kg: float) -> FloatArray:
         """Fuel flow at every grid speed, kg/h."""
         return np.array(
-            [self.powerplant.fuel_flow_kg_h(p) for p in self.grid.speed_curve_kw(mass_kg)]
+            [
+                self.powerplant.fuel_flow_kg_h(p, self.grid.altitude_m)
+                for p in self.grid.speed_curve_kw(mass_kg)
+            ]
         )
 
     def optimum(

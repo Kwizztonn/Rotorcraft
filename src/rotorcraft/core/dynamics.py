@@ -10,16 +10,35 @@ gamma = rho a c R^4 / I_b. Hub moment stiffness of an offset-hinge rotor,
 K_beta = (N_b / 2) e R Omega^2 S_beta with S_beta = m_b (R - e R) / 2 (first
 mass moment about the hinge). Elastic (bending, torsion) modes need the
 section stiffness model and are not computed here.
+
+Trim attitude and flapping: the fuselage hangs below the hub and rotates until
+the moment of the rotor force about the CG is balanced by the hub moment,
+linearised in the attitude [Johnson2013, §6.21 and Fig. 6.28; Leishman2006,
+Ch. 4]. With pendulum stiffness K_p = h F_z (h = hub height above the CG),
+mast tilt tau (forward), thrust tilt alpha_T (forward) and the moment M_0 of
+the rotor force at zero attitude (nose-up positive),
+
+    theta = (M_0 + K_beta (tau - alpha_T)) / (K_beta + K_p),
+    beta_aft = tau - alpha_T - theta,
+
+and laterally phi = (M_0,roll + K_beta phi_T) / (K_beta + K_p),
+beta_stbd = phi_T - phi (no lateral mast tilt). Fuselage and empennage
+aerodynamic moments are neglected (exact in hover, an upper bound in cruise).
 """
 
 import math
 from typing import NamedTuple
 
-import numpy as np
+from rotorcraft.core.aircraft import LevelFlight
 
-from rotorcraft.common.types import FloatArray
-
-__all__ = ["RigidModes", "fan_plot", "hub_stiffness_nm_rad", "lock_number", "rigid_modes"]
+__all__ = [
+    "FlappingTrim",
+    "RigidModes",
+    "flapping_trim",
+    "hub_stiffness_nm_rad",
+    "lock_number",
+    "rigid_modes",
+]
 
 
 class RigidModes(NamedTuple):
@@ -50,16 +69,51 @@ def hub_stiffness_nm_rad(
     return blades / 2.0 * hinge_offset * radius_m * omega**2 * s_beta
 
 
-def fan_plot(modes: RigidModes, rotor_hz: FloatArray) -> dict[str, FloatArray]:
-    """Rotating frequencies (Hz) of the rigid modes over a rotor-speed range.
+class FlappingTrim(NamedTuple):
+    """Fuselage attitude and flapping relative to the shaft, degrees.
 
-    The hinge-offset frequencies scale with Omega, so each mode is a ray of
-    slope nu on the fan plot; per-rev excitation lines n Omega are added by
-    the caller.
+    Attributes
+    ----------
+    pitch_deg : float
+        Fuselage pitch attitude, nose up positive.
+    roll_deg : float
+        Fuselage roll attitude, starboard down positive.
+    flap_aft_deg : float
+        Tip-path plane tilted aft of the shaft (negative = forward).
+    flap_starboard_deg : float
+        Tip-path plane tilted to starboard of the shaft.
     """
-    return {"flap": modes.flap_per_rev * rotor_hz, "lag": modes.lag_per_rev * rotor_hz}
+
+    pitch_deg: float
+    roll_deg: float
+    flap_aft_deg: float
+    flap_starboard_deg: float
 
 
-def per_rev_lines(rotor_hz: FloatArray, harmonics: int) -> FloatArray:
-    """Excitation frequencies n Omega for n = 1..harmonics, Hz (rows = n)."""
-    return np.outer(np.arange(1, harmonics + 1), rotor_hz)
+def flapping_trim(
+    state: LevelFlight, mast_tilt_deg: float, hub_stiffness: float, hub_above_cg_m: float
+) -> FlappingTrim:
+    """Solve the linearised hub-moment equilibrium for attitude and flapping.
+
+    Parameters
+    ----------
+    state : LevelFlight
+        Trimmed forces and the hub moments at zero attitude.
+    mast_tilt_deg : float
+        Forward shaft tilt relative to the fuselage vertical.
+    hub_stiffness : float
+        Hub moment per radian of flapping K_beta, N m/rad.
+    hub_above_cg_m : float
+        Hub height above the CG, m.
+    """
+    f_z = state.thrust_n * math.cos(math.radians(state.tilt_deg))
+    den = hub_stiffness + hub_above_cg_m * f_z
+    tau, a_t, p_t = (math.radians(x) for x in (mast_tilt_deg, state.pitch_deg, state.roll_deg))
+    theta = (state.hub_pitch_moment_nm + hub_stiffness * (tau - a_t)) / den
+    phi = (state.hub_roll_moment_nm + hub_stiffness * p_t) / den
+    return FlappingTrim(
+        math.degrees(theta),
+        math.degrees(phi),
+        math.degrees(tau - a_t - theta),
+        math.degrees(p_t - phi),
+    )

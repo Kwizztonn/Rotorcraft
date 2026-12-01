@@ -12,6 +12,8 @@ The Rev2 assumptions reproduce the 25 Nov 2026 calculation package; changing
 one changes the baseline that the golden-regression tests protect.
 """
 
+from rotorcraft.common.units import W_PER_HP, sfc_lb_hp_h_to_kg_kw_h
+
 __all__: list[str] = []  # module of constants; import names explicitly
 
 # --- Physical constants and ISA -------------------------------------------
@@ -23,7 +25,6 @@ P0_ISA_PA = 101_325.0  # ISA sea-level pressure
 LAPSE_ISA_K_M = 0.0065  # ISA troposphere lapse rate
 KNOT_M_S = 1852.0 / 3600.0  # 1 international knot, exact
 HOUR_S = 3600.0
-MINUTE_S = 60.0
 
 # --- RFP requirements [BellVFS2026RFP] ------------------------------------
 DELTA_ISA_K = 15.0  # ISA+15 °C for every mission segment (§2.3)
@@ -48,7 +49,6 @@ OEI30_TO_MCP = 1.37  # 30-s OEI power = 137 % MCP (DDN 6)
 INSTALLATION_LOSS = 0.045  # 4.5 % of rated power (DDN 6)
 D_VALUE_LIMIT_M = 20.88  # rotors-turning overall length (§2.2)
 DECK_MASS_LIMIT_KG = 12_000.0  # FPSO helideck (§2.2)
-HELIDECK_HEIGHT_M = 35.0  # deck above water for CAT A (§2.2)
 OEI_SINK_LIMIT_M_S = 0.9144  # 3 ft/s at OEI touchdown (§2.4)
 VLRC_SPECIFIC_RANGE_RATIO = 0.99  # V_LRC: 1 % less fuel efficiency than V_BR (§3)
 DAILY_PAX_PER_MISSION = 200  # §2.4
@@ -67,20 +67,29 @@ CRUISE_LAPSE_FACTOR = 0.92  # MCP ratio at 1830 m, team assumption
 LAPSE_REFERENCE_ALTITUDE_M = 1830.0
 FUEL_FLOW_INTERCEPT_KG_H = 95.0  # two-engine linear fuel model, team fit
 FUEL_FLOW_SLOPE_KG_KWH = 0.29
+# Fuel-law cross-checks (Phase 7 audit)
+LECTURE_RTM322_SFC_POINTS = ((550.0, 0.335), (1200.0, 0.300))  # kW, kg/(kW h), one engine,
+# read off the RTM322 SFC-Ngg chart [UUM527E-Propulsion, slide 63]
+NDARC_SFC0_POINTS = (  # MCP kW, sfc0C kg/(kW h): typical engines [Johnson2012NDARC, Tab. 18-3]
+    (2000.0 * W_PER_HP / 1000.0, sfc_lb_hp_h_to_kg_kw_h(0.44)),
+    (4000.0 * W_PER_HP / 1000.0, sfc_lb_hp_h_to_kg_kw_h(0.40)),
+)
+NDARC_WILLANS_INTERCEPT = 0.20  # w/w0C = 0.20 + 0.80 q, read off [Johnson2012NDARC, Fig. 18-1]
+S92A_AVERAGE_FUEL_FLOW_KG_H = 576.0  # 1270 lb/h, S-92A+ offshore TI [LockheedS92A2023]
 CT7_8A6_MCP_KW = 1736.0  # EASA TCDS IM.E.010 [EASA2023CT7]
 CT7_8A6_DRY_MASS_KG = 245.9  # EASA TCDS IM.E.010
 CT7_8A6_MCP_OUTPUT_RPM = 21_945.0  # AEO MCP output shaft speed, TCDS
-CT7_8A6_OEI30_BOOK_KW = 2122.0  # catalogue 30-s OEI, uninstalled
-CT7_8A6_OEI2_BOOK_KW = 2001.0  # catalogue 2-min OEI, uninstalled
 
-# --- Main rotor (Rev2 baseline) -------------------------------------------
+# --- Main rotor (Rev3 baseline: Rev2 with the -18 deg / 0.68 planform) ------
 MR_BLADES = 6
 MR_RADIUS_M = 8.20
 MR_RPM = 248.0
-MR_TWIST_DEG = -14.0  # linear twist per unit radius
+MR_TWIST_DEG = -18.0  # linear twist per unit radius (Rev3 sweep; Rev2 -14)
 MR_EQUIVALENT_CHORD_M = 0.49  # thrust-weighted chord
 MR_ROOT_CUT = 0.20  # aerodynamic root cut-out, r/R
-MR_TAPER_RATIO = 0.82  # tip/root chord outboard of the taper start
+MR_TAPER_RATIO = 0.68  # tip/root chord outboard of the taper start (Rev3; Rev2 0.82)
+REV2_TAPER_RATIO = 0.82  # Rev2 planform (also the empty-mass budget reference)
+REV2_TWIST_DEG = -14.0
 MR_TAPER_START = 0.75
 MR_CD0 = 0.0095
 MR_CD2 = 0.011
@@ -90,6 +99,7 @@ MR_FORWARD_INDUCED_FACTOR = 1.16  # forward-flight induced-power factor
 MR_HUB_STATION_M = 6.85  # mast x from the nose
 MR_HUB_HEIGHT_M = 4.05  # hub z above the ground line
 MR_HINGE_OFFSET_M = 0.382  # UH-60A scaled flap/lag hinge offset
+MR_MAST_TILT_DEG = 4.5  # forward shaft tilt (balances hover and cruise attitude)
 RADIAL_STATIONS = 42  # Gauss-Legendre stations
 AZIMUTH_STATIONS = 96
 
@@ -120,7 +130,11 @@ DRIVELINE_EFFICIENCY = 0.97
 ACCESSORY_POWER_KW = 45.0
 CLIMB_POWER_FACTOR = 1.12  # climb/descent work with anti-torque share
 TAIL_ARM_M = 10.20  # main to tail hub distance
-TAIL_HUB_STATION_M = 17.05
+TAIL_DIAMETER_M = 3.38  # Rev3 (Rev2 3.30): positive light-wind yaw margin
+MIN_TIP_GAP_M = 0.30  # team rule: main-rotor tip to tail-disc static gap
+REV2_TAIL_DIAMETER_M = 3.30
+REV2_TAIL_INCREMENT_KG = 25.0
+REV2_MGW_KG = 10374.58  # Rev2 closure, old altitude-independent fuel law [Team3Rev2]
 TAIL_HUB_HEIGHT_M = 2.68
 TAIL_LATERAL_OFFSET_M = 0.25
 TAIL_BLADES = 4
@@ -132,7 +146,6 @@ TAIL_PROFILE_CD0 = 0.010
 TAIL_CT_SIGMA_LIMIT = 0.12
 TAIL_WIND_EFFECTIVENESS = 0.75  # fin blockage / interference, team assumption
 TAIL_THRUST_SEED_N = 7800.0
-MR_TIP_TO_TAIL_GAP_M = 0.35
 DEFAULT_CG_X_M = 6.626
 DEFAULT_CG_Z_M = 1.9
 
@@ -140,7 +153,7 @@ DEFAULT_CG_Z_M = 1.9
 GEAR_MASS_FRACTION = 0.0325 * 1.08 * 1.14  # wheeled gear / MGW
 GEAR_ALLOWANCE_KG = 410.0  # gear mass inside the 6 900 kg group sum
 SIXTH_BLADE_INCREMENT_KG = 100.0
-TAIL_3P30_INCREMENT_KG = 25.0
+TAIL_INCREMENT_KG = 35.0  # vs the 3.10 m reference: +25 kg at 3.30 m, linear in diameter
 CREW_STATION_X_M = 2.10
 CREW_STATION_Z_M = 1.82
 SEAT_ROW_X_M = (3.80, 4.69, 5.58, 6.47)
@@ -152,7 +165,6 @@ BAGGAGE_Y_ARM_M = 0.40
 FUEL_X_M = 6.80
 FUEL_Z_M = 1.04
 FUEL_LATERAL_ARM_M = 0.51
-NOSE_GEAR_X_M = 8.15 - 6.20  # wheelbase 6.20 m, mains at 8.15 m
 MAIN_GEAR_X_M = 8.15
 WHEELBASE_M = 6.20
 MAIN_GEAR_TRACK_M = 3.70

@@ -22,9 +22,9 @@ def test_rfp_rating_ratios():
 
 def test_psfc_falls_with_power():
     pp = Powerplant()
-    assert pp.psfc_kg_kwh(300.0) > pp.psfc_kg_kwh(1600.0) > pp.psfc_kg_kwh(3183.0)
-    assert pp.fuel_flow_one_engine_kg_h(1000.0) * 2 == pytest.approx(
-        pp.fuel_flow_kg_h(2000.0), rel=1e-15
+    assert pp.psfc_kg_kwh(300.0, 0.0) > pp.psfc_kg_kwh(1600.0, 0.0) > pp.psfc_kg_kwh(3183.0, 0.0)
+    assert pp.fuel_flow_one_engine_kg_h(1000.0, 915.0) * 2 == pytest.approx(
+        pp.fuel_flow_kg_h(2000.0, 915.0), rel=1e-15
     )
 
 

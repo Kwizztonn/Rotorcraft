@@ -1,0 +1,124 @@
+"""Rev3 trade studies: closure waterfall, yaw candidates, airfoil, selection.
+
+* Waterfall: Rev2 geometry with the referred fuel law, then the Ø3.38 m tail
+  (+35 kg), then the -18 deg / 0.68 planform (AFDD blade + hub delta).
+* Yaw: thrust margin eta T_max - T_TR over wind speed (worst heading, 10 deg
+  steps) for the tail / rotor-speed candidates at both weights
+  [BellVFS2026RFP, §2.4].
+* Airfoil: C_l,max -5 % and C_d0 +0.001 against the nominal polar, a
+  sensitivity bounded by the SC1095 / SC1094 R8 scatter [Bousman2003, Fig. 25].
+* Selection: engine screen and reference helicopters (see ``selection``).
+"""
+
+from dataclasses import asdict, replace
+from typing import Any
+
+from rotorcraft.common.constants import (
+    CRUISE_ALTITUDE_M,
+    DECK_MASS_LIMIT_KG,
+    KNOT_M_S,
+    REV2_TAIL_DIAMETER_M,
+    REV2_TAIL_INCREMENT_KG,
+    REV2_TAPER_RATIO,
+    REV2_TWIST_DEG,
+)
+from rotorcraft.core.aircraft import AircraftModel, TailRotor, level_flight
+from rotorcraft.core.oei import LandingProfile
+from rotorcraft.core.rotor import RotorDesign
+from rotorcraft.core.rotor_sweep import rotor_sweep
+from rotorcraft.core.selection import ENGINES, HELICOPTERS, screen_engine
+from rotorcraft.core.sizing import Design, SizedDesign, size_design
+from rotorcraft.core.yaw import yaw_sweep
+
+__all__ = ["trade_studies"]
+
+_YAW_WINDS_KT = (0.0, 0.5, 2.0, 5.0, 10.0, 15.0, 25.0, 35.0)
+_LIFT_FACTOR = 0.95
+_CD0_INCREMENT = 0.001
+
+
+def _rev2_rotor(rotor: RotorDesign) -> RotorDesign:
+    return replace(rotor, twist_deg=REV2_TWIST_DEG, taper=REV2_TAPER_RATIO)
+
+
+def _waterfall(design: Design) -> list[dict[str, float | str]]:
+    rev2_tail = TailRotor(REV2_TAIL_DIAMETER_M, REV2_TAIL_INCREMENT_KG)
+    rotor = design.aircraft.rotor
+    steps = (
+        ("Rev2 geometry, referred fuel law", AircraftModel(_rev2_rotor(rotor), rev2_tail)),
+        ("+ tail Ø3.38 m (+35 kg)", AircraftModel(_rev2_rotor(rotor), design.aircraft.tail)),
+        ("+ blade -18° / 0.68 (Rev3)", design.aircraft),
+    )
+    out: list[dict[str, float | str]] = []
+    for label, ac in steps:
+        s = size_design(replace(design, aircraft=ac))
+        out.append(
+            {"label": label, "mgw_kg": s.mgw_kg, "m2_ten_margin_kg": s.m2_ten.reserve_margin_kg}
+        )
+    return out
+
+
+def _yaw_candidates(design: Design, masses: tuple[float, float]) -> dict[str, Any]:
+    rotor, tail = design.aircraft.rotor, design.aircraft.tail
+    rev2_tail = TailRotor(REV2_TAIL_DIAMETER_M, REV2_TAIL_INCREMENT_KG)
+    cases = {
+        "Rev2 rotor, Ø3.30": AircraftModel(_rev2_rotor(rotor), rev2_tail),
+        "Rev3 rotor, Ø3.30": AircraftModel(rotor, rev2_tail),
+        "Rev3 rotor, Ø3.38": design.aircraft,
+        "Rev3 244 rpm, Ø3.38": AircraftModel(replace(rotor, rpm=244.0), tail),
+        "Rev3 238 rpm, Ø3.38": AircraftModel(replace(rotor, rpm=238.0), tail),
+    }
+    winds = tuple(w * KNOT_M_S for w in _YAW_WINDS_KT)
+    out: dict[str, Any] = {"winds_kt": list(_YAW_WINDS_KT), "masses_kg": list(masses), "cases": {}}
+    for name, ac in cases.items():
+        rows = []
+        for mass in masses:
+            pts = yaw_sweep(ac, mass, winds, 10.0)
+            rows.append([min(p.margin_n(ac.tail) for p in pts if p.wind_m_s == w) for w in winds])
+        out["cases"][name] = rows
+    return out
+
+
+def _airfoil(design: Design, mass_kg: float) -> dict[str, dict[str, float]]:
+    rotor = design.aircraft.rotor
+    out = {}
+    for name, rd in (("Rev2", _rev2_rotor(rotor)), ("Rev3", rotor)):
+        for tag, r in (
+            ("nominal", rd),
+            ("degraded", replace(rd, lift_factor=_LIFT_FACTOR, cd0=rd.cd0 + _CD0_INCREMENT)),
+        ):
+            ac = replace(design.aircraft, rotor=r)
+            c135 = level_flight(ac, mass_kg, CRUISE_ALTITUDE_M, 135 * KNOT_M_S)
+            c145 = level_flight(ac, mass_kg, CRUISE_ALTITUDE_M, 145 * KNOT_M_S)
+            out[f"{name}_{tag}"] = {
+                "cruise135_kw": c135.installed_kw,
+                "stall135": c135.rotor.stall_ratio_max,
+                "stall145": c145.rotor.stall_ratio_max,
+            }
+    return out
+
+
+def trade_studies(sized: SizedDesign, low_mass_kg: float) -> dict[str, Any]:
+    """Run the Rev3 trade studies for a closed design (a few minutes)."""
+    design = sized.design
+    ldp = LandingProfile().speed_m_s
+    engines = [
+        screen_engine(
+            e, design.aircraft, sized.mgw_kg, sized.m1.approach_mass_kg, DECK_MASS_LIMIT_KG, ldp
+        )
+        for e in ENGINES
+    ]
+    return {
+        "waterfall": _waterfall(design),
+        "yaw_candidates": _yaw_candidates(design, (sized.mgw_kg, low_mass_kg)),
+        "airfoil": _airfoil(design, sized.mgw_kg),
+        "sweep": [asdict(p) for p in rotor_sweep(design.aircraft, sized.mgw_kg)],
+        "engines": [
+            {**asdict(e.entry), **{k: v for k, v in asdict(e).items() if k != "entry"}}
+            for e in engines
+        ],
+        "helicopters": [
+            {**asdict(h), "disk_loading_kg_m2": h.disk_loading_kg_m2, "d_ratio": h.d_ratio}
+            for h in HELICOPTERS
+        ],
+    }

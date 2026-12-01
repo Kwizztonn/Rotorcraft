@@ -29,13 +29,15 @@ from rotorcraft.common.constants import (
     MR_HUB_STATION_M,
     SIDE_AREA_M2,
     SIDE_FORCE_HEIGHT_M,
-    TAIL_3P30_INCREMENT_KG,
     TAIL_ARM_M,
     TAIL_BLADES,
     TAIL_CHORD_M,
     TAIL_CT_SIGMA_LIMIT,
+    TAIL_DIAMETER_M,
     TAIL_FIGURE_OF_MERIT,
     TAIL_HUB_HEIGHT_M,
+    TAIL_INCREMENT_KG,
+    TAIL_LATERAL_OFFSET_M,
     TAIL_PROFILE_CD0,
     TAIL_REFERENCE_RADIUS_M,
     TAIL_RPM,
@@ -48,7 +50,7 @@ from rotorcraft.core.forward import forward_bet
 from rotorcraft.core.hover import RotorState
 from rotorcraft.core.rotor import RotorDesign
 
-__all__ = ["AircraftModel", "LevelFlight", "TailRotor", "level_flight"]
+__all__ = ["AircraftModel", "LevelFlight", "TailRotor", "d_value_m", "level_flight", "tip_gap_m"]
 
 _COUPLING_PASSES = 3
 
@@ -67,8 +69,8 @@ class TailRotor:
         Add the profile power of the larger disc relative to the reference radius.
     """
 
-    diameter_m: float = 3.30
-    added_mass_kg: float = TAIL_3P30_INCREMENT_KG
+    diameter_m: float = TAIL_DIAMETER_M
+    added_mass_kg: float = TAIL_INCREMENT_KG
     profile_increment: bool = True
 
     def __post_init__(self) -> None:
@@ -119,6 +121,16 @@ def _tail_profile_w(radius_m: float, density: float) -> float:
     sigma = TAIL_BLADES * TAIL_CHORD_M / (math.pi * radius_m)
     tip = TAIL_RPM * 2.0 * math.pi / 60.0 * radius_m
     return density * math.pi * radius_m**2 * tip**3 * sigma * TAIL_PROFILE_CD0 / 8.0
+
+
+def d_value_m(main_radius_m: float, tail_radius_m: float, tail_arm_m: float = TAIL_ARM_M) -> float:
+    """Rotors-turning length D = R + hypot(l_TR + R_TR, y_TR), m [BellVFS2026RFP, §2.2]."""
+    return main_radius_m + math.hypot(tail_arm_m + tail_radius_m, TAIL_LATERAL_OFFSET_M)
+
+
+def tip_gap_m(main_radius_m: float, tail_radius_m: float, tail_arm_m: float = TAIL_ARM_M) -> float:
+    """Return the static main-rotor tip to tail-disc gap l_TR - R - R_TR, m."""
+    return tail_arm_m - main_radius_m - tail_radius_m
 
 
 @dataclass(frozen=True)

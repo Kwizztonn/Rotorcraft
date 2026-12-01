@@ -17,6 +17,7 @@ from rotorcraft.common import units
         (units.litre_to_us_gal, 3.785411784, 1.0),  # exact
         (units.kg_m2_to_slug_ft2, 1.355818, 1.0),  # NIST: 1 slug ft^2 = 1.355 818 kg m^2
         (units.kgh_to_lbh, 0.45359237, 1.0),
+        (units.sfc_lb_hp_h_to_kg_kw_h, 1.0, 0.608277),  # NIST: lb and hp factors combined
     ],
 )
 def test_conversion_reference_values(func, value, expected):

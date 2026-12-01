@@ -7,9 +7,12 @@ through the landing-gear fraction, so the closure solves
 
     m_reserve,M1(MGW) = 0,   MGW = m_E(MGW) + m_crew + 16 m_pax + m_F
 
-with Brent's method [Team3Rev2].
+with Brent's method [Team3Rev2]. A rotor planform other than the one of the
+Rev2 mass budget changes the empty mass by the AFDD blade + hub difference
+[Johnson2012NDARC, §19-7.1].
 """
 
+import math
 from dataclasses import dataclass, field, replace
 
 from scipy.optimize import brentq
@@ -26,14 +29,17 @@ from rotorcraft.common.constants import (
     M2_RADIUS_M,
     PAX_MASS_KG,
     RESERVE_ALTITUDE_M,
+    REV2_TAPER_RATIO,
     SIXTH_BLADE_INCREMENT_KG,
 )
 from rotorcraft.common.exceptions import ConvergenceError, SizingError
 from rotorcraft.core.aircraft import AircraftModel
 from rotorcraft.core.engine import Powerplant
-from rotorcraft.core.mass import BASE_GROUP_SUM_KG
+from rotorcraft.core.mass import BASE_GROUP_SUM_KG, MassGroup, empty_groups
 from rotorcraft.core.mission import Conditions, MissionModel, MissionResult, fly_mission
 from rotorcraft.core.performance import power_grid
+from rotorcraft.core.rotor import RotorDesign, planform_geometry
+from rotorcraft.core.weights import rotor_weights
 
 __all__ = [
     "Design",
@@ -41,7 +47,9 @@ __all__ = [
     "closure_history",
     "empty_mass_kg",
     "gear_mass_kg",
+    "mass_groups",
     "mission_model",
+    "rotor_mass_delta_kg",
     "size_design",
     "with_extra_empty",
 ]
@@ -74,8 +82,20 @@ def gear_mass_kg(mgw_kg: float) -> float:
     return GEAR_MASS_FRACTION * mgw_kg
 
 
+def _afdd_rotor_kg(rotor: RotorDesign) -> float:
+    """AFDD blade + hub mass with the mean geometric chord, kg."""
+    chord = planform_geometry(rotor).geometric_solidity * math.pi * rotor.radius_m / rotor.blades
+    w = rotor_weights(rotor.blades, rotor.radius_m, chord, rotor.tip_speed_m_s)
+    return w.blades_kg + w.hub_kg
+
+
+def rotor_mass_delta_kg(rotor: RotorDesign) -> float:
+    """AFDD blade + hub mass change against the Rev2 budget planform, kg."""
+    return _afdd_rotor_kg(rotor) - _afdd_rotor_kg(RotorDesign(taper=REV2_TAPER_RATIO))
+
+
 def empty_mass_kg(design: Design, mgw_kg: float) -> float:
-    """Empty mass m_E(MGW) = groups + 6th blade + gear(MGW) + tail and engine deltas, kg."""
+    """Empty mass m_E(MGW) = groups + 6th blade + gear(MGW) + rotor, tail and engine deltas, kg."""
     engine_delta = design.powerplant.count * (
         design.powerplant.engine.dry_mass_kg - CT7_8A6_DRY_MASS_KG
     )
@@ -85,8 +105,17 @@ def empty_mass_kg(design: Design, mgw_kg: float) -> float:
         - GEAR_ALLOWANCE_KG
         + gear_mass_kg(mgw_kg)
         + design.aircraft.tail.added_mass_kg
+        + rotor_mass_delta_kg(design.aircraft.rotor)
         + engine_delta
         + design.extra_empty_kg
+    )
+
+
+def mass_groups(design: Design, mgw_kg: float) -> list[MassGroup]:
+    """Empty-mass groups with the rotor, tail and extra increments at this MGW."""
+    rotor = SIXTH_BLADE_INCREMENT_KG + rotor_mass_delta_kg(design.aircraft.rotor)
+    return empty_groups(
+        gear_mass_kg(mgw_kg), rotor, design.aircraft.tail.added_mass_kg, design.extra_empty_kg
     )
 
 

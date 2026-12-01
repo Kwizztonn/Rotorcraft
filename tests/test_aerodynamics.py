@@ -40,9 +40,12 @@ def test_forward_trim_converges_with_small_hub_moments():
     assert s.residual < 1e-3  # normalised thrust error and first-harmonic hub moments
 
 
+REV2 = AircraftModel(RotorDesign(twist_deg=-14.0, taper=0.82), TailRotor(3.30, 25.0))
+
+
 def test_rev2_hover_golden():
     # Golden values from the 25 Nov Rev2 package (results.json); 1e-9 relative.
-    s = level_flight(AircraftModel(), MGW, 0.0, 0.0)
+    s = level_flight(REV2, MGW, 0.0, 0.0)
     assert s.installed_kw == pytest.approx(2466.6205208985116, rel=1e-9)
     assert s.rotor.collective_deg == pytest.approx(9.82063822836037, rel=1e-9)
     assert s.tail_thrust_n == pytest.approx(7986.396128989184, rel=1e-9)

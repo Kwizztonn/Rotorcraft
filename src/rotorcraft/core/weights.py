@@ -19,7 +19,6 @@ The AFDD statistical weight equations are evaluated in their native US units
 import math
 from dataclasses import dataclass
 
-from rotorcraft.common.constants import MR_HINGE_OFFSET_M
 from rotorcraft.common.units import KG_PER_LB, M_PER_FT, W_PER_HP
 
 __all__ = [
@@ -27,7 +26,6 @@ __all__ = [
     "DriveWeights",
     "RotorWeights",
     "drive_weights",
-    "hinge_offset_ratio",
     "lecture_transmission_kg",
     "rotor_weights",
     "torque_nm",
@@ -134,11 +132,6 @@ def rotor_weights(
 def lecture_transmission_kg(rated_power_kw: float) -> float:
     """Lecture linear regression W = 0.3507 P - 106.31 (kg, kW) [UUM527E-Propulsion, p. 9]."""
     return _LECTURE_SLOPE_KG_KW * rated_power_kw + _LECTURE_INTERCEPT_KG
-
-
-def hinge_offset_ratio(radius_m: float) -> float:
-    """Flap/lag hinge offset e = r_hinge / R for the UH-60A-scaled hub."""
-    return MR_HINGE_OFFSET_M / radius_m
 
 
 def torque_nm(power_kw: float, rpm: float) -> float:

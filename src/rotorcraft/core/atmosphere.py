@@ -33,10 +33,16 @@ class Atmosphere(NamedTuple):
         Air density.
     sound_speed_m_s : float
         Speed of sound.
+    pressure_pa : float
+        Static pressure.
+    temperature_k : float
+        Static temperature.
     """
 
     density_kg_m3: float
     sound_speed_m_s: float
+    pressure_pa: float
+    temperature_k: float
 
 
 def hot_day(altitude_m: float, delta_isa_k: float = DELTA_ISA_K) -> Atmosphere:
@@ -52,7 +58,7 @@ def hot_day(altitude_m: float, delta_isa_k: float = DELTA_ISA_K) -> Atmosphere:
     Returns
     -------
     Atmosphere
-        rho = p / (R T), a = sqrt(gamma R T) with
+        rho = p / (R T), a = sqrt(gamma R T), p and T with
         p = p0 (T_ISA / T0)^(g / (R L)) and T = T_ISA + dT [ICAO1993Doc7488].
     """
     if not 0.0 <= altitude_m <= _TROPOPAUSE_M:
@@ -63,4 +69,6 @@ def hot_day(altitude_m: float, delta_isa_k: float = DELTA_ISA_K) -> Atmosphere:
     return Atmosphere(
         pressure / (R_AIR_J_KG_K * temperature),
         math.sqrt(GAMMA_AIR * R_AIR_J_KG_K * temperature),
+        pressure,
+        temperature,
     )

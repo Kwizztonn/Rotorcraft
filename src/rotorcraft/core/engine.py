@@ -4,14 +4,17 @@ RFP rating structure [BellVFS2026RFP, DDN 6]: 5-min take-off power
 P_TOP = 1.10 P_MCP and 30-s OEI power P_OEI = 1.37 P_MCP, with 4.5 %
 installation loss. The Rev2 model adds a hot-day factor (0.96) and a linear
 MCP lapse to 0.92 at 1830 m (team assumptions). Fuel flow of both engines
-is the linear team fit
+is the linear (Willans-line) team fit written in referred quantities,
+W_f / (delta sqrt(theta)) = a + b P / (delta sqrt(theta)), hence
 
-    m_dot_F = s (95 + 0.29 P_inst)   [kg/h, P in kW],
+    m_dot_F = s (95 delta sqrt(theta) + 0.29 P_inst)   [kg/h, P in kW],
 
-i.e. a power-specific fuel consumption PSFC = m_dot / P that rises at part
-load, as in the lecture's turboshaft data [UUM527E-Propulsion, pp. 11, 14-16].
+with delta = p / p0 and theta = T / T0 of the hot-day atmosphere
+[UUM527E-Propulsion, slides 11, 37, 63; Johnson2012NDARC, §18-7, Fig. 18-1].
+The power-specific fuel consumption m_dot / P rises at part load.
 """
 
+import math
 from dataclasses import dataclass
 from typing import NamedTuple
 
@@ -26,11 +29,24 @@ from rotorcraft.common.constants import (
     INSTALLATION_LOSS,
     LAPSE_REFERENCE_ALTITUDE_M,
     OEI30_TO_MCP,
+    P0_ISA_PA,
+    T0_ISA_K,
     TOP_TO_MCP,
 )
 from rotorcraft.common.exceptions import ModelInputError
+from rotorcraft.core.atmosphere import hot_day
 
-__all__ = ["EngineSpec", "Powerplant", "Ratings"]
+__all__ = ["EngineSpec", "Powerplant", "Ratings", "referred_flow_factor"]
+
+
+def referred_flow_factor(altitude_m: float) -> float:
+    """Fuel-flow referral factor delta sqrt(theta) of the hot-day atmosphere.
+
+    delta = p / p0 and theta = T / T0 relative to sea-level ISA
+    [Johnson2012NDARC, §18-3].
+    """
+    atm = hot_day(altitude_m)
+    return atm.pressure_pa / P0_ISA_PA * math.sqrt(atm.temperature_k / T0_ISA_K)
 
 
 @dataclass(frozen=True)
@@ -101,18 +117,18 @@ class Powerplant:
         one = self.installed_mcp_one_kw(altitude_m)
         return Ratings(self.count * one, self.count * one * TOP_TO_MCP, one * OEI30_TO_MCP)
 
-    def fuel_flow_kg_h(self, installed_kw: float) -> float:
-        """Total fuel flow of all engines for an installed power, kg/h."""
-        return self.flow_scale * (self.flow_intercept_kg_h + self.flow_slope_kg_kwh * installed_kw)
+    def fuel_flow_kg_h(self, installed_kw: float, altitude_m: float) -> float:
+        """Total fuel flow of all engines for an installed power at altitude, kg/h."""
+        idle = self.flow_intercept_kg_h * referred_flow_factor(altitude_m)
+        return self.flow_scale * (idle + self.flow_slope_kg_kwh * installed_kw)
 
-    def fuel_flow_one_engine_kg_h(self, engine_kw: float) -> float:
-        """Fuel flow of one engine (intercept split evenly), kg/h."""
-        return self.flow_scale * (
-            self.flow_intercept_kg_h / self.count + self.flow_slope_kg_kwh * engine_kw
-        )
+    def fuel_flow_one_engine_kg_h(self, engine_kw: float, altitude_m: float) -> float:
+        """Fuel flow of one engine (intercept split evenly) at altitude, kg/h."""
+        idle = self.flow_intercept_kg_h * referred_flow_factor(altitude_m) / self.count
+        return self.flow_scale * (idle + self.flow_slope_kg_kwh * engine_kw)
 
-    def psfc_kg_kwh(self, installed_kw: float) -> float:
+    def psfc_kg_kwh(self, installed_kw: float, altitude_m: float) -> float:
         """Power-specific fuel consumption m_dot / P, kg/(kW h)."""
         if installed_kw <= 0.0:
             raise ModelInputError("power must be positive for PSFC")
-        return self.fuel_flow_kg_h(installed_kw) / installed_kw
+        return self.fuel_flow_kg_h(installed_kw, altitude_m) / installed_kw

@@ -23,6 +23,7 @@ __all__ = [
     "m_to_ft",
     "n_to_lbf",
     "rpm_to_rad_s",
+    "sfc_lb_hp_h_to_kg_kw_h",
 ]
 
 KG_PER_LB = 0.45359237  # exact (avoirdupois pound)
@@ -78,6 +79,11 @@ def kgh_to_lbh(flow_kg_h: float) -> float:
 def kg_m2_to_slug_ft2(inertia_kg_m2: float) -> float:
     """Convert a moment of inertia from kg m^2 to slug ft^2."""
     return inertia_kg_m2 / (KG_PER_SLUG * M_PER_FT**2)
+
+
+def sfc_lb_hp_h_to_kg_kw_h(sfc_lb_hp_h: float) -> float:
+    """Specific fuel consumption lb/(hp h) to kg/(kW h)."""
+    return sfc_lb_hp_h * KG_PER_LB / (W_PER_HP / 1000.0)
 
 
 def rpm_to_rad_s(speed_rpm: float) -> float:
