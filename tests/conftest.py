@@ -7,5 +7,5 @@ from rotorcraft.core.sizing import SizedDesign, size_design
 
 @pytest.fixture(scope="session")
 def baseline() -> SizedDesign:
-    """Rev3 baseline: 6 x 0.49 m rotor (-18 deg, 0.68), 3.38 m tail, CT7-8A6, calm air."""
+    """Rev3.1 baseline: 6 x 0.49 m rotor (-18 deg, 0.68), AFDD masses, CT7-8A6, calm air."""
     return size_design()

@@ -7,6 +7,7 @@ from rotorcraft.app import deck_slides_a as a
 from rotorcraft.app import deck_slides_b as b
 from rotorcraft.app import deck_slides_c as c
 from rotorcraft.app import deck_slides_d as n
+from rotorcraft.app import deck_slides_e as e
 from rotorcraft.app.deck_content import equation_registry
 from rotorcraft.app.deck_kit import DeckKit
 from rotorcraft.app.equations import EquationRenderer
@@ -24,6 +25,7 @@ ORDER = (
     a.s07_closure,
     n.f04_waterfall,
     a.s08_weights,
+    e.e01_afdd_inputs,
     n.f11_group_weights,
     n.f12_cg_table,
     a.s09_propulsion,
@@ -38,6 +40,8 @@ ORDER = (
     n.f05_sweep,
     b.s16_blade,
     n.f06_lit_planform,
+    e.e02_blade_inputs,
+    e.e03_blade_compare,
     b.s17_forward,
     b.s18_stall,
     n.f07_lit_limits,
@@ -58,6 +62,9 @@ ORDER = (
     c.s29_scenarios,
     c.s30_limits,
     c.s31_summary,
+    e.e04_tip_sources,
+    e.e05_blade_trace,
+    e.e06_prouty_cards,
     c.s32_references,
 )
 

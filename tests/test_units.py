@@ -15,6 +15,7 @@ from rotorcraft.common import units
         (units.kw_to_hp, 0.745699872, 1.0),  # NIST: 1 hp = 745.6999 W
         (units.n_to_lbf, 4.4482216152605, 1.0),  # exact
         (units.litre_to_us_gal, 3.785411784, 1.0),  # exact
+        (units.m2_to_ft2, 0.09290304, 1.0),  # 1 ft^2 = 0.09290304 m^2, exact (NIST SP 811)
         (units.kg_m2_to_slug_ft2, 1.355818, 1.0),  # NIST: 1 slug ft^2 = 1.355 818 kg m^2
         (units.kgh_to_lbh, 0.45359237, 1.0),
         (units.sfc_lb_hp_h_to_kg_kw_h, 1.0, 0.608277),  # NIST: lb and hp factors combined

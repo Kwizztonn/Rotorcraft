@@ -7,9 +7,16 @@ Rigid articulated blade with hinge offset e = r_h / R and uniform mass:
 
 [Leishman2006, Ch. 4; Johnson2013]. Lock number
 gamma = rho a c R^4 / I_b. Hub moment stiffness of an offset-hinge rotor,
-K_beta = (N_b / 2) e R Omega^2 S_beta with S_beta = m_b (R - e R) / 2 (first
-mass moment about the hinge). Elastic (bending, torsion) modes need the
-section stiffness model and are not computed here.
+K_beta = (N_b / 2) e R Omega^2 S_beta [Johnson2013, Ch. 5]. One blade model
+serves all three: blade mass m_b uniform from the hinge to the tip plus a
+tip mass m_t at x_t R, giving
+
+    S_beta = m_b R (1 - e) / 2 + m_t R (x_t - e),
+    I_b    = m_b R^2 (1 - e)^2 / 3 + m_t R^2 (x_t - e)^2   (about the hinge),
+    I_axis = m_b R^2 (1 + e + e^2) / 3 + m_t (x_t R)^2      (about the shaft).
+
+Elastic (bending, torsion) modes need the section stiffness model and are not
+computed here.
 
 Trim attitude and flapping: the fuselage hangs below the hub and rotates until
 the moment of the rotor force about the CG is balanced by the hub moment,
@@ -29,11 +36,14 @@ aerodynamic moments are neglected (exact in hover, an upper bound in cruise).
 import math
 from typing import NamedTuple
 
+from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.aircraft import LevelFlight
 
 __all__ = [
+    "BladeMoments",
     "FlappingTrim",
     "RigidModes",
+    "blade_mass_moments",
     "flapping_trim",
     "hub_stiffness_nm_rad",
     "lock_number",
@@ -61,12 +71,38 @@ def lock_number(
     return density * lift_slope * chord_m * radius_m**4 / inertia_kg_m2
 
 
+class BladeMoments(NamedTuple):
+    """Mass moments of one blade: S_beta (kg m) and inertias about hinge and shaft (kg m^2)."""
+
+    first_moment_kg_m: float
+    hinge_inertia_kg_m2: float
+    axis_inertia_kg_m2: float
+
+
+def blade_mass_moments(
+    blade_mass_kg: float,
+    radius_m: float,
+    hinge_offset: float,
+    tip_mass_kg: float,
+    tip_station: float,
+) -> BladeMoments:
+    """Moments of a blade with mass uniform from the hinge plus a tip mass (module docstring)."""
+    m, r, e = blade_mass_kg, radius_m, hinge_offset
+    if m <= 0.0 or tip_mass_kg < 0.0 or not 0.0 <= e < tip_station <= 1.0:
+        raise ModelInputError(f"invalid blade: m={m}, tip={tip_mass_kg}, e={e}, x_t={tip_station}")
+    arm = (tip_station - e) * r
+    return BladeMoments(
+        m * r * (1.0 - e) / 2.0 + tip_mass_kg * arm,
+        m * r**2 * (1.0 - e) ** 2 / 3.0 + tip_mass_kg * arm**2,
+        m * r**2 * (1.0 + e + e * e) / 3.0 + tip_mass_kg * (tip_station * r) ** 2,
+    )
+
+
 def hub_stiffness_nm_rad(
-    blades: int, hinge_offset: float, radius_m: float, omega: float, blade_mass_kg: float
+    blades: int, hinge_offset: float, radius_m: float, omega: float, first_moment_kg_m: float
 ) -> float:
     """Hub moment per radian of cyclic flapping, K_beta = (N_b/2) e R Omega^2 S_beta, N m/rad."""
-    s_beta = blade_mass_kg * radius_m * (1.0 - hinge_offset) / 2.0
-    return blades / 2.0 * hinge_offset * radius_m * omega**2 * s_beta
+    return blades / 2.0 * hinge_offset * radius_m * omega**2 * first_moment_kg_m
 
 
 class FlappingTrim(NamedTuple):

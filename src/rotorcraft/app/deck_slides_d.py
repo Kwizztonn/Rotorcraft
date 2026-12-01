@@ -6,7 +6,6 @@ from typing import Any
 from rotorcraft.app.deck_content import f0, f1, f2, panel, pg
 from rotorcraft.app.deck_kit import GREY, DeckKit
 from rotorcraft.common.constants import (
-    FUEL_DENSITY_KG_L,
     GEAR_MASS_FRACTION,
     MR_BLADES,
     MR_HUB_STATION_M,
@@ -35,7 +34,8 @@ __all__ = [
 Data = dict[str, Any]
 Figs = dict[str, Path]
 _LAW_NAMES = {
-    "team": "Team law (adopted)",
+    "ct7_family": "CT7 MCP flow (adopted)",
+    "team": "Team law (Rev3)",
     "lecture_rtm322": "Lecture RTM322 chart",
     "ndarc_typical": "NDARC RPTEM typical",
 }
@@ -108,13 +108,17 @@ def f01_helicopters(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 
 
 def f02_fuel_laws(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Fuel law against the lecture chart, NDARC and the S-92A+."""
+    """Fuel law rebuilt from the selected engine's MCP fuel flow; cross-checks."""
     fa = d["fuel_audit"]
     laws = fa["laws"]
+    cruise = next(s for s in d["m1"]["segments"] if s["kind"] == "LRC")
+    sfc_cruise = cruise["fuel_flow_kg_h"] / cruise["power_kw"] * (1.0 - 0.045)
+    spread = max(v["mgw_kg"] for v in laws.values()) - min(v["mgw_kg"] for v in laws.values())
     s = k.slide(
         "Fuel Re-evaluation",
-        "Three independent fuel laws agree in slope; ours is the most conservative",
-        "Propulsion notes slides 11, 37, 63 · Johnson, NDARC Theory 1.6 §18-7, Fig. 18-1, Tab. 18-3 · Lockheed S-92A+ TI (2023)",
+        f"Fuel is rebuilt from the CT7's own MCP fuel flow; four laws span {f0(spread)} kg of MGW",
+        "RFP §6 · GE T700/T6A1 datasheet (MCP SFC 0.452 lb/shp-h) · GE ERF 1986 paper 84 (0.328 kg/kWh) · "
+        "NDARC 1.6 §18-7 · propulsion notes slide 63 · S-92A+ TI",
     )
     k.picture(s, figs["fuel_laws"], 0.83, 1.9, w=6.4)
     rows = [["Law (2 engines)", "a kg/h", "b kg/kWh", "MGW kg", "M2 kg"]]
@@ -132,35 +136,38 @@ def f02_fuel_laws(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.table(
         s, 7.55, 1.95, [2.2, 0.75, 0.85, 0.85, 0.65], rows, size=10.5, row_h=0.31, tint_rows=(1,)
     )
-    y = k.equations(s, 7.55, 3.3, ["referred", "willans", "rptem"], size=11.5, gap=0.1)
+    y = k.equations(s, 7.55, 3.65, ["ct7law", "rptem"], size=11.5, gap=0.1)
     chk = fa["s92_check"]
     k.text(
         s,
         7.55,
         y + 0.05,
         5.0,
-        1.4,
+        1.6,
         [
             (
-                f"S-92A+ check: our model at 135 KTAS burns {f0(chk[1]['flow_kg_h'])} kg/h at 11 t and "
-                f"{f0(chk[2]['flow_kg_h'])} kg/h at 12 t against the published {f0(S92A_AVERAGE_FUEL_FLOW_KG_H)} kg/h average.",
-                {"bold": False, "size": 11.5},
+                f"Checks: the law returns GE's MCP flow by construction; at our cruise it gives "
+                f"{sfc_cruise:.3f} kg/kWh shaft SFC against GE's 0.328 for the class at part power; at 135 KTAS it "
+                f"burns {f0(chk[1]['flow_kg_h'])}-{f0(chk[2]['flow_kg_h'])} kg/h at 11-12 t (S-92A+ average "
+                f"{f0(S92A_AVERAGE_FUEL_FLOW_KG_H)} kg/h).",
+                {"bold": False, "size": 11},
             ),
         ],
     )
     k.notes(
         s,
-        "EN: Our linear law is a Willans line: fuel flow is an idle part plus a slope times power. The lecture's RTM322 "
-        "chart and the NASA NDARC engine model give the same shape with a lower slope, so with the same aircraft they "
-        f"close {f0(laws['team']['mgw_kg'] - laws['lecture_rtm322']['mgw_kg'])} and "
-        f"{f0(laws['team']['mgw_kg'] - laws['ndarc_typical']['mgw_kg'])} kg lighter. Both sources say the idle part scales "
-        "with delta root theta; we adopted that. The S-92A+ average fuel flow falls between our 11 and 12 t points.\n"
-        "TR: Doğrusal yasamız bir Willans doğrusu: debi, rölanti kısmı artı eğim çarpı güç. Dersteki RTM322 grafiği ve "
-        "NASA NDARC motor modeli aynı şekli daha düşük eğimle veriyor; aynı uçakla "
-        f"{f0(laws['team']['mgw_kg'] - laws['lecture_rtm322']['mgw_kg'])} ve "
-        f"{f0(laws['team']['mgw_kg'] - laws['ndarc_typical']['mgw_kg'])} kg daha hafif kapatıyorlar. İki kaynak da rölanti "
-        "kısmının delta kök teta ile ölçeklendiğini söylüyor; bunu aldık. S-92A+ ortalama debisi 11 ve 12 t "
-        "noktalarımızın arasında.",
+        "EN: RFP section 6 allows a known engine's weight, MCP and fuel flow at MCP. GE does not publish an SFC for the "
+        "CT7-8A6; the closest published value is the T700/T6A1, the military CT7-6, at 0.452 lb/shp-h at MCP. We take "
+        "that MCP fuel flow and NASA NDARC's part-load shape (20 % of the MCP flow as the referred idle part). The team "
+        f"law of Rev3 was close: it changes MGW by only {f0(laws['team']['mgw_kg'] - laws['ct7_family']['mgw_kg'])} kg "
+        "on the same aircraft, because it was 10 % high at MCP and low at idle. The lecture RTM322 chart and the NDARC "
+        "typical engine bracket the result.\n"
+        "TR: RFP bölüm 6 bilinen bir motorun ağırlığını, MCP'sini ve MCP'deki yakıt debisini kullanmaya izin veriyor. GE "
+        "CT7-8A6 için SFC yayımlamıyor; en yakın yayımlanmış değer askeri CT7-6 olan T700/T6A1'in MCP'deki 0,452 "
+        "lb/shp-h'si. Bu MCP debisini ve NASA NDARC'ın kısmi yük biçimini (MCP debisinin %20'si indirgenmiş rölanti "
+        "kısmı) kullanıyoruz. Rev3 takım yasası yakındı: aynı uçakta MGW'yi yalnız "
+        f"{f0(laws['team']['mgw_kg'] - laws['ct7_family']['mgw_kg'])} kg değiştiriyor; MCP'de %10 yüksek, rölantide "
+        "düşüktü. Ders RTM322 grafiği ve NDARC tipik motoru sonucu iki yandan sınırlıyor.",
     )
 
 
@@ -230,57 +237,53 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
 
 
 def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """MGW change from Rev2 to Rev3."""
+    """MGW change from Rev2 through Rev3 to Rev3.1."""
     wf = d["rev3"]["waterfall"]
-    gain, cost = d["rev2_mgw_kg"] - wf[0]["mgw_kg"], wf[2]["mgw_kg"] - wf[0]["mgw_kg"]
-    lrc = wf[3]["mgw_kg"] - wf[2]["mgw_kg"]
+    rev3, afdd = wf[3]["mgw_kg"], wf[-1]["mgw_kg"] - wf[-2]["mgw_kg"]
     s = k.slide(
         "Mass Closure",
-        f"Rev3 closes at {f1(d['mgw_kg'])} kg: {f1(d['rev2_mgw_kg'] - d['mgw_kg'])} kg lighter, with a stronger blade and tail",
-        "rotorcraft.core.trade_studies waterfall · each step re-closes MGW on Mission 1 (RFP §2.3)",
+        f"Rev3.1 closes at {f1(d['mgw_kg'])} kg: the AFDD masses take {f0(-afdd)} kg off Rev3",
+        "rotorcraft.core.trade_studies waterfall · each step re-closes MGW on Mission 1 (RFP §2.3) · ADR 0004, 0005",
     )
-    k.picture(s, figs["waterfall"], 0.83, 1.9, w=6.6)
+    k.picture(s, figs["waterfall"], 0.83, 1.9, w=6.75)
     rows = [["Step", "MGW kg", "M2 10 pax kg"]]
     rows.append(["Rev2 (old fuel law, 135 KTAS)", f1(d["rev2_mgw_kg"]), "+1.8"])
     rows += [[w["label"], f1(w["mgw_kg"]), f"{w['m2_ten_margin_kg']:+.1f}"] for w in wf]
-    k.table(s, 7.75, 1.95, [2.9, 0.9, 1.0], rows, size=10.5, row_h=0.33, tint_rows=(len(rows) - 1,))
+    k.table(s, 7.75, 1.9, [2.9, 0.9, 1.0], rows, size=10, row_h=0.3, tint_rows=(4, len(rows) - 1))
     k.text(
         s,
         7.75,
-        4.15,
+        4.9,
         4.8,
-        2.6,
+        2.0,
         [
-            ("Why each step", {"size": 12.5, "color": GREY}),
+            ("Why each Rev3.1 step", {"size": 12, "color": GREY}),
             (
-                "Fuel law: idle fuel scales with δ√θ (lecture slide 37, NDARC §18).",
-                {"bold": False, "size": 11.5},
+                "CT7 fuel flow: RFP §6 lets us use the selected engine's MCP flow (GE data).",
+                {"bold": False, "size": 11},
             ),
             (
-                "Tail Ø3.38 m: the only size with a positive light-wind yaw margin.",
-                {"bold": False, "size": 11.5},
+                "Bousman airfoils: measured C_l,max and M_dd replace the surrogate polar.",
+                {"bold": False, "size": 11},
             ),
             (
-                f"Blade {f0(MR_TWIST_DEG)}° / {MR_TAPER_RATIO}: 145 KTAS stall ratio well below 1; AFDD charges "
-                "the wider inboard chord.",
-                {"bold": False, "size": 11.5},
-            ),
-            (
-                "V_LRC: the RFP cruise speed, now inside the stall limit.",
-                {"bold": False, "size": 11.5},
+                "AFDD masses: every group with an NDARC equation, plus 7 kg tip mass per blade "
+                "for the 1-s droop.",
+                {"bold": False, "size": 11},
             ),
         ],
         space_after=4,
     )
     k.notes(
         s,
-        "EN: The waterfall separates what each Rev3 decision costs. The fuel-law correction gives back "
-        f"{f0(gain)} kg; the larger tail rotor and the more tapered blade cost {f0(cost)} kg together and flying the "
-        f"RFP V_LRC costs {f0(lrc)} kg, so Rev3 is slightly lighter than Rev2 and Mission 2 keeps a real reserve with "
-        "ten passengers.\n"
-        f"TR: Şelale her Rev3 kararının bedelini ayırıyor. Yakıt yasası düzeltmesi {f0(gain)} kg geri veriyor; büyük "
-        f"kuyruk rotoru ve daha taperlı pala birlikte {f0(cost)} kg, RFP V_LRC'de uçmak {f0(lrc)} kg tutuyor; Rev3 "
-        "Rev2'den biraz hafif ve M2 on yolcuyla gerçek bir rezerv koruyor.",
+        f"EN: The first four steps are the Rev3 decisions, which closed at {f1(rev3)} kg. Rev3.1 adds three calculation "
+        "corrections: the engine-specific fuel law and the measured airfoil data each move MGW by a few kilograms; the "
+        f"AFDD empty mass removes {f0(-afdd)} kg, because the team's fuselage budget was far above the AFDD body equation. "
+        "The tip masses for the droop requirement are inside that step.\n"
+        f"TR: İlk dört adım Rev3 kararları; {f1(rev3)} kg'da kapanmıştı. Rev3.1 üç hesap düzeltmesi ekliyor: motora özgü "
+        "yakıt yasası ve ölçülmüş profil verisi MGW'yi birkaç kilogram oynatıyor; AFDD boş kütlesi "
+        f"{f0(-afdd)} kg düşürüyor, çünkü takımın gövde bütçesi AFDD gövde denkleminin çok üstündeydi. NR düşüşü için uç "
+        "kütleleri bu adımın içinde.",
     )
 
 
@@ -317,9 +320,13 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     rows = [["N_b / R / rpm / twist / taper", "Hover", "135 kt", "f 145", "M 145", "Reading"]]
     rows.append(_sweep_row(pick(6, 8.2, 248.0, -14.0, 0.82), "Rev2"))
     rows.append(_sweep_row(pick(6, 8.2, 248.0, MR_TWIST_DEG, MR_TAPER_RATIO), "Rev3, adopted"))
-    rows.append(_sweep_row(pick(6, 8.2, 244.0, MR_TWIST_DEG, MR_TAPER_RATIO), "yaw < 0"))
-    rows.append(_sweep_row(pick(6, 8.2, 238.0, MR_TWIST_DEG, MR_TAPER_RATIO), "yaw < 0"))
-    rows.append(_sweep_row(pick(7, 8.2, 238.0, MR_TWIST_DEG, MR_TAPER_RATIO), "7 blades, yaw < 0"))
+    yaw = d["rev3"]["yaw_candidates"]["cases"]
+    for rpm in (244.0, 238.0):
+        margin = min(yaw[f"Rev3 {rpm:.0f} rpm, Ø3.38"][0]) / 1000.0
+        rows.append(
+            _sweep_row(pick(6, 8.2, rpm, MR_TWIST_DEG, MR_TAPER_RATIO), f"yaw {margin:+.2f} kN")
+        )
+    rows.append(_sweep_row(pick(7, 8.2, 238.0, MR_TWIST_DEG, MR_TAPER_RATIO), "7 blades"))
     rows.append(_sweep_row(pick(6, 8.4, 248.0, MR_TWIST_DEG, MR_TAPER_RATIO), "longer boom"))
     k.table(
         s,
@@ -341,8 +348,9 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             ("Screens and choice", {"size": 12.5, "color": GREY}),
             (
-                f"{len(ok)} of {len(pts)} pass f ≤ 1 and M_adv ≤ 0.85 at 145 KTAS. Lower rpm saves 10-20 kW but raises "
-                "torque, and the light-wind yaw margin turns negative. R = 8.4 m needs the tail 0.2 m further aft "
+                f"{len(ok)} of {len(pts)} pass f ≤ 1 and M_adv ≤ 0.85 at 145 KTAS. Lower rpm saves 10-20 kW and "
+                "lowers the tip Mach, but raises torque and drive mass; at Rev3.1 masses it passes yaw, so it is a "
+                "Rev4 trade. R = 8.4 m needs the tail 0.2 m further aft "
                 f"(D = {f2(next(r['d_value_m'] for r in d['trades']['radius'] if r['radius_m'] == 8.4))} m) and a new "
                 "CG and boom; kept as a Rev4 option.",
                 {"bold": False, "size": 11.5},
@@ -353,12 +361,12 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: We swept blade count, radius, rpm, twist and taper with the same BEMT and blade-element models that close the "
         "design, at constant equivalent solidity. More twist and more taper help at every blade count. We keep six "
-        "blades, 8.2 m and 248 rpm because the alternatives either fail the light-wind yaw check or need a new tail "
-        "boom; the adopted planform is the best point that changes nothing else.\n"
+        "blades, 8.2 m and 248 rpm for this review: with the lighter Rev3.1 aircraft the lower-rpm rotors pass the yaw "
+        "check and lower the tip Mach, but they need a new drive and torque check, so they are the first Rev4 trade.\n"
         "TR: Pal sayısı, yarıçap, devir, twist ve taper'ı tasarımı kapatan aynı BEMT ve pal elemanı modelleriyle, sabit "
         "eşdeğer solidity'de taradık. Daha fazla twist ve taper her pal sayısında yardımcı. Altı pal, 8,2 m ve 248 rpm'i "
-        "koruyoruz; alternatifler ya hafif rüzgâr yaw kontrolünü geçemiyor ya da yeni kuyruk bumu istiyor. Seçilen "
-        "planform başka hiçbir şeyi değiştirmeyen en iyi nokta.",
+        "bu inceleme için koruyoruz: hafifleyen Rev3.1 uçağında düşük devirli rotorlar yaw kontrolünü geçiyor ve uç Mach'ını "
+        "düşürüyor, ama yeni aktarma ve tork kontrolü istiyor; Rev4'ün ilk ödünleşimi.",
     )
 
 
@@ -594,44 +602,67 @@ def f09_engines(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 
 
 def f10_layout(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Side view and cabin plan from the progress deck."""
+    """Cabin cross-section, systems table and ditching."""
     s = k.slide(
         "DDN 4-5 · Layout",
         "Fuel sits under the floor and the engines above the cabin, so the CG stays near the mast",
-        "Team 3 progress deck (26 Nov) side view and cabin plan · packaging envelopes, not part shapes",
+        "Section drawn to scale from rotorcraft.common.constants · RFP §2.4 (OGP kits, ditching) · Honeywell "
+        "RDR-7000 · Survitec 18R liferaft",
     )
-    k.picture(s, assets / "side_view_layout.png", 0.83, 1.9, w=5.75)
-    k.picture(s, assets / "cabin_layout.png", 6.85, 1.9, w=5.75)
+    k.picture(s, figs["cabin_section"], 0.83, 1.85, h=4.55)
+    rows = [
+        ["Item", "Concept"],
+        ["Cabin section", "four 44 cm seats + 48 cm aisle = 2.24 m of 2.55 m; 0.31 m at the walls"],
+        ["Baggage bay", "aft of cabin, x = 8.52 m, 1.47 m³, 16 × 13.6 kg"],
+        [
+            "Fuel",
+            f"2 tanks × {f0(d['tank_l'] / 2)} L under the floor, x = 6.80 m; boost pump per tank, crossfeed",
+        ],
+        ["Crashworthiness", "50-ft drop: breakaway valves, frangible mounts, flexible lines"],
+        [
+            "OGP kits (385 kg group)",
+            "floats, 2 × 18-person rafts (~48 kg each), auto ELT, weather radar, egress lighting, A/C",
+        ],
+    ]
+    k.table(s, 6.3, 1.9, [1.8, 4.4], rows, size=10.5, row_h=0.44)
+    k.equations(s, 6.3, 4.75, ["bag", "tank"], size=13)
     k.text(
         s,
-        0.83,
-        5.6,
-        11.7,
-        1.2,
+        6.3,
+        5.85,
+        6.2,
+        1.0,
         [
-            "Cabin 4.40 × 2.55 × 1.78 m; four 44 cm seats and a 48 cm aisle need 2.24 m, leaving 0.31 m at the walls. "
-            f"Fuel volume {f0(d['tank_kg'] / FUEL_DENSITY_KG_L)} L under the floor at x = 6.80 m; baggage aft at x = 8.52 m."
+            ("Ditching (calm sea)", {"size": 12, "color": GREY}),
+            (
+                "Floats deploy → upright → exits and push-out windows on both sides → rafts from either side. "
+                "Inverted: floats keep the cabin at the surface, lighting leads to the push-outs.",
+                {"bold": False, "size": 11},
+            ),
         ],
-        size=12,
-        bold=False,
     )
     k.notes(
         s,
-        "EN: These two views from the progress deck show the packaging behind the mass and CG model: cockpit, sixteen-seat "
-        "cabin, underfloor fuel, aft baggage, engines and drive above the cabin. Boxes are installation envelopes.\n"
-        "TR: İlerleme sunumundaki bu iki görünüş kütle ve CG modelinin arkasındaki yerleşimi gösteriyor: kokpit, 16 "
-        "koltuklu kabin, taban altı yakıt, arka bagaj, kabinin üstünde motorlar ve aktarma. Kutular yerleşim zarfları.",
+        "EN: The section at a seat row shows the four-abreast cabin, the aisle, the two underfloor tanks, the sponsons "
+        "with the main wheels on a 3.70 m track and the two engines above the cabin under one cowling. The baggage volume "
+        "uses 0.08 m³ per bag plus 15 % packing; the tank volume is the M2 usable fuel over the fuel density.\n"
+        "TR: Bir koltuk sırasındaki kesit dörtlü kabin düzenini, koridoru, taban altındaki iki tankı, 3,70 m izli ana "
+        "tekerlekleri taşıyan sponsonları ve tek kaporta altında kabinin üstündeki iki motoru gösteriyor. Bagaj hacmi bavul "
+        "başına 0,08 m³ artı %15; tank hacmi M2 kullanılabilir yakıtı bölü yakıt yoğunluğu.",
     )
 
 
 def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Group-weight fractions against Mi-8, UH-60A and AFDD."""
+    """Group-weight fractions against Mi-8, UH-60A, team budget and AFDD."""
     fr = d["mass"]["fractions"]
     fus = next(g for g in d["mass"]["groups"] if g["name"].startswith("Fuselage"))
+    fus_pct, team_pct = 100 * fus["mass_kg"] / d["mgw_kg"], 100 * fus["team_kg"] / d["mgw_kg"]
     s = k.slide(
         "Weight Check",
-        "Our fuselage budget is heavy and the drive budget light against real helicopters",
-        "NASA CR-3580 Tab. 2.11 (Mi-8, UH-60A group weights) · Johnson, NDARC Theory §19 · team progress deck (F18)",
+        f"With AFDD masses our fuselage ({f1(fus_pct)} %) and drive ({f1(fr['ndarc_drive']['pct_mgw'])} %) "
+        "sit near real helicopters",
+        "NASA CR-3580 Tab. 2.11 (Mi-8, UH-60A group weights) · Johnson, NDARC Theory §19 · chart: team progress "
+        "deck (F18, Rev2 inputs); numbers on the right: Rev3.1",
     )
     k.picture(s, assets / "group_weights_cr3580.png", 0.83, 1.9, w=7.0)
     k.text(
@@ -641,20 +672,21 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         4.3,
         4.6,
         [
-            (f"Fuselage {f1(100 * fus['mass_kg'] / d['mgw_kg'])} % vs 13-14 %", {"size": 15}),
+            (f"Fuselage {f1(fus_pct)} % of MGW", {"size": 15}),
             (
-                "About 580 kg above real helicopters and AFDD (team chart).",
+                f"Team budget was {f1(team_pct)} %; Mi-8 and UH-60A 13-14 %.",
                 {"bold": False, "size": 12},
             ),
+            (f"Drive {f1(fr['ndarc_drive']['pct_mgw'])} % of MGW", {"size": 15}),
             (
-                f"Drive {f1(fr['team_drive']['pct_mgw'])} % vs {f1(fr['ndarc_drive']['pct_mgw'])} % (AFDD)",
-                {"size": 15},
+                f"Team budget was {f1(fr['team_drive']['pct_mgw'])} %; Mi-8 and UH-60A 8-9 %. AFDD carries "
+                "the six-blade hub torque and the 10.2 m tail shaft.",
+                {"bold": False, "size": 12},
             ),
-            ("Mi-8 and UH-60A sit at 8-9 %.", {"bold": False, "size": 12}),
-            ("Next", {"size": 13, "color": GREY}),
+            ("Reading", {"size": 13, "color": GREY}),
             (
-                "Move mass from the fuselage group to the drive group at constant total and rerun the CG; the "
-                "total stays conservative.",
+                "Both corrections move toward the real aircraft; the empty-mass ratio is "
+                f"{d['empty_kg'] / d['mgw_kg']:.2f} with the OGP kit and allowance inside.",
                 {"bold": False, "size": 12},
             ),
         ],
@@ -662,12 +694,12 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.notes(
         s,
-        "EN: Real group weights exist for the Mi-8 and UH-60A in NASA CR-3580. The nine-group total is about the same as "
-        "ours, but our fuselage is heavy and our drive light. The drive scenario on the scenarios slide adds the AFDD drive "
-        "mass on top; regrouping at constant total only moves the CG.\n"
-        "TR: Mi-8 ve UH-60A için gerçek grup ağırlıkları NASA CR-3580'de var. Dokuz grubun toplamı bizimkine yakın ama "
-        "gövdemiz ağır, aktarmamız hafif. Senaryo slaytındaki aktarma senaryosu AFDD kütlesini üstüne ekliyor; sabit "
-        "toplamla yeniden gruplama yalnız CG'yi kaydırıyor.",
+        "EN: Real group weights exist for the Mi-8 and UH-60A in NASA CR-3580. The chart is the team's earlier comparison "
+        "with the Rev2 budget. With the AFDD build-up our fuselage share falls into the 13-14 % band of the real aircraft "
+        "and our drive share rises toward their 8-9 %; both moves point the same way as the real data.\n"
+        "TR: Mi-8 ve UH-60A için gerçek grup ağırlıkları NASA CR-3580'de var. Grafik takımın Rev2 bütçesiyle yaptığı "
+        "karşılaştırma. AFDD ile gövde payımız gerçek uçakların %13-14 bandına iniyor, aktarma payı onların %8-9'una "
+        "doğru çıkıyor; iki değişiklik de gerçek veriyle aynı yönde.",
     )
 
 
@@ -742,18 +774,22 @@ def f12_cg_table(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 def f13_gear_systems(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Landing gear and offshore systems."""
     wheel = max(p["main_wheel_max_kn"] for v in d["cg"].values() for p in v)
+    gear = next(g["mass_kg"] for g in d["mass"]["groups"] if g["name"].startswith("Wheeled"))
     s = k.slide(
         "Systems · Landing Gear",
-        f"Retractable tricycle gear is {f0(GEAR_MASS_FRACTION * d['mgw_kg'])} kg; offshore kits are in the "
+        f"Retractable tricycle gear is {f0(gear)} kg; offshore kits are in the "
         f"{f0(next(g['mass_kg'] for g in d['mass']['groups'] if g['name'].startswith('OGP')))} kg group",
-        "NASA NDARC Theory §19-5 (gear fraction) · RFP §2.4 OGP kits · team progress deck (26 Nov)",
+        "NASA NDARC Theory §19-5 (AFDD82 parametric gear) · RFP §2.4 OGP kits · team progress deck (26 Nov)",
     )
     rows = [
         ["Landing gear", "Value"],
         ["Wheelbase / track", "6.20 m / 3.70 m"],
         ["Main gear stroke (target)", "0.25 m"],
         ["Peak static reaction per main wheel", f"{f1(wheel)} kN"],
-        ["Gear mass = 0.0325 × 1.08 × 1.14 × MGW", f"{f1(GEAR_MASS_FRACTION * d['mgw_kg'])} kg"],
+        [
+            "Gear, AFDD82 parametric (fraction 0.0325 × 1.08 × 1.14)",
+            f"{f1(gear)} kg ({f1(GEAR_MASS_FRACTION * d['mgw_kg'])} kg)",
+        ],
     ]
     k.table(s, 0.83, 1.95, [3.9, 1.9], rows, size=12, row_h=0.4)
     sys_rows = [

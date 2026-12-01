@@ -9,7 +9,7 @@ produced by this package.
 
 ```bash
 pip install -e ".[dev]"
-python -m rotorcraft.app.cli all      # calculations (~1 min) + figures + deck
+python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + deck
 pytest                                # 53 tests, ~70 s (pytest -m "not slow": ~5 s)
 ```
 
@@ -18,17 +18,18 @@ Outputs go to `output/` (git-ignored): `review.json`, `figures/*.png`,
 `deliverables/`. The deck uses native Office Math (OMML) equations with a PNG
 fallback; `pandoc` must be on the PATH to build it.
 
-## Baseline (Rev. 3, 1 Dec 2026)
+## Baseline (Rev. 3.1, 1 Dec 2026)
 
 | Item | Value |
 |---|---|
-| MGW / empty mass / usable fuel | 10,371.3 kg / 7,054.1 kg / 1,979.8 kg |
-| Main rotor | Ø16.40 m, 6 blades, 248 rpm, c_e 0.49 m, −18° twist, taper 0.68, mast 4.5° fwd |
-| Tail rotor | Ø3.38 m (positive light-wind yaw margin) |
+| MGW / empty mass / usable fuel | 9,419.9 kg / 6,159.1 kg / 1,923.4 kg |
+| Empty mass | AFDD group equations (NDARC §19), team budget as scenario (10,367 kg MGW) |
+| Main rotor | Ø16.40 m, 6 blades, 248 rpm, c_e 0.49 m, −18° twist, taper 0.68, UH-60A airfoil layout, 7 kg tip mass per blade, mast 4.5° fwd |
+| Tail rotor | Ø3.38 m |
 | Engines | 2 × CT7-8A6, installed MCP 3,183 kW, TOP 3,501 kW, OEI 30 s 2,180 kW |
-| Fuel law | 95 δ√θ + 0.29 P_inst kg/h (referred form; audited against lecture, NDARC, S-92A+) |
-| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +20.0 kg; cruise at V_LRC |
-| D-value / FPSO mass | 20.09 m / 9,906 kg and 9,547 kg |
+| Fuel law | CT7 family MCP fuel flow (GE, 0.452 lb/shp-h) with the NDARC RPTEM part-load shape, referred form |
+| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +60.0 kg; cruise at V_LRC 158.4 kt |
+| D-value / FPSO mass | 20.09 m / 8,989 kg and 8,658 kg |
 
 ## Layout
 
@@ -38,10 +39,12 @@ src/rotorcraft/
   core/    atmosphere, airfoil, rotor, hover (BEMT), forward (BET trim), aircraft (power balance),
            engine, performance (power grid, V_BE/V_BR/V_LRC), mission, sizing, mass/CG,
            weights (AFDD/NDARC, lecture regression), yaw, oei, dynamics (flapping trim), fleet,
-           closed_form, fuel_audit, rotor_sweep, selection, trade_studies, review
+           closed_form, fuel_audit, rotor_sweep, selection, trade_studies, review,
+           layout (wetted areas), airframe_weights (AFDD build-up), mass_review,
+           blade_design (airfoil layout, tip shape), blade_study, reference_rotors, rotor_review
   io/      JSON results
-  app/     cli, figures, equations (LaTeX -> OMML), deck builder on the Team 3 template
-tests/     physics benchmarks, invariants, Rev3 golden values (Rev2 aero goldens kept)
+  app/     cli, figures (incl. to-scale layout drawings), equations (LaTeX -> OMML), deck on the ITU template
+tests/     physics benchmarks, invariants, Rev3.1 golden values (Rev2 aero goldens kept)
 assets/    renders, team-deck layout images and book figures (cited on the slides)
 templates/ ITU course template (13.333 x 7.5 in, theme font Calibri)
 docs/      references.bib, adr/
@@ -68,4 +71,5 @@ Imports point downward only (`app -> io -> core -> common`, checked by `lint-imp
 
 The core started as a faithful port of the Team 3 Rev2 package (25 Nov 2026,
 ADR 0001). Rev3 changes the fuel law, blade, tail rotor and cruise speed
-(ADR 0003); the Rev2 aerodynamics are still checked by golden tests.
+(ADR 0003); Rev3.1 adds the AFDD empty mass, tip masses, the CT7 fuel law and the
+measured airfoil data (ADR 0004-0006). The Rev2 aerodynamics are still checked by golden tests.

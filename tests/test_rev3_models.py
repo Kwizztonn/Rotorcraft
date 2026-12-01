@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from rotorcraft.common.constants import OEI_SINK_LIMIT_M_S, T0_ISA_K
+from rotorcraft.common.constants import CT7_FAMILY_MCP_SFC_KG_KWH, OEI_SINK_LIMIT_M_S, T0_ISA_K
 from rotorcraft.common.exceptions import ModelInputError, SizingError
 from rotorcraft.core.aircraft import AircraftModel, d_value_m, level_flight, tip_gap_m
 from rotorcraft.core.dynamics import flapping_trim
@@ -27,7 +27,18 @@ def test_referred_factor_sea_level_hot_day():
 def test_fuel_flow_intercept_scales_only():
     pp = Powerplant()
     f = referred_flow_factor(1830.0)
-    assert pp.fuel_flow_kg_h(1600.0, 1830.0) == pytest.approx(95.0 * f + 0.29 * 1600.0, rel=1e-12)
+    expected = pp.flow_intercept_kg_h * f + pp.flow_slope_kg_kwh * 1600.0
+    assert pp.fuel_flow_kg_h(1600.0, 1830.0) == pytest.approx(expected, rel=1e-12)
+
+
+def test_adopted_law_returns_the_engine_mcp_fuel_flow():
+    # RFP §6: at delta sqrt(theta) = 1 and catalogue MCP on both engines the law must give
+    # N sfc_MCP P_MCP; exact by construction of a and b (round-off only).
+    pp = Powerplant()
+    installed = pp.count * pp.engine.mcp_kw * (1.0 - pp.installation_loss)
+    flow = pp.flow_intercept_kg_h + pp.flow_slope_kg_kwh * installed
+    assert flow == pytest.approx(pp.count * CT7_FAMILY_MCP_SFC_KG_KWH * pp.engine.mcp_kw, rel=1e-12)
+    assert pytest.approx(0.452 * 0.608277, rel=1e-6) == CT7_FAMILY_MCP_SFC_KG_KWH  # GE datasheet
 
 
 def test_lecture_law_passes_through_chart_points():

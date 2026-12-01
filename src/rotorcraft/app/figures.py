@@ -4,6 +4,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from rotorcraft.app import figures_blade as fb
+from rotorcraft.app import figures_exploded as fx
+from rotorcraft.app import figures_layout as fl
 from rotorcraft.app import figures_mission as fm
 from rotorcraft.app import figures_rev3 as f3
 from rotorcraft.app import figures_rotor as fr
@@ -38,6 +41,13 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "mast": f3.fig_mast,
     "engines": f3.fig_engines,
     "helicopters": f3.fig_helicopters,
+    "layout": fl.fig_layout,
+    "cabin_section": fl.fig_cabin_section,
+    "exploded": fx.fig_exploded,
+    "tip_shapes": fb.fig_tip_shapes,
+    "airfoil_data": fb.fig_airfoil_data,
+    "blade_trace": fb.fig_blade_trace,
+    "prouty_inertia": fb.fig_prouty_inertia,
 }
 
 

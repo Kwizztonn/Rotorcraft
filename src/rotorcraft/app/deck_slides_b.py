@@ -50,22 +50,24 @@ def s12_fuel_model(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         6.9,
         0.7,
         [
-            f"Margin closes at +{fs['zero_margin_flow_pct']:.2f} % flow (Rev2: +0.10 %). The altitude term "
-            "δ√θ on the idle part and the new blade give the M2 reserve; an OEM fuel map remains the open check."
+            f"Margin closes at +{fs['zero_margin_flow_pct']:.2f} % flow (Rev2: +0.10 %). The law now starts from "
+            "the CT7 family's MCP fuel flow (RFP §6); an OEM part-load map for the -8A6 remains the open check."
         ],
         size=12,
         bold=False,
     )
     k.notes(
         s,
-        "EN: The linear two-engine law stays inside the 0.24-0.36 kg/kWh band of the lecture turboshaft data and rises "
-        "at part load like the lecture's RTM322 example. The lecture also says fuel flow scales with delta root theta; "
-        "we now apply that to the idle part of the law, which lowers cruise fuel at 1,830 m. With the aircraft and tank "
+        "EN: The two-engine law now passes through the selected engine's fuel flow at MCP, as RFP §6 allows: GE's "
+        "published MCP SFC of the CT7 family, 0.452 lb/shp-h, with NASA NDARC's part-load shape. It stays inside the "
+        "0.24-0.36 kg/kWh band of the lecture turboshaft data and rises at part load; the idle part scales with delta "
+        "root theta. With the aircraft and tank "
         f"fixed, every +1 % of fuel flow costs {f1(fs['reference']['margin_kg'] - fs['flow_plus_1pct']['margin_kg'])} kg "
         "of reserve.\n"
-        "TR: Doğrusal iki motor yasası ders notundaki 0,24-0,36 kg/kWh bandında ve RTM322 örneği gibi kısmi yükte "
-        "artıyor. Ders notu yakıt debisinin delta kök teta ile ölçeklendiğini söylüyor; bunu yasanın rölanti kısmına "
-        "uyguladık, 1.830 m seyir yakıtı azaldı. Uçak ve tank sabitken yakıt debisindeki her +%1 rezervden "
+        "TR: İki motor yasası artık RFP §6'nın izin verdiği gibi seçilen motorun MCP yakıt debisinden geçiyor: GE'nin "
+        "CT7 ailesi için yayımladığı MCP SFC'si 0,452 lb/shp-h ve NASA NDARC kısmi yük biçimi. Ders notundaki "
+        "0,24-0,36 kg/kWh bandında kalıyor, kısmi yükte artıyor; rölanti kısmı delta kök teta ile ölçekleniyor. Uçak ve "
+        "tank sabitken yakıt debisindeki her +%1 rezervden "
         f"{f1(fs['reference']['margin_kg'] - fs['flow_plus_1pct']['margin_kg'])} kg götürüyor.",
     )
 
@@ -81,7 +83,7 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     ).sound_speed_m_s
     s = k.slide(
         "Fuel Re-evaluation",
-        f"Rev3 cruises at the RFP V_LRC of {kt(sp['vlrc_m_s'])} kt: the new blade keeps f = {f2(stall_lrc)}",
+        f"We cruise at the RFP V_LRC of {kt(sp['vlrc_m_s'])} kt: f = {f2(stall_lrc)}, but the tip passes M_dd",
         "RFP §2.3 and Glossary (V_LRC) · Course notes 8 (Performance) pp. 8-9, 13 · NASA TP-2003-212265",
     )
     k.picture(s, figs["specific_range"], 0.83, 1.9, w=6.75)
@@ -110,7 +112,7 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         4.7,
         1.0,
         [
-            f"Advancing tip Mach at V_LRC {mach:.3f} (team limit 0.85). Rev2 cap at 135 KTAS: M2 "
+            f"Advancing tip Mach at V_LRC {mach:.3f}, above the SC1095 M_dd 0.814 (Bousman). Rev2 cap at 135 KTAS: M2 "
             f"{cap['margin_kg']:+.1f} kg, block {(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:+.0f} min."
         ],
         size=12,
@@ -123,13 +125,15 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"so it capped cruise at 135 KTAS. The Rev3 blade needs only f = {f2(stall_lrc)} at V_LRC, so we now fly the "
         "RFP speed: Mission 2 is "
         f"{(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:.0f} min shorter and keeps a reserve. The advancing tip "
-        "sits at the 0.85 Mach screen. Climb is flown at V_BE, where minimum fuel flow, minimum power and best climb "
+        "is past the measured drag-divergence Mach of the SC1095; the wave drag is in the power, and a swept tip is the "
+        "candidate fix. Climb is flown at V_BE, where minimum fuel flow, minimum power and best climb "
         "coincide.\n"
         "TR: RFP V_LRC'yi V_BR'nin üstünde yakıt verimliliğinin %1 kötüleştiği hız olarak tanımlıyor. Güç eğrimizde bu "
         f"{kt(sp['vlrc_m_s'])} kt. Rev2 bunu uçamıyordu çünkü gerileyen pal statik C_l sınırını aşıyordu; seyir 135 "
         f"KTAS ile sınırlanmıştı. Rev3 palası V_LRC'de yalnız f = {f2(stall_lrc)} istiyor; artık RFP hızını uçuyoruz: "
-        f"M2 {(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:.0f} dk kısa ve rezerv korunuyor. İlerleyen uç 0,85 "
-        "Mach sınırında. Tırmanış V_BE'de: minimum debi, minimum güç ve en iyi tırmanma aynı.",
+        f"M2 {(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:.0f} dk kısa ve rezerv korunuyor. İlerleyen uç SC1095'in "
+        "ölçülmüş sürükleme ıraksama Mach'ını geçiyor; dalga sürüklemesi güce dahil, süpürmeli uç aday çözüm. Tırmanış "
+        "V_BE'de: minimum debi, minimum güç ve en iyi tırmanma aynı.",
     )
 
 
@@ -176,7 +180,7 @@ def s14_rotor(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         6.6,
         0.9,
         [
-            f"Ø16.80 m saves only {f0(rad[8.2]['hover_kw'] - rad[8.4]['hover_kw'])} kW but moves the tail "
+            f"Ø16.80 m changes hover power by {rad[8.4]['hover_kw'] - rad[8.2]['hover_kw']:+.0f} kW but moves the tail "
             f"rotor aft and uses {f2(rad[8.4]['d_value_m'] - rad[8.2]['d_value_m'])} m of the deck margin."
         ],
         size=13,
@@ -408,12 +412,12 @@ def s19_yaw(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: The RFP asks for heading hold in a 35 kt OGE hover from any direction at minimum and maximum gross weight. "
         f"Low weight here is crew plus the M2 reserves, {f0(y['low_mass_kg'])} kg. At 35 kt the main rotor torque falls "
-        "faster than the wind moment grows, so the worst case is light wind at MGW. With the Rev2 3.30 m tail that case "
-        "was negative; the adopted 3.38 m tail keeps every wind positive, thinly.\n"
+        "faster than the wind moment grows, so the worst case is light wind at MGW. At the Rev3 mass the 3.30 m tail "
+        "failed that case; at the lighter Rev3.1 MGW the 3.38 m tail keeps every wind positive with about 1 kN.\n"
         f"TR: RFP her yönden 35 kt rüzgârda minimum ve maksimum ağırlıkta yön tutmayı istiyor. Düşük ağırlık mürettebat + M2 "
         f"rezervi, {f0(y['low_mass_kg'])} kg. 35 kt'ta ana rotor torku rüzgâr momentinden hızlı düşüyor; en kötü durum "
-        "MGW'de hafif rüzgâr. Rev2'nin 3,30 m kuyruğuyla bu durum negatifti; seçilen 3,38 m kuyruk her rüzgârda pozitif, "
-        "ama ince bir payla.",
+        "MGW'de hafif rüzgâr. Rev3 kütlesinde 3,30 m kuyruk bu durumu geçemiyordu; hafifleyen Rev3.1 MGW'sinde 3,38 m "
+        "kuyruk her rüzgârda yaklaşık 1 kN payla pozitif.",
     )
 
 
@@ -426,7 +430,7 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     wa = kg_to_lb(d["mgw_kg"]) / area_ft2
     s = k.slide(
         "DDN 3 · Tail Rotor",
-        "Ø3.38 m is adopted: it closes every wind case and matches the NDARC regression",
+        "Ø3.38 m is kept: every candidate now closes the wind cases, and AFDD charges no mass for it",
         "Johnson, NDARC Theory release 1.6, §11-2, Fig. 11-1 · Leishman (2006) Ch. 6 · rotorcraft.core.trade_studies",
     )
     k.picture(s, figs["yaw_candidates"], 0.83, 1.9, w=5.6)
@@ -459,8 +463,8 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 11.5},
             ),
             (
-                f"Adopted in Rev3 (+35 kg, gap {f2(tails[3.38]['gap_m'])} m ≥ 0.30 m). A 244 rpm main rotor "
-                "would turn the light-wind margin negative, so the rotor speed stays at 248 rpm.",
+                f"Kept from Rev3 (gap {f2(tails[3.38]['gap_m'])} m ≥ 0.30 m): the AFDD tail-rotor mass grows only "
+                "with R_TR^0.09, so the larger tail costs about 0.2 % mass for the largest margin.",
                 {"bold": False, "size": 11.5},
             ),
         ],
@@ -469,10 +473,12 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: Capacity scales with the cube of the tail radius at fixed rpm, chord and blade count, so 3.38 m adds "
         f"{100 * ((3.38 / 3.30) ** 3 - 1):.1f} % thrust for a 0.04 m longer D-value. The chart shows the worst-heading "
-        "margin over wind for the candidates: only the 3.38 m tail with the 248 rpm rotor stays positive everywhere.\n"
+        "margin over wind for the candidates: at the lighter Rev3.1 MGW every candidate stays positive, and the 3.38 m "
+        "tail keeps the largest margin at almost no mass cost in the AFDD equation.\n"
         "TR: Sabit devir, kord ve pal sayısında kapasite yarıçapın küpüyle ölçekleniyor; 3,38 m "
         f"%{100 * ((3.38 / 3.30) ** 3 - 1):.1f} itki ekliyor, D-value 0,04 m uzuyor. Grafik adaylar için en kötü yön "
-        "payını rüzgâra göre gösteriyor: yalnız 248 rpm rotor ile 3,38 m kuyruk her yerde pozitif.",
+        "payını rüzgâra göre gösteriyor: hafifleyen Rev3.1 MGW'sinde tüm adaylar pozitif; 3,38 m kuyruk AFDD "
+        "denkleminde neredeyse kütle maliyeti olmadan en büyük payı veriyor.",
     )
 
 
@@ -554,6 +560,11 @@ def s22_powerplant(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         row("MCP, AEO (2 engines)", r["mcp_aeo_kw"], pp_flow(r["mcp_aeo_kw"])),
         row("5-min TOP, AEO = 1.10 MCP", r["top_aeo_kw"], pp_flow(r["top_aeo_kw"])),
         row(
+            "2-min OEI, one engine = 1.263 MCP",
+            r["oei30_kw"] * 1.263 / 1.37,
+            pp.fuel_flow_one_engine_kg_h(r["oei30_kw"] * 1.263 / 1.37, 0.0),
+        ),
+        row(
             "30-s OEI, one engine = 1.37 MCP",
             r["oei30_kw"],
             pp.fuel_flow_one_engine_kg_h(r["oei30_kw"], 0.0),
@@ -566,32 +577,42 @@ def s22_powerplant(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         row("V_BR alternate, 915 m", m1[11]["power_kw"], m1[11]["fuel_flow_kg_h"]),
         row("V_BE final reserve, 915 m", m1[12]["power_kw"], m1[12]["fuel_flow_kg_h"]),
     ]
-    k.table(s, 0.83, 1.95, [4.1, 0.9, 0.9, 0.9, 0.9], rows, size=11, row_h=0.36)
-    k.equations(s, 8.85, 1.95, ["ratings", "install"], size=14)
+    k.table(s, 0.83, 1.95, [4.1, 0.9, 0.9, 0.9, 0.9], rows, size=11, row_h=0.34)
+    k.equations(s, 0.83, 5.45, ["ratings", "install"], size=13)
+    k.picture(s, assets / "engine_bay_render.png", 8.85, 1.95, w=3.7)
     k.text(
         s,
         8.85,
-        3.2,
+        4.0,
         3.7,
-        3.4,
+        0.3,
+        ["Twin-turboshaft bay, cowling open (kit model)"],
+        size=9,
+        color=GREY,
+        bold=False,
+    )
+    k.text(
+        s,
+        8.85,
+        4.4,
+        3.7,
+        2.4,
         [
             ("Why CT7-8A6", {"size": 13, "color": GREY}),
             (
-                f"Same family as the S-92A+ offshore fleet; dry mass 245.9 kg each; installed MCP {f0(one)} kW per engine. "
-                f"AEO MCP exceeds the {f0(d['hover']['installed_kw'])} kW hover need by {f0(r['mcp_aeo_kw'] - d['hover']['installed_kw'])} kW. "
-                "Seven engines were screened in the 25 Nov package.",
-                {"bold": False, "size": 12},
-            ),
-            (
-                "Open: OEM fuel map at part load and the MGB torque limit.",
-                {"bold": False, "size": 12},
+                f"S-92A+ offshore family; 245.9 kg dry; installed MCP {f0(one)} kW per engine, "
+                f"{f0(r['mcp_aeo_kw'] - d['hover']['installed_kw'])} kW above the hover need. Fuel flows: GE CT7 "
+                "MCP fuel flow with the NDARC part-load shape (RFP §6).",
+                {"bold": False, "size": 11.5},
             ),
         ],
     )
     k.notes(
         s,
         "EN: The RFP fixes the rating structure: take-off 110 % and 30-s OEI 137 % of MCP, minus 4.5 % installation loss; "
-        "we add a 0.96 hot-day factor. Fuel flows use the linear model with the intercept split per engine for the OEI row.\n"
-        "TR: RFP güç yapısını sabitliyor: kalkış MCP'nin %110'u, 30 sn OEI %137'si, %4,5 kurulum kaybı; biz 0,96 sıcak gün "
-        "çarpanı ekliyoruz. Yakıt debileri doğrusal modelden; OEI satırında sabit terim motor başına bölündü.",
+        "we add a 0.96 hot-day factor. The DDN asks for the fuel flow at every rating and at V_LRC, V_BR and V_BE; the "
+        "law starts from the CT7 family's fuel flow at MCP, and the OEI rows split the idle part per engine.\n"
+        "TR: RFP güç yapısını sabitliyor: kalkış MCP'nin %110'u, 2 dk OEI %126,3'ü, 30 sn OEI %137'si, %4,5 kurulum kaybı; "
+        "biz 0,96 sıcak gün çarpanı ekliyoruz. DDN her rating ve V_LRC, V_BR, V_BE için yakıt debisi istiyor; yasa CT7 "
+        "ailesinin MCP debisinden başlıyor, OEI satırlarında rölanti kısmı motor başına bölündü.",
     )

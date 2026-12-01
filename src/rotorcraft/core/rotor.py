@@ -31,18 +31,24 @@ from rotorcraft.common.constants import (
     MR_RPM,
     MR_TAPER_RATIO,
     MR_TAPER_START,
+    MR_TIP_MASS_KG,
     MR_TWIST_DEG,
     MR_WAKE_SKEW,
+    POLAR_DRAG_DIVERGENCE_MACH,
+    POLAR_MIDSPAN_CLMAX_BONUS,
     RADIAL_STATIONS,
 )
 from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.common.types import FloatArray
+from rotorcraft.core.airfoil import Sections
+from rotorcraft.core.blade_design import UH60A_LAYOUT, AirfoilLayout, TipShape, layout_arrays
+
+_SC1095_ONLY = AirfoilLayout(((0.0, 1.0, "SC1095"),))
 
 __all__ = [
     "BladeMesh",
     "PlanformGeometry",
     "RotorDesign",
-    "blade_flap_inertia",
     "blade_mesh",
     "planform_geometry",
 ]
@@ -80,6 +86,16 @@ class RotorDesign:
         Induced-power correction on the BEMT integral.
     forward_induced_factor : float
         Induced-power factor kappa in forward flight.
+    tip_mass_kg : float
+        Concentrated tip mass per blade (inertia, empty mass).
+    airfoils : AirfoilLayout or None
+        Airfoil segments along r/R; default the UH-60A SC1095 / SC1094 R8 layout
+        with Bousman data (ADR 0005). None selects the Rev2/Rev3 surrogate
+        (SC1095 with a smooth SC1094 R8 mid-span C_l,max bonus, M_dd 0.85).
+    tip : TipShape or None
+        Swept / drooped tip; None is a straight tip.
+    radial_stations, azimuth_stations : int
+        Mesh resolution (convergence studies).
     """
 
     blades: int = MR_BLADES
@@ -96,6 +112,11 @@ class RotorDesign:
     skew: float = MR_WAKE_SKEW
     hover_induced_factor: float = MR_HOVER_INDUCED_FACTOR
     forward_induced_factor: float = MR_FORWARD_INDUCED_FACTOR
+    tip_mass_kg: float = MR_TIP_MASS_KG
+    airfoils: AirfoilLayout | None = UH60A_LAYOUT
+    tip: TipShape | None = None
+    radial_stations: int = RADIAL_STATIONS
+    azimuth_stations: int = AZIMUTH_STATIONS
 
     def __post_init__(self) -> None:
         """Validate the design point."""
@@ -103,6 +124,8 @@ class RotorDesign:
             raise ModelInputError(f"invalid rotor design: {self}")
         if not 0.0 < self.root_cut < self.taper_start < 1.0 or not 0.0 < self.taper <= 1.0:
             raise ModelInputError(f"invalid planform: {self}")
+        if self.tip_mass_kg < 0.0:
+            raise ModelInputError(f"tip mass must be non-negative: {self.tip_mass_kg}")
 
     @property
     def omega_rad_s(self) -> float:
@@ -138,28 +161,27 @@ class BladeMesh(NamedTuple):
         Chord at each station.
     psi_rad : FloatArray
         Azimuth stations (cell centres), psi = 0 over the tail.
+    sections : Sections
+        Airfoil and tip properties at each station.
     """
 
     x: FloatArray
     weights: FloatArray
     chord_m: FloatArray
     psi_rad: FloatArray
+    sections: Sections
+
+
+def _surrogate_offset(x: FloatArray) -> FloatArray:
+    """Rev2 surrogate: SC1094 R8 bonus ramped in over 0.28-0.50R, 45 % faded out at the tip."""
+    mid = np.clip((x - 0.28) / 0.22, 0.0, 1.0) * (1.0 - 0.45 * np.clip((x - 0.88) / 0.12, 0.0, 1.0))
+    return np.asarray(POLAR_MIDSPAN_CLMAX_BONUS * mid, dtype=np.float64)
 
 
 @lru_cache(maxsize=64)
-def blade_mesh(
-    design: RotorDesign, radial: int = RADIAL_STATIONS, azimuth: int = AZIMUTH_STATIONS
-) -> BladeMesh:
-    """Build the radial Gauss mesh and the azimuth grid for a design.
-
-    Parameters
-    ----------
-    design : RotorDesign
-        Rotor parameters.
-    radial, azimuth : int
-        Number of radial and azimuthal stations.
-    """
-    nodes, w = leggauss(radial)
+def blade_mesh(design: RotorDesign) -> BladeMesh:
+    """Build the radial Gauss mesh, the azimuth grid and the section properties of a design."""
+    nodes, w = leggauss(design.radial_stations)
     lo = design.root_cut
     x = (nodes + 1.0) * (1.0 - lo) / 2.0 + lo
     weights = w * (1.0 - lo) / 2.0
@@ -167,8 +189,16 @@ def blade_mesh(
         (x - design.taper_start) / (1.0 - design.taper_start), 0.0, 1.0
     )
     chord = shape * (design.c_eq_m / (3.0 * np.dot(weights, shape * x * x)))
-    psi = (np.arange(azimuth) + 0.5) * 2.0 * math.pi / azimuth
-    return BladeMesh(x, weights, chord, psi)
+    psi = (np.arange(design.azimuth_stations) + 0.5) * 2.0 * math.pi / design.azimuth_stations
+    if design.airfoils is None:
+        factor = np.ones_like(x)
+        if design.tip is not None:
+            factor = layout_arrays(x, _SC1095_ONLY, design.tip)[2]
+        mdd = np.full_like(x, POLAR_DRAG_DIVERGENCE_MACH)
+        sections = Sections(_surrogate_offset(x), mdd, factor)
+    else:
+        sections = Sections(*layout_arrays(x, design.airfoils, design.tip))
+    return BladeMesh(x, weights, chord, psi, sections)
 
 
 class PlanformGeometry(NamedTuple):
@@ -203,28 +233,3 @@ def planform_geometry(design: RotorDesign) -> PlanformGeometry:
         float(mesh.chord_m[-1]),
         float(3.0 * np.dot(mesh.weights, mesh.chord_m * mesh.x**2)),
     )
-
-
-def blade_flap_inertia(blade_mass_kg: float, radius_m: float, inner_station: float) -> float:
-    """Flap moment of inertia of one blade about the rotor axis.
-
-    I_b = ∫ m(r) r^2 dr with mass spread uniformly from x_0 R to R gives
-    I_b = m R^2 (1 + x_0 + x_0^2) / 3   [BellVFS2026RFP, Table XX item 12].
-
-    Parameters
-    ----------
-    blade_mass_kg : float
-        Mass of one blade.
-    radius_m : float
-        Rotor radius.
-    inner_station : float
-        Inner end of the uniform mass distribution, x_0 = r_0 / R.
-
-    Returns
-    -------
-    float
-        Inertia, kg m^2.
-    """
-    if blade_mass_kg <= 0.0 or not 0.0 <= inner_station < 1.0:
-        raise ModelInputError("blade mass must be positive and 0 <= x0 < 1")
-    return blade_mass_kg * radius_m**2 * (1.0 + inner_station + inner_station**2) / 3.0

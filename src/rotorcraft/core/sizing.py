@@ -3,13 +3,14 @@
 RFP logic [BellVFS2026RFP, §2.3]: Mission 1 (16 passengers, 193 km) sets the
 maximum gross weight; Mission 2 (362 km) starts at the same MGW with full
 tanks and reports the largest passenger load. The empty mass depends on MGW
-through the landing-gear fraction, so the closure solves
+(AFDD body, gear and control equations), so the closure solves
 
     m_reserve,M1(MGW) = 0,   MGW = m_E(MGW) + m_crew + 16 m_pax + m_F
 
-with Brent's method [Team3Rev2]. A rotor planform other than the one of the
-Rev2 mass budget changes the empty mass by the AFDD blade + hub difference
-[Johnson2012NDARC, §19-7.1].
+with Brent's method [Team3Rev2]. Two empty-mass budgets: ``"afdd"`` (default,
+ADR 0004) sums the AFDD group equations [Johnson2012NDARC, §19] with the team
+fixed groups; ``"team"`` is the Rev3 team budget, in which a planform other
+than the Rev2 one changes the empty mass by the AFDD blade + hub difference.
 """
 
 import math
@@ -22,6 +23,7 @@ from rotorcraft.common.constants import (
     CREW_MEMBER_MASS_KG,
     CRUISE_ALTITUDE_M,
     CT7_8A6_DRY_MASS_KG,
+    CT7_8A6_MCP_OUTPUT_RPM,
     GEAR_ALLOWANCE_KG,
     GEAR_MASS_FRACTION,
     M1_PAX,
@@ -31,9 +33,13 @@ from rotorcraft.common.constants import (
     RESERVE_ALTITUDE_M,
     REV2_TAPER_RATIO,
     SIXTH_BLADE_INCREMENT_KG,
+    TAIL_ARM_M,
+    TAIL_RPM,
+    TOP_TO_MCP,
 )
-from rotorcraft.common.exceptions import ConvergenceError, SizingError
+from rotorcraft.common.exceptions import ConvergenceError, ModelInputError, SizingError
 from rotorcraft.core.aircraft import AircraftModel
+from rotorcraft.core.airframe_weights import AirframeInputs, afdd_mass_groups
 from rotorcraft.core.engine import Powerplant
 from rotorcraft.core.mass import BASE_GROUP_SUM_KG, MassGroup, empty_groups
 from rotorcraft.core.mission import Conditions, MissionModel, MissionResult, fly_mission
@@ -44,6 +50,8 @@ from rotorcraft.core.weights import rotor_weights
 __all__ = [
     "Design",
     "SizedDesign",
+    "airframe_inputs",
+    "blade_mass_kg",
     "closure_history",
     "empty_mass_kg",
     "gear_mass_kg",
@@ -54,7 +62,8 @@ __all__ = [
     "with_extra_empty",
 ]
 
-_MGW_BRACKET_KG = (9600.0, 11500.0)
+_MGW_UPPER_KG = 11800.0
+_BRACKET_FUEL_KG = 100.0  # lower bracket: empty + payload + a little fuel (margin < 0 there)
 _MARGIN_TOL_KG = 1e-6
 
 
@@ -69,12 +78,20 @@ class Design:
     powerplant : Powerplant
         Engines and fuel model.
     extra_empty_kg : float
-        Empty-mass increment for sensitivity (e.g. drive-system update).
+        Empty-mass increment for sensitivity (e.g. an equipment kit).
+    mass_budget : str
+        ``"afdd"`` (AFDD group equations) or ``"team"`` (Rev3 team budget).
     """
 
     aircraft: AircraftModel = field(default_factory=AircraftModel)
     powerplant: Powerplant = field(default_factory=Powerplant)
     extra_empty_kg: float = 0.0
+    mass_budget: str = "afdd"
+
+    def __post_init__(self) -> None:
+        """Validate the mass-budget name."""
+        if self.mass_budget not in ("afdd", "team"):
+            raise ModelInputError(f"unknown mass budget {self.mass_budget!r}")
 
 
 def gear_mass_kg(mgw_kg: float) -> float:
@@ -82,10 +99,15 @@ def gear_mass_kg(mgw_kg: float) -> float:
     return GEAR_MASS_FRACTION * mgw_kg
 
 
+def blade_mass_kg(rotor: RotorDesign) -> float:
+    """AFDD mass of one blade without tip mass (mean geometric chord), kg."""
+    w = rotor_weights(rotor.blades, rotor.radius_m, _mean_chord_m(rotor), rotor.tip_speed_m_s)
+    return w.blades_kg / rotor.blades
+
+
 def _afdd_rotor_kg(rotor: RotorDesign) -> float:
     """AFDD blade + hub mass with the mean geometric chord, kg."""
-    chord = planform_geometry(rotor).geometric_solidity * math.pi * rotor.radius_m / rotor.blades
-    w = rotor_weights(rotor.blades, rotor.radius_m, chord, rotor.tip_speed_m_s)
+    w = rotor_weights(rotor.blades, rotor.radius_m, _mean_chord_m(rotor), rotor.tip_speed_m_s)
     return w.blades_kg + w.hub_kg
 
 
@@ -94,8 +116,39 @@ def rotor_mass_delta_kg(rotor: RotorDesign) -> float:
     return _afdd_rotor_kg(rotor) - _afdd_rotor_kg(RotorDesign(taper=REV2_TAPER_RATIO))
 
 
+def _mean_chord_m(rotor: RotorDesign) -> float:
+    """Mean geometric chord over the aerodynamic span (AFDD weight input), m."""
+    return planform_geometry(rotor).geometric_solidity * math.pi * rotor.radius_m / rotor.blades
+
+
+def airframe_inputs(design: Design, mgw_kg: float) -> AirframeInputs:
+    """AFDD inputs of a design at this MGW (take-off fuel flow at SLS, delta sqrt(theta) = 1)."""
+    r, pp = design.aircraft.rotor, design.powerplant
+    takeoff = pp.count * TOP_TO_MCP * pp.engine.mcp_kw * (1.0 - pp.installation_loss)
+    return AirframeInputs(
+        mgw_kg,
+        r.blades,
+        r.radius_m,
+        _mean_chord_m(r),
+        r.tip_speed_m_s,
+        r.rpm,
+        TAIL_RPM,
+        CT7_8A6_MCP_OUTPUT_RPM,
+        design.aircraft.tail.radius_m,
+        TAIL_ARM_M,
+        pp.ratings(0.0).mcp_aeo_kw,
+        pp.engine.dry_mass_kg,
+        pp.count,
+        pp.flow_intercept_kg_h + pp.flow_slope_kg_kwh * takeoff,
+        r.tip_mass_kg,
+    )
+
+
 def empty_mass_kg(design: Design, mgw_kg: float) -> float:
-    """Empty mass m_E(MGW) = groups + 6th blade + gear(MGW) + rotor, tail and engine deltas, kg."""
+    """Empty mass m_E(MGW), kg: the group sum of the selected budget plus the increment."""
+    if design.mass_budget == "afdd":
+        groups = afdd_mass_groups(airframe_inputs(design, mgw_kg))
+        return sum(g.mass_kg for g in groups) + design.extra_empty_kg
     engine_delta = design.powerplant.count * (
         design.powerplant.engine.dry_mass_kg - CT7_8A6_DRY_MASS_KG
     )
@@ -112,7 +165,11 @@ def empty_mass_kg(design: Design, mgw_kg: float) -> float:
 
 
 def mass_groups(design: Design, mgw_kg: float) -> list[MassGroup]:
-    """Empty-mass groups with the rotor, tail and extra increments at this MGW."""
+    """Empty-mass groups at this MGW; the increment goes to the allowance (AFDD) or drive (team)."""
+    if design.mass_budget == "afdd":
+        groups = afdd_mass_groups(airframe_inputs(design, mgw_kg))
+        last = groups[-1]
+        return [*groups[:-1], last._replace(mass_kg=last.mass_kg + design.extra_empty_kg)]
     rotor = SIXTH_BLADE_INCREMENT_KG + rotor_mass_delta_kg(design.aircraft.rotor)
     return empty_groups(
         gear_mass_kg(mgw_kg), rotor, design.aircraft.tail.added_mass_kg, design.extra_empty_kg
@@ -174,9 +231,12 @@ def size_design(design: Design = Design(), cond: Conditions = Conditions()) -> S
         passenger count is the largest with a non-negative margin and the tank
         holds that case's full fuel allowance.
     """
+    payload = CREW_COUNT * CREW_MEMBER_MASS_KG + M1_PAX * PAX_MASS_KG
+    lower = empty_mass_kg(design, _MGW_UPPER_KG) + payload + _BRACKET_FUEL_KG
     mgw, info = brentq(
         lambda m: _fly(design, m, M1_RADIUS_M, M1_PAX, cond, None).reserve_margin_kg,
-        *_MGW_BRACKET_KG,
+        lower,
+        _MGW_UPPER_KG,
         xtol=1e-7,
         full_output=True,
     )

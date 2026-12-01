@@ -108,7 +108,7 @@ def _hover_pass(
         sec = section_polar(
             theta + twist - phi,
             np.hypot(u, v) / atmos.sound_speed_m_s,
-            mesh.x,
+            mesh.sections,
             design.cd0,
             design.cd2,
             design.lift_factor,
@@ -122,7 +122,7 @@ def _hover_pass(
     sec = section_polar(
         theta + twist - phi,
         np.hypot(u, v) / atmos.sound_speed_m_s,
-        mesh.x,
+        mesh.sections,
         design.cd0,
         design.cd2,
         design.lift_factor,

@@ -33,20 +33,23 @@ __all__ = [
 
 Data = dict[str, Any]
 _LAW_STYLE = {
-    "team": (NAVY, "team law (adopted)"),
+    "ct7_family": (NAVY, "CT7 MCP flow + NDARC shape (adopted)"),
+    "team": (GREY, "team law (Rev3)"),
     "lecture_rtm322": (TEAL, "lecture RTM322 chart"),
     "ndarc_typical": (ORANGE, "NDARC RPTEM typical"),
 }
 
 
 def fig_fuel_laws(d: Data, path: Path) -> Path:
-    """Two-engine fuel flow of the three laws at 1830 m and the S-92A+ check."""
+    """Two-engine fuel flow of the four laws at 1830 m and the S-92A+ check."""
     fa = d["fuel_audit"]
     p = np.array(fa["curve_powers_kw"])
     fig, ax = plt.subplots(figsize=(6.4, 3.9))
     for key, (color, label) in _LAW_STYLE.items():
         ax.plot(p, fa["curves"][key]["1830"], color=color, label=label)
-    ax.plot(p, fa["curves"]["team"]["0"], color=NAVY, ls=":", lw=1.3, label="team law, sea level")
+    ax.plot(
+        p, fa["curves"]["ct7_family"]["0"], color=NAVY, ls=":", lw=1.3, label="adopted, sea level"
+    )
     for row in fa["s92_check"]:
         ax.plot(row["power_kw"], row["flow_kg_h"], "o", color=RED, ms=6, zorder=3)
         ax.annotate(
@@ -75,23 +78,32 @@ def fig_fuel_laws(d: Data, path: Path) -> Path:
 
 
 def fig_waterfall(d: Data, path: Path) -> Path:
-    """MGW from Rev2 to Rev3 step by step, with the fuel-law alternatives."""
+    """MGW from Rev2 through Rev3 to Rev3.1 step by step."""
     steps = d["rev3"]["waterfall"]
-    labels = ["Rev2", "referred\nfuel law", "tail\nØ3.38 m", "blade\n−18°/0.68", "cruise\nV_LRC"]
+    labels = [
+        "Rev2",
+        "referred\nfuel law",
+        "tail\nØ3.38 m",
+        "blade\n−18°/0.68",
+        "cruise\nV_LRC",
+        "CT7 MCP\nfuel flow",
+        "Bousman\nairfoils",
+        "AFDD\nmasses",
+    ]
     values = [d["rev2_mgw_kg"], *(s["mgw_kg"] for s in steps)]
-    fig, ax = plt.subplots(figsize=(6.4, 3.6))
+    fig, ax = plt.subplots(figsize=(7.2, 3.6))
     for i in range(len(values)):
         if i == 0:
             ax.bar(i, values[0], color=GREY, width=0.6)
             continue
         delta = values[i] - values[i - 1]
         ax.bar(i, delta, bottom=values[i - 1], color=TEAL if delta < 0 else ORANGE, width=0.6)
-        ax.text(i, max(values[i], values[i - 1]) + 4, f"{delta:+.1f}", ha="center", fontsize=10)
+        ax.text(i, max(values[i], values[i - 1]) + 8, f"{delta:+.1f}", ha="center", fontsize=9)
     ax.bar(len(values), values[-1], color=NAVY, width=0.6)
     ax.text(len(values), values[-1] + 4, f"{values[-1]:,.1f}", ha="center", fontsize=10, color=NAVY)
     ax.text(0, values[0] + 4, f"{values[0]:,.1f}", ha="center", fontsize=10, color=GREY)
-    ax.set_xticks(range(len(values) + 1), [*labels, "Rev3"])
-    ax.set_ylim(min(values) - 40, max(values) + 25)
+    ax.set_xticks(range(len(values) + 1), [*labels, "Rev3.1"], fontsize=8.5)
+    ax.set_ylim(min(values) - 120, max(values) + 60)
     ax.set_ylabel("MGW (kg)")
     ax.grid(axis="x", visible=False)
     return save(fig, path)

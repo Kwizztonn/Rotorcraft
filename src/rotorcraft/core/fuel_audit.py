@@ -1,8 +1,11 @@
 """Fuel-model audit: the team fuel law against independent sources (SI units).
 
-Three Willans-line laws, all in referred form
+Four Willans-line laws, all in referred form
 m_dot = a delta sqrt(theta) + b P_inst (two engines, kg/h, kW):
 
+* adopted CT7-family law: NDARC RPTEM shape with the selected engine's own MCP
+  SFC (GE T700/T6A1 datasheet, closest published CT7 value), RFP §6
+  [Johnson2012NDARC, §18-7; GE2004T700T6A];
 * team calibration a = 95, b = 0.29 [Team3Rev2];
 * lecture RTM322 chart: two read-off points (P_i, SFC_i) of one engine give
   b = (P_2 SFC_2 - P_1 SFC_1) / (P_2 - P_1), a = 2 (P_1 SFC_1 - b P_1)
@@ -13,8 +16,9 @@ m_dot = a delta sqrt(theta) + b P_inst (two engines, kg/h, kW):
   b = 0.80 sfc0C / (1 - 0.045) [Johnson2012NDARC, §18-7, Fig. 18-1, Tab. 18-3].
 
 Each law re-closes the design; the mission sensitivities (cruise at the
-Rev2 135 KTAS cap, descent relief without the anti-torque share) and a check
-against the published S-92A+ average fuel flow complete the audit.
+Rev2 135 KTAS cap, descent relief without the anti-torque share) and checks
+against the published S-92A+ average fuel flow and the GE part-power cruise
+SFC of the CT7 class [Donohie1986ERF] complete the audit.
 """
 
 import math
@@ -30,6 +34,8 @@ from rotorcraft.common.constants import (
     NDARC_WILLANS_INTERCEPT,
     RESERVE_ALTITUDE_M,
     REV2_CRUISE_CAP_KT,
+    TEAM_FUEL_FLOW_INTERCEPT_KG_H,
+    TEAM_FUEL_FLOW_SLOPE_KG_KWH,
 )
 from rotorcraft.core.engine import Powerplant
 from rotorcraft.core.mission import Conditions
@@ -44,7 +50,7 @@ _CURVE_POWERS_KW = tuple(float(p) for p in range(300, 3601, 150))
 
 
 def fuel_laws(mcp_kw: float) -> dict[str, tuple[float, float]]:
-    """Return (intercept kg/h, slope kg/kWh) of the three two-engine laws."""
+    """Return (intercept kg/h, slope kg/kWh) of the four two-engine laws."""
     (p1, s1), (p2, s2) = LECTURE_RTM322_SFC_POINTS
     b_lec = (p2 * s2 - p1 * s1) / (p2 - p1)
     a_lec = 2.0 * (p1 * s1 - b_lec * p1)
@@ -52,9 +58,10 @@ def fuel_laws(mcp_kw: float) -> dict[str, tuple[float, float]]:
     sfc0 = f1 + (f2 - f1) * math.log2(mcp_kw / q1) / math.log2(q2 / q1)
     a_nd = 2.0 * NDARC_WILLANS_INTERCEPT * sfc0 * mcp_kw
     b_nd = (1.0 - NDARC_WILLANS_INTERCEPT) * sfc0 / (1.0 - INSTALLATION_LOSS)
-    team = Powerplant()
+    adopted = Powerplant()
     return {
-        "team": (team.flow_intercept_kg_h, team.flow_slope_kg_kwh),
+        "ct7_family": (adopted.flow_intercept_kg_h, adopted.flow_slope_kg_kwh),
+        "team": (TEAM_FUEL_FLOW_INTERCEPT_KG_H, TEAM_FUEL_FLOW_SLOPE_KG_KWH),
         "lecture_rtm322": (a_lec, b_lec),
         "ndarc_typical": (a_nd, b_nd),
     }

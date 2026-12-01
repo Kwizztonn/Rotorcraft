@@ -141,8 +141,10 @@ class _Ledger:
 
     def _cruise_speed(self, mass: float) -> float:
         vlrc = self.model.speeds(CRUISE_ALTITUDE_M).best_range_and_lrc(mass)[1]
-        speed = float(GRID_SPEEDS_M_S[-1]) if vlrc is None else vlrc
-        return speed if self.cond.cruise_cap_m_s is None else min(self.cond.cruise_cap_m_s, speed)
+        if vlrc is None:
+            top = float(GRID_SPEEDS_M_S[-1])
+            raise SizingError(f"V_LRC above the {top:.1f} m/s power grid at {mass:.0f} kg")
+        return vlrc if self.cond.cruise_cap_m_s is None else min(self.cond.cruise_cap_m_s, vlrc)
 
     def _state(
         self, kind: str, h: float, mass: float, dist: float, align: float

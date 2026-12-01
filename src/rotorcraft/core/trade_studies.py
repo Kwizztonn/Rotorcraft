@@ -1,8 +1,11 @@
 """Rev3 trade studies: closure waterfall, yaw candidates, airfoil, selection.
 
-* Waterfall: Rev2 geometry with the referred fuel law, then the Ø3.38 m tail
-  (+35 kg), the -18 deg / 0.68 planform (AFDD blade + hub delta), all at the
-  Rev2 135 KTAS cap, then cruise at V_LRC as the RFP requires.
+* Waterfall: Rev2 geometry with the referred team fuel law and the team mass
+  budget, then the Ø3.38 m tail (+35 kg), the -18 deg / 0.68 planform (AFDD
+  blade + hub delta), all at the Rev2 135 KTAS cap, then cruise at V_LRC as the
+  RFP requires (Rev3); then the CT7 MCP fuel flow (RFP §6), the Bousman
+  airfoil data in the UH-60A layout (ADR 0005) and the AFDD group masses with
+  the droop tip masses (Rev3.1, ADR 0004).
 * Yaw: thrust margin eta T_max - T_TR over wind speed (worst heading, 10 deg
   steps) for the tail / rotor-speed candidates at both weights
   [BellVFS2026RFP, §2.4].
@@ -23,6 +26,8 @@ from rotorcraft.common.constants import (
     REV2_TAIL_INCREMENT_KG,
     REV2_TAPER_RATIO,
     REV2_TWIST_DEG,
+    TEAM_FUEL_FLOW_INTERCEPT_KG_H,
+    TEAM_FUEL_FLOW_SLOPE_KG_KWH,
 )
 from rotorcraft.core.aircraft import AircraftModel, TailRotor, level_flight
 from rotorcraft.core.mission import Conditions
@@ -46,17 +51,36 @@ def _rev2_rotor(rotor: RotorDesign) -> RotorDesign:
 
 def _waterfall(design: Design) -> list[dict[str, float | str]]:
     rev2_tail = TailRotor(REV2_TAIL_DIAMETER_M, REV2_TAIL_INCREMENT_KG)
-    rotor = design.aircraft.rotor
+    surrogate = replace(design.aircraft.rotor, airfoils=None)  # Rev2/Rev3 polar
     cap = Conditions(cruise_cap_m_s=REV2_CRUISE_CAP_KT * KNOT_M_S)
+    team_law = replace(
+        design.powerplant,
+        flow_intercept_kg_h=TEAM_FUEL_FLOW_INTERCEPT_KG_H,
+        flow_slope_kg_kwh=TEAM_FUEL_FLOW_SLOPE_KG_KWH,
+    )
+    rev3_ac = replace(design.aircraft, rotor=surrogate)
+    rev3 = replace(design, aircraft=rev3_ac, powerplant=team_law, mass_budget="team")
+    ct7 = replace(rev3, powerplant=design.powerplant)
     steps = (
-        ("Rev2 geometry, referred fuel law", AircraftModel(_rev2_rotor(rotor), rev2_tail), cap),
-        ("+ tail Ø3.38 m (+35 kg)", AircraftModel(_rev2_rotor(rotor), design.aircraft.tail), cap),
-        ("+ blade -18° / 0.68", design.aircraft, cap),
-        ("+ cruise at V_LRC (Rev3)", design.aircraft, Conditions()),
+        (
+            "Rev2 geometry, referred fuel law",
+            replace(rev3, aircraft=AircraftModel(_rev2_rotor(surrogate), rev2_tail)),
+            cap,
+        ),
+        (
+            "+ tail Ø3.38 m (+35 kg)",
+            replace(rev3, aircraft=AircraftModel(_rev2_rotor(surrogate), design.aircraft.tail)),
+            cap,
+        ),
+        ("+ blade -18° / 0.68", rev3, cap),
+        ("+ cruise at V_LRC (Rev3)", rev3, Conditions()),
+        ("+ CT7 fuel flow at MCP", ct7, Conditions()),
+        ("+ Bousman airfoil data", replace(ct7, aircraft=design.aircraft), Conditions()),
+        ("+ AFDD masses, tip masses (Rev3.1)", design, Conditions()),
     )
     out: list[dict[str, float | str]] = []
-    for label, ac, cond in steps:
-        s = size_design(replace(design, aircraft=ac), cond)
+    for label, case, cond in steps:
+        s = size_design(case, cond)
         out.append(
             {"label": label, "mgw_kg": s.mgw_kg, "m2_ten_margin_kg": s.m2_ten.reserve_margin_kg}
         )

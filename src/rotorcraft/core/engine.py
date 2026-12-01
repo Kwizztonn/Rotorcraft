@@ -4,14 +4,17 @@ RFP rating structure [BellVFS2026RFP, DDN 6]: 5-min take-off power
 P_TOP = 1.10 P_MCP and 30-s OEI power P_OEI = 1.37 P_MCP, with 4.5 %
 installation loss. The Rev2 model adds a hot-day factor (0.96) and a linear
 MCP lapse to 0.92 at 1830 m (team assumptions). Fuel flow of both engines
-is the linear (Willans-line) team fit written in referred quantities,
+is a linear (Willans-line) law in referred quantities,
 W_f / (delta sqrt(theta)) = a + b P / (delta sqrt(theta)), hence
 
-    m_dot_F = s (95 delta sqrt(theta) + 0.29 P_inst)   [kg/h, P in kW],
+    m_dot_F = s (a delta sqrt(theta) + b P_inst)   [kg/h, P in kW],
 
 with delta = p / p0 and theta = T / T0 of the hot-day atmosphere
 [UUM527E-Propulsion, slides 11, 37, 63; Johnson2012NDARC, §18-7, Fig. 18-1].
-The power-specific fuel consumption m_dot / P rises at part load.
+The default a, b follow from the selected engine's MCP fuel flow (RFP §6) and
+the NDARC RPTEM shape w = w0C (0.20 + 0.80 q): a = 2 x 0.20 sfc P_MCP and
+b = 0.80 sfc / (1 - loss), sfc = 0.452 lb/(shp h) [GE2004T700T6A]. The
+power-specific fuel consumption m_dot / P rises at part load.
 """
 
 import math

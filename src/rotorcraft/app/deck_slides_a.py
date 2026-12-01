@@ -7,6 +7,7 @@ from pptx.enum.text import PP_ALIGN
 
 from rotorcraft.app.deck_content import f0, f1, f2, kt, panel, pg
 from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, TEAL, DeckKit
+from rotorcraft.common.constants import FUEL_FLOW_INTERCEPT_KG_H, FUEL_FLOW_SLOPE_KG_KWH
 from rotorcraft.common.units import rpm_to_rad_s
 
 __all__: list[str] = []  # builders are listed in deck.ORDER
@@ -25,7 +26,7 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         2.95,
         11.33,
         0.45,
-        ["Preliminary Design Review · Rev. 3 · Team 3"],
+        ["Preliminary Design Review · Rev. 3.1 · Team 3"],
         size=18,
         bold=False,
         color=GREY,
@@ -44,12 +45,14 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.notes(
         s,
-        "EN: Rev. 3 re-checks the fuel model, re-optimises the blade, adopts the 3.38 m tail rotor and "
-        "expands the engine and helicopter selection. All numbers come from the rotorcraft Python package "
-        "on GitHub (python -m rotorcraft.app.cli all). Cover: Team 3 render.\n"
-        "TR: Rev. 3 yakıt modelini yeniden denetliyor, palayı yeniden optimize ediyor, Ø3,38 m kuyruk "
-        "rotorunu alıyor ve motor/helikopter seçimini genişletiyor. Tüm sayılar GitHub'daki rotorcraft "
-        "Python paketinden geliyor. Kapak: Team 3 görseli.",
+        "EN: Rev. 3 re-optimised the blade and adopted the 3.38 m tail rotor. Rev. 3.1 rebuilds the fuel law from "
+        "the CT7's own fuel flow at MCP, checks every weight group against the NASA AFDD equations, uses measured "
+        "airfoil data and adds the blade-tip study. All numbers come from the rotorcraft Python package on GitHub "
+        "(python -m rotorcraft.app.cli all). Cover: Team 3 render.\n"
+        "TR: Rev. 3 palayı yeniden optimize etti ve Ø3,38 m kuyruk rotorunu aldı. Rev. 3.1 yakıt yasasını CT7'nin "
+        "MCP'deki kendi debisinden kuruyor, her ağırlık grubunu NASA AFDD denklemleriyle kontrol ediyor, ölçülmüş "
+        "profil verisini kullanıyor ve pala ucu çalışmasını ekliyor. Tüm sayılar GitHub'daki rotorcraft Python "
+        "paketinden geliyor. Kapak: Team 3 görseli.",
     )
 
 
@@ -59,13 +62,13 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Review Response",
         "Each instructor comment is answered with a calculation",
-        "Instructor notes, 26 Nov review · Team 3 package rotorcraft v0.4",
+        "Instructor notes, 26 Nov review · Team 3 package rotorcraft v0.5",
     )
     rows = [
         ["Comment", "What we did", "Result", "Slide"],
         [
             "~25 % weight: drive system weight and share",
-            "Corrected NDARC AFDD82/83 (MCP, hp/rpm, x_hub = 10.2 m); lecture regression; two denominators",
+            "AFDD82/83 drive (MCP, hp/rpm, x_hub = 10.2 m) now in the baseline; lecture regression; two denominators",
             f"Drive {f0(fr['ndarc_drive']['kg'])} kg; drive + engines = {f1(fr['ndarc_propulsion']['pct_mgw'])} % MGW, {f1(fr['ndarc_propulsion']['pct_empty'])} % empty",
             pg(d, "s09_propulsion"),
         ],
@@ -77,14 +80,14 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ],
         [
             "Numerical weight check",
-            "12 groups re-summed, RFP empty-weight definition, AFDD cross-check, CG of every item",
-            f"{f2(d['empty_kg'])} + {f2(d['payload_m1_kg'])} + {f2(d['m1']['fuel_kg'])} = {f2(d['mgw_kg'])} kg",
+            "Every group with an AFDD equation recomputed from the design; fixed groups checked against NDARC ranges",
+            f"Team budget {f0(d['mass']['team_sum_kg'] - d['mass']['group_sum_kg'])} kg heavy; {f2(d['empty_kg'])} + {f2(d['payload_m1_kg'])} + {f2(d['m1']['fuel_kg'])} = {f2(d['mgw_kg'])} kg",
             pg(d, "s08_weights"),
         ],
         [
             "Re-evaluate the fuel calculation",
-            "Fuel law audited against the lecture RTM322 chart, NDARC RPTEM and the S-92A+; altitude (δ√θ) term added",
-            f"Team law is the most conservative of three; M2 closes with {d['m2']['pax']} pax, +{f1(d['m2']['margin_kg'])} kg",
+            "Fuel law rebuilt from the CT7's MCP fuel flow (RFP §6, GE data) with the NDARC part-load shape; δ√θ term",
+            f"MGW with the team law: {d['fuel_audit']['laws']['team']['mgw_kg'] - d['mgw_kg']:+.0f} kg (the CT7 law burns more at part power); M2 closes with {d['m2']['pax']} pax, +{f1(d['m2']['margin_kg'])} kg",
             pg(d, "s12_fuel_model", "f02_fuel_laws", "f03_fuel_ledger_audit"),
         ],
     ]
@@ -107,12 +110,18 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The four comments from the last review are listed with what we changed and the resulting number. "
-        "For the fuel comment we traced our fuel law to the lecture's RTM322 chart, compared it with NASA's engine "
-        "model and the S-92A+ and added the missing altitude term; the law stays the most conservative of the three.\n"
-        "TR: Son incelemedeki dört not, yaptığımız iş ve çıkan sayı ile birlikte. Yakıt notu için yakıt yasamızı "
-        "dersteki RTM322 grafiğine kadar izledik, NASA motor modeli ve S-92A+ ile karşılaştırdık, eksik irtifa terimini "
-        "ekledik; yasa üç kaynak arasında en temkinli olanı olarak kalıyor.",
+        "For the fuel comment we now build the fuel law from the selected engine's own fuel flow at MCP, as RFP §6 "
+        "allows, and the NASA NDARC part-load shape; the weight check now uses the AFDD equations for every group "
+        "that has one.\n"
+        "TR: Son incelemedeki dört not, yaptığımız iş ve çıkan sayı ile birlikte. Yakıt notu için yakıt yasasını RFP §6'nın "
+        "izin verdiği gibi seçilen motorun MCP yakıt debisinden ve NDARC kısmi yük biçiminden kuruyoruz; ağırlık kontrolü "
+        "artık denklemi olan her grup için AFDD denklemlerini kullanıyor.",
     )
+
+
+def _adopted(d: Data) -> dict[str, Any]:
+    """Blade-study row of the adopted blade (UH-60A layout, straight tip)."""
+    return next(c for c in d["blade_study"]["candidates"] if c["label"].startswith("Straight tip"))
 
 
 def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
@@ -121,7 +130,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     yc = d["rev3"]["yaw_candidates"]["cases"]["Rev3 rotor, Ø3.38"]
     s = k.slide(
         "Design Brief",
-        "Every RFP requirement is met; the light-wind yaw margin and the 1-s droop are thin",
+        "Every RFP requirement is met; the 1-s droop needs tip masses, the V_LRC tip passes M_dd",
         "Bell/VFS 44th SDC RFP Rev. 2 §§2.2-2.5, DDN 1-6, Table XX",
     )
     rows = [
@@ -157,15 +166,15 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             "Cruise at V_LRC (§2.3)",
             "V_LRC",
-            f"V_LRC {kt(d['speeds']['vlrc_m_s'])} kt flown (Rev2: 135 KTAS cap)",
-            "Met",
+            f"V_LRC {kt(d['speeds']['vlrc_m_s'])} kt flown; tip M {_adopted(d)['mach_lrc']:.3f} vs M_dd 0.814",
+            "Met; tip past M_dd",
             pg(d, "s13_cruise"),
         ],
         [
             "Yaw, 35 kt any direction, min/max GW (§2.4)",
             "margin ≥ 0",
             f"min over 0-35 kt {min(yc[0]) / 1000:+.2f} / {min(yc[1]) / 1000:+.2f} kN (MGW / min GW)",
-            "Met, thin at MGW",
+            "Met",
             pg(d, "s19_yaw", "s20_tail"),
         ],
         [
@@ -186,7 +195,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "1-s droop after OEI in TOP climb (§2.5)",
             "NR ≥ 90 %",
             f"{100 * o['droop']['k3'][-1]:.1f} % (Ω³ load); {100 * o['droop']['k0'][-1]:.1f} % frozen power",
-            "Marginal",
+            f"Met with {f1(d['dynamics']['tip_mass_kg'])} kg tip mass",
             pg(d, "s24_inertia"),
         ],
         [
@@ -204,15 +213,15 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             pg(d, "s28_table_xx"),
         ],
     ]
-    k.table(s, 0.83, 1.9, [3.9, 1.35, 4.2, 1.6, 0.65], rows, size=11, row_h=0.4, tint_rows=(6, 9))
+    k.table(s, 0.83, 1.9, [3.9, 1.35, 4.2, 1.6, 0.65], rows, size=11, row_h=0.4, tint_rows=(5, 9))
     k.notes(
         s,
-        "EN: The matrix maps each 'shall' of the RFP to our number. Rev. 3 adopts the 3.38 m tail rotor, so the "
-        "light-wind yaw case is now met, but thinly at MGW. The new blade lets us cruise at V_LRC as the RFP asks; "
-        "the 1-s droop is marginal.\n"
-        "TR: Matris RFP'deki her 'shall' maddesini sayımızla eşleştiriyor. Rev. 3 Ø3,38 m kuyruk rotorunu alıyor; "
-        "hafif rüzgârda yaw artık sağlanıyor ama MGW'de pay ince. Yeni pala RFP'nin istediği gibi V_LRC'de seyre "
-        "izin veriyor; 1 s devir düşümü sınırda.",
+        "EN: The matrix maps each 'shall' of the RFP to our number. With the AFDD masses the aircraft is lighter, "
+        "so the yaw margins are comfortable. The 1-s droop is met because each blade carries a tip mass; at V_LRC "
+        "the advancing tip is past the drag-divergence Mach of the SC1095, which a swept tip would fix.\n"
+        "TR: Matris RFP'deki her 'shall' maddesini sayımızla eşleştiriyor. AFDD kütleleriyle uçak hafifledi, yaw "
+        "payları rahat. 1 s devir düşümü her palaya eklenen uç kütlesiyle sağlanıyor; V_LRC'de ilerleyen uç SC1095'in "
+        "sürükleme ıraksama Mach'ını geçiyor, süpürmeli uç bunu çözer.",
     )
 
 
@@ -368,10 +377,13 @@ def s06_conditions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ["Masses, airframe", ""],
             ["Crew", "2 × 90.7 kg"],
             ["Passenger + bag", "115.6 kg"],
-            ["Empty mass", "12 groups + gear 4.0 % MGW"],
+            ["Empty mass", "AFDD groups (NDARC §19)"],
             ["Drag area f", "3.4 m² (assumed)"],
             ["Download", "3 % W in hover"],
-            ["Fuel flow", "95 δ√θ + 0.29 P kg/h"],
+            [
+                "Fuel flow",
+                f"{f0(FUEL_FLOW_INTERCEPT_KG_H)} δ√θ + {FUEL_FLOW_SLOPE_KG_KWH:.3f} P kg/h",
+            ],
         ],
         **common,
     )  # type: ignore[arg-type]
@@ -387,7 +399,7 @@ def s06_conditions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 f"{f0(d['hover']['tip_speed_m_s'])} m/s ({f0(d['drivetrain']['rotor_rpm'])} rpm)",
             ],
             ["Root cut-out", "0.20 R, Prandtl loss"],
-            ["Stall screen", "static C_l,max(M)"],
+            ["Airfoils", "SC1095 / SC1094 R8 (UH-60A)"],
             ["Drive, accessories", "η = 0.97, 45 kW"],
             ["Tail rotor", "(C_T/σ)max 0.12, η 0.75"],
             ["Engine", "2 × CT7-8A6, −4.5 %, 0.96"],
@@ -433,7 +445,7 @@ def s07_closure(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         4.4,
         ["mto", "margin", "fixed", "gear"],
         [
-            "m_E grows with MGW through the gear fraction",
+            "m_E grows with MGW through the AFDD body, gear and control equations",
             "payload: 2 × 90.7 + 16 × 115.6 = 2,031 kg",
         ],
         f"The zero-fuel mass is already {f0(d['empty_kg'] + d['payload_m1_kg'])} kg. The shortfall falls "
@@ -450,74 +462,73 @@ def s07_closure(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 
 
 def s08_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Numerical weight check (instructor comment)."""
+    """Weight check: team budget against the AFDD build-up (instructor comment)."""
     m = d["mass"]
+    gap = m["team_sum_kg"] - m["group_sum_kg"]
     s = k.slide(
         "Weight Check",
-        "The twelve groups add up to the empty mass and close MGW exactly",
-        "Team estimate per group · AFDD equations: Johnson, NDARC Theory §19-7 · RFP Table XX note 2",
+        f"AFDD equations put the empty mass at {f0(d['empty_kg'])} kg; the team budget was {f0(gap)} kg heavy",
+        "Johnson, NDARC Theory 1.6 §19 (AFDD82/83/84, Tables 19-20, 19-21) · team budget at the same MGW · "
+        "render: team 3-D model, labels from the AFDD groups",
     )
-    rows = [["Empty-mass group", "kg", "% empty", "x (m)"]]
-    for g in sorted(m["groups"], key=lambda g: -g["mass_kg"]):
-        rows.append(
-            [g["name"], f1(g["mass_kg"]), f1(100 * g["mass_kg"] / d["empty_kg"]), f2(g["x_m"])]
-        )
-    rows.append(["Empty mass", f2(d["empty_kg"]), "100.0", ""])
+    rows = [["Empty-mass group", "Team", "AFDD", "± avg. error", "NDARC range"]]
+    for g in m["groups"]:
+        rng = f"{f0(g['range_kg'][0])}-{f0(g['range_kg'][1])}" if g["range_kg"] else ""
+        err = f"±{f0(g['error_kg'])}" if g["error_kg"] > 0 else "fixed"
+        rows.append([g["name"], f0(g["team_kg"]), f0(g["mass_kg"]), err, rng])
+    rows.append(
+        [
+            "Empty mass",
+            f0(m["team_sum_kg"]),
+            f0(m["group_sum_kg"]),
+            f"±{f0(m['uncertainty_kg'])}",
+            "",
+        ]
+    )
     k.table(
         s,
         0.83,
         1.9,
-        [3.9, 0.9, 0.9, 0.8],
+        [3.55, 0.75, 0.75, 0.95, 1.05],
         rows,
-        size=10.5,
+        size=10,
         row_h=0.32,
         bold_rows=(13,),
         tint_rows=(13,),
+        right_cols=(1, 2, 3, 4),
     )
-    k.equations(s, 7.75, 1.95, ["me", "cg"], size=14)
-    k.text(
+    k.picture(s, figs["exploded"], 8.05, 1.9, w=4.7)
+    by = {g["name"].split(" ")[0]: g for g in m["groups"]}
+    delta = {
+        n: by[n]["mass_kg"] - by[n]["team_kg"] for n in ("Fuselage,", "MGB,", "Tail", "Avionics,")
+    }
+    k.bullets(
         s,
-        7.75,
-        3.45,
-        4.8,
-        1.1,
+        8.05,
+        4.4,
+        4.7,
+        2.4,
         [
-            ("Closure check, Mission 1", {"size": 13, "color": GREY}),
-            (
-                f"{f2(d['empty_kg'])} + {f2(d['payload_m1_kg'])} + {f2(d['m1']['fuel_kg'])}",
-                {"size": 14},
-            ),
-            (
-                f"= {f2(d['mgw_kg'])} kg  (empty / MGW = {d['empty_kg'] / d['mgw_kg']:.3f})",
-                {"size": 14},
-            ),
+            f"Fuselage {f0(delta['Fuselage,'])} kg: AFDD84 body with the drawn wetted area, n_z = 5.25",
+            f"Drive +{f0(delta['MGB,'])} kg: AFDD83 boxes with mast and brake, 10.2 m tail shaft",
+            f"Tail rotor {f0(delta['Tail'])} kg; avionics/APU raised +{f0(delta['Avionics,'])} kg to the NDARC minimum",
+            f"Gap {f0(gap)} kg ≫ ±{f0(m['uncertainty_kg'])} kg (RSS of AFDD errors): AFDD adopted",
         ],
-    )
-    afdd = [
-        ["AFDD cross-check", "Team", "AFDD"],
-        ["Main rotor blades + hub", "880", f0(m["afdd_blades_kg"] + m["afdd_hub_kg"])],
-        ["Drive (MGB, shafts, brake)", "625", f0(m["drive"]["x_hub_10_20"]["total_kg"])],
-    ]
-    k.table(s, 7.75, 4.75, [2.6, 0.9, 0.9], afdd, size=11, row_h=0.32)
-    k.text(
-        s,
-        7.75,
-        5.85,
-        4.8,
-        0.9,
-        [
-            f"Open: the drive group is the one estimate AFDD contradicts (slide {pg(d, 's09_propulsion')}); "
-            "the 165 kg allowance must not double-count kits."
-        ],
-        size=12,
-        bold=False,
+        size=11,
     )
     k.notes(
         s,
-        "EN: This is the numerical weight check the instructor asked for. Group masses are team estimates, the gear "
-        "is 4.0 % of MGW. The arithmetic closes to the gram; the open point is the drive group.\n"
-        "TR: Hocanın istediği sayısal ağırlık kontrolü. Grup kütleleri ekip tahmini, iniş takımı MGW'nin %4,0'ı. "
-        "Aritmetik tam kapanıyor; açık nokta aktarma grubu.",
+        "EN: The instructor asked for a numerical weight check. The twelve team groups had no source, so every group "
+        "with an AFDD equation in NASA NDARC is now computed from the design: body from its wetted area, length and "
+        "the CS-29 load factor, drive from power and speeds, controls from blade chord and tip speed. Fixed groups "
+        "keep the team value inside the NDARC Table 19-20 range; the avionics group was below it and moves to the "
+        f"minimum. At the same MGW the team budget is {f0(gap)} kg heavier, seven times the combined AFDD error, "
+        "mostly in the fuselage; the drive goes the other way. The render labels are redrawn from these numbers.\n"
+        "TR: Hoca sayısal ağırlık kontrolü istedi. Takımın 12 grubunun kaynağı yoktu; NDARC'ta AFDD denklemi olan her "
+        "grup artık tasarımdan hesaplanıyor: gövde ıslak alan, boy ve CS-29 yük katsayısından; aktarma güç ve devirden; "
+        "kumandalar pala veteri ve uç hızından. Sabit gruplar NDARC Tablo 19-20 aralığında takım değerini koruyor; "
+        f"aviyonik aralığın altındaydı, alt sınıra çekildi. Aynı MGW'de takım bütçesi {f0(gap)} kg ağır; bu AFDD "
+        "hatalarının toplamının yedi katı, çoğu gövdede; aktarma ters yönde. Render etiketleri bu sayılarla yeniden yazıldı.",
     )
 
 
@@ -526,7 +537,7 @@ def s09_propulsion(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     fr, dr = d["mass"]["fractions"], d["mass"]["drive"]["x_hub_10_20"]
     s = k.slide(
         "Propulsion Weight",
-        "With the NDARC drive, propulsion is 16 % of MGW, below the ~25 % mean",
+        f"With the AFDD drive, propulsion is {f0(fr['ndarc_propulsion']['pct_mgw'])} % of MGW, below the ~25 % mean",
         "Rotorcraft Propulsion - Engines pp. 1, 7-9 · Johnson, NDARC Appendix A §29-7.4 (AFDD82/83)",
     )
     k.picture(s, figs["propulsion"], 0.83, 1.9, w=5.9)
@@ -534,13 +545,13 @@ def s09_propulsion(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     rows = [["Item", "kg", "% empty", "% MGW"]] + [
         [n, f0(fr[key]["kg"]), f1(fr[key]["pct_empty"]), f1(fr[key]["pct_mgw"])]
         for n, key in (
-            ("Team drive budget", "team_drive"),
-            ("NDARC drive", "ndarc_drive"),
+            ("Team drive budget (Rev3)", "team_drive"),
+            ("AFDD drive (adopted)", "ndarc_drive"),
             ("Team drive + engines", "team_propulsion"),
-            ("NDARC drive + engines", "ndarc_propulsion"),
+            ("AFDD drive + engines", "ndarc_propulsion"),
         )
     ]
-    k.table(s, 7.4, 1.95, [2.4, 0.7, 0.85, 0.85], rows, size=11, row_h=0.32, tint_rows=(4,))
+    k.table(s, 7.4, 1.95, [2.4, 0.7, 0.85, 0.85], rows, size=11, row_h=0.32, tint_rows=(2, 4))
     k.text(
         s,
         7.4,
@@ -548,7 +559,7 @@ def s09_propulsion(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         5.1,
         0.6,
         [
-            f"NDARC: {f0(dr['gearbox_kg'])} kg boxes + rotor shafts, {f0(dr['shafts_kg'])} kg shafts, "
+            f"AFDD: {f0(dr['gearbox_kg'])} kg boxes + rotor shaft, {f0(dr['shafts_kg'])} kg shafts, "
             f"{f0(dr['brake_kg'])} kg brake (P = AEO MCP {f0(d['ratings']['mcp_aeo_kw'])} kW, "
             f"{f0(d['drivetrain']['engine_rpm'])} → {f0(d['drivetrain']['rotor_rpm'])} rpm, N_gb = 3)"
         ],
@@ -564,8 +575,8 @@ def s09_propulsion(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         5.1,
         1.2,
         [
-            f"Lecture regression gives {f0(fr['lecture_transmission']['kg'])} kg, close to NDARC: our "
-            f"{f0(fr['team_drive']['kg'])} kg drive budget is the outlier, not the propulsion total."
+            f"Lecture regression gives {f0(fr['lecture_transmission']['kg'])} kg, close to AFDD: the team's "
+            f"{f0(fr['team_drive']['kg'])} kg drive budget was the outlier; the AFDD drive is now in the baseline."
         ],
         size=13,
         bold=False,
@@ -573,13 +584,12 @@ def s09_propulsion(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The lecture quotes about 25 % for engines, transmission, gearboxes and lubricants without a denominator, "
-        f"so we show both. The corrected NDARC drive is {f0(fr['ndarc_drive']['kg'])} kg; with the engine group the "
-        f"propulsion share is {f1(fr['ndarc_propulsion']['pct_mgw'])} % of MGW or {f1(fr['ndarc_propulsion']['pct_empty'])} % "
-        "of empty mass. The 25 Nov value 1,137 kg used TOP power and a wrong shaft term.\n"
+        f"so we show both. The AFDD drive is {f0(fr['ndarc_drive']['kg'])} kg and is now the baseline; with the engine "
+        f"group the propulsion share is {f1(fr['ndarc_propulsion']['pct_mgw'])} % of MGW or "
+        f"{f1(fr['ndarc_propulsion']['pct_empty'])} % of empty mass.\n"
         "TR: Ders notu motor, transmisyon, dişli kutuları ve yağlayıcılar için paydasız ~%25 veriyor; iki oranı birden "
-        f"gösteriyoruz. Düzeltilmiş NDARC aktarma {f0(fr['ndarc_drive']['kg'])} kg; motor grubu ile tahrik payı MGW'nin "
-        f"%{f1(fr['ndarc_propulsion']['pct_mgw'])}'i, boş kütlenin %{f1(fr['ndarc_propulsion']['pct_empty'])}'i. "
-        "25 Kasım'daki 1.137 kg TOP gücü ve hatalı mil terimiyle bulunmuştu.",
+        f"gösteriyoruz. AFDD aktarma {f0(fr['ndarc_drive']['kg'])} kg ve artık baz tasarımda; motor grubu ile tahrik "
+        f"payı MGW'nin %{f1(fr['ndarc_propulsion']['pct_mgw'])}'i, boş kütlenin %{f1(fr['ndarc_propulsion']['pct_empty'])}'i.",
     )
 
 

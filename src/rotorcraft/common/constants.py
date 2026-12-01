@@ -65,8 +65,8 @@ ENGINE_COUNT = 2
 HOT_DAY_FACTOR = 0.96  # extra ISA+15 lapse, team assumption
 CRUISE_LAPSE_FACTOR = 0.92  # MCP ratio at 1830 m, team assumption
 LAPSE_REFERENCE_ALTITUDE_M = 1830.0
-FUEL_FLOW_INTERCEPT_KG_H = 95.0  # two-engine linear fuel model, team fit
-FUEL_FLOW_SLOPE_KG_KWH = 0.29
+TEAM_FUEL_FLOW_INTERCEPT_KG_H = 95.0  # Rev2/Rev3 two-engine linear law, team fit (sensitivity)
+TEAM_FUEL_FLOW_SLOPE_KG_KWH = 0.29
 # Fuel-law cross-checks (Phase 7 audit)
 LECTURE_RTM322_SFC_POINTS = ((550.0, 0.335), (1200.0, 0.300))  # kW, kg/(kW h), one engine,
 # read off the RTM322 SFC-Ngg chart [UUM527E-Propulsion, slide 63]
@@ -79,6 +79,20 @@ S92A_AVERAGE_FUEL_FLOW_KG_H = 576.0  # 1270 lb/h, S-92A+ offshore TI [LockheedS9
 CT7_8A6_MCP_KW = 1736.0  # EASA TCDS IM.E.010 [EASA2023CT7]
 CT7_8A6_DRY_MASS_KG = 245.9  # EASA TCDS IM.E.010
 CT7_8A6_MCP_OUTPUT_RPM = 21_945.0  # AEO MCP output shaft speed, TCDS
+# Selected-engine fuel flow at MCP (RFP §6 allows the known engine's MCP fuel flow). GE publishes
+# no CT7-8A6 SFC; the closest CT7-family value is the T700/T6A1 (military CT7-6) MCP SFC,
+# 0.452 lb/(shp h), SLS standard day [GE2004T700T6A].
+CT7_FAMILY_MCP_SFC_KG_KWH = sfc_lb_hp_h_to_kg_kw_h(0.452)
+CT7_PART_POWER_SFC_KG_KWH = 0.328  # GE derivative 1,200-2,000 shp class, cruise [Donohie1986ERF]
+# Adopted two-engine law: NDARC RPTEM Willans line w = w0C delta sqrt(theta) (f0 + (1 - f0) q) with
+# w0C = sfc_MCP P_MCP per engine and shaft power = installed / (1 - loss) [Johnson2012NDARC, §18-7]:
+# m_dot = N f0 sfc P_MCP delta sqrt(theta) + (1 - f0) sfc / (1 - loss) P_installed.
+FUEL_FLOW_INTERCEPT_KG_H = (
+    ENGINE_COUNT * NDARC_WILLANS_INTERCEPT * CT7_FAMILY_MCP_SFC_KG_KWH * CT7_8A6_MCP_KW
+)
+FUEL_FLOW_SLOPE_KG_KWH = (
+    (1.0 - NDARC_WILLANS_INTERCEPT) * CT7_FAMILY_MCP_SFC_KG_KWH / (1.0 - INSTALLATION_LOSS)
+)
 
 # --- Main rotor (Rev3 baseline: Rev2 with the -18 deg / 0.68 planform) ------
 MR_BLADES = 6
@@ -100,6 +114,8 @@ MR_HUB_STATION_M = 6.85  # mast x from the nose
 MR_HUB_HEIGHT_M = 4.05  # hub z above the ground line
 MR_HINGE_OFFSET_M = 0.382  # UH-60A scaled flap/lag hinge offset
 MR_MAST_TILT_DEG = 4.5  # forward shaft tilt (balances hover and cruise attitude)
+MR_TIP_MASS_KG = 7.0  # per blade at 0.96R: RFP §2.5 1-s droop with P ~ Omega^3 (ADR 0004)
+MR_TIP_MASS_STATION = 0.96
 RADIAL_STATIONS = 42  # Gauss-Legendre stations
 AZIMUTH_STATIONS = 96
 
@@ -169,12 +185,64 @@ MAIN_GEAR_X_M = 8.15
 WHEELBASE_M = 6.20
 MAIN_GEAR_TRACK_M = 3.70
 
+# --- Airframe geometry (Rev3.1 layout, team) -------------------------------
+# Body sections (x, half-width, z_bottom, z_top), m: nose at x = 0, ground line z = 0. The cabin
+# (4.40 x 2.55 x 1.78 m inside, floor at z = 1.33 m) sits between x = 3.30 and 7.70 m.
+FUSELAGE_STATIONS_M = (
+    (0.00, 0.08, 1.45, 1.60),
+    (0.35, 0.62, 1.00, 2.05),
+    (0.90, 0.95, 0.80, 2.50),
+    (1.70, 1.22, 0.65, 3.05),
+    (2.60, 1.40, 0.62, 3.20),
+    (7.70, 1.40, 0.62, 3.20),
+    (8.70, 1.18, 0.75, 3.10),
+    (9.70, 0.70, 1.75, 3.02),
+    (15.90, 0.32, 2.35, 2.90),
+    (17.30, 0.12, 2.50, 2.75),
+)
+SECTION_CORNER_RATIO = 0.35  # body sections: rounded rectangles, corner radius / min(a, b)
+CABIN_X_M = (3.30, 7.70)
+CABIN_WIDTH_M = 2.55
+CABIN_HEIGHT_M = 1.78
+CABIN_FLOOR_Z_M = 1.33
+SPONSON_BOX_M = (6.10, 9.30, 1.40, 1.95, 0.62, 1.40)  # x0, x1, y_in, y_out, z0, z1 (each side)
+COWLING_BOX_M = (5.70, 9.40, 0.95, 3.20, 3.85)  # x0, x1, half-width, z_roof, z_top
+BAGGAGE_BAY_M = (7.85, 9.20, 0.85, 1.10, 1.74)  # x0, x1, half-width, z0, z1 (1.47 m^3)
+FUEL_TANK_BOX_M = (5.85, 7.75, 0.07, 1.22, 0.75, 1.30)  # x0, x1, y_in, y_out, z0, z1 (each side)
+HORIZONTAL_TAIL_AREA_M2 = 3.0  # team sizing, AR 4
+HORIZONTAL_TAIL_ASPECT = 4.0
+VERTICAL_TAIL_AREA_M2 = 3.2  # tail rotor mounted on the fin, AR 1.5
+VERTICAL_TAIL_ASPECT = 1.5
+TANK_DESIGN_CAPACITY_L = 2430.0  # 2 x 1215 L, Rev3 tank (fuel-system weight input)
+FUEL_TANK_COUNT = 2
+LANDING_GEAR_COUNT = 3  # tricycle
+# --- AFDD weight-model inputs [Johnson2012NDARC, §19] -----------------------
+LIMIT_MANOEUVRE_LOAD_FACTOR = 3.5  # CS 29.337(a) [EASACS29]
+ULTIMATE_FACTOR_OF_SAFETY = 1.5  # CS 29.303 [EASACS29]
+AFDD_CRASHWORTHINESS_FRACTION = 0.06  # body, NDARC typical f_cw
+AFDD_GEAR_RETRACTION_FRACTION = 0.08  # NDARC typical f_LGret
+AFDD_GEAR_CRASH_FRACTION = 0.14  # NDARC typical f_LGcw
+AFDD_AIR_INDUCTION_FRACTION = 0.3  # NDARC typical f_airind
+AFDD_PLUMBING_K0_LB = 150.0  # pressure refuelling (NDARC: up to 150 lb), offshore
+AFDD_PLUMBING_K1 = 2.0  # NDARC typical crashworthiness/survivability factor
+AFDD_HYDRAULIC_FRACTION = 0.4  # NDARC typical f_RWhyd
+AFDD_REDUNDANCY_FACTOR = 1.0  # f_RWred, single redundancy level (range 1-3)
+# Fixed weights, lb: middle of NDARC Table 19-20 ranges (medium/heavy rotorcraft)
+AFDD_COCKPIT_CONTROLS_LB = 112.5  # 100-125
+AFDD_AFCS_LB = 117.5  # 35-200
+AFDD_HYDRAULIC_EQUIPMENT_LB = 175.0  # 50-300
+# Table 19-20 ranges (lb) used to bound the team's fixed groups
+AFDD_SYSTEMS_RANGE_LB = (130.0 + 150.0 + 400.0 + 400.0, 300.0 + 250.0 + 1000.0 + 1500.0)
+# APU + instruments + electrical + avionics
+AFDD_FURNISHING_RANGE_LB = (600.0 + 50.0 + 200.0, 1000.0 + 250.0 + 400.0)
+# furnishings & equipment + environmental control + internal load & handling
+
 # --- Power grid used for mission sizing (Rev2) ----------------------------
 GRID_MASS_MIN_KG = 7000.0
 GRID_MASS_MAX_KG = 12000.0
 GRID_MASS_STEP_KG = 250.0
 GRID_SPEED_MIN_KT = 60.0
-GRID_SPEED_MAX_KT = 155.0
+GRID_SPEED_MAX_KT = 170.0  # V_LRC of the CT7 law can pass 155 kt (Rev3.1)
 GRID_SPEED_STEP_KT = 2.5
 VBE_SEARCH_KT = (65.0, 110.0)
 VBR_SEARCH_MIN_KT = 90.0

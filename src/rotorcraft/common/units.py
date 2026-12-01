@@ -8,6 +8,7 @@ import math
 
 __all__ = [
     "KG_PER_LB",
+    "KG_PER_SLUG",
     "M_PER_FT",
     "M_PER_NM",
     "M_S_PER_KT",
@@ -19,6 +20,7 @@ __all__ = [
     "km_to_nm",
     "kw_to_hp",
     "litre_to_us_gal",
+    "m2_to_ft2",
     "m_s_to_kt",
     "m_to_ft",
     "n_to_lbf",
@@ -64,6 +66,11 @@ def kw_to_hp(power_kw: float) -> float:
 def n_to_lbf(force_n: float) -> float:
     """Convert newtons to pounds-force."""
     return force_n / N_PER_LBF
+
+
+def m2_to_ft2(area_m2: float) -> float:
+    """Convert square metres to square feet."""
+    return area_m2 / M_PER_FT**2
 
 
 def litre_to_us_gal(volume_l: float) -> float:

@@ -36,7 +36,14 @@ from rotorcraft.common.constants import (
 )
 from rotorcraft.common.types import FloatArray
 
-__all__ = ["BASE_GROUP_SUM_KG", "CgPoint", "MassGroup", "cg_envelope", "empty_groups"]
+__all__ = [
+    "BASE_GROUP_SUM_KG",
+    "TEAM_GROUPS",
+    "CgPoint",
+    "MassGroup",
+    "cg_envelope",
+    "empty_groups",
+]
 
 
 class MassGroup(NamedTuple):
@@ -48,8 +55,9 @@ class MassGroup(NamedTuple):
     z_m: float
 
 
-# Rev2 group estimates (team), before the 6th-blade, tail and gear updates.
-_BASE_GROUPS = (
+# Rev2 group estimates (team), before the 6th-blade, tail and gear updates. The AFDD build-up
+# (airframe_weights) keeps these CG stations and the fixed-group values.
+TEAM_GROUPS = (
     MassGroup("Fuselage, sponsons, tail boom and empennage", 2240.0, 6.92, 1.60),
     MassGroup("Main rotor blades, hub and mast", 780.0, 6.85, 3.72),
     MassGroup("Tail rotor and tail hub", 135.0, 17.05, 2.68),
@@ -63,7 +71,7 @@ _BASE_GROUPS = (
     MassGroup("OGP kits and emergency equipment", 385.0, 7.10, 1.50),
     MassGroup("Maturity allowance", 165.0, 6.85, 1.80),
 )
-BASE_GROUP_SUM_KG = sum(g.mass_kg for g in _BASE_GROUPS)
+BASE_GROUP_SUM_KG = sum(g.mass_kg for g in TEAM_GROUPS)
 _ROTOR, _TAIL, _DRIVE, _GEAR = 1, 2, 3, 5
 
 
@@ -79,7 +87,7 @@ def empty_groups(
     rotor_increment_kg, tail_increment_kg, drive_increment_kg : float
         Increments to the rotor, tail-rotor and drive groups.
     """
-    groups = list(_BASE_GROUPS)
+    groups = list(TEAM_GROUPS)
     for index, delta in (
         (_ROTOR, rotor_increment_kg),
         (_TAIL, tail_increment_kg),

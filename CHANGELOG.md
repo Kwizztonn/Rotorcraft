@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.5.0 — 2026-12-01 (Rev3.1)
+
+### Changed (breaking)
+- Empty mass from the AFDD build-up (`core.airframe_weights`, `core.layout`, ADR 0004);
+  `Design.mass_budget` selects `"afdd"` (default) or `"team"` (Rev3 budget). `mass.TEAM_GROUPS`
+  replaces the private `_BASE_GROUPS`; the review's mass block moves to `core.mass_review`.
+- One blade model for hub stiffness, rotor inertia and Lock number
+  (`dynamics.blade_mass_moments`); `rotor.blade_flap_inertia` removed;
+  `hub_stiffness_nm_rad` takes the first mass moment; `RotorDesign.tip_mass_kg` (7 kg per
+  blade at 0.96R for the RFP 1-s droop). AFDD rotor weights use the mean geometric chord.
+- Fuel law from the CT7 family's MCP fuel flow with the NDARC RPTEM shape (ADR 0006); the
+  Rev3 law is `TEAM_FUEL_FLOW_*`. Power grid to 170 kt; a V_LRC above the grid raises
+  `SizingError` instead of flying the grid limit.
+- `RotorDesign.airfoils` (UH-60A SC1095 / SC1094 R8 layout with Bousman data, default) and
+  `RotorDesign.tip` (sweep, anhedral); `section_polar` takes per-station `Sections`
+  (ADR 0005). `RotorDesign.radial_stations` / `azimuth_stations` replace the
+  `blade_mesh` arguments.
+- `review.py` split: `core.rotor_review` (flapping, yaw, OEI, dynamics); `drive_scenario`
+  replaced by `team_scenario`.
+
+### Added
+- `core.blade_study` (stepwise airfoil / planform / tip comparison, mesh convergence, azimuth
+  trace), `core.reference_rotors` (Prouty App. A data cards), `units.m2_to_ft2`.
+- Slides: AFDD inputs, blade inputs and Team 3 comparison, tip-family sources, blade check,
+  reference rotors; drawings: inboard profile and plan, cabin section, exploded view with
+  AFDD labels; engine-bay render on the powerplant slide.
+
 ## 0.4.1 — 2026-12-01
 
 ### Changed (breaking)

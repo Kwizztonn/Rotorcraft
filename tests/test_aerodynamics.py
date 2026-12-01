@@ -40,7 +40,9 @@ def test_forward_trim_converges_with_small_hub_moments():
     assert s.residual < 1e-3  # normalised thrust error and first-harmonic hub moments
 
 
-REV2 = AircraftModel(RotorDesign(twist_deg=-14.0, taper=0.82), TailRotor(3.30, 25.0))
+REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
+    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None), TailRotor(3.30, 25.0)
+)
 
 
 def test_rev2_hover_golden():

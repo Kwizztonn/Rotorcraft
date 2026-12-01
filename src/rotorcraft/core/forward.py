@@ -16,7 +16,7 @@ from scipy.optimize import brentq, root
 
 from rotorcraft.common.constants import REVERSE_FLOW_DRAG_COEFF
 from rotorcraft.common.types import FloatArray
-from rotorcraft.core.airfoil import section_polar
+from rotorcraft.core.airfoil import Sections, section_polar
 from rotorcraft.core.atmosphere import Atmosphere
 from rotorcraft.core.hover import RotorState, hover_bemt
 from rotorcraft.core.rotor import RotorDesign, blade_mesh
@@ -82,6 +82,7 @@ class _Disc:
         omega = design.omega_rad_s
         self.r = mesh.x[:, None] * design.radius_m
         self.rx = mesh.x[:, None]
+        self.sections = Sections(*(a[:, None] for a in mesh.sections))
         self.cos_psi, self.sin_psi = np.cos(mesh.psi_rad), np.sin(mesh.psi_rad)
         self.vt = omega * self.r + u * self.sin_psi - v * self.cos_psi
         projection = (u * self.cos_psi + v * self.sin_psi) / max(speed, 0.001)
@@ -107,7 +108,7 @@ class _Disc:
         theta, a1, b1 = control
         alpha = theta + self.twist + a1 * self.cos_psi + b1 * self.sin_psi - self.cone
         d = self.design
-        sec = section_polar(alpha, self.mach, self.rx, d.cd0, d.cd2, d.lift_factor)
+        sec = section_polar(alpha, self.mach, self.sections, d.cd0, d.cd2, d.lift_factor)
         forward_flow = self.vt > 0.0
         dt = np.where(
             forward_flow,
@@ -213,6 +214,7 @@ def forward_bet(
             "cl": out["cl"],
             "dt": dt,
             "vt": disc.vt,
+            "mach": disc.mach,
         }
         if retain
         else {},

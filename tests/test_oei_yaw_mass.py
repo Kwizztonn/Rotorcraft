@@ -15,7 +15,9 @@ from rotorcraft.core.yaw import worst_heading, yaw_sweep
 OEI = Powerplant().ratings(0.0).oei30_kw
 
 
-REV2 = AircraftModel(RotorDesign(twist_deg=-14.0, taper=0.82), TailRotor(3.30, 25.0))
+REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
+    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None), TailRotor(3.30, 25.0)
+)
 
 
 def test_static_oei_limit_golden():

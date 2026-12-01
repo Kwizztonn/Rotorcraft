@@ -12,7 +12,7 @@ from rotorcraft.common.constants import (
     MR_BLADES,
     MR_HINGE_OFFSET_M,
     MR_RADIUS_M,
-    MR_ROOT_CUT,
+    MR_TIP_MASS_STATION,
     PAX_MASS_KG,
     TAIL_BLADES,
     TAIL_DIAMETER_M,
@@ -72,15 +72,21 @@ def s23_oei(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 
 
 def s24_inertia(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Graduate task: rotor inertia and the 1-s droop."""
-    o = d["oei"]
+    """Graduate task: rotor inertia, tip masses and the 1-s droop."""
+    o, dy = d["oei"], d["dynamics"]
     need, have = o["required_inertia"], o["inertia_kg_m2"]
     r = d["ratings"]
     deficit = (r["top_aeo_kw"] - r["oei30_kw"]) * DRIVELINE_EFFICIENCY
+    arm2 = (MR_TIP_MASS_STATION * MR_RADIUS_M) ** 2
+    blades_only = have - MR_BLADES * dy["tip_mass_kg"] * arm2
+    ratio = blades_only / (d["mgw_kg"] * MR_RADIUS_M**2)
+    cards = sorted(c["ratio"] for c in d["prouty_cards"] if c["name"] != "A109")
+    uh60 = next(c["ratio"] for c in d["prouty_cards"] if c["name"] == "UH-60A")
     s = k.slide(
         "§2.5 · Rotor Inertia",
-        "Blade inertia meets the 10 % droop limit only if the load falls with Ω³",
-        "RFP §2.5 (OEI in a 5-min TOP climb, controls fixed 1 s) · AFDD blade mass, uniform from 0.2R to R",
+        f"A {f1(dy['tip_mass_kg'])} kg tip mass per blade meets the 10 % droop limit with P ∝ Ω³",
+        "RFP §2.5 (OEI in a 5-min TOP climb, controls fixed 1 s) · AFDD blade mass uniform from the hinge + tip mass "
+        "at 0.96R · Prouty App. A data cards (J of production rotors)",
     )
     k.picture(s, figs["droop"], 0.83, 1.9, w=6.0)
     rows = [
@@ -88,14 +94,11 @@ def s24_inertia(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ["Frozen power (k = 0, bound)", f0(need["k0"]), f"{100 * o['droop']['k0'][-1]:.1f} %"],
         ["P ∝ Ω² (k = 2)", f0(need["k2"]), ""],
         ["P ∝ Ω³ (k = 3, fixed pitch)", f0(need["k3"]), f"{100 * o['droop']['k3'][-1]:.1f} %"],
-        [f"Available: {MR_BLADES} blades (AFDD, uniform)", f0(have), ""],
+        [f"{MR_BLADES} blades alone ({f1(dy['blade_mass_kg'])} kg each)", f0(blades_only), ""],
+        [f"Available, with {MR_BLADES} × {f1(dy['tip_mass_kg'])} kg tip masses", f0(have), ""],
     ]
-    k.table(s, 7.15, 1.95, [2.85, 1.35, 1.1], rows, size=11, row_h=0.34, tint_rows=(4,))
-    k.equations(s, 7.15, 3.85, ["droop", "ireq", "ib"], size=13)
-    r_tip2 = MR_BLADES * (0.96 * MR_RADIUS_M) ** 2
-    tip = (need["k2"] - have) / r_tip2
-    e = d["dynamics"]["hinge_offset"]  # blade mass uniform from the hinge, as in the hub stiffness
-    from_hinge = have * (1.0 + e + e * e) / (1.0 + MR_ROOT_CUT + MR_ROOT_CUT**2)
+    k.table(s, 7.15, 1.95, [2.85, 1.35, 1.1], rows, size=11, row_h=0.33, tint_rows=(5,))
+    k.equations(s, 7.15, 4.05, ["droop", "jratio"], size=12.5)
     k.text(
         s,
         0.83,
@@ -103,25 +106,27 @@ def s24_inertia(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.7,
         0.85,
         [
-            f"Option: {tip:.1f} kg of tip mass per blade at 0.96R lifts I to the k = 2 requirement "
-            f"(frozen power would need {(need['k0'] - have) / r_tip2:.1f} kg); hub and drive inertia are not yet counted. "
-            f"With the blade mass uniform from the hinge instead, I = {f0(from_hinge)} kg m² and k = 3 needs "
-            f"{max(0.0, (need['k3'] - from_hinge) / r_tip2):.1f} kg per blade."
+            f"Blades alone give J/(m R²) = {ratio:.4f}, next to the UH-60A ({uh60:.4f}) and inside the "
+            f"{cards[0]:.4f}-{cards[-1]:.4f} range of 13 production rotors; the RFP droop needs more, so the tip masses "
+            f"(+{f0(MR_BLADES * dy['tip_mass_kg'])} kg, in the rotor group) bring it. Hub and drive inertia add margin."
         ],
-        size=13,
+        size=12.5,
         bold=False,
     )
     k.notes(
         s,
         "EN: The RFP asks that NR drops by less than 10 % in the first second after an engine failure in a take-off-power "
-        f"climb with controls fixed. The deficit is TOP minus 30-s OEI power, {f0(deficit)} kW net. If the load were frozen "
-        f"the rotor would need {f0(need['k0'])} kg m²; with fixed pitch the aerodynamic torque falls with Omega squared, "
-        f"and our {f0(have)} kg m² gives {100 * o['droop']['k3'][-1]:.1f} % at one second. Hub and drivetrain inertia add "
-        "margin but are not yet estimated.\n"
+        f"climb with controls fixed. The deficit is TOP minus 30-s OEI power, {f0(deficit)} kW net. With fixed pitch the "
+        "aerodynamic torque falls with Omega squared (k = 3 in power). One blade model now serves inertia, hub stiffness "
+        "and Lock number: the AFDD blade mass spread from the hinge to the tip. That rotor is as heavy in inertia as a "
+        f"UH-60A for its weight, but it needs {f0(need['k3'])} kg m², so each blade carries a "
+        f"{f1(dy['tip_mass_kg'])} kg tip mass; NR is then {100 * o['droop']['k3'][-1]:.1f} % at one second.\n"
         "TR: RFP kalkış gücünde tırmanışta motor arızasında, kumandalar 1 sn sabitken NR düşüşünün %10'un altında kalmasını "
-        f"istiyor. Açık TOP eksi 30 sn OEI, net {f0(deficit)} kW. Yük sabit kalsaydı {f0(need['k0'])} kg m² gerekirdi; sabit "
-        f"hatvede aerodinamik tork Ω² ile düşüyor ve {f0(have)} kg m² ile 1. saniyede NR %{100 * o['droop']['k3'][-1]:.1f}. "
-        "Göbek ve aktarma ataleti henüz eklenmedi.",
+        f"istiyor. Açık TOP eksi 30 sn OEI, net {f0(deficit)} kW. Sabit hatvede aerodinamik tork Ω² ile düşüyor (güçte k = 3). "
+        "Artık tek pala modeli atalet, göbek rijitliği ve Lock sayısına hizmet ediyor: AFDD pala kütlesi menteşeden uca "
+        "yayılı. Bu rotorun ataleti ağırlığına göre bir UH-60A kadar, ama RFP "
+        f"{f0(need['k3'])} kg m² istiyor; her palaya {f1(dy['tip_mass_kg'])} kg uç kütlesi kondu, 1. saniyede NR "
+        f"%{100 * o['droop']['k3'][-1]:.1f}.",
     )
 
 
@@ -168,51 +173,47 @@ def s25_dynamics(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 
 
 def s26_cabin(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """DDN 4-5 and OGP kits."""
+    """DDN 4-5: inboard profile and plan view to scale."""
     s = k.slide(
         "DDN 4-5 · Cabin and Fuel",
         "Sixteen seats, a 1.47 m³ baggage bay and two crash-resistant tanks",
-        "RFP §2.4 (OGP kits, ditching), DDN 4-5 · Honeywell RDR-7000 · Survitec 18R liferaft · Sunumatik render",
+        "Team 3 layout drawn to scale from rotorcraft.common.constants (body sections, cabin, seats, bay, tanks, "
+        "gear, rotors) · RFP §2.4, DDN 4-5",
     )
-    k.picture(s, assets / "render_systems.jpg", 0.83, 1.9, w=5.6)
-    rows = [
-        ["Item", "Concept"],
-        ["Cockpit / cabin", "2 pilots; 4 rows × 4, 0.89 m pitch, 2.55 m wide"],
-        ["Baggage bay", "aft of cabin, x = 8.52 m, 1.47 m³, 16 × 13.6 kg"],
-        [
-            "Fuel",
-            f"2 tanks × {f0(d['tank_l'] / 2)} L under the floor, x = 6.80 m; boost pump per tank, crossfeed",
-        ],
-        ["Crashworthiness", "50-ft drop: breakaway valves, frangible mounts, flexible lines"],
-        [
-            "OGP kits (385 kg group)",
-            "floats, 2 × 18-person rafts (~48 kg each), auto ELT, weather radar, egress lighting, A/C",
-        ],
-    ]
-    k.table(s, 6.7, 1.95, [1.8, 4.0], rows, size=11, row_h=0.48)
-    k.equations(s, 0.83, 5.45, ["bag", "tank"], size=14)
+    k.picture(s, figs["layout"], 0.83, 1.85, h=5.0)
     k.text(
         s,
-        6.7,
-        5.0,
-        5.8,
-        1.8,
+        9.3,
+        1.95,
+        3.3,
+        4.8,
         [
-            ("Ditching (calm sea)", {"size": 13, "color": GREY}),
+            ("Cockpit", {"size": 12, "color": GREY}),
+            ("2 pilots, panel at x = 1.3 m", {"bold": False, "size": 11}),
+            ("Cabin", {"size": 12, "color": GREY}),
             (
-                "Floats deploy → aircraft upright → exits and push-out windows on both sides → rafts boarded from either side. "
-                "Inverted: floats keep the cabin at the surface, egress lighting leads to the push-outs.",
-                {"bold": False, "size": 12},
+                "4.40 × 2.55 × 1.78 m, 4 × 4 seats, 0.89 m pitch, doors both sides",
+                {"bold": False, "size": 11},
             ),
+            ("Baggage", {"size": 12, "color": GREY}),
+            ("1.47 m³ aft of the cabin, side door", {"bold": False, "size": 11}),
+            ("Fuel", {"size": 12, "color": GREY}),
+            (f"2 × {f0(d['tank_l'] / 2)} L under the floor", {"bold": False, "size": 11}),
+            ("Engines", {"size": 12, "color": GREY}),
+            ("2 × CT7-8A6 beside the MGB under one cowling", {"bold": False, "size": 11}),
         ],
+        space_after=3,
     )
     k.notes(
         s,
-        "EN: The baggage volume uses 0.08 m³ per bag plus 15 % packing. The tank volume is the M2 usable fuel divided "
-        "by the fuel density; unusable fuel and tank structure are still to be added. The fuel CG at 6.80 m is ahead of the "
-        "mast, so burn-off moves the CG aft only slightly (slide 21).\n"
-        "TR: Bagaj hacmi bavul başına 0,08 m³ ve %15 yerleşim payı. Tank hacmi M2 kullanılabilir yakıtı bölü yakıt yoğunluğu; "
-        "kullanılamayan yakıt ve tank yapısı eklenecek. Yakıt CG'si 6,80 m'de, mastın önünde; yakıt azaldıkça CG az geri gidiyor.",
+        "EN: The inboard profile and plan view are drawn to scale from the same constants the mass and CG model uses: "
+        "body sections, cabin, the sixteen seats, the baggage bay, the two underfloor tanks, the sponsons with the "
+        "retracted main gear and floats, the engines beside the main gearbox and both rotors. The same body sections give "
+        "the wetted area for the AFDD fuselage weight.\n"
+        "TR: Yan iç görünüş ve plan görünüşü kütle ve CG modelinin kullandığı sabitlerden ölçekli çizildi: gövde kesitleri, "
+        "kabin, 16 koltuk, bagaj bölmesi, taban altındaki iki tank, geri çekilmiş ana iniş takımı ve şamandıraların olduğu "
+        "sponsonlar, ana dişli kutusunun yanındaki motorlar ve iki rotor. Aynı gövde kesitleri AFDD gövde ağırlığı için "
+        "ıslak alanı veriyor.",
     )
 
 
@@ -357,7 +358,7 @@ def s28_table_xx(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ),
             ("Ideal power = T v_i with T = 1.03 W (download).", {"bold": False, "size": 11}),
             (
-                "Rev3 baseline: −18° / 0.68 blade, Ø3.38 m tail, referred fuel law.",
+                "Rev3.1: −18° / 0.68 blade, Ø3.38 m tail, CT7 fuel law, AFDD masses.",
                 {"bold": False, "size": 11},
             ),
         ],
@@ -372,46 +373,42 @@ def s28_table_xx(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 
 
 def s29_scenarios(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Design scenarios: NDARC drive mass and crosswind sizing."""
-    b, dr, cx = d, d["drive_scenario"], d["cross_scenario"]
+    """Design scenarios: team mass budget and crosswind sizing."""
+    b, tm, cx = d, d["team_scenario"], d["cross_scenario"]
     s = k.slide(
         "Scenarios",
-        f"NDARC drive mass adds {f0(d['drive_scenario']['mgw_kg'] - d['mgw_kg'])} kg to MGW; M2 still carries "
-        f"{d['drive_scenario']['m2']['pax']} passengers",
-        "rotorcraft.core.sizing re-closure · drive increment = NDARC − team budget · 35 kt crosswind on every cruise leg",
+        f"With the Rev3 team mass budget MGW would be {f0(tm['mgw_kg'] - d['mgw_kg'])} kg higher; M2 still carries "
+        f"{tm['m2']['pax']} passengers",
+        "rotorcraft.core.sizing re-closure · team budget = Rev3 groups (mass_budget='team') · 35 kt crosswind on every "
+        "cruise leg",
     )
     rows = [
-        [
-            "Re-closed design",
-            "Baseline",
-            f"NDARC drive (+{f0(d['mass']['drive_increment_kg'])} kg)",
-            "35 kt crosswind",
-        ],
-        ["Empty mass (kg)", f1(b["empty_kg"]), f1(dr["empty_kg"]), f1(cx["empty_kg"])],
-        ["MGW (kg)", f1(b["mgw_kg"]), f1(dr["mgw_kg"]), f1(cx["mgw_kg"])],
+        ["Re-closed design", "Rev3.1 (AFDD)", "Rev3 team budget", "35 kt crosswind"],
+        ["Empty mass (kg)", f1(b["empty_kg"]), f1(tm["empty_kg"]), f1(cx["empty_kg"])],
+        ["MGW (kg)", f1(b["mgw_kg"]), f1(tm["mgw_kg"]), f1(cx["mgw_kg"])],
         [
             "M1 FPSO touchdown (kg)",
             f0(b["m1"]["deck_kg"]),
-            f0(dr["m1"]["deck_kg"]),
+            f0(tm["m1"]["deck_kg"]),
             f0(cx["m1"]["deck_kg"]),
         ],
-        ["M2 passengers", str(b["m2"]["pax"]), str(dr["m2"]["pax"]), str(cx["m2"]["pax"])],
+        ["M2 passengers", str(b["m2"]["pax"]), str(tm["m2"]["pax"]), str(cx["m2"]["pax"])],
         [
             "M2 usable tank (kg)",
             f1(b["m2"]["fuel_kg"]),
-            f1(dr["m2"]["fuel_kg"]),
+            f1(tm["m2"]["fuel_kg"]),
             f1(cx["m2"]["fuel_kg"]),
         ],
         [
             "M2 reserve margin (kg)",
             f"{b['m2']['margin_kg']:+.1f}",
-            f"{dr['m2']['margin_kg']:+.1f}",
+            f"{tm['m2']['margin_kg']:+.1f}",
             f"{cx['m2']['margin_kg']:+.1f}",
         ],
         [
             "M2 with 10 pax (kg)",
             f"{b['m2']['margin_kg']:+.1f}",
-            f"{dr['m2_ten']['margin_kg']:+.1f}",
+            f"{tm['m2_ten']['margin_kg']:+.1f}",
             f"{d['fuel_study']['cross35_10pax']['margin_kg']:+.1f} (fixed tank)",
         ],
     ]
@@ -435,19 +432,19 @@ def s29_scenarios(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             ("Reading", {"size": 13, "color": GREY}),
             (
-                "Every case keeps the deck mass below 12 t and the D-value unchanged; only the M2 passenger count moves. "
-                "Decision for Rev. 4: adopt the NDARC drive mass (NDARC and the lecture regression agree) and re-close MGW.",
+                "Every case keeps the deck mass below 12 t and the D-value unchanged; only MGW and the M2 reserve move. "
+                "The team budget stays as the conservative bound until a component-level weight statement exists.",
                 {"bold": False, "size": 14},
             ),
         ],
     )
     k.notes(
         s,
-        f"EN: The drive scenario adds the {f0(d['mass']['drive_increment_kg'])} kg gap between NDARC and our budget to the empty mass and re-closes the "
-        "aircraft, including the gear. The crosswind scenario flies every cruise leg in 35 kt of crosswind. Both keep the "
-        "configuration; they move the passenger count of Mission 2.\n"
-        f"TR: Aktarma senaryosu NDARC ile bütçemiz arasındaki {f0(d['mass']['drive_increment_kg'])} kg'ı boş kütleye ekleyip iniş takımı dahil uçağı yeniden "
-        "kapatıyor. Yan rüzgâr senaryosunda tüm seyir 35 kt yan rüzgârda. İkisi de konfigürasyonu değiştirmiyor, M2 yolcu sayısını kaydırıyor.",
+        "EN: The team-budget scenario closes the same aircraft with the Rev3 group masses instead of the AFDD build-up; "
+        "it is the conservative bound. The crosswind scenario flies every cruise leg in 35 kt of crosswind. Both keep "
+        "the configuration and the ten passengers of Mission 2.\n"
+        "TR: Takım bütçesi senaryosu aynı uçağı AFDD yerine Rev3 grup kütleleriyle kapatıyor; temkinli üst sınır. Yan "
+        "rüzgâr senaryosunda tüm seyir 35 kt yan rüzgârda. İkisi de konfigürasyonu ve M2'nin on yolcusunu koruyor.",
     )
 
 
@@ -474,14 +471,19 @@ def s30_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             f"real margin at 135 KTAS below f = {f2(stall135)}; V_LRC is closer",
         ],
         [
-            "Linear fuel law, no OEM part-load map",
-            "M2 passengers",
-            f"±1 % flow = ∓{f1(per_pct)} kg reserve; NDARC law −{f0(d['mgw_kg'] - laws['ndarc_typical']['mgw_kg'])} kg MGW",
+            "Fuel law: CT7-family MCP SFC + NDARC shape, no -8A6 map",
+            "M2 reserve",
+            f"±1 % flow = ∓{f1(per_pct)} kg reserve; team law {laws['team']['mgw_kg'] - d['mgw_kg']:+.0f} kg MGW",
         ],
         [
-            "Empty-mass groups are team estimates",
+            "AFDD regressions (6-23 % avg. error) and assumed body geometry",
             "MGW, M2",
-            f"NDARC drive: MGW +{f0(d['drive_scenario']['mgw_kg'] - d['mgw_kg'])} kg, M2 {d['drive_scenario']['m2']['pax']} pax",
+            f"±{f0(d['mass']['uncertainty_kg'])} kg empty (RSS); team budget +{f0(d['team_scenario']['mgw_kg'] - d['mgw_kg'])} kg MGW",
+        ],
+        [
+            "Swept tip: normal Mach only, no a.c. shift or C_m",
+            "tip choice",
+            "pitch-link load and torsion unknown; candidate only",
         ],
         [
             "Fuselage/stabiliser moments not in the flapping trim",
@@ -494,15 +496,21 @@ def s30_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "OEI",
             "energy screen, not a certified procedure",
         ],
-        ["Single assumed numbers: f, tail η, polar", "power, tail Ø", "not derived from geometry"],
+        [
+            "Single assumed numbers: f, tail η, wave-drag law",
+            "power, tail Ø",
+            "not derived from geometry",
+        ],
     ]
-    k.table(s, 0.83, 1.95, [5.0, 2.6, 4.1], rows, size=12.5, row_h=0.44)
+    k.table(s, 0.83, 1.95, [5.0, 2.6, 4.1], rows, size=12, row_h=0.42)
     k.notes(
         s,
-        "EN: Each limitation is tied to the result it can move. None of them changes the layout; the two that matter "
-        "most for the next two weeks are an OEM fuel map and the drive mass, because both move the M2 reserve.\n"
-        "TR: Her eksik etkileyebileceği sonuçla eşleştirildi. Hiçbiri yerleşimi değiştirmiyor; önümüzdeki iki hafta için en "
-        "önemlisi yakıt modeli ve aktarma kütlesi, çünkü ikisi de M2 yolcu sayısını kaydırıyor.",
+        "EN: Each limitation is tied to the result it can move. None of them changes the layout; the ones that matter "
+        "most are the weight regressions and the fuel map, because both move MGW and the M2 reserve, and the section "
+        "pitching moment that a swept tip would need.\n"
+        "TR: Her eksik etkileyebileceği sonuçla eşleştirildi. Hiçbiri yerleşimi değiştirmiyor; en önemlileri ağırlık "
+        "regresyonları ve yakıt haritası, çünkü MGW'yi ve M2 rezervini oynatıyorlar; ve süpürmeli ucun ihtiyaç duyduğu "
+        "kesit yunuslama momenti verisi.",
     )
 
 
@@ -510,8 +518,8 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Summary and next steps."""
     s = k.slide(
         "Summary",
-        "Rev3 closes with a better blade and tail; next we fix the drive mass and the fuel map",
-        "Team 3 Rev. 3 · github.com/Kwizztonn/Rotorcraft",
+        f"Rev3.1 closes at {f0(d['mgw_kg'])} kg with AFDD masses; next we test the swept tip and a lower rotor speed",
+        "Team 3 Rev. 3.1 · github.com/Kwizztonn/Rotorcraft",
     )
     stats = [
         (f"{f1(d['mgw_kg'])} kg", "maximum gross weight"),
@@ -545,20 +553,23 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.7,
         1.8,
         [
-            f"Adopt the NDARC drive mass and re-close MGW (≈ {d['drive_scenario']['mgw_kg'] / 1000:.2f} t); confirm the fuel law with an OEM part-load map",
-            "One hover-to-forward solver; size the horizontal stabiliser and fin with the mast-tilt trim",
-            "Composite section model: EI, GJ, spanwise mass → elastic fan plot and blade inertia with tip mass",
+            "Swept tip (20° from 0.93R): SC1095 C_m data and pitch-link load before adoption; then 240-244 rpm trade",
+            "Component weight statement for the fuselage and drive to replace the AFDD regressions; OEM -8A6 fuel map",
+            "Composite section model: EI, GJ, spanwise mass with tip masses → elastic fan plot",
         ],
         size=14,
     )
     k.notes(
         s,
-        "EN: The configuration and rotor diameter hold. Rev. 3 changes the blade to -18 degrees and 0.68 taper, "
-        "adopts the 3.38 m tail rotor and adds the altitude term to the fuel law. The thinnest remaining margins are "
-        "the light-wind yaw case and the 1-s droop, each with a clear next step.\n"
-        "TR: Konfigürasyon ve rotor çapı geçerli. Rev. 3 palayı -18 derece ve 0,68 taper'a çeviriyor, 3,38 m kuyruk "
-        "rotorunu alıyor ve yakıt yasasına irtifa terimini ekliyor. En ince kalan paylar hafif rüzgâr yaw durumu ve "
-        "1 sn devir düşümü; her biri için net bir sonraki adım var.",
+        "EN: The configuration and rotor diameter hold. Rev. 3 set the -18 degree, 0.68 taper blade and the 3.38 m tail. "
+        "Rev. 3.1 corrects three calculations: the fuel law now starts from the CT7 fuel flow at MCP, the airfoils use "
+        "measured SC1095 and SC1094 R8 data, and the empty mass comes from the AFDD equations. The aircraft is about "
+        "one tonne lighter; the open items are the advancing tip past drag divergence at V_LRC and the regression "
+        "uncertainty of the weights.\n"
+        "TR: Konfigürasyon ve rotor çapı geçerli. Rev. 3 -18 derece, 0,68 taper'lı palayı ve 3,38 m kuyruğu getirdi. Rev. "
+        "3.1 üç hesabı düzeltiyor: yakıt yasası CT7'nin MCP debisinden başlıyor, profiller ölçülmüş SC1095 ve SC1094 R8 "
+        "verisini kullanıyor, boş kütle AFDD denklemlerinden geliyor. Uçak yaklaşık bir ton hafifledi; açık noktalar "
+        "V_LRC'de sürükleme ıraksamasını geçen ilerleyen uç ve ağırlıkların regresyon belirsizliği.",
     )
 
 
@@ -577,16 +588,22 @@ def s32_references(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "EASA TCDS IM.E.010 (CT7), E.009 (RTM322, Aneto), E.006 (Makila 2), IM.E.022 (PT6C); IM.R.001 (S-92A)",
         "OEM data AW189, H175, H225, H160, AW139, Bell 525; Lockheed S-92A+ Offshore TI (2023); NASA CR-3580 (group weights)",
         "F. D. Harris and M. P. Scully, Rotorcraft Cost Too Much, JAHS 43(1), 1998",
+        "GE T700/T6A datasheet (MCP SFC); H. G. Donohie, W. W. Rostron, T700/CT7 Derivative Growth Engine, 12th ERF, "
+        "paper 84, 1986; EASA CS-29 (§29.303, §29.337)",
+        "F. Guillet, J. J. Philippe, Flight tests of a sweptback parabolic tip on a Dauphin 365 N, 10th ERF, paper 94, "
+        "1984; K. Robinson, A. Brocklehurst, BERP IV, 34th ERF, 2008; A. Brocklehurst, BERP blade, NASA NTRS 19900058803",
+        "B. Edwards, C. Cox, S.I.L.E.N.T., NASA/CR-2002-211650; Recent Sikorsky R&D progress, NASA N88-16659; "
+        "Airbus Helicopters SPN 3684-P-00 (2021); S. Ramanujan, Q. J. Math. 45, 1914",
     ]
-    k.bullets(s, 0.83, 1.95, 11.7, 3.7, refs, size=12)
+    k.bullets(s, 0.83, 1.85, 11.7, 4.0, refs, size=10.5)
     k.text(
         s,
         0.83,
-        5.75,
+        6.15,
         11.7,
-        0.9,
+        0.75,
         [
-            ("Reproduce every number and figure:", {"size": 13, "color": GREY}),
+            ("Reproduce every number and figure:", {"size": 12, "color": GREY}),
             ("pip install -e .  ·  python -m rotorcraft.app.cli all  ·  pytest", {"size": 14}),
         ],
     )

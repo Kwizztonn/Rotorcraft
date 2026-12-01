@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from rotorcraft.app.deck_kit import GREY, NAVY, TEAL, DeckKit
+from rotorcraft.common.constants import FUEL_FLOW_INTERCEPT_KG_H, FUEL_FLOW_SLOPE_KG_KWH
 from rotorcraft.common.units import m_s_to_kt
 
 __all__ = ["equation_registry", "f0", "f1", "f2", "kt", "panel"]
@@ -46,6 +47,7 @@ def equation_registry(d: Data) -> dict[str, str]:
     slope = (
         d["fuel_study"]["flow_plus_1pct"]["margin_kg"] - d["fuel_study"]["reference"]["margin_kg"]
     )
+    a, b = FUEL_FLOW_INTERCEPT_KG_H, FUEL_FLOW_SLOPE_KG_KWH
     return {
         "dvalue": r"D = R + \sqrt{(\ell_{TR} + R_{TR})^2 + y_{TR}^2}",
         "kd": r"k_D = \overline{D/d_{MR}} = 1.207",
@@ -54,7 +56,7 @@ def equation_registry(d: Data) -> dict[str, str]:
         "mto": r"\mathrm{MGW} = m_E(\mathrm{MGW}) + m_{crew} + n_{pax}\,m_{pax} + m_F",
         "margin": r"\Delta m_{res} = m_F - (m_{trip} + m_{alt} + m_{fin}) = 0",
         "fixed": r"\mathrm{MGW}_{k+1} = \mathrm{MGW}_k - \Delta m_{res}(\mathrm{MGW}_k)",
-        "gear": r"m_{gear} = 0.0325 \cdot 1.08 \cdot 1.14\,\mathrm{MGW}",
+        "gear": r"W_{LG} = 0.4013\,W^{0.6662} N_{LG}^{0.5360}\,(1 + 0.08)(1 + 0.14)",
         "me": r"m_E = \sum_{i=1}^{12} m_i = \mathrm{MGW} - m_{payload} - m_F",
         "cg": r"x_{CG} = \frac{\sum m_i x_i}{\sum m_i}",
         "afdd83": r"W_{gb} = 57.72\,P^{0.8195} f_Q^{0.068} N_{gb}^{0.0663} \left(\frac{N_{eng}}{1000}\right)^{0.0369} N_{MR}^{-0.6379}",
@@ -64,12 +66,17 @@ def equation_registry(d: Data) -> dict[str, str]:
         "torque": r"Q = \frac{P}{\Omega},\quad i = \frac{N_{in}}{N_{out}}",
         "mast_q": rf"Q_{{MR}} = \frac{{(P_{{TOP}} - P_{{acc}})\,\eta}}{{\Omega_{{MR}}}} = {q_top:.0f}\ \mathrm{{kN\,m}}",
         "burn": r"\Delta m_F = \dot{m}_F(P)\,\Delta t",
-        "ff": r"\dot{m}_F = 95\,\delta\sqrt{\theta} + 0.29\,P_{inst}\quad [\mathrm{kg/h},\ \mathrm{kW}]",
+        "ff": rf"\dot{{m}}_F = {a:.1f}\,\delta\sqrt{{\theta}} + {b:.4f}\,P_{{inst}}\quad [\mathrm{{kg/h}},\ \mathrm{{kW}}]",
         "referred": r"\frac{\dot{m}_F}{\delta\sqrt{\theta}} = a + b\,\frac{P}{\delta\sqrt{\theta}},\quad \delta = \frac{p}{p_0},\ \theta = \frac{T}{T_0}",
         "willans": r"b = \frac{P_2\,\mathrm{SFC}_2 - P_1\,\mathrm{SFC}_1}{P_2 - P_1},\quad a = 2\,(P_1\,\mathrm{SFC}_1 - b\,P_1)",
         "rptem": r"\dot{w} = \dot{w}_{0C}\,\delta\sqrt{\theta}\,(0.20 + 0.80\,q),\quad q = \frac{P_q}{P_{0C}\,\delta\sqrt{\theta}}",
         "roc": r"V_c = \frac{(P_{MCP} - P_{level})\,\eta}{1.12\,m g}",
-        "sfc": r"\mathrm{SFC} = \frac{\dot{m}_F}{P} = 0.29 + \frac{95\,\delta\sqrt{\theta}}{P}",
+        "sfc": rf"\mathrm{{SFC}} = \frac{{\dot{{m}}_F}}{{P}} = {b:.4f} + \frac{{{a:.1f}\,\delta\sqrt{{\theta}}}}{{P}}",
+        "ct7law": r"a = 2 f_0\,\mathrm{sfc}_{MCP} P_{MCP},\quad b = \frac{(1 - f_0)\,\mathrm{sfc}_{MCP}}{1 - 0.045},\quad f_0 = 0.20",
+        "afdd84": r"W_{body} = 25.41\,f_{LG}\left(\frac{W}{1000}\right)^{0.4879}\left(\frac{n_z W}{1000}\right)^{0.2075} S_{body}^{0.1676}\,\ell^{0.1512}",
+        "afdd_tr": r"W_{TR} = 1.3778\,R_{TR}^{0.0897}\left(\frac{P_{DS} R}{V_{tip}}\right)^{0.8951}",
+        "machn": r"M_n = M\cos\Lambda,\quad \Delta C_d = 0.62\,\max(M_n - M_{dd}, 0)^{1.35}",
+        "jratio": r"\frac{J}{m_{MTO} R^2},\quad J = N_b\left[\frac{m_b R^2 (1 + e + e^2)}{3} + m_t (x_t R)^2\right]",
         "sens": rf"\frac{{\partial \Delta m_{{res}}}}{{\partial s}} = {slope:.1f}\ \mathrm{{kg}}\ \mathrm{{per}}\ 1\,\%",
         "sr": r"SR = \frac{V}{\dot{m}_F}",
         "vlrc": r"SR(V_{LRC}) = 0.99\,SR_{max},\quad V_{LRC} > V_{BR}",
