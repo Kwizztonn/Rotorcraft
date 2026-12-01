@@ -1,6 +1,6 @@
 """Mission fuel ledger for the RFP missions [BellVFS2026RFP, §2.3].
 
-Segments: AEO TOP 1 min, climb at MCP to 1830 m, cruise at V_LRC (capped),
+Segments: AEO TOP 1 min, climb at MCP to 1830 m, cruise at V_LRC,
 descent at 120 KTAS and 500 ft/min, landing 1 min TOP, FPSO 15 min at
 10 % MCP, then the return leg and the reserve (50 km at V_BR plus 30 min at
 V_BE, both at 915 m). Each segment burns
@@ -21,7 +21,6 @@ from rotorcraft.common.constants import (
     CREW_COUNT,
     CREW_MEMBER_MASS_KG,
     CRUISE_ALTITUDE_M,
-    CRUISE_CAP_KT,
     DESCENT_RATE_M_S,
     DESCENT_TAS_M_S,
     DRIVELINE_EFFICIENCY,
@@ -60,7 +59,7 @@ class Conditions:
     flow_scale, idle_flow_scale : float
         Fuel-flow multipliers (all segments / FPSO idle only).
     cruise_cap_m_s : float | None
-        Cruise speed cap (stall screen); None = fly V_LRC.
+        Cruise speed cap; None (default) flies V_LRC as the RFP requires.
     contingency : float
         Extra fuel as a fraction of trip fuel.
     preflight_kg : float
@@ -74,7 +73,7 @@ class Conditions:
     alternate_headwind_m_s: float = 0.0
     flow_scale: float = 1.0
     idle_flow_scale: float = 1.0
-    cruise_cap_m_s: float | None = CRUISE_CAP_KT * KNOT_M_S
+    cruise_cap_m_s: float | None = None
     contingency: float = 0.0
     preflight_kg: float = 0.0
     descent_relief_factor: float = CLIMB_POWER_FACTOR

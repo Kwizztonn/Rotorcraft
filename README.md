@@ -18,30 +18,32 @@ Outputs go to `output/` (git-ignored): `review.json`, `figures/*.png`,
 `deliverables/`. The deck uses native Office Math (OMML) equations with a PNG
 fallback; `pandoc` must be on the PATH to build it.
 
-## Baseline (Rev. 3, 30 Nov 2026)
+## Baseline (Rev. 3, 1 Dec 2026)
 
 | Item | Value |
 |---|---|
-| MGW / empty mass / usable fuel | 10,374.6 kg / 7,030.1 kg / 2,007.1 kg |
-| Main rotor | Ø16.40 m, 6 blades, 248 rpm, c_e 0.49 m, −14° twist, taper 0.82 |
-| Tail rotor | Ø3.30 m mass case, Ø3.38 m adopted candidate |
+| MGW / empty mass / usable fuel | 10,371.3 kg / 7,054.1 kg / 1,979.8 kg |
+| Main rotor | Ø16.40 m, 6 blades, 248 rpm, c_e 0.49 m, −18° twist, taper 0.68, mast 4.5° fwd |
+| Tail rotor | Ø3.38 m (positive light-wind yaw margin) |
 | Engines | 2 × CT7-8A6, installed MCP 3,183 kW, TOP 3,501 kW, OEI 30 s 2,180 kW |
-| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +1.8 kg |
-| D-value / FPSO mass | 20.05 m / 9,897 kg and 9,529 kg |
+| Fuel law | 95 δ√θ + 0.29 P_inst kg/h (referred form; audited against lecture, NDARC, S-92A+) |
+| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +20.0 kg; cruise at V_LRC |
+| D-value / FPSO mass | 20.09 m / 9,906 kg and 9,547 kg |
 
 ## Layout
 
 ```
 src/rotorcraft/
-  common/  units (NIST SP 811), constants (SI, RFP values, Rev2 assumptions), exceptions, types
+  common/  units (NIST SP 811), constants (SI, RFP values, team assumptions), exceptions, types
   core/    atmosphere, airfoil, rotor, hover (BEMT), forward (BET trim), aircraft (power balance),
            engine, performance (power grid, V_BE/V_BR/V_LRC), mission, sizing, mass/CG,
-           weights (AFDD/NDARC, lecture regression), yaw, oei, dynamics, fleet, closed_form, review
+           weights (AFDD/NDARC, lecture regression), yaw, oei, dynamics (flapping trim), fleet,
+           closed_form, fuel_audit, rotor_sweep, selection, trade_studies, review
   io/      JSON results
-  app/     cli, figures, equations (LaTeX -> OMML), deck builder on the ITU template
-tests/     physics benchmarks, invariants, Rev2 golden values
-assets/    renders and annotated reference figures from the team decks
-templates/ ITU course template (slides removed)
+  app/     cli, figures, equations (LaTeX -> OMML), deck builder on the Team 3 template
+tests/     physics benchmarks, invariants, Rev3 golden values (Rev2 aero goldens kept)
+assets/    renders, team-deck layout images and book figures (cited on the slides)
+templates/ Team 3 progress-deck template (Last.pptx, slides removed)
 docs/      references.bib, adr/
 ```
 
@@ -60,6 +62,10 @@ Imports point downward only (`app -> io -> core -> common`, checked by `lint-imp
 | Tail-rotor radius regression | Johnson, NDARC §11-2, Fig. 11-1 |
 | Section polar anchors | Bousman, NASA/TP-2003-212265 |
 | Rotor droop, CAT A energy screen | RFP §2.4-2.5 (energy balance) |
+| Referred fuel flow, Willans law | Course notes "Propulsion" slides 37, 63; Johnson, NDARC §18 (RPTEM) |
+| Attitude and flapping trim | Johnson (2013) §6.21, Fig. 6.28; Leishman (2006) Ch. 4 |
+| Engine and helicopter screens | EASA TCDS IM.E.010, E.009, E.006, IM.E.022; OEM data (team note 30 Nov) |
 
-The core is a faithful port of the Team 3 Rev2 package (25 Nov 2026): the golden
-tests reproduce its MGW to 1e-6 kg. See `docs/adr/0001-port-rev2-package.md`.
+The core started as a faithful port of the Team 3 Rev2 package (25 Nov 2026,
+ADR 0001). Rev3 changes the fuel law, blade, tail rotor and cruise speed
+(ADR 0003); the Rev2 aerodynamics are still checked by golden tests.

@@ -6,10 +6,19 @@ from typing import Any
 
 from rotorcraft.app.deck_content import f0, f1, f2
 from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, TEAL, DeckKit
-from rotorcraft.common.constants import FUEL_DENSITY_KG_L, PAX_MASS_KG
+from rotorcraft.common.constants import (
+    DRIVELINE_EFFICIENCY,
+    FUEL_DENSITY_KG_L,
+    MR_BLADES,
+    MR_HINGE_OFFSET_M,
+    MR_RADIUS_M,
+    PAX_MASS_KG,
+    TAIL_BLADES,
+    TAIL_DIAMETER_M,
+)
 from rotorcraft.common.units import kg_m2_to_slug_ft2, kg_to_lb, kw_to_hp, m_to_ft
 
-__all__ = ["SLIDES_C"]
+__all__: list[str] = []  # builders are listed in deck.ORDER
 
 Data = dict[str, Any]
 Figs = dict[str, Path]
@@ -21,7 +30,7 @@ def s23_oei(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     l1, l2 = o["landing"]["m1"], o["landing"]["m2"]
     s = k.slide(
         "OEI · Category A",
-        "OEI: no hover at the FPSO, but a CAT A landing keeps NR above 98 %",
+        f"OEI: no hover at the FPSO, but a CAT A landing keeps NR above {f0(100 * min(l1['nr_min'], l2['nr_min']) - 0.5)} %",
         "RFP §2.4 (LDP, 35 m deck, 30-s OEI, sink ≤ 3 ft/s) · rotorcraft.core.oei energy screen · J = blades only",
     )
     k.picture(s, figs["oei_static"], 0.83, 1.9, w=5.9)
@@ -45,15 +54,19 @@ def s23_oei(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.notes(
         s,
-        "EN: Left, the static screen: at zero speed one engine at 30-s power holds only 9.46 t, below both approach "
-        "masses, so the FPSO approach must keep speed to the landing decision point; from 46.65 kt the limit is above 12 t. "
-        "Right, the energy screen required by the RFP: after a failure at the LDP the aircraft decelerates over 9 s and "
-        "descends 16.4 m; the power deficit near touchdown is drawn from rotor energy and NR stays above 98 %, with a 0.75 m/s "
-        "touchdown sink. Continued flight from the LDP climbs at 8 m/s at 80 kt, so the 35 m deck height is not used.\n"
-        "TR: Solda statik tarama: sıfır hızda tek motor 30 sn güçte yalnız 9,46 t taşıyor; iki yaklaşma kütlesinin de altında, "
-        "bu yüzden FPSO yaklaşması LDP'ye kadar hızı korumalı. Sağda RFP'nin istediği enerji analizi: LDP'de arızadan sonra "
-        "uçak 9 sn'de yavaşlıyor ve 16,4 m alçalıyor; temas öncesi güç açığı rotor enerjisinden karşılanıyor, NR %98'in üstünde, "
-        "temas hızı 0,75 m/s. LDP'den devam eden uçuş 80 kt'ta 8 m/s tırmanıyor; 35 m güverte yüksekliği kullanılmıyor.",
+        f"EN: Left, the static screen: at zero speed one engine at 30-s power holds only {o['mass_limit_kg'][0] / 1000:.2f} t, "
+        "below both approach masses, so the FPSO approach must keep speed to the landing decision point; from 46.65 kt the "
+        "limit is above 12 t. Right, the energy screen required by the RFP: after a failure at the LDP the aircraft "
+        f"descends {f1(l1['ldp_height_m'])} m to the deck; the power deficit near touchdown is drawn from rotor energy and NR "
+        f"stays above {100 * min(l1['nr_min'], l2['nr_min']):.1f} %, with a 0.75 m/s touchdown sink (RFP limit 0.91 m/s). "
+        f"Continued flight from the LDP climbs at {f1(o['oei_climb_80kt_m_s']['m1'])} m/s at 80 kt, so the 35 m deck "
+        "height is not used.\n"
+        f"TR: Solda statik tarama: sıfır hızda tek motor 30 sn güçte yalnız {o['mass_limit_kg'][0] / 1000:.2f} t taşıyor; "
+        "iki yaklaşma kütlesinin de altında, bu yüzden FPSO yaklaşması LDP'ye kadar hızı korumalı. Sağda RFP'nin istediği "
+        f"enerji analizi: LDP'de arızadan sonra uçak {f1(l1['ldp_height_m'])} m alçalıyor; temas öncesi güç açığı rotor "
+        f"enerjisinden karşılanıyor, NR %{100 * min(l1['nr_min'], l2['nr_min']):.1f}'in üstünde, temas hızı 0,75 m/s "
+        f"(RFP sınırı 0,91 m/s). LDP'den devam eden uçuş 80 kt'ta {f1(o['oei_climb_80kt_m_s']['m1'])} m/s tırmanıyor; "
+        "35 m güverte yüksekliği kullanılmıyor.",
     )
 
 
@@ -61,6 +74,8 @@ def s24_inertia(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Graduate task: rotor inertia and the 1-s droop."""
     o = d["oei"]
     need, have = o["required_inertia"], o["inertia_kg_m2"]
+    r = d["ratings"]
+    deficit = (r["top_aeo_kw"] - r["oei30_kw"]) * DRIVELINE_EFFICIENCY
     s = k.slide(
         "§2.5 · Rotor Inertia",
         "Blade inertia meets the 10 % droop limit only if the load falls with Ω³",
@@ -72,11 +87,12 @@ def s24_inertia(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ["Frozen power (k = 0, bound)", f0(need["k0"]), f"{100 * o['droop']['k0'][-1]:.1f} %"],
         ["P ∝ Ω² (k = 2)", f0(need["k2"]), ""],
         ["P ∝ Ω³ (k = 3, fixed pitch)", f0(need["k3"]), f"{100 * o['droop']['k3'][-1]:.1f} %"],
-        ["Available: 6 blades (AFDD 442.9 kg)", f0(have), ""],
+        [f"Available: {MR_BLADES} blades (AFDD, uniform)", f0(have), ""],
     ]
     k.table(s, 7.15, 1.95, [2.85, 1.35, 1.1], rows, size=11, row_h=0.34, tint_rows=(4,))
     k.equations(s, 7.15, 3.85, ["droop", "ireq", "ib"], size=13)
-    tip = (need["k2"] - have) / (6 * 7.9**2)
+    r_tip2 = MR_BLADES * (0.96 * MR_RADIUS_M) ** 2
+    tip = (need["k2"] - have) / r_tip2
     k.text(
         s,
         0.83,
@@ -85,7 +101,7 @@ def s24_inertia(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         0.8,
         [
             f"Option: {tip:.1f} kg of tip mass per blade at 0.96R lifts I to the k = 2 requirement "
-            f"(frozen power would need {(need['k0'] - have) / (6 * 7.9**2):.1f} kg); hub and drive inertia are not yet counted."
+            f"(frozen power would need {(need['k0'] - have) / r_tip2:.1f} kg); hub and drive inertia are not yet counted."
         ],
         size=13,
         bold=False,
@@ -93,12 +109,14 @@ def s24_inertia(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The RFP asks that NR drops by less than 10 % in the first second after an engine failure in a take-off-power "
-        "climb with controls fixed. The deficit is TOP minus 30-s OEI power, 1,281 kW net. If the load were frozen the rotor "
-        "would need 20,000 kg m²; with fixed pitch the aerodynamic torque falls with Omega squared, and our 12,310 kg m² gives "
-        "90.4 % at one second. Hub and drivetrain inertia add margin but are not yet estimated.\n"
+        f"climb with controls fixed. The deficit is TOP minus 30-s OEI power, {f0(deficit)} kW net. If the load were frozen "
+        f"the rotor would need {f0(need['k0'])} kg m²; with fixed pitch the aerodynamic torque falls with Omega squared, "
+        f"and our {f0(have)} kg m² gives {100 * o['droop']['k3'][-1]:.1f} % at one second. Hub and drivetrain inertia add "
+        "margin but are not yet estimated.\n"
         "TR: RFP kalkış gücünde tırmanışta motor arızasında, kumandalar 1 sn sabitken NR düşüşünün %10'un altında kalmasını "
-        "istiyor. Açık TOP eksi 30 sn OEI, net 1.281 kW. Yük sabit kalsaydı 20.000 kg m² gerekirdi; sabit hatvede aerodinamik "
-        "tork Ω² ile düşüyor ve 12.310 kg m² ile 1. saniyede NR %90,4. Göbek ve aktarma ataleti henüz eklenmedi.",
+        f"istiyor. Açık TOP eksi 30 sn OEI, net {f0(deficit)} kW. Yük sabit kalsaydı {f0(need['k0'])} kg m² gerekirdi; sabit "
+        f"hatvede aerodinamik tork Ω² ile düşüyor ve {f0(have)} kg m² ile 1. saniyede NR %{100 * o['droop']['k3'][-1]:.1f}. "
+        "Göbek ve aktarma ataleti henüz eklenmedi.",
     )
 
 
@@ -114,7 +132,7 @@ def s25_dynamics(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.equations(s, 7.15, 1.95, ["nub", "lock"], size=15)
     rows = [
         ["Quantity", "Value"],
-        ["Hinge offset e = 0.382 m / R", f"{dy['hinge_offset']:.4f}"],
+        [f"Hinge offset e = {MR_HINGE_OFFSET_M} m / R", f"{dy['hinge_offset']:.4f}"],
         ["Rigid flap ν_β", f"{dy['flap_per_rev']:.3f} /rev"],
         ["Rigid lag ν_ζ", f"{dy['lag_per_rev']:.3f} /rev"],
         ["Lock number γ", f"{dy['lock_number']:.2f}"],
@@ -128,7 +146,7 @@ def s25_dynamics(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         5.4,
         1.0,
         [
-            "Lag at 0.27/rev is soft in-plane: lag dampers and a ground-resonance check are required. "
+            f"Lag at {dy['lag_per_rev']:.2f}/rev is soft in-plane: lag dampers and a ground-resonance check are required. "
             "Bending and torsion modes need EI, GJ and the spanwise mass (open)."
         ],
         size=12,
@@ -250,7 +268,7 @@ def s27_fleet(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 12},
             ),
             (
-                "Crosswind case: 35 kt on every cruise leg, tank re-sized for 9 pax.",
+                f"Crosswind case: 35 kt on every cruise leg, tank re-sized for {d['cross_scenario']['m2']['pax']} pax.",
                 {"bold": False, "size": 12},
             ),
         ],
@@ -300,10 +318,10 @@ def s28_table_xx(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             "10",
             "Rotor diameters, main / tail",
-            "16.40 / 3.30 m",
-            f"{m_to_ft(16.4):.1f} / {m_to_ft(3.3):.1f} ft",
+            f"{f2(2 * MR_RADIUS_M)} / {f2(TAIL_DIAMETER_M)} m",
+            f"{m_to_ft(2 * MR_RADIUS_M):.1f} / {m_to_ft(TAIL_DIAMETER_M):.1f} ft",
         ],
-        ["11", "Blades per rotor, main / tail", "6 / 4", ""],
+        ["11", "Blades per rotor, main / tail", f"{MR_BLADES} / {TAIL_BLADES}", ""],
         [
             "12",
             "Blade moment of inertia, one blade",
@@ -334,7 +352,7 @@ def s28_table_xx(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ),
             ("Ideal power = T v_i with T = 1.03 W (download).", {"bold": False, "size": 11}),
             (
-                "Tail rotor Ø3.38 m is the adopted candidate (slide 20); this table is the Ø3.30 m mass case.",
+                "Rev3 baseline: −18° / 0.68 blade, Ø3.38 m tail, referred fuel law.",
                 {"bold": False, "size": 11},
             ),
         ],
@@ -353,7 +371,8 @@ def s29_scenarios(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     b, dr, cx = d, d["drive_scenario"], d["cross_scenario"]
     s = k.slide(
         "Scenarios",
-        "NDARC drive mass adds 450 kg to MGW and drops M2 to 9 passengers",
+        f"NDARC drive mass adds {f0(d['drive_scenario']['mgw_kg'] - d['mgw_kg'])} kg to MGW; M2 still carries "
+        f"{d['drive_scenario']['m2']['pax']} passengers",
         "rotorcraft.core.sizing re-closure · drive increment = NDARC − team budget · 35 kt crosswind on every cruise leg",
     )
     rows = [
@@ -412,23 +431,26 @@ def s29_scenarios(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Reading", {"size": 13, "color": GREY}),
             (
                 "Every case keeps the deck mass below 12 t and the D-value unchanged; only the M2 passenger count moves. "
-                "Decision for Rev. 4: adopt the NDARC drive mass (two independent estimates agree within 1 %) and re-close MGW.",
+                "Decision for Rev. 4: adopt the NDARC drive mass (NDARC and the lecture regression agree) and re-close MGW.",
                 {"bold": False, "size": 14},
             ),
         ],
     )
     k.notes(
         s,
-        "EN: The drive scenario adds the 395 kg gap between NDARC and our budget to the empty mass and re-closes the "
+        f"EN: The drive scenario adds the {f0(d['mass']['drive_increment_kg'])} kg gap between NDARC and our budget to the empty mass and re-closes the "
         "aircraft, including the gear. The crosswind scenario flies every cruise leg in 35 kt of crosswind. Both keep the "
         "configuration; they move the passenger count of Mission 2.\n"
-        "TR: Aktarma senaryosu NDARC ile bütçemiz arasındaki 395 kg'ı boş kütleye ekleyip iniş takımı dahil uçağı yeniden "
+        f"TR: Aktarma senaryosu NDARC ile bütçemiz arasındaki {f0(d['mass']['drive_increment_kg'])} kg'ı boş kütleye ekleyip iniş takımı dahil uçağı yeniden "
         "kapatıyor. Yan rüzgâr senaryosunda tüm seyir 35 kt yan rüzgârda. İkisi de konfigürasyonu değiştirmiyor, M2 yolcu sayısını kaydırıyor.",
     )
 
 
 def s30_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Model limitations."""
+    fs, laws = d["fuel_study"], d["fuel_audit"]["laws"]
+    per_pct = fs["reference"]["margin_kg"] - fs["flow_plus_1pct"]["margin_kg"]
+    stall135 = d["rev3"]["airfoil"]["Rev3_nominal"]["stall135"]
     s = k.slide(
         "Limitations",
         "Our models change margins, not the configuration",
@@ -443,15 +465,24 @@ def s30_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ],
         [
             "Static stall only, no dynamic stall",
-            "blade count, cruise cap",
-            "real margin at 135 KTAS below f = 0.91",
+            "blade count, cruise speed",
+            f"real margin at 135 KTAS below f = {f2(stall135)}; V_LRC is closer",
         ],
         [
-            "Linear fuel model, no OEM part-load map",
+            "Linear fuel law, no OEM part-load map",
             "M2 passengers",
-            "±1 % flow = ∓18.8 kg reserve",
+            f"±1 % flow = ∓{f1(per_pct)} kg reserve; NDARC law −{f0(d['mgw_kg'] - laws['ndarc_typical']['mgw_kg'])} kg MGW",
         ],
-        ["Empty-mass groups are team estimates", "MGW, M2", "NDARC drive: MGW +450 kg, M2 → 9 pax"],
+        [
+            "Empty-mass groups are team estimates",
+            "MGW, M2",
+            f"NDARC drive: MGW +{f0(d['drive_scenario']['mgw_kg'] - d['mgw_kg'])} kg, M2 {d['drive_scenario']['m2']['pax']} pax",
+        ],
+        [
+            "Fuselage/stabiliser moments not in the flapping trim",
+            "mast tilt",
+            "cruise attitude is an upper bound",
+        ],
         ["Rigid blades, no section model", "§2.5", "only rigid flap/lag modes shown"],
         [
             "CAT A path prescribed, no engine spool-up",
@@ -460,11 +491,11 @@ def s30_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ],
         ["Single assumed numbers: f, tail η, polar", "power, tail Ø", "not derived from geometry"],
     ]
-    k.table(s, 0.83, 1.95, [5.0, 2.6, 4.1], rows, size=13, row_h=0.47)
+    k.table(s, 0.83, 1.95, [5.0, 2.6, 4.1], rows, size=12.5, row_h=0.44)
     k.notes(
         s,
         "EN: Each limitation is tied to the result it can move. None of them changes the layout; the two that matter "
-        "most for the next two weeks are the fuel model and the drive mass, because both move the M2 passenger count.\n"
+        "most for the next two weeks are an OEM fuel map and the drive mass, because both move the M2 reserve.\n"
         "TR: Her eksik etkileyebileceği sonuçla eşleştirildi. Hiçbiri yerleşimi değiştirmiyor; önümüzdeki iki hafta için en "
         "önemlisi yakıt modeli ve aktarma kütlesi, çünkü ikisi de M2 yolcu sayısını kaydırıyor.",
     )
@@ -474,14 +505,20 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Summary and next steps."""
     s = k.slide(
         "Summary",
-        "Baseline holds; next we fix the drive mass and the fuel map",
+        "Rev3 closes with a better blade and tail; next we fix the drive mass and the fuel map",
         "Team 3 Rev. 3 · github.com/Kwizztonn/Rotorcraft",
     )
     stats = [
         (f"{f1(d['mgw_kg'])} kg", "maximum gross weight"),
-        ("Ø16.40 m × 6", "main rotor, 248 rpm"),
+        (
+            f"Ø{f2(2 * MR_RADIUS_M)} m × {MR_BLADES}",
+            f"main rotor, {f0(d['drivetrain']['rotor_rpm'])} rpm, −18° / 0.68",
+        ),
         (f"{f0(d['hover']['installed_kw'])} kW", "installed OGE hover"),
-        (f"{f2(d['turning_d_value_m'])} m", "D-value, 0.83 m margin"),
+        (
+            f"{f2(d['turning_d_value_m'])} m",
+            f"D-value, {f2(20.88 - d['turning_d_value_m'])} m margin",
+        ),
         (f"{d['m2']['pax']} pax, +{f1(d['m2']['margin_kg'])} kg", "Mission 2 at 362 km"),
         (f"{d['fleet']['calm']['aircraft']} aircraft", "for 400 pax per day"),
     ]
@@ -503,18 +540,20 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.7,
         1.8,
         [
-            "Adopt the NDARC drive mass and re-close MGW (≈ 10.82 t); decide 9 or 10 M2 passengers with an OEM part-load fuel map",
-            "One hover-to-forward solver; then freeze the Ø3.38 m tail rotor in the mass case",
+            f"Adopt the NDARC drive mass and re-close MGW (≈ {d['drive_scenario']['mgw_kg'] / 1000:.2f} t); confirm the fuel law with an OEM part-load map",
+            "One hover-to-forward solver; size the horizontal stabiliser and fin with the mast-tilt trim",
             "Composite section model: EI, GJ, spanwise mass → elastic fan plot and blade inertia with tip mass",
         ],
         size=14,
     )
     k.notes(
         s,
-        "EN: The configuration and rotor sizes hold. The two thinnest margins, M2 fuel and the light-wind yaw case, "
-        "have a clear next step each.\n"
-        "TR: Konfigürasyon ve rotor boyutları geçerli. En ince iki pay, M2 yakıtı ve hafif rüzgâr yaw durumu, her biri "
-        "için net bir sonraki adım var.",
+        "EN: The configuration and rotor diameter hold. Rev. 3 changes the blade to -18 degrees and 0.68 taper, "
+        "adopts the 3.38 m tail rotor and adds the altitude term to the fuel law. The thinnest remaining margins are "
+        "the light-wind yaw case and the 1-s droop, each with a clear next step.\n"
+        "TR: Konfigürasyon ve rotor çapı geçerli. Rev. 3 palayı -18 derece ve 0,68 taper'a çeviriyor, 3,38 m kuyruk "
+        "rotorunu alıyor ve yakıt yasasına irtifa terimini ekliyor. En ince kalan paylar hafif rüzgâr yaw durumu ve "
+        "1 sn devir düşümü; her biri için net bir sonraki adım var.",
     )
 
 
@@ -523,15 +562,18 @@ def s32_references(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide("References", "Sources and reproduction", "Full citations in docs/references.bib")
     refs = [
         "Bell / VFS, 44th Annual Student Design Competition RFP, Rev. 2, 19 Nov 2026; RFI responses Round 1",
-        "ITU UUM 527E lecture notes 1-8, BET_A, ADT answers; Rotorcraft Propulsion - Engines",
+        "ITU UUM 527E lecture notes 1-8, BET_A, ADT answers; Rotorcraft Propulsion - Engines (SFC, referred flow)",
         "J. G. Leishman, Principles of Helicopter Aerodynamics, 2nd ed., Cambridge University Press, 2006",
-        "W. Johnson, NDARC Theory, release 1.6 (NASA Ames, 2012) and NASA/TP-20220000355 Appendix A (AFDD weights)",
-        "W. Johnson, Rotorcraft Aeromechanics, Cambridge University Press, 2013",
+        "W. Johnson, NDARC Theory 1.6 (NASA Ames, 2012): Ch. 18 RPTEM, §19 AFDD weights; NASA/TP-20220000355 App. A",
+        "W. Johnson, Rotorcraft Aeromechanics, Cambridge University Press, 2013 (Fig. 3.17, §6.21, Fig. 6.28)",
+        "R. W. Prouty, Helicopter Performance, Stability, and Control (Fig. 1.27); J. Seddon, S. Newman, Basic Helicopter "
+        "Aerodynamics, 3rd ed. (Fig. 3.6); Bramwell, Done, Balmford, Bramwell's Helicopter Dynamics (Figs. 6.31-6.32)",
         "W. G. Bousman, Aerodynamic Characteristics of SC1095 and SC1094 R8 Airfoils, NASA/TP-2003-212265",
-        "EASA TCDS IM.E.010 (GE CT7 series); EASA TCDS IM.R.001 (S-92A); OEM data AW189, H175, H225, Bell 525",
+        "EASA TCDS IM.E.010 (CT7), E.009 (RTM322, Aneto), E.006 (Makila 2), IM.E.022 (PT6C); IM.R.001 (S-92A)",
+        "OEM data AW189, H175, H225, H160, AW139, Bell 525; Lockheed S-92A+ Offshore TI (2023); NASA CR-3580 (group weights)",
         "F. D. Harris and M. P. Scully, Rotorcraft Cost Too Much, JAHS 43(1), 1998",
     ]
-    k.bullets(s, 0.83, 1.95, 11.7, 3.6, refs, size=13)
+    k.bullets(s, 0.83, 1.95, 11.7, 3.7, refs, size=12)
     k.text(
         s,
         0.83,
@@ -548,17 +590,3 @@ def s32_references(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "EN: The GitHub repository holds the calculation package, tests and the deck builder.\n"
         "TR: GitHub deposu hesap paketini, testleri ve sunum üreticisini içeriyor.",
     )
-
-
-SLIDES_C = [
-    s23_oei,
-    s24_inertia,
-    s25_dynamics,
-    s26_cabin,
-    s27_fleet,
-    s28_table_xx,
-    s29_scenarios,
-    s30_limits,
-    s31_summary,
-    s32_references,
-]

@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from typing import Any
 
-from rotorcraft.app.deck_kit import GREY, NAVY, DeckKit
+from rotorcraft.app.deck_kit import GREY, NAVY, TEAL, DeckKit
 from rotorcraft.common.units import m_s_to_kt
 
 __all__ = ["equation_registry", "f0", "f1", "f2", "kt", "panel"]
@@ -31,6 +31,14 @@ def kt(speed_m_s: float) -> str:
     return f"{m_s_to_kt(speed_m_s):.1f}"
 
 
+def pg(d: Data, *builders: str) -> str:
+    """Page number(s) of slide builders, e.g. '19', '19-20' or '5, 29' (filled by ``build_deck``)."""
+    pages = sorted(d["_pages"][b] for b in builders)
+    if len(pages) > 1 and pages[-1] - pages[0] == len(pages) - 1:
+        return f"{pages[0]}-{pages[-1]}"
+    return ", ".join(str(p) for p in pages)
+
+
 def equation_registry(d: Data) -> dict[str, str]:
     """LaTeX of every equation shown in the deck (subset common to texmath and mathtext)."""
     h = d["hover"]
@@ -56,9 +64,12 @@ def equation_registry(d: Data) -> dict[str, str]:
         "torque": r"Q = \frac{P}{\Omega},\quad i = \frac{N_{in}}{N_{out}}",
         "mast_q": rf"Q_{{MR}} = \frac{{(P_{{TOP}} - P_{{acc}})\,\eta}}{{\Omega_{{MR}}}} = {q_top:.0f}\ \mathrm{{kN\,m}}",
         "burn": r"\Delta m_F = \dot{m}_F(P)\,\Delta t",
-        "ff": r"\dot{m}_F = 95 + 0.29\,P_{inst}\quad [\mathrm{kg/h},\ \mathrm{kW}]",
+        "ff": r"\dot{m}_F = 95\,\delta\sqrt{\theta} + 0.29\,P_{inst}\quad [\mathrm{kg/h},\ \mathrm{kW}]",
+        "referred": r"\frac{\dot{m}_F}{\delta\sqrt{\theta}} = a + b\,\frac{P}{\delta\sqrt{\theta}},\quad \delta = \frac{p}{p_0},\ \theta = \frac{T}{T_0}",
+        "willans": r"b = \frac{P_2\,\mathrm{SFC}_2 - P_1\,\mathrm{SFC}_1}{P_2 - P_1},\quad a = 2\,(P_1\,\mathrm{SFC}_1 - b\,P_1)",
+        "rptem": r"\dot{w} = \dot{w}_{0C}\,\delta\sqrt{\theta}\,(0.20 + 0.80\,q),\quad q = \frac{P_q}{P_{0C}\,\delta\sqrt{\theta}}",
         "roc": r"V_c = \frac{(P_{MCP} - P_{level})\,\eta}{1.12\,m g}",
-        "sfc": r"\mathrm{SFC} = \frac{\dot{m}_F}{P} = 0.29 + \frac{95}{P}",
+        "sfc": r"\mathrm{SFC} = \frac{\dot{m}_F}{P} = 0.29 + \frac{95\,\delta\sqrt{\theta}}{P}",
         "sens": rf"\frac{{\partial \Delta m_{{res}}}}{{\partial s}} = {slope:.1f}\ \mathrm{{kg}}\ \mathrm{{per}}\ 1\,\%",
         "sr": r"SR = \frac{V}{\dot{m}_F}",
         "vlrc": r"SR(V_{LRC}) = 0.99\,SR_{max},\quad V_{LRC} > V_{BR}",
@@ -81,9 +92,9 @@ def equation_registry(d: Data) -> dict[str, str]:
         "tmax": r"T_{max} = \left(\frac{C_T}{\sigma}\right)_{max} \sigma \rho A_{TR} (\Omega R)_{TR}^2 \propto R_{TR}^3",
         "margin_y": r"\Delta T = \eta\,T_{max} - T_{TR},\quad \eta = 0.75",
         "ndarc_tr": r"R_{TR} = R\,(0.1348 + 0.0071\,W/A)",
-        "tilt": r"\theta_{mast} \approx \tan^{-1}\frac{D}{W} = \tan^{-1}\frac{\rho V^2 f}{2W}",
+        "tilt": r"\alpha_T = \tan^{-1}\frac{D}{W} = \tan^{-1}\frac{\rho V^2 f}{2W}",
         "kbeta": r"K_\beta = \frac{N_b}{2}\,e R\,\Omega^2 S_\beta,\quad S_\beta = \frac{m_b R (1 - e)}{2}",
-        "beta": r"\beta_{req} = \beta_{force} - \theta_{mast} + \frac{M_{CG}}{K_\beta}",
+        "beta": r"\theta_F = \frac{M_0 + K_\beta(\tau - \alpha_T)}{K_\beta + h\,F_z},\quad \beta_{aft} = \tau - \alpha_T - \theta_F",
         "ratings": r"P_{TOP} = 1.10\,P_{MCP},\quad P_{OEI} = 1.37\,P_{MCP}",
         "install": r"P_{inst} = P_{cat}\,(1 - 0.045) \cdot 0.96",
         "static": r"P_{inst}(m_{lim}, V) = P_{OEI,30s}",
@@ -113,8 +124,9 @@ def panel(
     reading: str,
     eq_size: float = 15,
 ) -> None:
-    """Right-hand 'Formulation / Interpretation' column."""
-    kit.text(slide, x, y, w, 0.3, ["Formulation"], size=13, color=GREY)
+    """Right-hand 'Formulation / Interpretation' column (Last.pptx panel style)."""
+    top = y
+    kit.text(slide, x, y, w, 0.3, ["Formulation"], size=13.5, color=NAVY)
     y = kit.equations(slide, x, y + 0.36, equations, size=eq_size)
     if symbols:
         kit.text(
@@ -130,5 +142,7 @@ def panel(
             space_after=2,
         )
         y += 0.08 + 0.255 * len(symbols)
-    kit.text(slide, x, y + 0.05, w, 0.3, ["Interpretation"], size=13, color=GREY)
-    kit.text(slide, x, y + 0.38, w, 1.5, [reading], size=13, bold=False, color=NAVY)
+    kit.backdrop(slide, x - 0.14, top - 0.1, w + 0.26, y - top + 0.12)
+    kit.backdrop(slide, x - 0.14, y + 0.12, 0.05, 1.6, fill=TEAL)
+    kit.text(slide, x, y + 0.12, w, 0.3, ["Interpretation"], size=13.5, color=TEAL)
+    kit.text(slide, x, y + 0.45, w, 1.5, [reading], size=12, bold=False, color=NAVY)

@@ -17,7 +17,6 @@ __all__ = [
     "fig_cg",
     "fig_closure",
     "fig_fuel_scenarios",
-    "fig_mass_groups",
     "fig_mission",
     "fig_propulsion",
     "fig_psfc",
@@ -132,40 +131,6 @@ def fig_mission(d: Data, path: Path) -> Path:
     return save(fig, path)
 
 
-def fig_mass_groups(d: Data, path: Path) -> Path:
-    """Empty-mass groups with the AFDD cross-checks."""
-    groups = d["mass"]["groups"]
-    names = [g["name"] for g in groups]
-    kg = np.array([g["mass_kg"] for g in groups])
-    order = np.argsort(kg)
-    fig, ax = plt.subplots(figsize=(6.9, 4.4))
-    ax.barh(
-        np.arange(len(kg)), kg[order], color=LIGHT, edgecolor=NAVY, lw=0.6, label="team estimate"
-    )
-    ax.set_yticks(np.arange(len(kg)), [names[i] for i in order], fontsize=10)
-    afdd = {
-        1: d["mass"]["afdd_blades_kg"] + d["mass"]["afdd_hub_kg"],
-        3: d["mass"]["drive"]["x_hub_10_20"]["total_kg"],
-    }
-    pos = {int(i): n for n, i in enumerate(order)}
-    for idx, val in afdd.items():
-        ax.plot(val, pos[idx], "D", color=ORANGE, ms=9, zorder=3)
-        ax.annotate(
-            f"AFDD {val:,.0f}",
-            (val, pos[idx]),
-            xytext=(16, 6),
-            textcoords="offset points",
-            fontsize=10,
-            color=ORANGE,
-        )
-    for n, i in enumerate(order):
-        ax.text(kg[i] + 15, n - 0.3, f"{kg[i]:,.0f}", fontsize=9, color=GREY)
-    ax.set_xlabel("Mass (kg)")
-    ax.grid(axis="y", visible=False)
-    ax.set_xlim(0, 2600)
-    return save(fig, path)
-
-
 def fig_propulsion(d: Data, path: Path) -> Path:
     """Propulsion-group mass fractions against the lecture's ~25 %."""
     fr = d["mass"]["fractions"]
@@ -228,7 +193,7 @@ def fig_psfc(d: Data, path: Path) -> Path:
     install = (1.0 - pp.installation_loss) * pp.hot_day_factor
     p_inst = np.linspace(300.0, 3600.0, 200)
     per_engine = p_inst / (pp.count * install)
-    sfc = pp.fuel_flow_kg_h(p_inst) / pp.count / per_engine  # type: ignore[arg-type]
+    sfc = np.array([pp.fuel_flow_kg_h(p, 0.0) for p in p_inst]) / pp.count / per_engine
     fig, ax = plt.subplots(figsize=(6.4, 3.8))
     ax.axhspan(0.24, 0.36, xmin=0.0, xmax=1.0, color=LIGHT, alpha=0.35, lw=0)
     ax.text(1000, 0.37, "lecture turboshaft SFC band 0.24-0.36", fontsize=10, color=GREY)
@@ -243,7 +208,7 @@ def fig_psfc(d: Data, path: Path) -> Path:
     }
     for label, p in points.items():
         x = p / (pp.count * install)
-        y = pp.fuel_flow_kg_h(p) / pp.count / x
+        y = pp.fuel_flow_kg_h(p, 0.0) / pp.count / x
         ax.plot(x, y, "o", color=ORANGE, ms=7, zorder=3)
         offset = (-10, -16) if label == "AEO TOP" else (6, 6)
         ax.annotate(
@@ -262,7 +227,7 @@ def fig_fuel_scenarios(d: Data, path: Path) -> Path:
     rows = [
         ("Reference", fs["reference"]),
         ("+8 kg kit", fs["kit_plus_8kg"]),
-        ("Fly V_LRC", fs["no_cruise_cap"]),
+        ("135 KTAS cap", fs["cruise_cap_135"]),
         ("Flow +1 %", fs["flow_plus_1pct"]),
         ("35 kt cross, 9 pax", fs["cross35_9pax"]),
         ("35 kt cross", fs["cross35_10pax"]),
@@ -302,7 +267,7 @@ def fig_specific_range(d: Data, path: Path) -> Path:
     marks = (
         ("$V_{BR}$", sp["vbr_m_s"], TEAL),
         ("$V_{LRC}$", sp["vlrc_m_s"], RED),
-        ("cap 135 KTAS", 135 * 0.5144444444, ORANGE),
+        ("Rev2 cap 135 KTAS", 135 * 0.5144444444, ORANGE),
     )
     for label, v, c in marks:
         x = m_s_to_kt(v)

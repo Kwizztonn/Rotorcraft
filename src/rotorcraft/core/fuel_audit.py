@@ -13,7 +13,7 @@ m_dot = a delta sqrt(theta) + b P_inst (two engines, kg/h, kW):
   b = 0.80 sfc0C / (1 - 0.045) [Johnson2012NDARC, §18-7, Fig. 18-1, Tab. 18-3].
 
 Each law re-closes the design; the mission sensitivities (cruise at the
-uncapped V_LRC, descent relief without the anti-torque share) and a check
+Rev2 135 KTAS cap, descent relief without the anti-torque share) and a check
 against the published S-92A+ average fuel flow complete the audit.
 """
 
@@ -29,6 +29,7 @@ from rotorcraft.common.constants import (
     NDARC_SFC0_POINTS,
     NDARC_WILLANS_INTERCEPT,
     RESERVE_ALTITUDE_M,
+    REV2_CRUISE_CAP_KT,
 )
 from rotorcraft.core.engine import Powerplant
 from rotorcraft.core.mission import Conditions
@@ -88,7 +89,7 @@ def fuel_audit(design: Design) -> dict[str, Any]:
         }
     out["curve_powers_kw"] = list(_CURVE_POWERS_KW)
     for name, cond in (
-        ("vlrc_uncapped", Conditions(cruise_cap_m_s=None)),
+        ("cruise_cap_135", Conditions(cruise_cap_m_s=REV2_CRUISE_CAP_KT * KNOT_M_S)),
         ("descent_relief_k1", Conditions(descent_relief_factor=1.0)),
         ("flow_plus_5pct", Conditions(flow_scale=1.05)),
     ):

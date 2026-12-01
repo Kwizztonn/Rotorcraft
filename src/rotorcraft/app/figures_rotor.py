@@ -10,13 +10,13 @@ from rotorcraft.app.plotstyle import GREY, LIGHT, NAVY, ORANGE, RED, TEAL, save
 from rotorcraft.common.constants import (
     DECK_MASS_LIMIT_KG,
     ROTOR_DROOP_LIMIT,
+    TAIL_DIAMETER_M,
     TAIL_WIND_EFFECTIVENESS,
 )
 from rotorcraft.common.units import m_s_to_kt
 from rotorcraft.core.closed_form import hover_cp
 
 __all__ = [
-    "fig_blade",
     "fig_droop",
     "fig_fan",
     "fig_hover",
@@ -25,7 +25,6 @@ __all__ = [
     "fig_power_curve",
     "fig_radius",
     "fig_stall",
-    "fig_tilt",
     "fig_yaw_polar",
     "fig_yaw_wind",
 ]
@@ -98,44 +97,6 @@ def fig_hover(d: Data, path: Path) -> Path:
     a2.set_xlabel(r"$C_T \times 10^3$")
     a2.set_ylabel("Figure of merit FM")
     a2.set_ylim(0.6, 0.8)
-    fig.tight_layout()
-    return save(fig, path)
-
-
-def fig_blade(d: Data, path: Path) -> Path:
-    """Twist effect on the hover inflow and the tapered planform."""
-    tr = d["trades"]
-    x = np.array(tr["x"])
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 3.6))
-    styles = {0.0: (GREY, ":"), -14.0: (NAVY, "-"), -20.0: (ORANGE, "--")}
-    for row in tr["twist"]:
-        if row["twist_deg"] in styles:
-            c, ls = styles[row["twist_deg"]]
-            a1.plot(
-                x,
-                row["inflow"],
-                ls,
-                color=c,
-                label=f"{row['twist_deg']:.0f}°/R, {row['hover_kw']:,.0f} kW",
-            )
-    a1.set_xlabel("r/R")
-    a1.set_ylabel(r"Inflow ratio $\lambda = v_i/\Omega R$")
-    a1.legend(loc="upper left", fontsize=9)
-    chord = np.array(tr["chord_m"])
-    a2.plot(x, chord, color=NAVY, label="Team 3: constant, taper 0.82 from 0.75R")
-    ideal = chord[np.argmin(abs(x - 0.75))] * 0.75 / x
-    a2.plot(x, ideal, "--", color=GREY, label=r"ideal hover $c \propto 1/r$")
-    a2.axhline(
-        d["hover"]["c_e_m"],
-        color=ORANGE,
-        lw=1.2,
-        ls=":",
-        label=f"$c_e$ = {d['hover']['c_e_m']:.2f} m",
-    )
-    a2.set_ylim(0.3, 1.0)
-    a2.set_xlabel("r/R")
-    a2.set_ylabel("Chord (m)")
-    a2.legend(loc="upper right", fontsize=9)
     fig.tight_layout()
     return save(fig, path)
 
@@ -266,32 +227,21 @@ def fig_yaw_polar(d: Data, path: Path) -> Path:
             np.radians(b), t / 1000.0, color=color, label="MGW" if key == "mgw" else "low weight"
         )
     th = np.linspace(0, 2 * np.pi, 100)
-    cap = TAIL_WIND_EFFECTIVENESS * y["tails"][1]["capacity_n"] / 1000.0
-    ax.plot(th, np.full_like(th, cap), "--", color=RED, lw=1.2, label="0.75 $T_{max}$ Ø3.30")
+    tail = next(t for t in y["tails"] if t["diameter_m"] == TAIL_DIAMETER_M)
+    cap = TAIL_WIND_EFFECTIVENESS * tail["capacity_n"] / 1000.0
+    ax.plot(
+        th,
+        np.full_like(th, cap),
+        "--",
+        color=RED,
+        lw=1.2,
+        label=f"0.75 $T_{{max}}$ Ø{TAIL_DIAMETER_M}",
+    )
     ax.set_theta_zero_location("N")
     ax.set_theta_direction(-1)
     ax.set_rlim(0, 9)
     ax.set_title("35 kt wind from bearing (kN)", fontsize=10, color=NAVY)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.28), fontsize=9, ncol=2)
-    return save(fig, path)
-
-
-def fig_tilt(d: Data, path: Path) -> Path:
-    """Forward tilt of the thrust vector in level flight at 1830 m."""
-    rows = [r for r in d["power_curve"]["rows"] if r["h"] == 1830.0 and r["kt"] > 0]
-    fig, ax = plt.subplots(figsize=(5.4, 3.5))
-    ax.plot(
-        [r["kt"] for r in rows],
-        [r["pitch_deg"] for r in rows],
-        color=NAVY,
-        label=r"$\tan^{-1}(D/W)$, f = 3.4 m$^2$",
-    )
-    ax.axhline(4.5, color=ORANGE, ls="--", lw=1.4)
-    ax.text(5, 4.65, "proposed mast tilt 4.5° fwd", color=ORANGE, fontsize=10)
-    ax.axvline(135, color=GREY, lw=1.0, ls=":")
-    ax.set_xlabel("True airspeed at 1830 m (kt)")
-    ax.set_ylabel("Thrust tilt forward (deg)")
-    ax.legend(loc="upper left")
     return save(fig, path)
 
 

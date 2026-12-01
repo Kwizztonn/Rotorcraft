@@ -10,14 +10,14 @@ pytestmark = pytest.mark.slow
 
 
 def test_golden_rev3_closure(baseline):
-    # Rev3 regression (ADR 0003): referred fuel law, -18 deg / 0.68 blade, 3.38 m tail.
+    # Rev3 regression (ADR 0003): referred fuel law, -18 deg / 0.68 blade, 3.38 m tail, V_LRC.
     # Rev2 closed at 10 374.58 kg with the altitude-independent fuel law.
     # 1e-6 kg: Brent xtol 1e-7 kg on MGW.
-    assert baseline.mgw_kg == pytest.approx(10365.84109829516, abs=1e-6)
-    assert baseline.empty_kg == pytest.approx(7053.892747782715, abs=1e-6)
+    assert baseline.mgw_kg == pytest.approx(10371.299026662422, abs=1e-6)
+    assert baseline.empty_kg == pytest.approx(7054.1111413284025, abs=1e-6)
     assert baseline.m2.pax == 10
-    assert baseline.m2_ten.reserve_margin_kg == pytest.approx(26.436207194068686, abs=1e-5)
-    assert baseline.m1.deck_mass_kg == pytest.approx(9902.638300781084, abs=1e-6)
+    assert baseline.m2_ten.reserve_margin_kg == pytest.approx(20.03662016586611, abs=1e-5)
+    assert baseline.m1.deck_mass_kg == pytest.approx(9905.660563912823, abs=1e-6)
 
 
 def test_m1_margin_is_zero(baseline):
@@ -53,8 +53,8 @@ def test_deck_mass_and_tank(baseline):
 def test_fuel_flow_sensitivity_sign(baseline):
     tank = baseline.usable_fuel_kg
     worse = baseline.fly(M2_RADIUS_M, 10, Conditions(flow_scale=1.01), tank)
-    # +1 % fuel flow costs 18.3 kg of M2 reserve (Rev2 30 Nov summary: 17.04 kg); 0.01 kg rounding.
-    assert worse.reserve_margin_kg == pytest.approx(8.14, abs=0.01)
+    # +1 % fuel flow costs 18.4 kg of M2 reserve (Rev2 30 Nov summary: 17.04 kg); 0.01 kg rounding.
+    assert worse.reserve_margin_kg == pytest.approx(1.63, abs=0.01)
 
 
 def test_oei_rating_used(baseline):

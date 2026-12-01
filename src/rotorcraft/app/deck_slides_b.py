@@ -5,12 +5,26 @@ from typing import Any
 
 import numpy as np
 
-from rotorcraft.app.deck_content import f0, f1, f2, kt
+from rotorcraft.app.deck_content import f0, f1, f2, kt, pg
 from rotorcraft.app.deck_kit import GREY, DeckKit
-from rotorcraft.common.units import kgh_to_lbh, kw_to_hp
+from rotorcraft.common.constants import (
+    CRUISE_ALTITUDE_M,
+    G_M_S2,
+    KNOT_M_S,
+    MR_BLADES,
+    MR_HINGE_OFFSET_M,
+    MR_RADIUS_M,
+    MR_TAPER_RATIO,
+    MR_TWIST_DEG,
+    REV2_CRUISE_CAP_KT,
+    TAIL_ARM_M,
+    TAIL_RPM,
+)
+from rotorcraft.common.units import M_PER_FT, kg_to_lb, kgh_to_lbh, kw_to_hp, rpm_to_rad_s
+from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.engine import Powerplant
 
-__all__ = ["SLIDES_B"]
+__all__: list[str] = []  # builders are listed in deck.ORDER
 
 Data = dict[str, Any]
 Figs = dict[str, Path]
@@ -21,8 +35,9 @@ def s12_fuel_model(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     fs = d["fuel_study"]
     s = k.slide(
         "Fuel Re-evaluation",
-        "The fuel model matches lecture SFC, but M2 is lost at +0.1 % fuel flow",
-        "Rotorcraft Propulsion - Engines pp. 11, 14-16 (SFC) · EASA CT7 TCDS · rotorcraft.core.review fuel_study",
+        f"The fuel law sits in the lecture SFC band; M2 keeps {f1(fs['reference']['margin_kg'])} kg up to "
+        f"+{fs['zero_margin_flow_pct']:.1f} % flow",
+        "Rotorcraft Propulsion - Engines slides 11, 37, 63 (SFC, referred flow) · EASA CT7 TCDS · rotorcraft.core.review",
     )
     k.picture(s, figs["psfc"], 0.83, 1.9, w=5.75)
     k.picture(s, figs["fuel_scenarios"], 6.85, 1.9, w=5.75)
@@ -35,34 +50,38 @@ def s12_fuel_model(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         6.9,
         0.7,
         [
-            f"Margin closes at +{fs['zero_margin_flow_pct']:.3f} % flow: the passenger count, not the model, "
-            "is uncertain. Decision: keep 10 pax only with an OEM fuel map; otherwise 9 pax (+100 kg spare)."
+            f"Margin closes at +{fs['zero_margin_flow_pct']:.2f} % flow (Rev2: +0.10 %). The altitude term "
+            "δ√θ on the idle part and the new blade give the M2 reserve; an OEM fuel map remains the open check."
         ],
         size=12,
         bold=False,
     )
     k.notes(
         s,
-        "EN: The linear two-engine model gives 0.29 kg/kWh per engine at MCP, inside the 0.24-0.36 band of the lecture "
-        "turboshaft data, and rises at part load as the lecture's RTM322 example does. The problem is sensitivity, not "
-        "the shape: with the aircraft and tank fixed, every +1 % of fuel flow costs 18.8 kg of reserve, and the +8 kg raft "
-        "pack alone already removes the 1.8 kg margin.\n"
-        "TR: Doğrusal iki motor modeli MCP'de motor başına 0,29 kg/kWh veriyor; ders notundaki 0,24-0,36 bandının içinde "
-        "ve notlardaki RTM322 örneği gibi kısmi yükte artıyor. Sorun eğri değil, duyarlılık: uçak ve tank sabitken yakıt "
-        "debisindeki her +%1 rezervden 18,8 kg götürüyor; +8 kg sal paketi bile 1,8 kg payı siliyor.",
+        "EN: The linear two-engine law stays inside the 0.24-0.36 kg/kWh band of the lecture turboshaft data and rises "
+        "at part load like the lecture's RTM322 example. The lecture also says fuel flow scales with delta root theta; "
+        "we now apply that to the idle part of the law, which lowers cruise fuel at 1,830 m. With the aircraft and tank "
+        f"fixed, every +1 % of fuel flow costs {f1(fs['reference']['margin_kg'] - fs['flow_plus_1pct']['margin_kg'])} kg "
+        "of reserve.\n"
+        "TR: Doğrusal iki motor yasası ders notundaki 0,24-0,36 kg/kWh bandında ve RTM322 örneği gibi kısmi yükte "
+        "artıyor. Ders notu yakıt debisinin delta kök teta ile ölçeklendiğini söylüyor; bunu yasanın rölanti kısmına "
+        "uyguladık, 1.830 m seyir yakıtı azaldı. Uçak ve tank sabitken yakıt debisindeki her +%1 rezervden "
+        f"{f1(fs['reference']['margin_kg'] - fs['flow_plus_1pct']['margin_kg'])} kg götürüyor.",
     )
 
 
 def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """V_BE, V_BR, V_LRC per RFP and the 135 KTAS cap."""
+    """V_BE, V_BR and V_LRC per RFP; Rev3 flies V_LRC."""
     sp, fs = d["speeds"], d["fuel_study"]
-    sr = np.array(sp["sr_m_kg"])
     v = np.array(sp["speeds_m_s"])
-    sr135 = float(np.interp(135 * 0.5144444444444445, v, sr))
     stall_lrc = float(np.interp(sp["vlrc_m_s"], v, sp["stall"]))
+    cap = fs["cruise_cap_135"]
+    mach = (d["hover"]["tip_speed_m_s"] + sp["vlrc_m_s"]) / hot_day(
+        CRUISE_ALTITUDE_M
+    ).sound_speed_m_s
     s = k.slide(
         "Fuel Re-evaluation",
-        "V_LRC from the RFP needs f > 1; 135 KTAS keeps 99.6 % of best range",
+        f"Rev3 cruises at the RFP V_LRC of {kt(sp['vlrc_m_s'])} kt: the new blade keeps f = {f2(stall_lrc)}",
         "RFP §2.3 and Glossary (V_LRC) · Course notes 8 (Performance) pp. 8-9, 13 · NASA TP-2003-212265",
     )
     k.picture(s, figs["specific_range"], 0.83, 1.9, w=6.75)
@@ -70,11 +89,11 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ["Speed at 1830 m (M1 cruise mass)", "kt", "f"],
         ["V_BE = V_y (min. fuel flow = climb)", kt(sp["vbe_m_s"]), ""],
         ["V_BR (max SR)", kt(sp["vbr_m_s"]), f2(float(np.interp(sp["vbr_m_s"], v, sp["stall"])))],
-        ["V_LRC (0.99 SR_max, RFP)", kt(sp["vlrc_m_s"]), f2(stall_lrc)],
+        ["V_LRC (0.99 SR_max, RFP) = flown", kt(sp["vlrc_m_s"]), f2(stall_lrc)],
         [
-            f"Flown: 135 KTAS cap ({100 * sr135 / sr.max():.1f} % SR_max)",
-            "135.0",
-            f2(float(np.interp(135 * 0.5144444444444445, v, sp["stall"]))),
+            "Rev2 cap (stall), now a sensitivity",
+            f1(REV2_CRUISE_CAP_KT),
+            f2(float(np.interp(REV2_CRUISE_CAP_KT * KNOT_M_S, v, sp["stall"]))),
         ],
         [
             "Reserve at 915 m: V_BR / V_BE",
@@ -82,9 +101,8 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "",
         ],
     ]
-    k.table(s, 7.85, 1.95, [3.2, 0.95, 0.55], rows, size=11, row_h=0.34, tint_rows=(4,))
+    k.table(s, 7.85, 1.95, [3.2, 0.95, 0.55], rows, size=11, row_h=0.34, tint_rows=(3,))
     k.equations(s, 7.85, 4.15, ["sr", "vlrc", "vbe"], size=14)
-    nc = fs["no_cruise_cap"]
     k.text(
         s,
         7.85,
@@ -92,8 +110,8 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         4.7,
         1.0,
         [
-            f"Flying V_LRC: M2 {nc['margin_kg']:+.1f} kg reserve, block time "
-            f"{(nc['trip_time_s'] - d['m2']['trip_time_s']) / 60:+.0f} min; M1 {fs['m1_no_cruise_cap']['margin_kg']:+.1f} kg."
+            f"Advancing tip Mach at V_LRC {mach:.3f} (team limit 0.85). Rev2 cap at 135 KTAS: M2 "
+            f"{cap['margin_kg']:+.1f} kg, block {(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:+.0f} min."
         ],
         size=12,
         bold=False,
@@ -101,40 +119,53 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The RFP defines V_LRC as the speed above V_BR where fuel efficiency is 1 % worse. On our power curve that "
-        "is 154 kt, where the retreating blade needs C_l above its static limit (f > 1). We therefore cap cruise at 135 KTAS, "
-        "which is 2-3 % slower than V_BR but keeps 99.6 % of the best specific range and a 10 % stall margin. Flying V_LRC "
-        "would save 16 min per M2 sortie but burn more fuel and lose the M2 reserve. Climb is flown at V_BE because, "
-        "with fuel flow linear in power, minimum fuel flow, minimum power and best rate of climb coincide.\n"
+        f"is {kt(sp['vlrc_m_s'])} kt. Rev2 could not fly it because the retreating blade passed its static C_l limit, "
+        f"so it capped cruise at 135 KTAS. The Rev3 blade needs only f = {f2(stall_lrc)} at V_LRC, so we now fly the "
+        "RFP speed: Mission 2 is "
+        f"{(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:.0f} min shorter and keeps a reserve. The advancing tip "
+        "sits at the 0.85 Mach screen. Climb is flown at V_BE, where minimum fuel flow, minimum power and best climb "
+        "coincide.\n"
         "TR: RFP V_LRC'yi V_BR'nin üstünde yakıt verimliliğinin %1 kötüleştiği hız olarak tanımlıyor. Güç eğrimizde bu "
-        "154 kt ve orada gerileyen pal statik sınırın üstünde C_l istiyor (f > 1). Bu yüzden seyri 135 KTAS ile sınırladık: "
-        "V_BR'den %2-3 yavaş ama en iyi özgül menzilin %99,6'sını ve %10 stall payını koruyor. V_LRC ile uçmak M2'de 16 dk "
-        "kazandırır ama daha çok yakıt yakar ve M2 rezervini kaybettirir. Tırmanış V_BE'de: yakıt debisi güce doğrusal "
-        "olduğundan minimum debi, minimum güç ve en iyi tırmanma hızı aynı.",
+        f"{kt(sp['vlrc_m_s'])} kt. Rev2 bunu uçamıyordu çünkü gerileyen pal statik C_l sınırını aşıyordu; seyir 135 "
+        f"KTAS ile sınırlanmıştı. Rev3 palası V_LRC'de yalnız f = {f2(stall_lrc)} istiyor; artık RFP hızını uçuyoruz: "
+        f"M2 {(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:.0f} dk kısa ve rezerv korunuyor. İlerleyen uç 0,85 "
+        "Mach sınırında. Tırmanış V_BE'de: minimum debi, minimum güç ve en iyi tırmanma aynı.",
     )
 
 
 def s14_rotor(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """DDN 2: main rotor sizing."""
-    h = d["hover"]
+    h, fl = d["hover"], d["flapping"]
+    rad = {r["radius_m"]: r for r in d["trades"]["radius"]}
+    mach = h["tip_speed_m_s"] / hot_day(0.0).sound_speed_m_s
     s = k.slide(
         "DDN 2 · Main Rotor",
-        "Ø16.40 m balances hover power against the deck margin",
-        "Rev2 radius trade at fixed σ_e · Leishman (2006) Ch. 6, Fig. 6.3 · RFP DDN 2",
+        f"Ø{f2(2 * MR_RADIUS_M)} m balances hover power against the deck margin",
+        "Radius trade at fixed σ_e, 0.30 m tip gap · Leishman (2006) Ch. 6, Fig. 6.3 · RFP DDN 2",
     )
     k.picture(s, figs["radius"], 0.83, 1.9, w=6.6)
     rows = [
         ["DDN 2 item", "Value"],
-        ["Rotors / diameter", "1 × Ø16.40 m"],
-        ["Blades / planform", "6; constant chord, taper 0.82 from 0.75R"],
+        ["Rotors / diameter", f"1 × Ø{f2(2 * MR_RADIUS_M)} m"],
+        [
+            "Blades / planform",
+            f"{MR_BLADES}; {f0(MR_TWIST_DEG)}° twist, taper {MR_TAPER_RATIO} from 0.75R",
+        ],
         ["c_e, σ_e (σ_geo)", f"{f2(h['c_e_m'])} m, {h['sigma_e']:.3f} ({h['sigma_geo']:.3f})"],
         [
             "Disk loading",
-            f"{f1(h['disk_loading_kg_m2'])} kg/m² ({f0(h['disk_loading_kg_m2'] * 9.80665)} N/m²)",
+            f"{f1(h['disk_loading_kg_m2'])} kg/m² ({f0(h['disk_loading_kg_m2'] * G_M_S2)} N/m²)",
         ],
-        ["Tip speed / rpm / M_tip", f"{f1(h['tip_speed_m_s'])} m/s, 248 rpm, 0.61"],
+        [
+            "Tip speed / rpm / M_tip",
+            f"{f1(h['tip_speed_m_s'])} m/s, {f0(d['drivetrain']['rotor_rpm'])} rpm, {mach:.2f}",
+        ],
         ["Rotation", "counter-clockwise from above"],
-        ["Hub", "articulated, elastomeric, e = 0.38 m"],
-        ["Flapping range / mast tilt", "±10° (slide 21) / 4.5° fwd"],
+        ["Hub", f"articulated, elastomeric, e = {MR_HINGE_OFFSET_M:.2f} m"],
+        [
+            "Flapping range / mast tilt",
+            f"±10° (slide {pg(d, 's21_cg_flapping')}) / {f1(fl['mast_tilt_deg'])}° fwd",
+        ],
     ]
     k.table(s, 7.75, 1.95, [1.9, 2.85], rows, size=11, row_h=0.34)
     k.equations(s, 7.75, 5.15, ["pideal", "sigma"], size=14)
@@ -145,18 +176,19 @@ def s14_rotor(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         6.6,
         0.9,
         [
-            "Ø16.80 m saves only 13 kW (0.5 %) but halves the deck margin: every 0.1 m of radius also moves the tail rotor aft."
+            f"Ø16.80 m saves only {f0(rad[8.2]['hover_kw'] - rad[8.4]['hover_kw'])} kW but moves the tail "
+            f"rotor aft and uses {f2(rad[8.4]['d_value_m'] - rad[8.2]['d_value_m'])} m of the deck margin."
         ],
         size=13,
         bold=False,
     )
     k.notes(
         s,
-        "EN: A larger rotor lowers disk loading and induced power, but the tail rotor must move aft to keep the 0.35 m gap, "
-        "so the rotating length grows about twice as fast as the radius. Six blades come from the stall screen on slide 18; "
-        "the tip speed keeps the advancing tip below M 0.86 at 135 KTAS.\n"
-        "TR: Büyük rotor disk yüklemesini ve indüklenmiş gücü düşürüyor ama kuyruk rotoru 0,35 m açıklığı korumak için "
-        "geri gidiyor; dönen boy yarıçapın iki katı hızla büyüyor. Altı pal 18. slayttaki stall taramasından geliyor.",
+        "EN: A larger rotor lowers disk loading and induced power, but the tail rotor must move aft to keep the 0.30 m "
+        "gap, so the rotating length grows about twice as fast as the radius. The blade count and planform come from "
+        "the sweep on the planform slide; the tip speed keeps the advancing tip below M 0.85 at 145 KTAS.\n"
+        "TR: Büyük rotor disk yüklemesini ve indüklenmiş gücü düşürüyor ama kuyruk rotoru 0,30 m açıklığı korumak için "
+        "geri gidiyor; dönen boy yarıçapın iki katı hızla büyüyor. Pal sayısı ve planform tarama slaytından geliyor.",
     )
 
 
@@ -179,14 +211,7 @@ def s15_hover(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             "Main rotor shaft (kW)",
             f0(h["shaft_kw"]),
-            f0(
-                rpm["cp_notes"]
-                * h["density"]
-                * 3.14159265
-                * 8.2**2
-                * h["tip_speed_m_s"] ** 3
-                / 1000
-            ),
+            f0(h["shaft_kw"] * rpm["cp_notes"] / h["cp"]),
         ],
         ["Ideal power T v_i (kW)", f0(h["ideal_kw"]), ""],
         ["Installed (MR + TR)/0.97 + 45", f0(h["installed_kw"]), ""],
@@ -196,51 +221,81 @@ def s15_hover(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: Annular BEMT with Prandtl tip and root loss, checked against the course-notes modified momentum theory "
-        "with kappa 1.15 and Cd0 0.01 at our solidity. The rpm-trade points fall on the curve; C_P differs by 0.5 %.\n"
+        "with kappa 1.15 and Cd0 0.01 at our solidity. The rpm-trade points fall on the curve; C_P differs by "
+        f"{abs(100 * (rpm['cp_notes'] / h['cp'] - 1)):.1f} %.\n"
         "TR: Prandtl uç ve kök kayıplı halka BEMT, ders notundaki kappa 1,15 ve Cd0 0,01'li modifiye momentum teorisiyle "
-        "kontrol edildi. Devir taraması noktaları eğrinin üstünde; C_P farkı %0,5.",
+        f"kontrol edildi. Devir taraması noktaları eğrinin üstünde; C_P farkı %{abs(100 * (rpm['cp_notes'] / h['cp'] - 1)):.1f}.",
     )
 
 
 def s16_blade(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Twist and taper."""
-    tw = {r["twist_deg"]: r["hover_kw"] for r in d["trades"]["twist"]}
-    tp = d["trades"]["taper"]
+    """Twist and taper: the Rev3 planform from the rotor sweep."""
+    pts = [
+        p
+        for p in d["rev3"]["sweep"]
+        if p["blades"] == MR_BLADES
+        and p["radius_m"] == MR_RADIUS_M
+        and p["rpm"] == d["drivetrain"]["rotor_rpm"]
+    ]
+    base = next(p for p in pts if p["twist_deg"] == -14.0 and p["taper"] == 0.82)
     s = k.slide(
         "DDN 2 · Planform",
-        "−14° twist and 0.82 outboard taper follow the notes' ideal rotor",
-        "Course notes 6 (BEMT) pp. 15, 17, 22 · RFP Table XX item 15 (thrust-weighted chord)",
+        f"{f0(MR_TWIST_DEG)}° twist and taper {MR_TAPER_RATIO} cut the 145 KTAS stall ratio from "
+        f"{f2(base['stall145'])} to {f2(next(p for p in pts if p['twist_deg'] == MR_TWIST_DEG and p['taper'] == MR_TAPER_RATIO)['stall145'])}",
+        "rotorcraft.core.rotor_sweep (σ_e fixed) · Leishman (2006) Figs. 6.11-6.12 · Prouty Fig. 1.27 · course notes 6",
     )
-    k.picture(s, figs["blade"], 0.83, 1.9, w=6.6)
-    y = k.equations(s, 7.75, 1.95, ["twist", "ce", "ideal_c"], size=15)
-    rows = [
-        ["Blade", "Hover (kW)", "f, 135 KTAS"],
-        ["0° twist", f0(tw[0.0]), ""],
-        ["−14°/R, rectangular", f0(tp[0]["hover_kw"]), f"{tp[0]['stall']:.3f}"],
-        ["−14°/R, taper 0.82", f0(tp[1]["hover_kw"]), f"{tp[1]['stall']:.3f}"],
-        ["−14°/R, taper 0.70", f0(tp[2]["hover_kw"]), f"{tp[2]['stall']:.3f}"],
-        ["−20°/R", f0(tw[-20.0]), ""],
-    ]
-    k.table(s, 7.75, y + 0.05, [2.4, 1.15, 1.15], rows, size=11, row_h=0.31)
+    k.picture(s, figs["planform_pitch"], 0.83, 1.9, w=6.6)
+    rows = [["Twist / taper", "Hover kW", "135 kt kW", "f 145 kt"]]
+    for p in sorted(pts, key=lambda p: (p["twist_deg"], -p["taper"]), reverse=True):
+        rows.append(
+            [
+                f"{f0(p['twist_deg'])}° / {p['taper']:.2f}",
+                f0(p["hover_kw"]),
+                f0(p["cruise135_kw"]),
+                f2(p["stall145"]),
+            ]
+        )
+    chosen = 1 + next(
+        i
+        for i, p in enumerate(
+            sorted(pts, key=lambda p: (p["twist_deg"], -p["taper"]), reverse=True)
+        )
+        if p["twist_deg"] == MR_TWIST_DEG and p["taper"] == MR_TAPER_RATIO
+    )
+    k.table(
+        s,
+        7.75,
+        1.95,
+        [1.75, 1.0, 1.05, 0.95],
+        rows,
+        size=10.5,
+        row_h=0.29,
+        tint_rows=(chosen,),
+        bold_rows=(chosen,),
+    )
+    k.equations(s, 7.75, 5.0, ["twist", "ce"], size=13)
     k.text(
         s,
         0.83,
-        6.05,
-        11.7,
+        5.95,
+        6.6,
         0.8,
         [
-            "Twist flattens λ(r); beyond −18°/R hover gains stop. The ideal c ∝ 1/r is unbuildable at the root, "
-            "so only the outboard 25 % tapers: 12 kW saved, stall margin unchanged."
+            "Twist flattens the inflow and unloads the retreating tip; taper moves area inboard at the same "
+            "c_e. −18° is the end of the practical range in Leishman Fig. 6.11 (UH-60A uses about −18°)."
         ],
-        size=13,
+        size=12,
         bold=False,
     )
     k.notes(
         s,
-        "EN: Left: inflow along the blade for three twists; right: our planform against the ideal hover rotor. "
-        "The thrust-weighted chord of the tapered blade equals 0.49 m by construction, which is item 15 of Table XX.\n"
-        "TR: Solda üç twist için pal boyunca inflow, sağda planformumuz ve ideal hover rotoru. Taperlı palın itki ağırlıklı "
-        "kordu tanım gereği 0,49 m; Table XX'in 15. maddesi.",
+        "EN: Six blades, 8.20 m and 248 rpm held fixed; equivalent solidity fixed, so every row has the same "
+        "thrust-weighted chord of 0.49 m. More twist and more taper both lower hover and cruise power, but the main "
+        "gain is the stall ratio at 145 KTAS, which falls well below 1. The AFDD weight of the wider inboard chord "
+        "costs about 14 kg; the net MGW change is shown on the waterfall slide.\n"
+        "TR: Altı pal, 8,20 m ve 248 rpm sabit; eşdeğer solidity sabit olduğu için her satırda itki ağırlıklı kord "
+        "0,49 m. Daha fazla twist ve taper hover ve seyir gücünü düşürüyor; asıl kazanç 145 KTAS stall oranının 1'in "
+        "belirgin altına inmesi. Geniş iç kordun AFDD kütlesi ~14 kg; net MGW etkisi şelale slaytında.",
     )
 
 
@@ -283,9 +338,13 @@ def s17_forward(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 
 def s18_stall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Blade count and stall screen."""
+    cnt = d["rev3"]["sweep"]
+    six = next(r for r in d["trades"]["count"] if r["blades"] == MR_BLADES and r["chord_m"] == 0.49)
+    five = next(r for r in d["trades"]["count"] if r["blades"] == 5 and r["chord_m"] == 0.49)
+    same = [r for r in d["trades"]["count"] if abs(r["sigma_e"] - six["sigma_e"]) < 1e-3]
     s = k.slide(
         "DDN 2 · Blade Count",
-        "Solidity, not blade count, sets stall margin: 6 blades give f = 0.91",
+        f"Solidity, not blade count, sets stall margin: 6 blades give f = {f2(six['stall'])} at 135 KTAS",
         "Course notes 7 (Forward Flight) pp. 8-11 · Leishman (2006) Fig. 6.8 · 1830 m, MGW, 135 KTAS",
     )
     k.picture(s, figs["stall"], 0.83, 1.9, w=7.4)
@@ -299,9 +358,9 @@ def s18_stall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             ("Interpretation", {"size": 13, "color": GREY}),
             (
-                "Five 0.49 m blades fail (1.19), four do not trim. At equal σ_e every count gives about 0.92; six blades keep the "
-                "chord small. Values above 1 appear only next to the reverse-flow circle (r/R < μ = 0.33), where dynamic pressure "
-                "is small. Dynamic stall is not modelled.",
+                f"Five 0.49 m blades reach f = {f2(five['stall'])}, four do not trim. At equal σ_e every count gives "
+                f"{f2(min(r['stall'] for r in same))}-{f2(max(r['stall'] for r in same))}; six blades keep the chord small "
+                f"({len(cnt)}-point sweep on the next slides). Dynamic stall is not modelled.",
                 {"bold": False, "size": 13},
             ),
         ],
@@ -318,6 +377,8 @@ def s18_stall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 def s19_yaw(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Yaw authority at minimum and maximum weight."""
     y = d["yaw"]
+    yc = d["rev3"]["yaw_candidates"]
+    rev3, rev2 = yc["cases"]["Rev3 rotor, Ø3.38"], yc["cases"]["Rev2 rotor, Ø3.30"]
     s = k.slide(
         "DDN 3 · Yaw Control",
         "Yaw demand peaks in light wind at MGW, not at 35 kt or low weight",
@@ -328,31 +389,31 @@ def s19_yaw(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.equations(s, 7.35, 5.55, ["tmax"], size=12)
     k.equations(s, 0.83, 5.7, ["ttr"], size=14)
     k.equations(s, 4.2, 5.85, ["margin_y"], size=14)
-    cap = [0.75 * t["capacity_n"] / 1000 for t in y["tails"]]
     k.text(
         s,
         10.6,
         2.0,
         2.0,
-        3.0,
+        3.2,
         [
-            ("35 kt margin", {"size": 12, "color": GREY}),
-            (f"MGW {cap[1] - y['mgw']['worst_n'][-1] / 1000:+.2f} kN", {"size": 13}),
-            (f"low wt {cap[1] - y['low']['worst_n'][-1] / 1000:+.2f} kN", {"size": 13}),
-            ("Light wind, MGW", {"size": 12, "color": GREY}),
-            (f"Ø3.30 {cap[1] - max(y['mgw']['worst_n']) / 1000:+.2f} kN", {"size": 13}),
-            (f"Ø3.38 {cap[2] - max(y['mgw']['worst_n']) / 1000:+.2f} kN", {"size": 13}),
+            ("Ø3.38 m, Rev3", {"size": 12, "color": GREY}),
+            (f"35 kt {rev3[0][-1] / 1000:+.2f} kN", {"size": 13}),
+            (f"light wind {min(rev3[0]) / 1000:+.2f} kN", {"size": 13}),
+            (f"low wt {min(rev3[1]) / 1000:+.2f} kN", {"size": 13}),
+            ("Ø3.30 m, Rev2", {"size": 12, "color": GREY}),
+            (f"light wind {min(rev2[0]) / 1000:+.2f} kN", {"size": 13}),
         ],
     )
     k.notes(
         s,
         "EN: The RFP asks for heading hold in a 35 kt OGE hover from any direction at minimum and maximum gross weight. "
         f"Low weight here is crew plus the M2 reserves, {f0(y['low_mass_kg'])} kg. At 35 kt the main rotor torque falls "
-        "faster than the wind moment grows, so the worst case is light wind at MGW; there the model switches from the "
-        "hover to the forward-flight solver, so part of the step is numerical.\n"
+        "faster than the wind moment grows, so the worst case is light wind at MGW. With the Rev2 3.30 m tail that case "
+        "was negative; the adopted 3.38 m tail keeps every wind positive, thinly.\n"
         f"TR: RFP her yönden 35 kt rüzgârda minimum ve maksimum ağırlıkta yön tutmayı istiyor. Düşük ağırlık mürettebat + M2 "
         f"rezervi, {f0(y['low_mass_kg'])} kg. 35 kt'ta ana rotor torku rüzgâr momentinden hızlı düşüyor; en kötü durum "
-        "MGW'de hafif rüzgâr. Orada model hover çözücüsünden ileri uçuşa geçiyor, sıçramanın bir kısmı sayısal.",
+        "MGW'de hafif rüzgâr. Rev2'nin 3,30 m kuyruğuyla bu durum negatifti; seçilen 3,38 m kuyruk her rüzgârda pozitif, "
+        "ama ince bir payla.",
     )
 
 
@@ -360,12 +421,15 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Tail rotor diameter decision."""
     y = d["yaw"]
     worst = max(y["mgw"]["worst_n"])
+    tails = {t["diameter_m"]: t for t in y["tails"]}
+    area_ft2 = np.pi * (MR_RADIUS_M / M_PER_FT) ** 2
+    wa = kg_to_lb(d["mgw_kg"]) / area_ft2
     s = k.slide(
         "DDN 3 · Tail Rotor",
-        "Ø3.38 m closes every wind case and matches the NDARC regression",
-        "Johnson, NDARC Theory release 1.6, §11-2, Fig. 11-1 · Leishman (2006) Ch. 6",
+        "Ø3.38 m is adopted: it closes every wind case and matches the NDARC regression",
+        "Johnson, NDARC Theory release 1.6, §11-2, Fig. 11-1 · Leishman (2006) Ch. 6 · rotorcraft.core.trade_studies",
     )
-    k.picture(s, assets / "ndarc_fig11_1_team3.png", 0.83, 1.9, w=4.9)
+    k.picture(s, figs["yaw_candidates"], 0.83, 1.9, w=5.6)
     rows = [["Tail Ø (m)", "Gap (m)", "D-value (m)", "0.75 T_max (kN)", "Worst margin (kN)"]]
     for t in y["tails"]:
         rows.append(
@@ -377,34 +441,38 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 f"{(0.75 * t['capacity_n'] - worst) / 1000:+.3f}",
             ]
         )
-    k.table(s, 6.05, 1.95, [1.1, 1.0, 1.25, 1.45, 1.6], rows, size=11, row_h=0.33, tint_rows=(3,))
-    k.equations(s, 6.05, 3.85, ["tmax", "ndarc_tr"], size=13)
+    k.table(
+        s, 6.75, 1.95, [1.0, 0.9, 1.15, 1.35, 1.45], rows, size=10.5, row_h=0.31, tint_rows=(3,)
+    )
+    k.equations(s, 6.75, 3.75, ["tmax", "ndarc_tr"], size=12)
     k.text(
         s,
-        6.05,
-        5.05,
-        6.4,
-        1.7,
+        6.75,
+        4.95,
+        5.8,
+        1.8,
         [
             (
-                f"NDARC regression: Ø{y['ndarc_diameter_m']:.3f} m for W/A = 10.06 lb/ft². Tip speed 207.3 → 212.4 m/s at 1,200 rpm, "
-                "4 blades, vertical disc, left side 0.25 m, 10.20 m aft of the mast.",
-                {"bold": False, "size": 12},
+                f"NDARC regression: Ø{y['ndarc_diameter_m']:.3f} m for W/A = {wa:.2f} lb/ft². Tip speed "
+                f"{f1(rpm_to_rad_s(TAIL_RPM) * 1.69)} m/s at {f0(TAIL_RPM)} rpm, 4 blades, 0.25 m left of the "
+                f"centre line, {f2(TAIL_ARM_M)} m aft of the mast.",
+                {"bold": False, "size": 11.5},
             ),
             (
-                "Proposed: pusher on the left of the fin, bottom blade forward; fin, stabiliser and flare angle are open DDN 3 items. "
-                "The mass case keeps Ø3.30 m until the light-wind solver step is removed.",
-                {"bold": False, "size": 12},
+                f"Adopted in Rev3 (+35 kg, gap {f2(tails[3.38]['gap_m'])} m ≥ 0.30 m). A 244 rpm main rotor "
+                "would turn the light-wind margin negative, so the rotor speed stays at 248 rpm.",
+                {"bold": False, "size": 11.5},
             ),
         ],
     )
     k.notes(
         s,
-        "EN: Capacity scales with the cube of the tail radius at fixed rpm, chord and blade count, so 3.38 m adds 7.4 % "
-        "thrust for a 0.04 m longer D-value and a 0.31 m static tip gap. Two independent routes, our yaw balance and the "
-        "NDARC statistics, land on the same diameter.\n"
-        "TR: Sabit devir, kord ve pal sayısında kapasite yarıçapın küpüyle ölçekleniyor; 3,38 m %7,4 itki ekliyor, D-value "
-        "0,04 m uzuyor, statik uç açıklığı 0,31 m. Yaw dengemiz ve NDARC istatistiği aynı çapa çıkıyor.",
+        "EN: Capacity scales with the cube of the tail radius at fixed rpm, chord and blade count, so 3.38 m adds "
+        f"{100 * ((3.38 / 3.30) ** 3 - 1):.1f} % thrust for a 0.04 m longer D-value. The chart shows the worst-heading "
+        "margin over wind for the candidates: only the 3.38 m tail with the 248 rpm rotor stays positive everywhere.\n"
+        "TR: Sabit devir, kord ve pal sayısında kapasite yarıçapın küpüyle ölçekleniyor; 3,38 m "
+        f"%{100 * ((3.38 / 3.30) ** 3 - 1):.1f} itki ekliyor, D-value 0,04 m uzuyor. Grafik adaylar için en kötü yön "
+        "payını rüzgâra göre gösteriyor: yalnız 248 rpm rotor ile 3,38 m kuyruk her yerde pozitif.",
     )
 
 
@@ -412,30 +480,35 @@ def s21_cg_flapping(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """CG band, flapping demand and mast tilt."""
     fl = d["flapping"]
     lo, hi = d["cg_x_band_m"]
+    light = d["cg_minimum_weight"]
     s = k.slide(
         "Cyclic Authority",
-        "The CG stays 5-22 cm ahead of the mast; flapping demand is below 7.5°",
-        "RFP §2.4 (cyclic authority, 35 kt any direction, min/max GW) · DDN 2 (flapping range, mast tilt) · course notes 4 p. 6",
+        f"Flapping stays below {f1(max(fl['aft_deg'], fl['cruise145_flap_aft_deg'], fl['lateral_deg']) + 0.05)}° "
+        "over the CG range; the ±10° stops hold",
+        "RFP §2.4 (cyclic authority, 35 kt any direction, min/max GW) · Johnson (2013) §6.21, Fig. 6.28 · DDN 2",
     )
     k.picture(s, figs["cg"], 0.83, 1.9, w=6.0)
     rows = [
-        ["Flapping relative to the mast", "Demand", "Proposed stop"],
-        ["Forward", f"{f1(fl['forward_deg'])}°", "10°"],
-        ["Aft", f"{f1(fl['aft_deg'])}°", "10°"],
-        ["Lateral", f"{f1(fl['lateral_deg'])}°", "10°"],
-        ["Hub stiffness K_β", f"{f2(fl['hub_stiffness_nm_deg'] / 1000)} kN m/deg", ""],
+        ["Case (mast tilt 4.5° fwd)", "Demand", "Stop"],
+        ["Hover / 35 kt, aft flapping", f"{f1(fl['aft_deg'])}°", "10°"],
+        ["Hover / 35 kt, forward", f"{f1(fl['forward_deg'])}°", "10°"],
+        ["Hover / 35 kt, lateral", f"{f1(fl['lateral_deg'])}°", "10°"],
+        ["Cruise 145 kt, aft flapping", f"{f1(fl['cruise145_flap_aft_deg'])}°", "10°"],
+        ["Cyclic pitch at 145 kt", f"{f1(fl['cyclic145_deg'])}°", ""],
+        ["Hub stiffness K_β", f"{f2(fl['hub_stiffness_nm_deg'] / 1000)} kN m/°", ""],
     ]
-    k.table(s, 7.15, 1.95, [2.6, 1.35, 1.35], rows, size=11, row_h=0.33)
-    k.equations(s, 7.15, 3.85, ["kbeta", "beta", "tilt"], size=13)
+    k.table(s, 7.15, 1.95, [2.75, 1.25, 0.9], rows, size=11, row_h=0.31)
+    k.equations(s, 7.15, 4.25, ["kbeta", "beta"], size=12)
     k.text(
         s,
         7.15,
-        5.8,
+        5.55,
         5.4,
-        0.9,
+        1.2,
         [
-            f"CG band x = {lo:.3f}-{hi:.3f} m over every seating and fuel state; 35 kt from 24 bearings at "
-            "MGW and low weight; fuselage held level (bound). Mast tilt 4.5° fwd = tan⁻¹(D/W) at 135 KTAS."
+            f"Loaded CG x = {lo:.3f}-{hi:.3f} m (ahead of the 6.85 m mast); minimum weight "
+            f"{f0(light['mass_kg'])} kg puts it at {light['x_min_m']:.3f} m, behind the mast. 35 kt from 24 bearings "
+            "at both weights; the fuselage rotates until hub moment and pendulum moment balance."
         ],
         size=11,
         bold=False,
@@ -443,12 +516,15 @@ def s21_cg_flapping(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The RFP asks us to confirm cyclic authority over the gross-weight and CG range in a 35 kt OGE hover. "
-        "We trim every case with the fuselage held level and convert the residual hub moment into flapping through "
-        "the hinge-offset stiffness; the 4.5° forward mast tilt adds aft flapping in hover. The worst demand is 7.3° "
-        "lateral, so ±10° stops leave margin.\n"
-        "TR: RFP 35 kt OGE hover'da ağırlık ve CG aralığında cyclic otoritesini istiyor. Her durumu gövde düz tutularak "
-        "trim ettik ve kalan göbek momentini menteşe ofseti rijitliğiyle flapping'e çevirdik; 4,5° öne mast eğimi hover'da "
-        "geriye flapping ekliyor. En kötü talep 7,3° yanal; ±10° stoplar pay bırakıyor.",
+        "Rev. 3 solves the moment balance about the CG: the fuselage hangs below the hub like a pendulum and rotates "
+        "until the hub moment of the offset hinges and the thrust moment cancel; the flapping relative to the shaft "
+        "follows. The previous slide set held the fuselage level and added the hub moment on top, which double "
+        "counted. Empty and light, the CG moves behind the mast, which we now trim with its own CG.\n"
+        "TR: RFP 35 kt OGE hover'da ağırlık ve CG aralığında cyclic otoritesini istiyor. Rev. 3 CG etrafında moment "
+        "dengesini çözüyor: gövde göbeğin altında sarkaç gibi asılı ve menteşe ofsetinin göbek momenti ile itki "
+        "momenti dengelenene kadar dönüyor; şafta göre flapping buradan çıkıyor. Önceki sürüm gövdeyi düz tutup "
+        "göbek momentini üstüne ekliyordu, bu çift sayımdı. Hafif ağırlıkta CG mastın arkasına geçiyor; bu durumu "
+        "kendi CG'siyle trim ediyoruz.",
     )
 
 
@@ -468,18 +544,25 @@ def s22_powerplant(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         return [name, f0(kw), f0(kw_to_hp(kw)), f0(flow), f0(kgh_to_lbh(flow))]
 
     pp = Powerplant()
-    pp_flow = pp.fuel_flow_kg_h
+
+    def pp_flow(kw: float) -> float:
+        return pp.fuel_flow_kg_h(kw, 0.0)
+
     rows = [
         ["Rating / speed (installed, SL ISA+15)", "kW", "hp", "kg/h", "lb/h"],
-        [*row("Catalogue MCP, one engine (uninstalled)", 1736.0, 0.0)[:3], "", ""],
+        [*row("Catalogue MCP, one engine (uninstalled)", pp.engine.mcp_kw, 0.0)[:3], "", ""],
         row("MCP, AEO (2 engines)", r["mcp_aeo_kw"], pp_flow(r["mcp_aeo_kw"])),
         row("5-min TOP, AEO = 1.10 MCP", r["top_aeo_kw"], pp_flow(r["top_aeo_kw"])),
         row(
             "30-s OEI, one engine = 1.37 MCP",
             r["oei30_kw"],
-            pp.fuel_flow_one_engine_kg_h(r["oei30_kw"]),
+            pp.fuel_flow_one_engine_kg_h(r["oei30_kw"], 0.0),
         ),
-        row("Cruise 135 KTAS (V_LRC capped), 1830 m", m1[2]["power_kw"], m1[2]["fuel_flow_kg_h"]),
+        row(
+            f"Cruise V_LRC {kt(m1[2]['tas_m_s'])} kt, 1830 m",
+            m1[2]["power_kw"],
+            m1[2]["fuel_flow_kg_h"],
+        ),
         row("V_BR alternate, 915 m", m1[11]["power_kw"], m1[11]["fuel_flow_kg_h"]),
         row("V_BE final reserve, 915 m", m1[12]["power_kw"], m1[12]["fuel_flow_kg_h"]),
     ]
@@ -512,18 +595,3 @@ def s22_powerplant(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "TR: RFP güç yapısını sabitliyor: kalkış MCP'nin %110'u, 30 sn OEI %137'si, %4,5 kurulum kaybı; biz 0,96 sıcak gün "
         "çarpanı ekliyoruz. Yakıt debileri doğrusal modelden; OEI satırında sabit terim motor başına bölündü.",
     )
-
-
-SLIDES_B = [
-    s12_fuel_model,
-    s13_cruise,
-    s14_rotor,
-    s15_hover,
-    s16_blade,
-    s17_forward,
-    s18_stall,
-    s19_yaw,
-    s20_tail,
-    s21_cg_flapping,
-    s22_powerplant,
-]

@@ -3,50 +3,56 @@
 from pathlib import Path
 from typing import Any
 
-from pptx.enum.text import PP_ALIGN
+from rotorcraft.app.deck_content import f0, f1, f2, kt, panel, pg
+from rotorcraft.app.deck_kit import GREY, MIST, NAVY, ORANGE, TEAL, TEAL_LIGHT, WHITE, DeckKit
+from rotorcraft.common.units import rpm_to_rad_s
 
-from rotorcraft.app.deck_content import f0, f1, f2, panel
-from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, TEAL, DeckKit
-
-__all__ = ["SLIDES_A"]
+__all__: list[str] = []  # builders are listed in deck.ORDER
 
 Data = dict[str, Any]
 Figs = dict[str, Path]
 
 
 def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Title slide."""
+    """Cover slide in the style of the team's progress deck."""
     s = k.title_slide()
-    k.text(s, 1.0, 2.2, 11.33, 0.7, ["Offshore Rotorcraft Design"], size=32, align=PP_ALIGN.CENTER)
+    k.backdrop(s, 0.64, 1.18, 0.71, 0.04, fill=TEAL_LIGHT)
+    k.text(s, 0.64, 1.4, 4.9, 0.35, ["UUM 527E ROTORCRAFT DESIGN"], size=13.3, color=TEAL_LIGHT)
     k.text(
         s,
-        1.0,
-        2.95,
-        11.33,
-        0.45,
-        ["Preliminary Design Review · Rev. 3 · Team 3"],
-        size=18,
-        bold=False,
-        color=GREY,
-        align=PP_ALIGN.CENTER,
+        0.61,
+        1.95,
+        4.7,
+        2.7,
+        ["Offshore", "passenger", "rotorcraft"],
+        size=50,
+        color=WHITE,
+        space_after=0,
     )
-    k.picture(s, assets / "render_assembled.jpg", 4.19, 3.5, h=2.9)
+    k.text(
+        s, 0.64, 4.92, 4.7, 0.4, ["Team 3 · Design review Rev. 3"], size=20, color=MIST, bold=False
+    )
+    k.text(s, 0.64, 5.6, 4.4, 0.35, ["30 November 2026"], size=13.3, color=MIST, bold=False)
+    k.picture(s, assets / "cover_aw189_offshore.jpg", 5.31, 1.18, w=7.36)
     k.text(
         s,
-        1.0,
-        6.6,
-        11.33,
-        0.4,
-        ["ITU · UUM 527E Rotorcraft Design · 30 November 2026"],
-        size=13,
-        align=PP_ALIGN.CENTER,
+        5.31,
+        6.19,
+        7.36,
+        0.33,
+        ["Leonardo AW189 at an offshore helideck. Reference aircraft photo: Leonardo."],
+        size=10.7,
+        color=MIST,
+        bold=False,
     )
     k.notes(
         s,
-        "EN: Rev. 3 answers the four comments from the last review and adds every Design Brief item that was "
-        "still missing. All numbers come from the rotorcraft Python package on GitHub (python -m rotorcraft.app.cli all).\n"
-        "TR: Rev. 3 son incelemedeki dört hoca notunu yanıtlıyor ve brief'te eksik kalan maddeleri ekliyor. "
-        "Tüm sayılar GitHub'daki rotorcraft Python paketinden geliyor.",
+        "EN: Rev. 3 re-checks the fuel model, re-optimises the blade, adopts the 3.38 m tail rotor and "
+        "expands the engine and helicopter selection. All numbers come from the rotorcraft Python package "
+        "on GitHub (python -m rotorcraft.app.cli all). Cover photo: Leonardo AW189.\n"
+        "TR: Rev. 3 yakıt modelini yeniden denetliyor, palayı yeniden optimize ediyor, Ø3,38 m kuyruk "
+        "rotorunu alıyor ve motor/helikopter seçimini genişletiyor. Tüm sayılar GitHub'daki rotorcraft "
+        "Python paketinden geliyor. Kapak fotoğrafı: Leonardo AW189.",
     )
 
 
@@ -56,7 +62,7 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Review Response",
         "Each instructor comment is answered with a calculation",
-        "Instructor notes, 26 Nov review · Team 3 package rotorcraft v0.3",
+        "Instructor notes, 26 Nov review · Team 3 package rotorcraft v0.4",
     )
     rows = [
         ["Comment", "What we did", "Result", "Slide"],
@@ -64,25 +70,25 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "~25 % weight: drive system weight and share",
             "Corrected NDARC AFDD82/83 (MCP, hp/rpm, x_hub = 10.2 m); lecture regression; two denominators",
             f"Drive {f0(fr['ndarc_drive']['kg'])} kg; drive + engines = {f1(fr['ndarc_propulsion']['pct_mgw'])} % MGW, {f1(fr['ndarc_propulsion']['pct_empty'])} % empty",
-            "9",
+            pg(d, "s09_propulsion"),
         ],
         [
             "Gearbox number",
             "Drive layout drawn with speed and torque at each box",
             "3 gearboxes (MGB, IGB, TGB) + 2 shafts; NDARC N_gb = 3",
-            "10",
+            pg(d, "s10_drivetrain"),
         ],
         [
             "Numerical weight check",
             "12 groups re-summed, RFP empty-weight definition, AFDD cross-check, CG of every item",
             f"{f2(d['empty_kg'])} + {f2(d['payload_m1_kg'])} + {f2(d['m1']['fuel_kg'])} = {f2(d['mgw_kg'])} kg",
-            "8",
+            pg(d, "s08_weights"),
         ],
         [
             "Re-evaluate the fuel calculation",
-            "Fuel model vs lecture SFC; V_BE, V_BR, V_LRC per RFP; fuel-flow and wind sensitivity",
-            "M2 reserve +1.8 kg is lost at +0.1 % fuel flow; V_LRC = 154 kt exceeds static stall",
-            "11-13",
+            "Fuel law audited against the lecture RTM322 chart, NDARC RPTEM and the S-92A+; altitude (δ√θ) term added",
+            f"Team law is the most conservative of three; M2 closes with {d['m2']['pax']} pax, +{f1(d['m2']['margin_kg'])} kg",
+            pg(d, "s12_fuel_model", "f02_fuel_laws", "f03_fuel_ledger_audit"),
         ],
     ]
     k.table(s, 0.83, 1.95, [2.6, 4.2, 4.2, 0.7], rows, size=12, row_h=0.62)
@@ -104,20 +110,21 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The four comments from the last review are listed with what we changed and the resulting number. "
-        "The fuel comment led to the most important finding: Mission 2 closes with only 1.8 kg spare, so the fuel model "
-        "accuracy now drives the passenger count.\n"
-        "TR: Son incelemedeki dört not, yaptığımız iş ve çıkan sayı ile birlikte. Yakıt notu en önemli bulguyu verdi: "
-        "M2 yalnız 1,8 kg payla kapanıyor; yakıt modelinin doğruluğu yolcu sayısını belirliyor.",
+        "For the fuel comment we traced our fuel law to the lecture's RTM322 chart, compared it with NASA's engine "
+        "model and the S-92A+ and added the missing altitude term; the law stays the most conservative of the three.\n"
+        "TR: Son incelemedeki dört not, yaptığımız iş ve çıkan sayı ile birlikte. Yakıt notu için yakıt yasamızı "
+        "dersteki RTM322 grafiğine kadar izledik, NASA motor modeli ve S-92A+ ile karşılaştırdık, eksik irtifa terimini "
+        "ekledik; yasa üç kaynak arasında en temkinli olanı olarak kalıyor.",
     )
 
 
 def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Design Brief compliance matrix."""
-    y, o = d["yaw"], d["oei"]
-    cap = [0.75 * t["capacity_n"] for t in y["tails"]]
+    o = d["oei"]
+    yc = d["rev3"]["yaw_candidates"]["cases"]["Rev3 rotor, Ø3.38"]
     s = k.slide(
         "Design Brief",
-        "Every RFP requirement is met or has a sized fix, except the thin M2 margin",
+        "Every RFP requirement is met; the light-wind yaw margin and the 1-s droop are thin",
         "Bell/VFS 44th SDC RFP Rev. 2 §§2.2-2.5, DDN 1-6, Table XX",
     )
     rows = [
@@ -125,85 +132,90 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             "D-value, rotors turning (§2.2)",
             "≤ 20.88 m",
-            f"{f2(d['turning_d_value_m'])} m (Ø3.30) / 20.09 m (Ø3.38)",
+            f"{f2(d['turning_d_value_m'])} m, tip gap {f2(d['tip_gap_m'])} m",
             "Met",
-            "5, 20",
+            pg(d, "s05_benchmarks", "s20_tail"),
         ],
         [
             "Mass on FPSO deck (§2.2)",
             "≤ 12,000 kg",
             f"{f0(d['m1']['deck_kg'])} / {f0(d['m2']['deck_kg'])} kg",
             "Met",
-            "11",
+            pg(d, "s11_mission"),
         ],
         [
             "M1: 16 pax, 193 km, no refuel (§2.3)",
             "sets MGW",
             f"MGW {f1(d['mgw_kg'])} kg, reserve 0.0 kg",
             "Met",
-            "7, 11",
+            pg(d, "s07_closure", "s11_mission"),
         ],
         [
             "M2: 362 km, full tanks (§2.3)",
             "max pax",
             f"{d['m2']['pax']} pax, reserve +{f1(d['m2']['margin_kg'])} kg",
-            "Met, thin",
-            "11-13",
+            "Met",
+            pg(d, "s11_mission"),
         ],
         [
             "Cruise at V_LRC (§2.3)",
             "V_LRC",
-            "135 KTAS cap; V_LRC 154 kt has f > 1",
-            "Deviation, justified",
-            "13",
+            f"V_LRC {kt(d['speeds']['vlrc_m_s'])} kt flown (Rev2: 135 KTAS cap)",
+            "Met",
+            pg(d, "s13_cruise"),
         ],
         [
             "Yaw, 35 kt any direction, min/max GW (§2.4)",
             "margin ≥ 0",
-            f"35 kt +{(cap[1] - y['mgw']['worst_n'][-1]) / 1000:.2f} / +{(cap[1] - y['low']['worst_n'][-1]) / 1000:.2f} kN; calm {(cap[1] - y['mgw']['worst_n'][0]) / 1000:+.2f} kN",
-            "Ø3.38 m closes",
-            "19-20",
+            f"min over 0-35 kt {min(yc[0]) / 1000:+.2f} / {min(yc[1]) / 1000:+.2f} kN (MGW / min GW)",
+            "Met, thin at MGW",
+            pg(d, "s19_yaw", "s20_tail"),
         ],
         [
             "Cyclic / flapping authority, CG range (§2.4)",
             "show authority",
-            f"demand {f1(d['flapping']['aft_deg'])}° aft, {f1(d['flapping']['lateral_deg'])}° lateral",
+            f"{f1(d['flapping']['aft_deg'])}° aft, {f1(d['flapping']['lateral_deg'])}° lat.; cyclic 145 kt {f1(d['flapping']['cyclic145_deg'])}°",
             "Met (stops ±10°)",
-            "21",
+            pg(d, "s21_cg_flapping", "f08_mast"),
         ],
         [
             "OEI at FPSO: LDP, sink ≤ 0.9144 m/s (§2.4)",
             "safe landing",
             f"NR ≥ {100 * o['landing']['m1']['nr_min']:.1f} %, touchdown 0.75 m/s",
             "Met (screen)",
-            "23",
+            pg(d, "s23_oei"),
         ],
         [
             "1-s droop after OEI in TOP climb (§2.5)",
             "NR ≥ 90 %",
             f"{100 * o['droop']['k3'][-1]:.1f} % (Ω³ load); {100 * o['droop']['k0'][-1]:.1f} % frozen power",
             "Marginal",
-            "24",
+            pg(d, "s24_inertia"),
         ],
         [
             "Fleet and mission cost factors (§2.4)",
             "table",
             f"{d['fleet']['calm']['aircraft']} aircraft, {f0(d['fleet']['calm']['fuel_per_day_kg'])} kg fuel/day",
             "Met",
-            "27",
+            pg(d, "s27_fleet"),
         ],
-        ["Table XX, SI and US units", "table", "15 items incl. blade inertia and c_e", "Met", "28"],
+        [
+            "Table XX, SI and US units",
+            "table",
+            "15 items incl. blade inertia and c_e",
+            "Met",
+            pg(d, "s28_table_xx"),
+        ],
     ]
-    k.table(
-        s, 0.83, 1.9, [3.9, 1.35, 4.2, 1.6, 0.65], rows, size=11, row_h=0.4, tint_rows=(4, 5, 9)
-    )
+    k.table(s, 0.83, 1.9, [3.9, 1.35, 4.2, 1.6, 0.65], rows, size=11, row_h=0.4, tint_rows=(6, 9))
     k.notes(
         s,
-        "EN: The matrix maps each 'shall' of the RFP to our number. Three rows need attention: the Mission 2 margin "
-        "is thin, cruise is capped at 135 KTAS instead of V_LRC because the retreating blade would exceed the static "
-        "stall limit, and the light-wind yaw case needs the 3.38 m tail rotor.\n"
-        "TR: Matris RFP'deki her 'shall' maddesini sayımızla eşleştiriyor. Üç satır dikkat istiyor: M2 payı ince, seyir "
-        "V_LRC yerine 135 KTAS'ta çünkü gerileyen pal statik stall sınırını aşıyor ve hafif rüzgârda yaw için 3,38 m kuyruk rotoru gerekiyor.",
+        "EN: The matrix maps each 'shall' of the RFP to our number. Rev. 3 adopts the 3.38 m tail rotor, so the "
+        "light-wind yaw case is now met, but thinly at MGW. The new blade lets us cruise at V_LRC as the RFP asks; "
+        "the 1-s droop is marginal.\n"
+        "TR: Matris RFP'deki her 'shall' maddesini sayımızla eşleştiriyor. Rev. 3 Ø3,38 m kuyruk rotorunu alıyor; "
+        "hafif rüzgârda yaw artık sağlanıyor ama MGW'de pay ince. Yeni pala RFP'nin istediği gibi V_LRC'de seyre "
+        "izin veriyor; 1 s devir düşümü sınırda.",
     )
 
 
@@ -250,11 +262,12 @@ def s04_configuration(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ),
             (
                 "Drive path (corrected): one main gearbox combines both engines; the tail drive runs through an intermediate "
-                "and a tail gearbox, three gearboxes in total (slide 10).",
+                f"and a tail gearbox, three gearboxes in total (slide {pg(d, 's10_drivetrain')}).",
                 {"bold": False},
             ),
             (
-                "Known penalty: the tail rotor takes about 10 % of hover power (233 kW of 2,467 kW in our model).",
+                f"Known penalty: the tail rotor takes {f0(100 * d['hover']['tail_kw'] / d['hover']['installed_kw'])} % of "
+                f"installed hover power ({f0(d['hover']['tail_kw'])} kW of {f0(d['hover']['installed_kw'])} kW).",
                 {"bold": False},
             ),
         ],
@@ -342,7 +355,7 @@ def s06_conditions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ["Atmosphere, mission", ""],
             ["Atmosphere", "ISA+15 °C"],
             ["Hover", "SL, OGE, ρ = 1.164"],
-            ["Cruise", "1,830 m, ≤ 135 KTAS"],
+            ["Cruise", "1,830 m at V_LRC"],
             ["FPSO stop", "15 min at 10 % MCP"],
             ["Reserve", "50 km + 30 min, 915 m"],
             ["Take-off / landing", "1 min AEO TOP each"],
@@ -361,7 +374,7 @@ def s06_conditions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ["Empty mass", "12 groups + gear 4.0 % MGW"],
             ["Drag area f", "3.4 m² (assumed)"],
             ["Download", "3 % W in hover"],
-            ["Fuel flow", "95 + 0.29 P kg/h"],
+            ["Fuel flow", "95 δ√θ + 0.29 P kg/h"],
         ],
         **common,
     )  # type: ignore[arg-type]
@@ -372,7 +385,10 @@ def s06_conditions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [1.6, 2.1],
         [
             ["Rotor, engine", ""],
-            ["Tip speed", "213 m/s (248 rpm)"],
+            [
+                "Tip speed",
+                f"{f0(d['hover']['tip_speed_m_s'])} m/s ({f0(d['drivetrain']['rotor_rpm'])} rpm)",
+            ],
             ["Root cut-out", "0.20 R, Prandtl loss"],
             ["Stall screen", "static C_l,max(M)"],
             ["Drive, accessories", "η = 0.97, 45 kW"],
@@ -389,7 +405,8 @@ def s06_conditions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         7.3,
         0.9,
         [
-            "Three inputs are assumed single numbers (f, tail η, section polar); slide 30 shows what each can move."
+            "Three inputs are assumed single numbers (f, tail η, section polar); "
+            f"slide {pg(d, 's30_limits')} shows what each can move."
         ],
         size=13,
         bold=False,
@@ -492,7 +509,8 @@ def s08_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         4.8,
         0.9,
         [
-            "Open: the drive group is the one estimate AFDD contradicts (slide 9); the 165 kg allowance must not double-count kits."
+            f"Open: the drive group is the one estimate AFDD contradicts (slide {pg(d, 's09_propulsion')}); "
+            "the 165 kg allowance must not double-count kits."
         ],
         size=12,
         bold=False,
@@ -534,7 +552,8 @@ def s09_propulsion(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         0.6,
         [
             f"NDARC: {f0(dr['gearbox_kg'])} kg boxes + rotor shafts, {f0(dr['shafts_kg'])} kg shafts, "
-            f"{f0(dr['brake_kg'])} kg brake (P = AEO MCP 3,183 kW, 21,945 → 248 rpm, N_gb = 3)"
+            f"{f0(dr['brake_kg'])} kg brake (P = AEO MCP {f0(d['ratings']['mcp_aeo_kw'])} kW, "
+            f"{f0(d['drivetrain']['engine_rpm'])} → {f0(d['drivetrain']['rotor_rpm'])} rpm, N_gb = 3)"
         ],
         size=11,
         bold=False,
@@ -548,8 +567,8 @@ def s09_propulsion(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         5.1,
         1.2,
         [
-            "Lecture regression gives 1,010 kg, within 1 % of NDARC: our 625 kg drive budget is the outlier, "
-            "not the propulsion total."
+            f"Lecture regression gives {f0(fr['lecture_transmission']['kg'])} kg, close to NDARC: our "
+            f"{f0(fr['team_drive']['kg'])} kg drive budget is the outlier, not the propulsion total."
         ],
         size=13,
         bold=False,
@@ -557,11 +576,13 @@ def s09_propulsion(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The lecture quotes about 25 % for engines, transmission, gearboxes and lubricants without a denominator, "
-        "so we show both. The corrected NDARC drive is 1,020 kg; with the 650 kg engine group the propulsion share is "
-        "16.1 % of MGW or 23.8 % of empty mass. The 25 Nov value 1,137 kg used TOP power and a wrong shaft term.\n"
+        f"so we show both. The corrected NDARC drive is {f0(fr['ndarc_drive']['kg'])} kg; with the engine group the "
+        f"propulsion share is {f1(fr['ndarc_propulsion']['pct_mgw'])} % of MGW or {f1(fr['ndarc_propulsion']['pct_empty'])} % "
+        "of empty mass. The 25 Nov value 1,137 kg used TOP power and a wrong shaft term.\n"
         "TR: Ders notu motor, transmisyon, dişli kutuları ve yağlayıcılar için paydasız ~%25 veriyor; iki oranı birden "
-        "gösteriyoruz. Düzeltilmiş NDARC aktarma 1.020 kg; 650 kg motor grubu ile tahrik payı MGW'nin %16,1'i, boş kütlenin "
-        "%23,8'i. 25 Kasım'daki 1.137 kg TOP gücü ve hatalı mil terimiyle bulunmuştu.",
+        f"gösteriyoruz. Düzeltilmiş NDARC aktarma {f0(fr['ndarc_drive']['kg'])} kg; motor grubu ile tahrik payı MGW'nin "
+        f"%{f1(fr['ndarc_propulsion']['pct_mgw'])}'i, boş kütlenin %{f1(fr['ndarc_propulsion']['pct_empty'])}'i. "
+        "25 Kasım'daki 1.137 kg TOP gücü ve hatalı mil terimiyle bulunmuştu.",
     )
 
 
@@ -579,13 +600,13 @@ def s10_drivetrain(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         k.arrow(s, 2.53, y + 0.4, 2.85, y + 0.4)
         k.arrow(s, 4.1, y + 0.4, 4.55, 3.3 + (0.0 if i == 0 else 0.4))
     k.box(s, 4.55, 2.95, 1.9, 1.15, f"MGB\n{t['ratio_main']:.1f} : 1", fill=ORANGE, size=14)
-    k.box(s, 4.55, 1.95, 1.9, 0.55, "Main rotor 248 rpm", size=12)
+    k.box(s, 4.55, 1.95, 1.9, 0.55, f"Main rotor {f0(t['rotor_rpm'])} rpm", size=12)
     k.arrow(s, 5.5, 2.95, 5.5, 2.5)
     k.box(s, 6.9, 3.2, 1.3, 0.65, "shaft 1", size=11)
     k.box(s, 8.5, 3.15, 1.2, 0.75, "IGB", fill=TEAL, color=NAVY, size=13)
     k.box(s, 9.95, 3.2, 1.3, 0.65, "shaft 2", size=11)
     k.box(s, 11.45, 3.15, 1.1, 0.75, "TGB", fill=TEAL, size=13)
-    k.box(s, 11.25, 1.95, 1.5, 0.55, "Tail rotor 1,200 rpm", size=11)
+    k.box(s, 11.25, 1.95, 1.5, 0.55, f"Tail rotor {f0(t['tail_rpm'])} rpm", size=11)
     for a, b in ((6.45, 6.9), (8.2, 8.5), (9.7, 9.95), (11.25, 11.45)):
         k.arrow(s, a, 3.52, b, 3.52)
     k.arrow(s, 12.0, 3.15, 12.0, 2.5)
@@ -598,10 +619,14 @@ def s10_drivetrain(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ],
         [
             "Mast, AEO MCP / TOP",
-            "248",
+            f0(t["rotor_rpm"]),
             f"{t['mast_torque_mcp_nm'] / 1000:.0f} / {t['mast_torque_top_nm'] / 1000:.0f}",
         ],
-        ["Tail rotor (hover, 233 kW)", "1,200", f2(233.4 / (1200 * 3.14159265 / 30))],
+        [
+            f"Tail rotor (hover, {f0(d['hover']['tail_kw'])} kW)",
+            f0(t["tail_rpm"]),
+            f2(d["hover"]["tail_kw"] / rpm_to_rad_s(t["tail_rpm"])),
+        ],
     ]
     k.table(s, 0.83, 5.05, [3.1, 1.3, 1.4], rows, size=11, row_h=0.32, right_cols=(1, 2))
     k.equations(s, 7.0, 5.1, ["torque", "mast_q"], size=14)
@@ -641,22 +666,7 @@ def s11_mission(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: Each segment burns fuel at the power of its mid-mass; the next segment starts from the new mass. M1 closes "
-        "with zero spare because it sized MGW; M2 closes with 10 passengers and 1.8 kg spare.\n"
+        f"with zero spare because it sized MGW; M2 closes with {m2['pax']} passengers and {f1(m2['margin_kg'])} kg spare.\n"
         "TR: Her bölüm orta kütlesindeki güçle yakıt yakıyor, sonraki bölüm yeni kütleden başlıyor. M1 MGW'yi "
-        "belirlediği için sıfır payla, M2 10 yolcu ve 1,8 kg payla kapanıyor.",
+        f"belirlediği için sıfır payla, M2 {m2['pax']} yolcu ve {f1(m2['margin_kg'])} kg payla kapanıyor.",
     )
-
-
-SLIDES_A = [
-    s01_title,
-    s02_response,
-    s03_compliance,
-    s04_configuration,
-    s05_benchmarks,
-    s06_conditions,
-    s07_closure,
-    s08_weights,
-    s09_propulsion,
-    s10_drivetrain,
-    s11_mission,
-]

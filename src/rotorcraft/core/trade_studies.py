@@ -1,7 +1,8 @@
 """Rev3 trade studies: closure waterfall, yaw candidates, airfoil, selection.
 
 * Waterfall: Rev2 geometry with the referred fuel law, then the Ø3.38 m tail
-  (+35 kg), then the -18 deg / 0.68 planform (AFDD blade + hub delta).
+  (+35 kg), the -18 deg / 0.68 planform (AFDD blade + hub delta), all at the
+  Rev2 135 KTAS cap, then cruise at V_LRC as the RFP requires.
 * Yaw: thrust margin eta T_max - T_TR over wind speed (worst heading, 10 deg
   steps) for the tail / rotor-speed candidates at both weights
   [BellVFS2026RFP, §2.4].
@@ -17,12 +18,14 @@ from rotorcraft.common.constants import (
     CRUISE_ALTITUDE_M,
     DECK_MASS_LIMIT_KG,
     KNOT_M_S,
+    REV2_CRUISE_CAP_KT,
     REV2_TAIL_DIAMETER_M,
     REV2_TAIL_INCREMENT_KG,
     REV2_TAPER_RATIO,
     REV2_TWIST_DEG,
 )
 from rotorcraft.core.aircraft import AircraftModel, TailRotor, level_flight
+from rotorcraft.core.mission import Conditions
 from rotorcraft.core.oei import LandingProfile
 from rotorcraft.core.rotor import RotorDesign
 from rotorcraft.core.rotor_sweep import rotor_sweep
@@ -44,14 +47,16 @@ def _rev2_rotor(rotor: RotorDesign) -> RotorDesign:
 def _waterfall(design: Design) -> list[dict[str, float | str]]:
     rev2_tail = TailRotor(REV2_TAIL_DIAMETER_M, REV2_TAIL_INCREMENT_KG)
     rotor = design.aircraft.rotor
+    cap = Conditions(cruise_cap_m_s=REV2_CRUISE_CAP_KT * KNOT_M_S)
     steps = (
-        ("Rev2 geometry, referred fuel law", AircraftModel(_rev2_rotor(rotor), rev2_tail)),
-        ("+ tail Ø3.38 m (+35 kg)", AircraftModel(_rev2_rotor(rotor), design.aircraft.tail)),
-        ("+ blade -18° / 0.68 (Rev3)", design.aircraft),
+        ("Rev2 geometry, referred fuel law", AircraftModel(_rev2_rotor(rotor), rev2_tail), cap),
+        ("+ tail Ø3.38 m (+35 kg)", AircraftModel(_rev2_rotor(rotor), design.aircraft.tail), cap),
+        ("+ blade -18° / 0.68", design.aircraft, cap),
+        ("+ cruise at V_LRC (Rev3)", design.aircraft, Conditions()),
     )
     out: list[dict[str, float | str]] = []
-    for label, ac in steps:
-        s = size_design(replace(design, aircraft=ac))
+    for label, ac, cond in steps:
+        s = size_design(replace(design, aircraft=ac), cond)
         out.append(
             {"label": label, "mgw_kg": s.mgw_kg, "m2_ten_margin_kg": s.m2_ten.reserve_margin_kg}
         )

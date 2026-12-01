@@ -1,4 +1,4 @@
-"""Matplotlib style shared by every review figure (ITU deck palette)."""
+"""Matplotlib style shared by every review figure (Team 3 progress-deck palette)."""
 
 from pathlib import Path
 
@@ -9,19 +9,19 @@ import matplotlib.pyplot as plt
 
 __all__ = ["GREY", "LIGHT", "NAVY", "ORANGE", "RED", "TEAL", "save", "setup"]
 
-NAVY = "#07294E"
-TEAL = "#1C7C8C"
-ORANGE = "#D9822B"
-GREY = "#52677C"
+NAVY = "#102B3D"
+TEAL = "#00766E"
+ORANGE = "#B5523B"
+GREY = "#667D8F"
 RED = "#B03A2E"
 LIGHT = "#9DB4C8"
 
 
 def setup() -> None:
-    """Apply the deck style (Arial-metric font, quiet axes, 11-12 pt text)."""
+    """Apply the deck style (Calibri-metric font, quiet axes, 11-12 pt text)."""
     mpl.rcParams.update(
         {
-            "font.family": "Liberation Sans",
+            "font.family": ["Carlito", "Liberation Sans"],
             "font.size": 11,
             "axes.titlesize": 12,
             "axes.labelsize": 12,

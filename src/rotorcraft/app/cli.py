@@ -1,6 +1,6 @@
 """Command-line entry: ``python -m rotorcraft.app.cli {review,figures,deck,all}``.
 
-``review`` runs the calculations (about one minute) and writes
+``review`` runs the calculations (about four minutes) and writes
 ``output/review.json``; ``figures`` and ``deck`` rebuild the PNG figures and
 the PowerPoint deck from that file.
 """
@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     results = args.out / "review.json"
     if args.step in ("review", "all"):
-        LOG.info("Running the review calculations (about one minute)")
+        LOG.info("Running the review calculations (about four minutes)")
         write_json(run_review(), results)
     data = read_json(results)
     figures = (
@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None) -> None:
             data,
             figures,
             _ROOT / "assets",
-            _ROOT / "templates" / "itu_template.pptx",
+            _ROOT / "templates" / "team3_template.pptx",
             args.out / "Team3_Design_Review_Rev3.pptx",
         )
         LOG.info("Deck written to %s", deck)

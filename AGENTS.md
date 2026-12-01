@@ -61,9 +61,9 @@
 - After changes: run ruff, mypy, lint-imports, fast tests; report results in 2–5 lines.
 
 ## This repo
-- Package `src/rotorcraft/{common,core,io,app}` (see README). `core` is a faithful port of the
-  Team 3 Rev2 package; golden tests in `tests/test_sizing.py` lock the baseline (ADR 0001).
+- Package `src/rotorcraft/{common,core,io,app}` (see README). `core` started as a port of the
+  Team 3 Rev2 package (ADR 0001); golden tests in `tests/test_sizing.py` lock the Rev3 baseline (ADR 0003).
 - `python -m rotorcraft.app.cli all` rebuilds `output/review.json`, the figures and the deck;
   the deck needs `pandoc` for native OMML equations (ADR 0002). Slide prose lives in
-  `app/deck_slides_*.py` (E501 exempt).
+  `app/deck_slides_*.py` (E501 exempt); slide order is `app/deck.ORDER`; template `templates/team3_template.pptx`.
 - Python >= 3.12 (NumPy 2.5 stubs). Copy the current deck to `deliverables/` when it changes.

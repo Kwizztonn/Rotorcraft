@@ -23,6 +23,8 @@ from rotorcraft.common.constants import (
     FUEL_DENSITY_KG_L,
     G_M_S2,
     KNOT_M_S,
+    M1_PAX,
+    M1_RADIUS_M,
     M2_RADIUS_M,
     MIN_TIP_GAP_M,
     MR_HINGE_OFFSET_M,
@@ -31,6 +33,7 @@ from rotorcraft.common.constants import (
     PAX_MASS_KG,
     POLAR_LIFT_SLOPE_PER_RAD,
     RESERVE_ALTITUDE_M,
+    REV2_CRUISE_CAP_KT,
     REV2_MGW_KG,
     TAIL_ARM_M,
     TAIL_RPM,
@@ -247,11 +250,11 @@ def _fuel_study(sized: SizedDesign) -> dict[str, Any]:
         ("flow_plus_5pct", replace(base, flow_scale=1.05), 10),
         ("cross35_10pax", replace(base, crosswind_m_s=35 * KNOT_M_S), 10),
         ("cross35_9pax", replace(base, crosswind_m_s=35 * KNOT_M_S), 9),
-        ("no_cruise_cap", replace(base, cruise_cap_m_s=None), 10),
+        ("cruise_cap_135", replace(base, cruise_cap_m_s=REV2_CRUISE_CAP_KT * KNOT_M_S), 10),
     ):
         out[label] = mission_dict(sized.fly(M2_RADIUS_M, pax, cond, tank))
-    m1_free = sized.fly(193_000.0, 16, replace(base, cruise_cap_m_s=None), None)
-    out["m1_no_cruise_cap"] = mission_dict(m1_free)
+    cap = replace(base, cruise_cap_m_s=REV2_CRUISE_CAP_KT * KNOT_M_S)
+    out["m1_cruise_cap_135"] = mission_dict(sized.fly(M1_RADIUS_M, M1_PAX, cap, None))
     slope = out["flow_plus_1pct"]["margin_kg"] - out["reference"]["margin_kg"]
     out["zero_margin_flow_pct"] = -out["reference"]["margin_kg"] / slope
     kit = replace(sized, design=with_extra_empty(sized.design, 8.0))

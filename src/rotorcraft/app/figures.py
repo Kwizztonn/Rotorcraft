@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from rotorcraft.app import figures_mission as fm
+from rotorcraft.app import figures_rev3 as f3
 from rotorcraft.app import figures_rotor as fr
 from rotorcraft.app.plotstyle import setup
 
@@ -14,7 +15,6 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "benchmark": fm.fig_benchmark,
     "closure": fm.fig_closure,
     "mission": fm.fig_mission,
-    "mass_groups": fm.fig_mass_groups,
     "propulsion": fm.fig_propulsion,
     "psfc": fm.fig_psfc,
     "fuel_scenarios": fm.fig_fuel_scenarios,
@@ -22,16 +22,22 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "cg": fm.fig_cg,
     "radius": fr.fig_radius,
     "hover": fr.fig_hover,
-    "blade": fr.fig_blade,
     "power_curve": fr.fig_power_curve,
     "stall": fr.fig_stall,
     "yaw_wind": fr.fig_yaw_wind,
     "yaw_polar": fr.fig_yaw_polar,
-    "tilt": fr.fig_tilt,
     "oei_static": fr.fig_oei_static,
     "landing": fr.fig_landing,
     "droop": fr.fig_droop,
     "fan": fr.fig_fan,
+    "fuel_laws": f3.fig_fuel_laws,
+    "waterfall": f3.fig_waterfall,
+    "sweep": f3.fig_sweep,
+    "planform_pitch": f3.fig_planform_pitch,
+    "yaw_candidates": f3.fig_yaw_candidates,
+    "mast": f3.fig_mast,
+    "engines": f3.fig_engines,
+    "helicopters": f3.fig_helicopters,
 }
 
 

@@ -179,5 +179,5 @@ GRID_SPEED_STEP_KT = 2.5
 VBE_SEARCH_KT = (65.0, 110.0)
 VBR_SEARCH_MIN_KT = 90.0
 VBR_RESERVE_CAP_KT = 145.0
-CRUISE_CAP_KT = 135.0  # retreating-blade stall cap, team decision
+REV2_CRUISE_CAP_KT = 135.0  # Rev2 stall cap; Rev3 flies V_LRC (blade clears stall there)
 SEGMENT_ITERATIONS = 5
