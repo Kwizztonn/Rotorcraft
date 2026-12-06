@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — 2026-12-06 (agent rules)
+
+### Changed
+- AGENTS.md is the master rule file from Kwizztonn/Agents (`7569c82`) plus this repository's section;
+  CLAUDE.md imports it.
+
+### Added
+- `scripts/check_critical_coverage.py`, `scripts/check_test_ratio.py` (verbatim from Kwizztonn/Agents).
+- Coverage settings: branch coverage over common, core and io; floor 97.8% (measured); proposed critical
+  `legacy_targets` (98% per function, report-only); test-ratio roots. `.gitattributes` (LF for Python) and
+  the standard `.gitignore` entries that match no tracked file.
+- Baseline 2026-12-06: 79 tests pass; core/common/io 97.86%; 20 of 83 critical-function results below 98%;
+  test/source ratio 0.05 (report-only).
+
 ## 0.5.0 — 2026-12-01 (Rev3.1)
 
 ### Changed (breaking)

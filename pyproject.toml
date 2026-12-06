@@ -19,6 +19,7 @@ dependencies = [
 dev = [
     "pytest==9.1.1",
     "pytest-cov",
+    "coverage[toml]>=7.6",
     "ruff==0.16.9",
     "mypy==2.3.1",
     "import-linter==2.17",
@@ -61,6 +62,8 @@ ban-relative-imports = "all"
 # Slide prose, speaker notes and LaTeX strings are long literals by nature.
 "src/rotorcraft/app/deck_slides_*.py" = ["E501"]
 "src/rotorcraft/app/deck_content.py" = ["E501"]
+# Copied verbatim from Kwizztonn/Agents; print is their command-line report.
+"scripts/check_*.py" = ["T201"]
 
 [tool.mypy]
 strict = true
@@ -83,3 +86,31 @@ layers = ["rotorcraft.app", "rotorcraft.io", "rotorcraft.core", "rotorcraft.comm
 testpaths = ["tests"]
 pythonpath = ["src"]
 markers = ["slow: full mission sizing runs (about one minute)"]
+
+[tool.coverage.run]
+source = ["src/rotorcraft/common", "src/rotorcraft/core", "src/rotorcraft/io"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 97.8  # measured baseline 97.86% on 2026-12-06; raise it, never lower it
+
+[tool.critical-coverage]
+# Proposed in the rules rollout; confirm in review. Legacy code: 98% lines and branches per function
+# (script defaults). Move a target to `targets` (100/100) when its function changes.
+legacy_targets = [
+    "src/rotorcraft/common/units.py",
+    "src/rotorcraft/core/atmosphere.py",
+    "src/rotorcraft/core/hover.py",
+    "src/rotorcraft/core/forward.py",
+    "src/rotorcraft/core/rotor.py",
+    "src/rotorcraft/core/engine.py",
+    "src/rotorcraft/core/airframe_weights.py",
+    "src/rotorcraft/core/mission.py",
+    "src/rotorcraft/core/oei.py",
+    "src/rotorcraft/core/sizing.py",
+]
+
+[tool.test-ratio]
+source = ["src"]
+tests = ["tests"]
