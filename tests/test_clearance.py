@@ -7,15 +7,25 @@ import pytest
 from rotorcraft.common.constants import (
     COWLING_BOX_M,
     FLAPPING_STOP_DEG,
+    MAIN_GEAR_X_M,
+    MIN_TAIL_DOWN_ANGLE_DEG,
     MR_HUB_HEIGHT_M,
     MR_HUB_STATION_M,
     MR_MAST_TILT_DEG,
     REV31_HUB_HEIGHT_M,
+    TAIL_ARM_M,
+    TAIL_DIAMETER_M,
+    TAIL_HUB_HEIGHT_M,
 )
 from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.aircraft import AircraftModel
 from rotorcraft.core.airframe_weights import afdd_items
-from rotorcraft.core.layout import blade_clearance, mast_extension_drag_m2, mast_extension_kg
+from rotorcraft.core.layout import (
+    blade_clearance,
+    mast_extension_drag_m2,
+    mast_extension_kg,
+    tail_down_angle_deg,
+)
 from rotorcraft.core.sizing import Design, airframe_inputs
 
 
@@ -67,3 +77,17 @@ def test_mast_extension_enters_the_drive_group_and_is_validated():
         AircraftModel(hub_height_m=4.0)
     with pytest.raises(ModelInputError):
         mast_extension_kg(-0.1)
+
+
+def test_tail_rotor_tip_sets_the_tail_down_angle_by_hand():
+    # The lowest tail-rotor tip is the first aft point to touch (Rev3.4 layout).
+    r_tr = TAIL_DIAMETER_M / 2.0
+    run = MR_HUB_STATION_M + TAIL_ARM_M - MAIN_GEAR_X_M
+    hand = math.degrees(math.atan2(TAIL_HUB_HEIGHT_M - r_tr, run))
+    assert tail_down_angle_deg(r_tr) == pytest.approx(hand, rel=1e-12)  # same formula
+    assert tail_down_angle_deg(r_tr) >= MIN_TAIL_DOWN_ANGLE_DEG  # Prouty flare guidance
+
+
+def test_tail_down_angle_rejects_a_non_positive_radius():
+    with pytest.raises(ModelInputError):
+        tail_down_angle_deg(0.0)

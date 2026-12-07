@@ -78,6 +78,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Ø3.38 m, 4 blades, 1,200 rpm, c 0.26 m | Team | Ø from the yaw sweep (ADR 0003) |
 | FM 0.70 at R 1.55 m; fin effectiveness 0.75 | Team | |
 | Tip gap to main rotor ≥ 0.30 m; tail arm 10.20 m | Team | |
+| Hub z 3.00 m: tail-down angle 8.4° ≥ 8° | Source | Prouty1990 Ch. 10 flare angle (ADR 0009) |
 
 ## 6. Weights and balance
 
@@ -113,6 +114,27 @@ checked.
 | Installation loss | 3–5 % | 4.5 % (RFP) | consistent |
 | Fuel flow at V_LRC cruise | K_lin 0.157 kg/(h hp), idle 125 kg/h per engine | CT7 law | lecture +1.4 % fuel flow |
 | Drive train | up to 30 % MTOW, avoid underestimation | 10.6 % | above the lecture formula |
+
+Book cross-checks (ADR 0009). Values from `output/review.json`; KE = ½ I Ω²
+= ½ × 11,101 × (212.96 / 8.2)² = 3.74 MJ.
+
+| Check | Book | Rev. 3.3 | Result |
+|---|---|---|---|
+| Tip speed, noise limit | ≤ 750 ft/s (229 m/s) [Prouty1990, Ch. 10] | 213 m/s (699 ft/s) | pass |
+| Advancing-tip Mach | ≤ 0.92 [Prouty1990, Ch. 10]; 5–10 % above section M_crit tolerable [Johnson2013, §8.4] | 0.86 at V_LRC, 1,830 m ISA+15; 1.06 × tip M_dd 0.814 | pass |
+| Advance ratio | μ ≤ 0.5 [Johnson2013, §8.4; Prouty1990] | 0.38 at V_LRC | pass |
+| Drag area f | 0.93–4.65 m² [Leishman2006, §5.4]; f = k (W/1000 lb)^⅔ ft², k 2.5 low-drag to 9 old [Johnson2013, §8.6] | 3.4 m² (k = 4.8; f/A = 0.016 vs 0.008–0.02) | pass, mid-range (floats, fixed gear) |
+| Forward induced factor κ | 1.15–1.25 [Leishman2006, §5.4] | 1.16 | pass |
+| Stored energy, hover time KE/P_hover | ≥ 0.75 s twin, ≥ 1.5 s single [Prouty1990, Ch. 10] | 1.68 s (P = 2,225 kW) | pass without tip masses |
+| KE/P level flight | 2–3 s [Johnson2013, §8.5] | 2.30 s (P = 1,627 kW at 135 kt) | pass |
+| Rotor time constant 2 KE/P | 1.5 s (heavy) to 4 s (light) [Leishman2006, §5.6] | 3.37 s (hover) | pass |
+| Flap frequency, articulated | 1.02–1.04/rev [Johnson2013, §8.1] | 1.036/rev | pass |
+| Tail arm | slightly more than R [Johnson2013, §8.1] | 10.2 m vs R 8.2 m | pass |
+| Blade aspect ratio outboard of hinge | ≥ 12 [Prouty1990, Ch. 10] | (8.2 − 0.38) / 0.52 = 15.0 | pass |
+| Twist | −8° to −14° typical in 1990 [Prouty1990, Ch. 10] | −18° | outside; kept: modern UH-60A-type layout, Rev3 twist sweep |
+| Tail-rotor diameter trend | D_TR/D_MR = 1/(7.15 − 0.27 DL) [Prouty1990, Fig. 10.8, UNVERIFIED] | 0.206 vs 0.217 | 5 % small; yaw sweep sizes it |
+| Tail-down (flare) angle | ≥ 8° [Prouty1990, Ch. 10] | 8.4° (was 6.4°) | fixed, ADR 0009 |
+| Tail-rotor power share | 3–5 % cruise, up to 20 % at the envelope edge [Leishman2006, §5.4.7] | 10.4 % in hover | pass |
 
 ## 10. Sensitivities (re-sized each time; base MGW 9,650.8 kg)
 

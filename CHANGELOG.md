@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.1 — 2026-12-07 (Rev3.3 layout, book cross-check)
+
+### Changed
+- Tail-rotor hub z 2.68 → 3.00 m (`TAIL_HUB_HEIGHT_M`): tail-down angle 6.4° → 8.4°,
+  Prouty's 8° flare guidance (ADR 0009). Sizing and goldens unchanged.
+
+### Added
+- `layout.tail_down_angle_deg`, `MIN_TAIL_DOWN_ANGLE_DEG`; review `clearance.tail_down_deg`.
+- Book cross-check table in `docs/assumptions.md` §9 (Johnson Ch. 8, Leishman Ch. 5,
+  Prouty Ch. 10); ADR 0009.
+
 ## 0.7.0 — 2026-12-07 (Rev3.3, sizing frozen)
 
 ### Changed (breaking)

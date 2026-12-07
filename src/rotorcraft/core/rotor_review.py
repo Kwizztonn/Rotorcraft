@@ -33,7 +33,12 @@ from rotorcraft.core.dynamics import (
     lock_number,
     rigid_modes,
 )
-from rotorcraft.core.layout import blade_clearance, mast_extension_drag_m2, mast_extension_kg
+from rotorcraft.core.layout import (
+    blade_clearance,
+    mast_extension_drag_m2,
+    mast_extension_kg,
+    tail_down_angle_deg,
+)
 from rotorcraft.core.oei import (
     LandingProfile,
     rejected_landing,
@@ -157,6 +162,7 @@ def clearance_review(sized: SizedDesign, flap_demand_deg: float) -> dict[str, An
         "mast_extension_m": ac.mast_extension_m,
         "mast_kg": mast_extension_kg(ac.mast_extension_m),
         "mast_drag_m2": mast_extension_drag_m2(ac.mast_extension_m),
+        "tail_down_deg": tail_down_angle_deg(ac.tail.radius_m),
     }
 
 

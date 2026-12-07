@@ -21,6 +21,11 @@ cowling upper surface at every azimuth (CS 29.661 rotor blade clearance
 station grid. The mast extension that buys it is a steel tube (mass
 rho pi (D^2 - d^2) L / 4) whose exposed length adds drag area C_d D L
 [Hoerner1965].
+
+Tail-down angle: the nose-up pitch about the main-wheel contact at which the
+first aft point (a fuselage section bottom or the tail-rotor lowest tip)
+touches the ground, min over points of atan(z / (x - x_gear)); Prouty
+suggests at least 8 deg for the landing flare [Prouty1990, Ch. 10].
 """
 
 import math
@@ -34,6 +39,7 @@ import numpy.typing as npt
 from rotorcraft.common.constants import (
     COWLING_BOX_M,
     FUSELAGE_STATIONS_M,
+    MAIN_GEAR_X_M,
     MAST_DRAG_COEFFICIENT,
     MAST_OUTER_DIAMETER_M,
     MAST_WALL_M,
@@ -44,6 +50,8 @@ from rotorcraft.common.constants import (
     SECTION_CORNER_RATIO,
     SPONSON_BOX_M,
     STEEL_DENSITY_KG_M3,
+    TAIL_ARM_M,
+    TAIL_HUB_HEIGHT_M,
 )
 from rotorcraft.common.exceptions import ModelInputError
 
@@ -59,6 +67,7 @@ __all__ = [
     "mast_extension_kg",
     "section_perimeter_m",
     "sponson_wetted_area_m2",
+    "tail_down_angle_deg",
     "upper_surface_z_m",
 ]
 
@@ -175,3 +184,16 @@ def mast_extension_drag_m2(length_m: float) -> float:
     if length_m < 0.0:
         raise ModelInputError(f"mast extension must be non-negative, got {length_m}")
     return MAST_DRAG_COEFFICIENT * MAST_OUTER_DIAMETER_M * length_m
+
+
+def tail_down_angle_deg(tail_radius_m: float) -> float:
+    """Nose-up pitch about the main wheels at which the tail touches, deg [Prouty1990, Ch. 10].
+
+    Gear stroke is ignored (unconservative by about the static deflection).
+    """
+    if tail_radius_m <= 0.0:
+        raise ModelInputError(f"tail radius must be positive, got {tail_radius_m}")
+    tail_x, tail_z = MR_HUB_STATION_M + TAIL_ARM_M, TAIL_HUB_HEIGHT_M - tail_radius_m
+    points = [(x, z) for x, _, z, _ in FUSELAGE_STATIONS_M if x > MAIN_GEAR_X_M]
+    points.append((tail_x, tail_z))
+    return min(math.degrees(math.atan2(z, x - MAIN_GEAR_X_M)) for x, z in points)
