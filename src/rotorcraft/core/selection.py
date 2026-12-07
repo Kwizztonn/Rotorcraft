@@ -1,10 +1,11 @@
 """Engine and reference-helicopter selection screens (SI units).
 
 Engine screen [BellVFS2026RFP, DDN 6 and §2.4]: installed power per engine
-P = P_cat k_loss with k_loss = (1 - 0.045) x 0.96 (installation loss and team
-hot-day factor). RFP ratings: AEO MCP = 2 P_MCP k_loss, OEI 30 s =
-1.37 P_MCP k_loss. TCDS sensitivity: OEI 30 s = P_30s,TCDS k_loss. Required
-powers come from the trimmed level-flight model at sea level ISA+15.
+P = P_cat k_loss with k_loss = (1 - 0.045) x 0.930 (installation loss and the
+SL ISA+15 power lapse of ``engine.power_lapse`` [UUM527E-Systems, p. 9]).
+RFP ratings: AEO MCP = 2 P_MCP k_loss, OEI 30 s = 1.37 P_MCP k_loss. TCDS
+sensitivity: OEI 30 s = P_30s,TCDS k_loss. Required powers
+come from the trimmed level-flight model at sea level ISA+15.
 
 Catalogue values as compiled by the team from the EASA type-certificate data
 sheets and OEM documents [Team3EngineReview2026; EASA2023CT7; EASA2019E009;
@@ -16,8 +17,9 @@ count, D-value and MTOW from OEM data and type certificates as compiled in
 import math
 from dataclasses import dataclass
 
-from rotorcraft.common.constants import HOT_DAY_FACTOR, INSTALLATION_LOSS, OEI30_TO_MCP
+from rotorcraft.common.constants import INSTALLATION_LOSS, OEI30_TO_MCP
 from rotorcraft.core.aircraft import AircraftModel, level_flight
+from rotorcraft.core.engine import power_lapse
 from rotorcraft.core.oei import static_oei_mass_limit
 
 __all__ = [
@@ -29,7 +31,7 @@ __all__ = [
     "screen_engine",
 ]
 
-K_LOSS = (1.0 - INSTALLATION_LOSS) * HOT_DAY_FACTOR
+K_LOSS = (1.0 - INSTALLATION_LOSS) * power_lapse(0.0)
 
 
 @dataclass(frozen=True)

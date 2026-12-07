@@ -424,11 +424,11 @@ def s19_yaw(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "EN: The RFP asks for heading hold in a 35 kt OGE hover from any direction at minimum and maximum gross weight. "
         f"Low weight here is crew plus the M2 reserves, {f0(y['low_mass_kg'])} kg. At 35 kt the main rotor torque falls "
         "faster than the wind moment grows, so the worst case is light wind at MGW. At the Rev3 mass the 3.30 m tail "
-        f"failed that case; at the lighter Rev3.2 MGW the 3.38 m tail keeps every wind positive, by at least "
+        f"failed that case; at the lighter Rev3.3 MGW the 3.38 m tail keeps every wind positive, by at least "
         f"{min(rev3[0]) / 1000:.1f} kN.\n"
         f"TR: RFP her yönden 35 kt rüzgârda minimum ve maksimum ağırlıkta yön tutmayı istiyor. Düşük ağırlık mürettebat + M2 "
         f"rezervi, {f0(y['low_mass_kg'])} kg. 35 kt'ta ana rotor torku rüzgâr momentinden hızlı düşüyor; en kötü durum "
-        "MGW'de hafif rüzgâr. Rev3 kütlesinde 3,30 m kuyruk bu durumu geçemiyordu; hafifleyen Rev3.2 MGW'sinde 3,38 m "
+        "MGW'de hafif rüzgâr. Rev3 kütlesinde 3,30 m kuyruk bu durumu geçemiyordu; hafifleyen Rev3.3 MGW'sinde 3,38 m "
         f"kuyruk her rüzgârda en az {margin_tr} kN payla pozitif.",
     )
 
@@ -488,11 +488,11 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: Capacity scales with the cube of the tail radius at fixed rpm, chord and blade count, so 3.38 m adds "
         f"{100 * ((3.38 / 3.30) ** 3 - 1):.1f} % thrust for a 0.04 m longer D-value. The chart shows the worst-heading "
-        f"margin over wind for the candidates: at the Rev3.2 MGW {short_en}, and the 3.38 m "
+        f"margin over wind for the candidates: at the Rev3.3 MGW {short_en}, and the 3.38 m "
         "tail keeps the largest margin at almost no mass cost in the AFDD equation.\n"
         "TR: Sabit devir, kord ve pal sayısında kapasite yarıçapın küpüyle ölçekleniyor; 3,38 m "
         f"%{100 * ((3.38 / 3.30) ** 3 - 1):.1f} itki ekliyor, D-value 0,04 m uzuyor. Grafik adaylar için en kötü yön "
-        f"payını rüzgâra göre gösteriyor: Rev3.2 MGW'sinde {short_tr}; 3,38 m kuyruk AFDD "
+        f"payını rüzgâra göre gösteriyor: Rev3.3 MGW'sinde {short_tr}; 3,38 m kuyruk AFDD "
         "denkleminde neredeyse kütle maliyeti olmadan en büyük payı veriyor.",
     )
 
@@ -625,9 +625,11 @@ def s22_powerplant(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The RFP fixes the rating structure: take-off 110 % and 30-s OEI 137 % of MCP, minus 4.5 % installation loss; "
-        "we add a 0.96 hot-day factor. The DDN asks for the fuel flow at every rating and at V_LRC, V_BR and V_BE; the "
+        "without OEM lapse data every rating lapses with the lecture's theta-delta law, 0.930 at sea level ISA+15 and "
+        "0.772 at 1,830 m. The DDN asks for the fuel flow at every rating and at V_LRC, V_BR and V_BE; the "
         "law starts from the CT7 family's fuel flow at MCP, and the OEI rows split the idle part per engine.\n"
         "TR: RFP güç yapısını sabitliyor: kalkış MCP'nin %110'u, 2 dk OEI %126,3'ü, 30 sn OEI %137'si, %4,5 kurulum kaybı; "
-        "biz 0,96 sıcak gün çarpanı ekliyoruz. DDN her rating ve V_LRC, V_BR, V_BE için yakıt debisi istiyor; yasa CT7 "
+        "OEM lapse verisi olmadığından her rating dersin theta-delta yasasıyla düşüyor: deniz seviyesi ISA+15'te 0,930, "
+        "1.830 m'de 0,772. DDN her rating ve V_LRC, V_BR, V_BE için yakıt debisi istiyor; yasa CT7 "
         "ailesinin MCP debisinden başlıyor, OEI satırlarında rölanti kısmı motor başına bölündü.",
     )

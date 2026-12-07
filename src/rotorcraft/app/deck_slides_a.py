@@ -30,7 +30,7 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         2.95,
         11.33,
         0.45,
-        ["Preliminary Design Review · Rev. 3.2 · Team 3"],
+        ["Preliminary Design Review · Rev. 3.3 · Team 3"],
         size=18,
         bold=False,
         color=GREY,
@@ -53,13 +53,13 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "the CT7's own fuel flow at MCP, checks every weight group against the NASA AFDD equations, uses measured "
         "airfoil data and adds the blade-tip study. Rev. 3.2 raises the rotor hub 0.50 m so that a blade at the "
         "flapping stop clears the cabin, and fixes two model errors found in an independent re-check: the blade-weight "
-        "chord and the H-force work in the profile power. All numbers come from the rotorcraft Python package on GitHub "
+        "chord and the H-force work in the profile power. Rev. 3.3 freezes the sizing: the engine ratings use the lecture power lapse, the blade tip masses are removed and the graduate rotor-dynamics task (§2.5) is out of scope. All numbers come from the rotorcraft Python package on GitHub "
         "(python -m rotorcraft.app.cli all). Cover: Team 3 render.\n"
         "TR: Rev. 3 palayı yeniden optimize etti ve Ø3,38 m kuyruk rotorunu aldı. Rev. 3.1 yakıt yasasını CT7'nin "
         "MCP'deki kendi debisinden kuruyor, her ağırlık grubunu NASA AFDD denklemleriyle kontrol ediyor, ölçülmüş "
         "profil verisini kullanıyor ve pala ucu çalışmasını ekliyor. Rev. 3.2 göbeği 0,50 m yükseltiyor; flap "
         "stopundaki pala kabine çarpmıyor. Bağımsız kontrolde bulunan iki model hatasını da düzeltiyor: pala ağırlığındaki "
-        "veter ve profil gücündeki H-kuvveti işi. Tüm sayılar GitHub'daki rotorcraft Python "
+        "veter ve profil gücündeki H-kuvveti işi. Rev. 3.3 boyutlandırmayı donduruyor: motor güçleri ders notundaki güç düşüş formülünü kullanıyor, pala ucu kütleleri kaldırıldı ve §2.5 rotor dinamiği görevi kapsam dışı. Tüm sayılar GitHub'daki rotorcraft Python "
         "paketinden geliyor. Kapak: Team 3 görseli.",
     )
 
@@ -110,7 +110,7 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Added from the Design Brief", {"size": 14, "color": GREY}),
             (
                 "Table XX in SI and US units · mission cost factors and fleet · V_LRC check · yaw at minimum and maximum weight · "
-                "flapping demand · CAT A energy screen · rotor inertia and 1-s droop · fan plot",
+                "flapping demand · CAT A energy screen · blade inertia; §2.5 rotor task struck in the course brief",
                 {"size": 14, "bold": False},
             ),
         ],
@@ -138,7 +138,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     yc = d["rev3"]["yaw_candidates"]["cases"]["Rev3 rotor, Ø3.38"]
     s = k.slide(
         "Design Brief",
-        "RFP met but MH/FH and elastic modes; droop needs tip masses; V_LRC tip > M_dd",
+        "RFP met except MH/FH cost data; V_LRC tip past M_dd; §2.5 rotor task out of scope",
         "Bell/VFS 44th SDC RFP Rev. 2 §§2.2-2.5, DDN 1-6, Table XX",
     )
     rows = [
@@ -200,18 +200,11 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             pg(d, "s23_oei"),
         ],
         [
-            "1-s droop after OEI in TOP climb (§2.5)",
-            "NR ≥ 90 %",
-            f"{100 * o['droop']['k3'][-1]:.1f} % (Ω³ load); {100 * o['droop']['k0'][-1]:.1f} % frozen power",
-            f"Met with {f1(d['dynamics']['tip_mass_kg'])} kg tip mass",
-            pg(d, "s24_inertia"),
-        ],
-        [
-            "Blade frequencies, fan plot (§2.5)",
-            "flap, lag, torsion",
-            f"rigid flap {d['dynamics']['flap_per_rev']:.3f}/rev, lag {d['dynamics']['lag_per_rev']:.3f}/rev; EI, GJ not yet",
-            "Open",
-            pg(d, "s25_dynamics"),
+            "Graduate rotor task: 1-s droop, fan plot (§2.5)",
+            "struck in course brief",
+            f"no tip masses; rigid flap {d['dynamics']['flap_per_rev']:.3f}/rev, lag {d['dynamics']['lag_per_rev']:.3f}/rev",
+            "Out of scope",
+            "",
         ],
         [
             "Fleet and mission cost factors (§2.4)",
@@ -236,15 +229,17 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         rows,
         size=11,
         row_h=0.36,
-        tint_rows=(5, 9, 10, 11),
+        tint_rows=(5, 9, 10),
     )
     k.notes(
         s,
         "EN: The matrix maps each 'shall' of the RFP to our number. With the AFDD masses the aircraft is lighter, "
-        "so the yaw margins are comfortable. The 1-s droop is met because each blade carries a tip mass; at V_LRC "
-        "the advancing tip is past the drag-divergence Mach of the SC1095, which a swept tip would fix.\n"
+        "so the yaw margins are comfortable. The course version of the brief strikes the graduate rotor task (§2.5), "
+        "so the droop tip masses are gone and the elastic modes are not analysed; at V_LRC the advancing tip is past "
+        "the drag-divergence Mach of the SC1095, which a swept tip would fix.\n"
         "TR: Matris RFP'deki her 'shall' maddesini sayımızla eşleştiriyor. AFDD kütleleriyle uçak hafifledi, yaw "
-        "payları rahat. 1 s devir düşümü her palaya eklenen uç kütlesiyle sağlanıyor; V_LRC'de ilerleyen uç SC1095'in "
+        "payları rahat. Ders sürümündeki brief §2.5 rotor görevini çıkarıyor; droop için konan uç kütleleri kalktı, "
+        "elastik modlar incelenmiyor. V_LRC'de ilerleyen uç SC1095'in "
         "sürükleme ıraksama Mach'ını geçiyor, süpürmeli uç bunu çözer.",
     )
 
@@ -426,7 +421,7 @@ def s06_conditions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ["Airfoils", "SC1095 / SC1094 R8 (UH-60A)"],
             ["Drive, accessories", "η = 0.97, 45 kW"],
             ["Tail rotor", "(C_T/σ)max 0.12, η 0.75"],
-            ["Engine", "2 × CT7-8A6, −4.5 %, 0.96"],
+            ["Engine", "2 × CT7-8A6, −4.5 %, lecture lapse"],
         ],
         **common,
     )  # type: ignore[arg-type]

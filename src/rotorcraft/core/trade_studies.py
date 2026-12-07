@@ -4,9 +4,10 @@
   budget, then the Ø3.38 m tail (+35 kg), the -18 deg / 0.68 planform (AFDD
   blade + hub delta), all at the Rev2 135 KTAS cap, then cruise at V_LRC as the
   RFP requires (Rev3); then the CT7 MCP fuel flow (RFP §6), the Bousman
-  airfoil data in the UH-60A layout (ADR 0005) and the AFDD group masses with
-  the droop tip masses (Rev3.1, ADR 0004); then the hub raised 0.50 m for
-  blade-fuselage clearance (Rev3.2, ADR 0007).
+  airfoil data in the UH-60A layout (ADR 0005) and the AFDD group masses
+  (Rev3.1, ADR 0004); then the hub raised 0.50 m for blade-fuselage clearance
+  (Rev3.2, ADR 0007). Every step uses the frozen Rev3.3 assumptions (lecture
+  power lapse, no tip masses, ADR 0008).
 * Yaw: thrust margin eta T_max - T_TR over wind speed (worst heading, 10 deg
   steps) for the tail / rotor-speed candidates at both weights
   [BellVFS2026RFP, §2.4].
@@ -85,7 +86,7 @@ def _waterfall(design: Design) -> list[dict[str, float | str]]:
         ("+ cruise at V_LRC (Rev3)", rev3, Conditions()),
         ("+ CT7 fuel flow at MCP", ct7, Conditions()),
         ("+ Bousman airfoil data", replace(ct7, aircraft=rev31_ac), Conditions()),
-        ("+ AFDD masses, tip masses (Rev3.1)", rev31, Conditions()),
+        ("+ AFDD masses (Rev3.1)", rev31, Conditions()),
         ("+ hub +0.50 m for blade clearance (Rev3.2)", design, Conditions()),
     )
     out: list[dict[str, float | str]] = []

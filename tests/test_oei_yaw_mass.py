@@ -23,9 +23,12 @@ REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
 
 
 def test_static_oei_limit_golden():
-    # Rev2 results.json oei[0]: 9,461.04 kg at 0 kt (Rev2 rotor and tail).
-    assert static_oei_mass_limit(REV2, OEI, 0.0) == pytest.approx(9461.042878507391, rel=1e-6)
-    assert static_oei_mass_limit(REV2, OEI, 46.65 * KNOT_M_S) is None  # above the 12 t ceiling
+    # Rev2 results.json oei[0]: 9,461.04 kg at 0 kt (Rev2 rotor and tail) with the Rev2 OEI power,
+    # 1.37 x 1736 kW x (1 - 0.045) x 0.96 (Rev2 hot-day factor; the lecture lapse replaced it,
+    # ADR 0008).
+    rev2_oei = 1.37 * 1736.0 * (1 - 0.045) * 0.96
+    assert static_oei_mass_limit(REV2, rev2_oei, 0.0) == pytest.approx(9461.042878507391, rel=1e-6)
+    assert static_oei_mass_limit(REV2, rev2_oei, 46.65 * KNOT_M_S) is None  # above the 12 t ceiling
 
 
 def test_rejected_landing_profile():

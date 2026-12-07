@@ -105,7 +105,6 @@ def mass_review(sized: SizedDesign) -> dict[str, Any]:
         "fractions": _fractions(sized, groups, team),
         "afdd_blades_kg": items["blades"],
         "afdd_hub_kg": items["hub"],
-        "tip_masses_kg": items["tip_masses"],
         "lecture_gearbox_kg": 0.75 * lecture_transmission_kg(mcp),
         "inputs": {
             "body_wetted_m2": body_wetted_area_m2(),

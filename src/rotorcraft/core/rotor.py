@@ -31,7 +31,6 @@ from rotorcraft.common.constants import (
     MR_RPM,
     MR_TAPER_RATIO,
     MR_TAPER_START,
-    MR_TIP_MASS_KG,
     MR_TWIST_DEG,
     MR_WAKE_SKEW,
     POLAR_DRAG_DIVERGENCE_MACH,
@@ -86,8 +85,6 @@ class RotorDesign:
         Induced-power correction on the BEMT integral.
     forward_induced_factor : float
         Induced-power factor kappa in forward flight.
-    tip_mass_kg : float
-        Concentrated tip mass per blade (inertia, empty mass).
     airfoils : AirfoilLayout or None
         Airfoil segments along r/R; default the UH-60A SC1095 / SC1094 R8 layout
         with Bousman data (ADR 0005). None selects the Rev2/Rev3 surrogate
@@ -112,7 +109,6 @@ class RotorDesign:
     skew: float = MR_WAKE_SKEW
     hover_induced_factor: float = MR_HOVER_INDUCED_FACTOR
     forward_induced_factor: float = MR_FORWARD_INDUCED_FACTOR
-    tip_mass_kg: float = MR_TIP_MASS_KG
     airfoils: AirfoilLayout | None = UH60A_LAYOUT
     tip: TipShape | None = None
     radial_stations: int = RADIAL_STATIONS
@@ -124,8 +120,6 @@ class RotorDesign:
             raise ModelInputError(f"invalid rotor design: {self}")
         if not 0.0 < self.root_cut < self.taper_start < 1.0 or not 0.0 < self.taper <= 1.0:
             raise ModelInputError(f"invalid planform: {self}")
-        if self.tip_mass_kg < 0.0:
-            raise ModelInputError(f"tip mass must be non-negative: {self.tip_mass_kg}")
 
     @property
     def omega_rad_s(self) -> float:

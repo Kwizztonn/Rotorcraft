@@ -1,10 +1,9 @@
-"""Rotor and handling review: flapping, yaw, OEI / CAT A, inertia and blade dynamics (SI).
+"""Rotor and handling review: flapping, yaw, OEI / CAT A, inertia and rigid blade data (SI).
 
 Split from ``review`` (module size). One blade model (``blade_model``: AFDD
-blade mass uniform from the hinge plus the droop tip mass) feeds the hub
-stiffness, the rotor inertia and the Lock number [Johnson2013, Ch. 5;
-Johnson2012NDARC, §19-2]; the analyses are those of the 30 Nov review
-[BellVFS2026RFP, §2.4-2.5].
+blade mass uniform from the hinge) feeds the hub stiffness, the rotor inertia
+and the Lock number [Johnson2013, Ch. 5; Johnson2012NDARC, §19-2]; the
+analyses are those of the 30 Nov review [BellVFS2026RFP, §2.4].
 """
 
 import math
@@ -21,7 +20,6 @@ from rotorcraft.common.constants import (
     KNOT_M_S,
     MR_HINGE_OFFSET_M,
     MR_MAST_TILT_DEG,
-    MR_TIP_MASS_STATION,
     POLAR_LIFT_SLOPE_PER_RAD,
     REV31_HUB_HEIGHT_M,
 )
@@ -38,10 +36,7 @@ from rotorcraft.core.dynamics import (
 from rotorcraft.core.layout import blade_clearance, mast_extension_drag_m2, mast_extension_kg
 from rotorcraft.core.oei import (
     LandingProfile,
-    droop_history,
-    net_shaft_kw,
     rejected_landing,
-    required_inertia_kg_m2,
     static_oei_mass_limit,
 )
 from rotorcraft.core.rotor import RotorDesign
@@ -72,8 +67,6 @@ def blade_model(rotor: RotorDesign) -> BladeMoments:
         blade_mass_kg(rotor),
         rotor.radius_m,
         MR_HINGE_OFFSET_M / rotor.radius_m,
-        rotor.tip_mass_kg,
-        MR_TIP_MASS_STATION,
     )
 
 
@@ -194,17 +187,12 @@ def yaw_review(sized: SizedDesign, low_mass: float) -> dict[str, Any]:
 
 
 def oei_review(sized: SizedDesign) -> dict[str, Any]:
-    """OEI mass limits, 1-s droop with the blade-model inertia and the CAT A landing (§2.4-2.5)."""
+    """OEI mass limits and the CAT A landing with the blade-model inertia (§2.4)."""
     ac, pp = sized.design.aircraft, sized.design.powerplant
     rate = pp.ratings(0.0)
     limits = [static_oei_mass_limit(ac, rate.oei30_kw, v * KNOT_M_S) for v in _OEI_SPEEDS_KT]
     r = ac.rotor
     inertia = r.blades * blade_model(r).axis_inertia_kg_m2
-    load, avail = net_shaft_kw(rate.top_aeo_kw), net_shaft_kw(rate.oei30_kw)
-    droop = {
-        f"k{k}": droop_history(inertia, load, avail, r.omega_rad_s, k)[1].tolist() for k in (0, 3)
-    }
-    need = {f"k{k}": required_inertia_kg_m2(load, avail, r.omega_rad_s, 0.9, k) for k in (0, 2, 3)}
     landing = {}
     for name, res in (("m1", sized.m1), ("m2", sized.m2)):
         lr = rejected_landing(ac, res.approach_mass_kg, rate.oei30_kw, inertia, LandingProfile())
@@ -236,9 +224,6 @@ def oei_review(sized: SizedDesign) -> dict[str, Any]:
         "mass_limit_kg": limits,
         "oei30_kw": rate.oei30_kw,
         "inertia_kg_m2": inertia,
-        "droop_t_s": np.linspace(0, 1, 101).tolist(),
-        "droop": droop,
-        "required_inertia": need,
         "landing": landing,
         "oei_climb_80kt_m_s": climb,
         "ldp_speed_m_s": LandingProfile().speed_m_s,
@@ -246,7 +231,7 @@ def oei_review(sized: SizedDesign) -> dict[str, Any]:
 
 
 def dynamics_review(sized: SizedDesign) -> dict[str, float]:
-    """Rigid flap/lag frequencies, Lock number and blade mass data (§2.5)."""
+    """Rigid flap/lag frequencies, Lock number and blade mass data."""
     r = sized.design.aircraft.rotor
     e = MR_HINGE_OFFSET_M / r.radius_m
     blade = blade_model(r)
@@ -264,6 +249,5 @@ def dynamics_review(sized: SizedDesign) -> dict[str, float]:
         ),
         "rotor_hz": r.rpm / 60.0,
         "blade_mass_kg": blade_mass_kg(r),
-        "tip_mass_kg": r.tip_mass_kg,
         "polar_inertia_kg_m2": r.blades * blade.axis_inertia_kg_m2,
     }

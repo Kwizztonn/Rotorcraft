@@ -47,7 +47,7 @@ def fig_exploded(data: dict[str, Any], path: Path) -> Path:
     texts = (
         [
             f"Main rotor: 6 blades, Ø{rotor_d:.2f} m",
-            f"blades + hub + tip masses: {g['Main']:,.0f} kg",
+            f"blades + hub: {g['Main']:,.0f} kg",
         ],
         ["Fin and horizontal", "stabiliser (fuselage group)"],
         ["Rotor head and swashplate", "(in the rotor group)"],

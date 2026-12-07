@@ -2,7 +2,7 @@
 
 import pytest
 
-from rotorcraft.core.engine import Powerplant
+from rotorcraft.core.engine import Powerplant, power_lapse
 from rotorcraft.core.weights import (
     DriveInputs,
     drive_weights,
@@ -12,9 +12,21 @@ from rotorcraft.core.weights import (
 from rotorcraft.core.yaw import ndarc_tail_diameter_m
 
 
+def test_lecture_power_lapse_hand_values():
+    # UUM527E-Systems p. 9: k_t 1.07, k_t2 5.4, k_h 1.14, k_h2 0.2.
+    # SL ISA+15: theta = 303.15 / 288.15.
+    x = 15.0 / 288.15
+    assert power_lapse(0.0) == pytest.approx(1 - 1.07 * x - 5.4 * x * x, rel=1e-15)  # round-off
+    t = 288.15 - 0.0065 * 1830.0
+    dt, dp = (t + 15.0) / 288.15 - 1, (t / 288.15) ** (9.80665 / (287.05 * 0.0065)) - 1
+    hand = (1 - 1.07 * dt - 5.4 * dt * dt) * (1 + 1.14 * dp + 0.2 * dp * dp)
+    assert power_lapse(1830.0) == pytest.approx(hand, rel=1e-14)  # ISA pressure altitude, round-off
+    assert 0.77 < power_lapse(1830.0) < power_lapse(915.0) < power_lapse(0.0) < 0.93
+
+
 def test_rfp_rating_ratios():
     r = Powerplant().ratings(0.0)
-    one = 1736.0 * (1 - 0.045) * 0.96
+    one = 1736.0 * (1 - 0.045) * power_lapse(0.0)
     assert r.mcp_aeo_kw == pytest.approx(2 * one, rel=1e-15)
     assert r.top_aeo_kw / r.mcp_aeo_kw == pytest.approx(1.10, rel=1e-15)  # RFP DDN 6
     assert r.oei30_kw / one == pytest.approx(1.37, rel=1e-15)  # RFP DDN 6

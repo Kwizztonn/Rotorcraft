@@ -161,11 +161,7 @@ def fig_prouty_inertia(d: dict[str, Any], path: Path) -> Path:
     cards = sorted((c for c in d["prouty_cards"] if c["ratio"] < 0.03), key=lambda c: c["ratio"])
     dy = d["dynamics"]
     r = d["hover"]["tip_speed_m_s"] / (d["drivetrain"]["rotor_rpm"] * math.pi / 30.0)
-    tip = 6 * dy["tip_mass_kg"] * (0.96 * r) ** 2
-    team = [
-        ("Team 3 blades", (dy["polar_inertia_kg_m2"] - tip) / (d["mgw_kg"] * r * r), LIGHT),
-        ("Team 3 + tip masses", dy["polar_inertia_kg_m2"] / (d["mgw_kg"] * r * r), ORANGE),
-    ]
+    team = [("Team 3", dy["polar_inertia_kg_m2"] / (d["mgw_kg"] * r * r), ORANGE)]
     names = [c["name"] for c in cards] + [t[0] for t in team]
     values = [c["ratio"] for c in cards] + [t[1] for t in team]
     colors = [NAVY] * len(cards) + [t[2] for t in team]

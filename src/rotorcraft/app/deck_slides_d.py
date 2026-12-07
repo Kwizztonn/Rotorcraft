@@ -245,15 +245,16 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
 
 
 def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """MGW change from Rev2 through Rev3 and Rev3.1 to Rev3.2."""
+    """MGW change from Rev2 through Rev3, Rev3.1 and Rev3.2 to Rev3.3 (Rev3.3 assumptions)."""
     wf = d["rev3"]["waterfall"]
     rev3, afdd = wf[3]["mgw_kg"], wf[-2]["mgw_kg"] - wf[-3]["mgw_kg"]
     hub = wf[-1]["mgw_kg"] - wf[-2]["mgw_kg"]
     fixes = wf[-2]["mgw_kg"] - REV31_MGW_KG
     s = k.slide(
         "Mass Closure",
-        f"Rev3.2 closes at {f1(d['mgw_kg'])} kg: AFDD masses −{f0(-afdd)} kg vs the team budget, hub raise +{f0(hub)} kg",
-        "rotorcraft.core.trade_studies waterfall · each step re-closes MGW on Mission 1 (RFP §2.3) · ADR 0004, 0005",
+        f"Rev3.3 closes at {f1(d['mgw_kg'])} kg: AFDD masses −{f0(-afdd)} kg vs the team budget, hub raise +{f0(hub)} kg",
+        "rotorcraft.core.trade_studies waterfall · each step re-closes MGW on Mission 1 (RFP §2.3) · every bar with "
+        "the Rev3.3 assumptions (lecture lapse, no tip masses) · ADR 0004, 0005, 0008",
     )
     k.picture(s, figs["waterfall"], 0.83, 1.9, w=6.75)
     rows = [["Step", "MGW kg", "M2 10 pax kg"]]
@@ -277,8 +278,7 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 11},
             ),
             (
-                "AFDD masses: every group with an NDARC equation, plus 7 kg tip mass per blade "
-                "for the 1-s droop.",
+                "AFDD masses: every group with an NDARC equation.",
                 {"bold": False, "size": 11},
             ),
             (
@@ -286,8 +286,8 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 11},
             ),
             (
-                f"Model fixes (blade chord, H-force) lift every bar; +{f0(fixes)} kg on the "
-                f"published Rev3.1 ({f1(REV31_MGW_KG)} kg).",
+                f"Model fixes (blade chord, H-force) and the Rev3.3 assumptions shift every bar: "
+                f"{fixes:+.0f} kg on the published Rev3.1 ({f1(REV31_MGW_KG)} kg).",
                 {"bold": False, "size": 11},
             ),
         ],
@@ -298,19 +298,20 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"EN: The first four steps are the Rev3 decisions, which closed at {f1(rev3)} kg. Rev3.1 adds three calculation "
         "corrections: the engine-specific fuel law and the measured airfoil data each move MGW by a few kilograms; the "
         f"AFDD empty mass removes {f0(-afdd)} kg, because the team's fuselage budget was far above the AFDD body equation. "
-        f"The tip masses for the droop requirement are inside that step. Rev3.2 raises the hub {f2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M)} m "
+        f"Rev3.2 raises the hub {f2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M)} m "
         f"for blade clearance (mast tube and its drag: +{f0(hub)} kg). An independent re-check found two model errors that "
         "now apply to every bar: the AFDD blade weight takes the mean chord from root cutout to tip (NDARC §11-2), and the "
-        "profile power includes the work against the rotor H-force (Leishman Ch. 5). Together they add "
-        f"{f0(fixes)} kg to the published Rev3.1 closure of {f1(REV31_MGW_KG)} kg.\n"
+        "profile power includes the work against the rotor H-force (Leishman Ch. 5). Rev3.3 then applies the lecture "
+        "power lapse and drops the droop tip masses on every bar. Together they move the published Rev3.1 closure of "
+        f"{f1(REV31_MGW_KG)} kg by {fixes:+.0f} kg.\n"
         f"TR: İlk dört adım Rev3 kararları; {f1(rev3)} kg'da kapanmıştı. Rev3.1 üç hesap düzeltmesi ekliyor: motora özgü "
         "yakıt yasası ve ölçülmüş profil verisi MGW'yi birkaç kilogram oynatıyor; AFDD boş kütlesi "
-        f"{f0(-afdd)} kg düşürüyor, çünkü takımın gövde bütçesi AFDD gövde denkleminin çok üstündeydi. NR düşüşü için uç "
-        f"kütleleri bu adımın içinde. Rev3.2 pala açıklığı için göbeği {f2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M).replace('.', ',')} m "
+        f"{f0(-afdd)} kg düşürüyor, çünkü takımın gövde bütçesi AFDD gövde denkleminin çok üstündeydi. Rev3.2 pala açıklığı için göbeği {f2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M).replace('.', ',')} m "
         f"yükseltiyor (direk borusu ve sürüklemesi: +{f0(hub)} kg). Bağımsız kontrol iki model hatası buldu; artık her "
         "sütunda düzeltilmiş: AFDD pala ağırlığı kök kesiminden uca ortalama veteri alıyor (NDARC §11-2) ve profil gücü "
-        f"rotor H-kuvvetine karşı yapılan işi içeriyor (Leishman Bölüm 5). İkisi birlikte sunulan Rev3.1 kapanışına "
-        f"({f1(REV31_MGW_KG)} kg) {f0(fixes)} kg ekliyor.",
+        f"rotor H-kuvvetine karşı yapılan işi içeriyor (Leishman Bölüm 5). Rev3.3 her sütunda dersin güç düşüş yasasını "
+        f"kullanıyor ve droop uç kütlelerini kaldırıyor. Hepsi birlikte sunulan Rev3.1 kapanışını ({f1(REV31_MGW_KG)} kg) "
+        f"{fixes:+.0f} kg değiştiriyor.",
     )
 
 
@@ -376,7 +377,7 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Screens and choice", {"size": 12.5, "color": GREY}),
             (
                 f"{len(ok)} of {len(pts)} pass f ≤ 1 and M_adv ≤ 0.85 at 145 KTAS. Lower rpm saves 10-20 kW and "
-                "lowers the tip Mach, but raises torque and drive mass; at Rev3.2 masses it passes yaw, so it is a "
+                "lowers the tip Mach, but raises torque and drive mass; at Rev3.3 masses it passes yaw, so it is a "
                 "Rev4 trade. R = 8.4 m needs the tail 0.2 m further aft "
                 f"(D = {f2(next(r['d_value_m'] for r in d['trades']['radius'] if r['radius_m'] == 8.4))} m) and a new "
                 "CG and boom; kept as a Rev4 option.",
@@ -388,11 +389,11 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: We swept blade count, radius, rpm, twist and taper with the same BEMT and blade-element models that close the "
         "design, at constant equivalent solidity. More twist and more taper help at every blade count. We keep six "
-        "blades, 8.2 m and 248 rpm for this review: with the lighter Rev3.2 aircraft the lower-rpm rotors pass the yaw "
+        "blades, 8.2 m and 248 rpm for this review: with the lighter Rev3.3 aircraft the lower-rpm rotors pass the yaw "
         "check and lower the tip Mach, but they need a new drive and torque check, so they are the first Rev4 trade.\n"
         "TR: Pal sayısı, yarıçap, devir, twist ve taper'ı tasarımı kapatan aynı BEMT ve pal elemanı modelleriyle, sabit "
         "eşdeğer solidity'de taradık. Daha fazla twist ve taper her pal sayısında yardımcı. Altı pal, 8,2 m ve 248 rpm'i "
-        "bu inceleme için koruyoruz: hafifleyen Rev3.2 uçağında düşük devirli rotorlar yaw kontrolünü geçiyor ve uç Mach'ını "
+        "bu inceleme için koruyoruz: hafifleyen Rev3.3 uçağında düşük devirli rotorlar yaw kontrolünü geçiyor ve uç Mach'ını "
         "düşürüyor, ama yeni aktarma ve tork kontrolü istiyor; Rev4'ün ilk ödünleşimi.",
     )
 
@@ -583,7 +584,7 @@ def f09_engines(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "DDN 6 · Engine Selection",
         "CT7-8A6 stays the reference; with TCDS ratings no engine covers 12 t at the LDP",
-        "EASA TCDS IM.E.010 (CT7), E.009 (RTM322, Aneto), E.006 (Makila 2), IM.E.022 (PT6C) · RFP DDN 6 · k_loss = 0.955 × 0.96",
+        "EASA TCDS IM.E.010 (CT7), E.009 (RTM322, Aneto), E.006 (Makila 2), IM.E.022 (PT6C) · RFP DDN 6 · k_loss = 0.955 × 0.930",
     )
     k.picture(s, figs["engines"], 0.83, 1.9, w=6.3)
     rows = [["Engine", "kg", "MCP", "30 s", "Hover AEO", "M1 LDP", "1-eng hover t"]]
@@ -619,12 +620,12 @@ def f09_engines(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: We screened eleven engines with the RFP rule, 137 % of MCP for thirty seconds, and with the type-certificate "
-        "thirty-second rating, both with the same installation and hot-day factors. Under the RFP rule only the CT7-8A6 "
+        "thirty-second rating, both with the same installation loss and lecture hot-day lapse. Under the RFP rule only the CT7-8A6 "
         "keeps a positive margin at 12 t and the decision speed. With certificate ratings none does, so the 12 t point "
         "is a deck-limit case, not a mission case; at our real approach mass every CT7-8 variant and the RTM322 are "
         "positive.\n"
-        "TR: On bir motoru RFP kuralı (30 sn için MCP'nin %137'si) ve tip sertifikası 30 sn değeriyle, aynı kurulum ve "
-        "sıcak gün çarpanlarıyla taradık. RFP kuralında 12 t ve karar hızında yalnız CT7-8A6 pozitif. Sertifika "
+        "TR: On bir motoru RFP kuralı (30 sn için MCP'nin %137'si) ve tip sertifikası 30 sn değeriyle, aynı kurulum kaybı ve "
+        "dersin sıcak gün güç düşüşüyle taradık. RFP kuralında 12 t ve karar hızında yalnız CT7-8A6 pozitif. Sertifika "
         "değerleriyle hiçbiri pozitif değil; 12 t bir güverte sınırı durumu, görev durumu değil. Gerçek yaklaşma "
         "kütlemizde tüm CT7-8 türevleri ve RTM322 pozitif.",
     )
@@ -691,7 +692,7 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"With AFDD masses our fuselage ({f1(fus_pct)} %) and drive ({f1(fr['ndarc_drive']['pct_mgw'])} %) "
         "sit near real helicopters",
         "NASA CR-3580 Tab. 2.11 (Mi-8, UH-60A group weights) · Johnson, NDARC Theory §19 · chart: team progress "
-        "deck (F18, Rev2 inputs); numbers on the right: Rev3.2",
+        "deck (F18, Rev2 inputs); numbers on the right: Rev3.3",
     )
     k.picture(s, assets / "group_weights_cr3580.png", 0.83, 1.9, w=7.0)
     k.text(

@@ -13,7 +13,6 @@ from rotorcraft.common.constants import (
     HORIZONTAL_TAIL_AREA_M2,
     HORIZONTAL_TAIL_ASPECT,
     LIMIT_MANOEUVRE_LOAD_FACTOR,
-    MR_BLADES,
     TANK_DESIGN_CAPACITY_L,
     ULTIMATE_FACTOR_OF_SAFETY,
     VERTICAL_TAIL_AREA_M2,
@@ -29,7 +28,7 @@ Figs = dict[str, Path]
 
 def e01_afdd_inputs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Show the stated inputs of the AFDD build-up."""
-    inp, dy = d["mass"]["inputs"], d["dynamics"]
+    inp = d["mass"]["inputs"]
     s_body = inp["body_wetted_m2"] + inp["sponson_wetted_m2"]
     fixed = (AFDD_COCKPIT_CONTROLS_LB + AFDD_AFCS_LB + AFDD_HYDRAULIC_EQUIPMENT_LB) * KG_PER_LB
     s = k.slide(
@@ -65,11 +64,6 @@ def e01_afdd_inputs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "NDARC typical",
         ],
         ["Cockpit, AFCS, hyd. equipment", f"{f0(fixed)} kg", "Table 19-20 mid"],
-        [
-            "Tip masses",
-            f"{MR_BLADES} × {f1(dy['tip_mass_kg'])} kg",
-            f"droop, slide {pg(d, 's24_inertia')}",
-        ],
     ]
     k.table(s, 0.83, 1.9, [2.9, 2.75, 2.3], rows, size=10.5, row_h=0.36, right_cols=())
     y = k.equations(s, 9.0, 1.95, ["afdd84", "afdd_tr", "gear"], size=11, gap=0.12)
@@ -388,10 +382,10 @@ def e06_prouty_cards(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: The data cards give blade count, radius, solidity, tip speed, twist, airfoil and the rotor polar inertia "
         "of production helicopters; values are transcribed as printed, and the Westland 30 twist is left out because "
-        "its sign is not printed. Our six-blade rotor without tip masses has the same inertia ratio as the UH-60A; the "
-        "tip masses for the RFP droop put it at the top of the range.\n"
+        "its sign is not printed. Our six-blade rotor, without tip masses since the course brief struck the §2.5 "
+        "droop, has the same inertia ratio as the UH-60A.\n"
         "TR: Veri kartları üretim helikopterlerinin pala sayısı, yarıçap, solidity, uç hızı, twist, profil ve rotor "
         "kutupsal ataletini veriyor; değerler basıldığı gibi alındı, Westland 30'un twist'i işareti basılmadığı için "
-        "alınmadı. Uç kütlesiz altı palalı rotorumuz UH-60A ile aynı atalet oranında; RFP düşüşü için konan uç kütleleri "
-        "onu aralığın üst ucuna taşıyor.",
+        "alınmadı. Ders brief'i §2.5 droop şartını çıkardığı için uç kütlesiz kalan altı palalı rotorumuz "
+        "UH-60A ile aynı atalet oranında.",
     )

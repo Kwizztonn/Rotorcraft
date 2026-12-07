@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.7.0 — 2026-12-07 (Rev3.3, sizing frozen)
+
+### Changed (breaking)
+- Power lapse from the Systems lecture law, `engine.power_lapse(altitude_m)`
+  [UUM527E-Systems, p. 9]; `Powerplant.hot_day_factor`, `Powerplant.cruise_lapse`,
+  `HOT_DAY_FACTOR`, `CRUISE_LAPSE_FACTOR` and `LAPSE_REFERENCE_ALTITUDE_M` removed (ADR 0008).
+- Tip masses removed with the struck §2.5 droop: `MR_TIP_MASS_KG`, `MR_TIP_MASS_STATION`,
+  `RotorDesign.tip_mass_kg`, `AirframeInputs.tip_mass_kg`, the `tip_masses` AFDD item;
+  `dynamics.blade_mass_moments(blade_mass_kg, radius_m, hinge_offset)`.
+- `oei.droop_history`, `oei.required_inertia_kg_m2` and `ROTOR_DROOP_LIMIT` removed; the review
+  drops `oei.droop*`, `oei.required_inertia`, `dynamics.tip_mass_kg`, `mass.tip_masses_kg`.
+  `CAT_A_NR_FLOOR` (0.90) marks the CAT A landing figure.
+
+### Changed
+- Rev3.3 baseline: MGW 9,650.8 kg, empty 6,336.5 kg (goldens updated, ADR 0008).
+- Deck: §2.5 slides (rotor inertia/droop, fan plot) removed; compliance shows §2.5 as out of
+  scope; engine, waterfall, summary and notes use the lecture lapse.
+
+### Added
+- `docs/assumptions.md`: assumption register by course role with sources and sensitivities.
+- ADR 0008; `UUM527E-Systems` in `docs/references.bib`.
+
 ## 0.6.0 — 2026-12-07 (Rev3.2)
 
 ### Changed (breaking)

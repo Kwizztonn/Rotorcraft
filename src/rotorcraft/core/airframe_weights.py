@@ -24,8 +24,7 @@ F lb/h); inputs are converted at this boundary only. W = MGW (= W_SD).
   N_b^1.0042 c^2.2296 (0.01 V_tip)^3.1877 (§19-8, §19-9); cockpit controls,
   AFCS and hydraulic equipment fixed at mid Table 19-20 values.
 * Blades, hub and drive use ``weights.rotor_weights`` / ``drive_weights``
-  with the mean geometric chord (Table 19-3); the blade tip masses (droop,
-  ADR 0004) are added to the rotor group.
+  with the mean geometric chord (Table 19-3).
 
 The fixed groups (avionics and systems, furnishing, OGP kit, allowance) keep
 the team values, bounded by the Table 19-20 ranges [Johnson2012NDARC, §19-11].
@@ -131,8 +130,6 @@ class AirframeInputs:
         Dry mass of one engine and the engine count.
     takeoff_flow_kg_h : float
         Fuel flow of all engines at take-off rating, SLS.
-    tip_mass_kg : float
-        Concentrated tip mass per blade (added to the rotor group).
     mast_extension_m : float
         Mast length above the Rev3.1 hub (steel tube, added to the drive group).
     """
@@ -151,7 +148,6 @@ class AirframeInputs:
     engine_mass_kg: float
     engines: int
     takeoff_flow_kg_h: float
-    tip_mass_kg: float
     mast_extension_m: float
 
 
@@ -242,7 +238,6 @@ def afdd_items(inp: AirframeInputs) -> dict[str, float]:
     items |= {
         "blades": rotor.blades_kg,
         "hub": rotor.hub_kg,
-        "tip_masses": inp.blades * inp.tip_mass_kg,
         "gearbox_rotor_shaft": drive.gearbox_and_rotor_shaft_kg,
         "drive_shafts": drive.drive_shafts_kg,
         "rotor_brake": drive.rotor_brake_kg,
@@ -253,7 +248,7 @@ def afdd_items(inp: AirframeInputs) -> dict[str, float]:
 
 _GROUP_ITEMS = (
     ("body", "body_crash", "horizontal_tail", "vertical_tail"),
-    ("blades", "hub", "tip_masses"),
+    ("blades", "hub"),
     ("tail_rotor",),
     ("gearbox_rotor_shaft", "drive_shafts", "rotor_brake", "mast_extension"),
     ("engines", "accessories", "engine_support", "air_induction", "cowling"),

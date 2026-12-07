@@ -1,24 +1,25 @@
-"""Mission ledger invariants and the Rev3.2 golden sizing (slow: one ~30 s run)."""
+"""Mission ledger invariants and the Rev3.3 golden sizing (slow: one ~30 s run)."""
 
 import pytest
 
 from rotorcraft.common.constants import M1_RADIUS_M, M2_RADIUS_M, OEI30_TO_MCP
+from rotorcraft.core.engine import power_lapse
 from rotorcraft.core.mission import Conditions, _Ledger
 from rotorcraft.core.sizing import mission_model
 
 pytestmark = pytest.mark.slow
 
 
-def test_golden_rev32_closure(baseline):
-    # Rev3.2 regression (ADR 0004-0007): AFDD empty mass with 7 kg tip masses, CT7 fuel law,
-    # SC1095 / SC1094 R8 blade data, hub +0.50 m, AFDD mean chord from the root cutout and the
-    # H-force work in the profile power (Rev3.1 as presented: 9 419.87 kg).
+def test_golden_rev33_closure(baseline):
+    # Rev3.3 regression (ADR 0004-0008): AFDD empty mass, CT7 fuel law, SC1095 / SC1094 R8 blade
+    # data, hub +0.50 m, AFDD mean chord, H-force work, lecture power lapse and no tip masses
+    # (Rev3.2: 9 734.70 kg; the lapse and the tip-mass removal take 83.89 kg, ADR 0008).
     # 1e-6 kg: Brent xtol 1e-7 kg on MGW.
-    assert baseline.mgw_kg == pytest.approx(9734.696571744158, abs=1e-6)
-    assert baseline.empty_kg == pytest.approx(6414.953185665903, abs=1e-6)
+    assert baseline.mgw_kg == pytest.approx(9650.8034237596, abs=1e-6)
+    assert baseline.empty_kg == pytest.approx(6336.5215422849315, abs=1e-6)
     assert baseline.m2.pax == 10
-    assert baseline.m2_ten.reserve_margin_kg == pytest.approx(23.50736911597565, abs=1e-5)
-    assert baseline.m1.deck_mass_kg == pytest.approx(9280.898167230112, abs=1e-6)
+    assert baseline.m2_ten.reserve_margin_kg == pytest.approx(25.977563572434605, abs=1e-5)
+    assert baseline.m1.deck_mass_kg == pytest.approx(9198.833888198324, abs=1e-6)
 
 
 def test_m1_margin_is_zero(baseline):
@@ -55,12 +56,12 @@ def test_fuel_flow_sensitivity_sign(baseline):
     tank = baseline.usable_fuel_kg
     worse = baseline.fly(M2_RADIUS_M, 10, Conditions(flow_scale=1.01), tank)
     # +1 % fuel flow costs 18.7 kg of M2 reserve (Rev2 30 Nov summary: 17.04 kg); 0.01 kg rounding.
-    assert worse.reserve_margin_kg == pytest.approx(4.77, abs=0.01)
+    assert worse.reserve_margin_kg == pytest.approx(7.31, abs=0.01)
 
 
 def test_oei_rating_used(baseline):
     r = baseline.design.powerplant.ratings(0.0)
-    assert r.oei30_kw == pytest.approx(1736.0 * 0.955 * 0.96 * OEI30_TO_MCP, rel=1e-15)
+    assert r.oei30_kw == pytest.approx(1736.0 * 0.955 * power_lapse(0.0) * OEI30_TO_MCP, rel=1e-15)
 
 
 def test_ledger_matches_fine_integration(baseline):

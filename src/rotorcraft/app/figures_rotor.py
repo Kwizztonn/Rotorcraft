@@ -1,4 +1,4 @@
-"""Review figures: rotor sizing, hover, forward flight, yaw, OEI and dynamics."""
+"""Review figures: rotor sizing, hover, forward flight, yaw and OEI."""
 
 from pathlib import Path
 from typing import Any
@@ -8,8 +8,8 @@ import numpy as np
 
 from rotorcraft.app.plotstyle import GREY, LIGHT, NAVY, ORANGE, RED, TEAL, save
 from rotorcraft.common.constants import (
+    CAT_A_NR_FLOOR,
     DECK_MASS_LIMIT_KG,
-    ROTOR_DROOP_LIMIT,
     TAIL_DIAMETER_M,
     TAIL_WIND_EFFECTIVENESS,
 )
@@ -17,8 +17,6 @@ from rotorcraft.common.units import m_s_to_kt
 from rotorcraft.core.closed_form import hover_cp
 
 __all__ = [
-    "fig_droop",
-    "fig_fan",
     "fig_hover",
     "fig_landing",
     "fig_oei_static",
@@ -288,7 +286,7 @@ def fig_landing(d: Data, path: Path) -> Path:
     a1.legend(loc="upper left", fontsize=9)
     a1.set_ylim(500, 2600)
     a2.plot(t, 100 * np.array(ld["nr"]), color=TEAL, label="rotor speed NR")
-    a2.axhline(100 * ROTOR_DROOP_LIMIT, color=RED, lw=1.2)
+    a2.axhline(100 * CAT_A_NR_FLOOR, color=RED, lw=1.2)
     a2.set_ylabel("NR (%)")
     a2.set_ylim(85, 101)
     a2.set_xlabel("Time after engine failure at LDP (s)")
@@ -298,54 +296,4 @@ def fig_landing(d: Data, path: Path) -> Path:
     a3.grid(False)
     a3.spines["right"].set_visible(True)
     fig.tight_layout()
-    return save(fig, path)
-
-
-def fig_droop(d: Data, path: Path) -> Path:
-    """Rotor speed in the first second after an engine failure in a TOP climb."""
-    o = d["oei"]
-    t = np.array(o["droop_t_s"])
-    fig, ax = plt.subplots(figsize=(5.6, 3.6))
-    ax.plot(
-        t,
-        100 * np.array(o["droop"]["k3"]),
-        color=NAVY,
-        label=r"$P_{load}\propto\Omega^3$ (controls fixed)",
-    )
-    ax.plot(t, 100 * np.array(o["droop"]["k0"]), "--", color=ORANGE, label="frozen power (bound)")
-    ax.axhline(100 * ROTOR_DROOP_LIMIT, color=RED, lw=1.3)
-    ax.text(0.02, 90.4, "RFP §2.5: NR ≥ 90 % at 1 s", color=RED, fontsize=10)
-    ax.set_xlabel("Time after failure (s)")
-    ax.set_ylabel("NR (%)")
-    ax.set_ylim(80, 101)
-    ax.legend(loc="lower left", fontsize=9)
-    return save(fig, path)
-
-
-def fig_fan(d: Data, path: Path) -> Path:
-    """Fan plot of the rigid flap and lag modes with 1-6/rev excitation."""
-    dyn = d["dynamics"]
-    nr = np.linspace(0.0, 1.15, 50)
-    hz = nr * dyn["rotor_hz"]
-    fig, ax = plt.subplots(figsize=(5.8, 3.8))
-    for n in range(1, 7):
-        ax.plot(100 * nr, n * hz, color=LIGHT if n not in (1, 6) else GREY, lw=1.0)
-        ax.text(116, n * hz[-1], f"{n}/rev", fontsize=9, color=GREY, va="center")
-    ax.plot(
-        100 * nr,
-        dyn["flap_per_rev"] * hz,
-        color=NAVY,
-        label=f"rigid flap {dyn['flap_per_rev']:.3f}/rev",
-    )
-    ax.plot(
-        100 * nr,
-        dyn["lag_per_rev"] * hz,
-        color=ORANGE,
-        label=f"rigid lag {dyn['lag_per_rev']:.3f}/rev",
-    )
-    ax.axvline(100, color=RED, lw=1.2)
-    ax.set_xlabel("Rotor speed (% of 248 rpm)")
-    ax.set_ylabel("Frequency (Hz)")
-    ax.set_xlim(0, 125)
-    ax.legend(loc="upper left", fontsize=9)
     return save(fig, path)

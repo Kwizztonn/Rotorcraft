@@ -101,7 +101,7 @@ def gear_mass_kg(mgw_kg: float) -> float:
 
 
 def blade_mass_kg(rotor: RotorDesign) -> float:
-    """AFDD mass of one blade without tip mass (mean geometric chord), kg."""
+    """AFDD mass of one blade (mean geometric chord), kg."""
     w = rotor_weights(rotor.blades, rotor.radius_m, _mean_chord_m(rotor), rotor.tip_speed_m_s)
     return w.blades_kg / rotor.blades
 
@@ -142,7 +142,6 @@ def airframe_inputs(design: Design, mgw_kg: float) -> AirframeInputs:
         pp.engine.dry_mass_kg,
         pp.count,
         pp.flow_intercept_kg_h + pp.flow_slope_kg_kwh * takeoff,
-        r.tip_mass_kg,
         design.aircraft.mast_extension_m,
     )
 

@@ -10,7 +10,7 @@ produced by this package.
 ```bash
 pip install -e ".[dev]"
 python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + deck
-pytest                                # 53 tests, ~70 s (pytest -m "not slow": ~5 s)
+pytest                                # 86 tests, ~5 min (pytest -m "not slow": fast subset)
 ```
 
 Outputs go to `output/` (git-ignored): `review.json`, `figures/*.png`,
@@ -18,18 +18,20 @@ Outputs go to `output/` (git-ignored): `review.json`, `figures/*.png`,
 `deliverables/`. The deck uses native Office Math (OMML) equations with a PNG
 fallback; `pandoc` must be on the PATH to build it.
 
-## Baseline (Rev. 3.2, 7 Dec 2026)
+## Baseline (Rev. 3.3, 7 Dec 2026, sizing frozen)
 
 | Item | Value |
 |---|---|
-| MGW / empty mass / usable fuel | 9,734.7 kg / 6,415.0 kg / 1,982.3 kg (2 × 1,216 L) |
-| Empty mass | AFDD group equations (NDARC §19), team budget as scenario (10,449 kg MGW) |
-| Main rotor | Ø16.40 m, 6 blades, 248 rpm, c_e 0.49 m, −18° twist, taper 0.68, UH-60A airfoil layout, 7 kg tip mass per blade, mast 4.5° fwd, hub 4.55 m above ground (blade on the 10° stop clears the cockpit roof by 0.24 m) |
+| MGW / empty mass / usable fuel | 9,650.8 kg / 6,336.5 kg / 1,976.9 kg (2 × 1,213 L) |
+| Empty mass | AFDD group equations (NDARC §19), team budget as scenario (10,448 kg MGW) |
+| Main rotor | Ø16.40 m, 6 blades, 248 rpm, c_e 0.49 m, −18° twist, taper 0.68, UH-60A airfoil layout, no tip masses, mast 4.5° fwd, hub 4.55 m above ground (blade on the 10° stop clears the cockpit roof by 0.24 m) |
 | Tail rotor | Ø3.38 m |
-| Engines | 2 × CT7-8A6, installed MCP 3,183 kW, TOP 3,501 kW, OEI 30 s 2,180 kW |
+| Engines | 2 × CT7-8A6, −4.5 % installation, lecture power lapse (0.930 at SL ISA+15); installed MCP 3,083 kW, TOP 3,391 kW, OEI 30 s 2,112 kW |
 | Fuel law | CT7 family MCP fuel flow (GE, 0.452 lb/shp-h) with the NDARC RPTEM part-load shape, referred form |
-| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +23.5 kg; cruise at V_LRC 156.2 kt |
-| D-value / FPSO mass | 20.09 m / 9,281 kg and 8,930 kg |
+| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +26.0 kg; cruise at V_LRC 155.9 kt |
+| D-value / FPSO mass | 20.09 m / 9,199 kg and 8,849 kg |
+
+Every value and assumption, with its source and status, is listed in `docs/assumptions.md`.
 
 ## Layout
 
@@ -44,10 +46,10 @@ src/rotorcraft/
            blade_design (airfoil layout, tip shape), blade_study, reference_rotors, rotor_review
   io/      JSON results
   app/     cli, figures (incl. to-scale layout drawings), equations (LaTeX -> OMML), deck on the ITU template
-tests/     physics benchmarks, invariants, Rev3.2 golden values (Rev2 aero goldens kept)
+tests/     physics benchmarks, invariants, Rev3.3 golden values (Rev2 aero goldens kept)
 assets/    renders, team-deck layout images and book figures (cited on the slides)
 templates/ ITU course template (13.333 x 7.5 in, theme font Calibri)
-docs/      references.bib, adr/
+docs/      references.bib, adr/, assumptions.md
 ```
 
 Imports point downward only (`app -> io -> core -> common`, checked by `lint-imports`).
@@ -64,7 +66,8 @@ Imports point downward only (`app -> io -> core -> common`, checked by `lint-imp
 | Propulsion fraction, transmission regression, SFC | Course notes "Rotorcraft Propulsion - Engines" |
 | Tail-rotor radius regression | Johnson, NDARC §11-2, Fig. 11-1 |
 | Section polar anchors | Bousman, NASA/TP-2003-212265 |
-| Rotor droop, CAT A energy screen | RFP §2.4-2.5 (energy balance) |
+| CAT A energy screen | RFP §2.4 (energy balance) |
+| Power lapse without OEM data | Course notes "Systems" p. 9 |
 | Referred fuel flow, Willans law | Course notes "Propulsion" slides 37, 63; Johnson, NDARC §18 (RPTEM) |
 | Attitude and flapping trim | Johnson (2013) §6.21, Fig. 6.28; Leishman (2006) Ch. 4 |
 | Engine and helicopter screens | EASA TCDS IM.E.010, E.009, E.006, IM.E.022; OEM data (team note 30 Nov) |
@@ -73,4 +76,6 @@ The core started as a faithful port of the Team 3 Rev2 package (25 Nov 2026,
 ADR 0001). Rev3 changes the fuel law, blade, tail rotor and cruise speed
 (ADR 0003); Rev3.1 adds the AFDD empty mass, tip masses, the CT7 fuel law and the
 measured airfoil data (ADR 0004-0006); Rev3.2 raises the hub 0.50 m for blade clearance
-and fixes the blade mean chord and the H-force (ADR 0007). The Rev2 aerodynamics are still checked by golden tests.
+and fixes the blade mean chord and the H-force (ADR 0007); Rev3.3 freezes the sizing with the
+lecture power lapse, drops the tip masses and leaves the §2.5 rotor-dynamics task (droop,
+fan plot) out of scope (ADR 0008). The Rev2 aerodynamics are still checked by golden tests.

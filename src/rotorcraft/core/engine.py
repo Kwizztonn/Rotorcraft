@@ -2,8 +2,13 @@
 
 RFP rating structure [BellVFS2026RFP, DDN 6]: 5-min take-off power
 P_TOP = 1.10 P_MCP and 30-s OEI power P_OEI = 1.37 P_MCP, with 4.5 %
-installation loss. The Rev2 model adds a hot-day factor (0.96) and a linear
-MCP lapse to 0.92 at 1830 m (team assumptions). Fuel flow of both engines
+installation loss. Without manufacturer lapse data every rating lapses with
+the hot-day theta = T / T0 and delta = p / p0 [UUM527E-Systems, p. 9]:
+
+    P = P0 (1 - k_t (theta - 1) - k_t2 (theta - 1)^2) (1 + k_h (delta - 1) + k_h2 (delta - 1)^2),
+
+k_t = 1.07, k_t2 = 5.4, k_h = 1.14, k_h2 = 0.2 (500-4000 hp class); at SL
+ISA+15 the factor is 0.930, at 1830 m 0.772. Fuel flow of both engines
 is a linear (Willans-line) law in referred quantities,
 W_f / (delta sqrt(theta)) = a + b P / (delta sqrt(theta)), hence
 
@@ -22,15 +27,16 @@ from dataclasses import dataclass
 from typing import NamedTuple
 
 from rotorcraft.common.constants import (
-    CRUISE_LAPSE_FACTOR,
     CT7_8A6_DRY_MASS_KG,
     CT7_8A6_MCP_KW,
     ENGINE_COUNT,
     FUEL_FLOW_INTERCEPT_KG_H,
     FUEL_FLOW_SLOPE_KG_KWH,
-    HOT_DAY_FACTOR,
     INSTALLATION_LOSS,
-    LAPSE_REFERENCE_ALTITUDE_M,
+    LAPSE_K_H,
+    LAPSE_K_H2,
+    LAPSE_K_T,
+    LAPSE_K_T2,
     OEI30_TO_MCP,
     P0_ISA_PA,
     T0_ISA_K,
@@ -39,7 +45,17 @@ from rotorcraft.common.constants import (
 from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.atmosphere import hot_day
 
-__all__ = ["EngineSpec", "Powerplant", "Ratings", "referred_flow_factor"]
+__all__ = ["EngineSpec", "Powerplant", "Ratings", "power_lapse", "referred_flow_factor"]
+
+
+def power_lapse(altitude_m: float) -> float:
+    """Rated-power ratio P / P0 of the hot-day atmosphere [UUM527E-Systems, p. 9].
+
+    Quadratic in theta - 1 and delta - 1 (see the module docstring); 1 at SL ISA.
+    """
+    atm = hot_day(altitude_m)
+    dt, dp = atm.temperature_k / T0_ISA_K - 1.0, atm.pressure_pa / P0_ISA_PA - 1.0
+    return (1.0 - LAPSE_K_T * dt - LAPSE_K_T2 * dt**2) * (1.0 + LAPSE_K_H * dp + LAPSE_K_H2 * dp**2)
 
 
 def referred_flow_factor(altitude_m: float) -> float:
@@ -101,19 +117,13 @@ class Powerplant:
     engine: EngineSpec = EngineSpec()
     count: int = ENGINE_COUNT
     installation_loss: float = INSTALLATION_LOSS
-    hot_day_factor: float = HOT_DAY_FACTOR
-    cruise_lapse: float = CRUISE_LAPSE_FACTOR
     flow_intercept_kg_h: float = FUEL_FLOW_INTERCEPT_KG_H
     flow_slope_kg_kwh: float = FUEL_FLOW_SLOPE_KG_KWH
     flow_scale: float = 1.0
 
     def installed_mcp_one_kw(self, altitude_m: float) -> float:
-        """Installed MCP of one engine at altitude, kW.
-
-        P = P_MCP (1 - loss) k_hot [1 - (1 - k_lapse) h / 1830].
-        """
-        lapse = 1.0 - (1.0 - self.cruise_lapse) * altitude_m / LAPSE_REFERENCE_ALTITUDE_M
-        return self.engine.mcp_kw * (1.0 - self.installation_loss) * self.hot_day_factor * lapse
+        """Installed MCP of one engine at altitude, kW: P_MCP (1 - loss) power_lapse(h)."""
+        return self.engine.mcp_kw * (1.0 - self.installation_loss) * power_lapse(altitude_m)
 
     def ratings(self, altitude_m: float) -> Ratings:
         """Installed AEO MCP, AEO TOP (1.10 MCP) and OEI 30 s (1.37 MCP)."""

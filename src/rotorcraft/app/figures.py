@@ -32,8 +32,6 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "yaw_polar": fr.fig_yaw_polar,
     "oei_static": fr.fig_oei_static,
     "landing": fr.fig_landing,
-    "droop": fr.fig_droop,
-    "fan": fr.fig_fan,
     "fuel_laws": f3.fig_fuel_laws,
     "waterfall": f3.fig_waterfall,
     "sweep": f3.fig_sweep,

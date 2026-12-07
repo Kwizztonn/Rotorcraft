@@ -78,7 +78,7 @@ def fig_fuel_laws(d: Data, path: Path) -> Path:
 
 
 def fig_waterfall(d: Data, path: Path) -> Path:
-    """MGW from Rev2 through Rev3 and Rev3.1 to Rev3.2 step by step."""
+    """MGW from Rev2 through Rev3, Rev3.1 and Rev3.2 to the Rev3.3 closure step by step."""
     steps = d["rev3"]["waterfall"]
     labels = [
         "Rev2",
@@ -103,7 +103,7 @@ def fig_waterfall(d: Data, path: Path) -> Path:
     ax.bar(len(values), values[-1], color=NAVY, width=0.6)
     ax.text(len(values), values[-1] + 4, f"{values[-1]:,.1f}", ha="center", fontsize=10, color=NAVY)
     ax.text(0, values[0] + 4, f"{values[0]:,.1f}", ha="center", fontsize=10, color=GREY)
-    ax.set_xticks(range(len(values) + 1), [*labels, "Rev3.2"], fontsize=8.5)
+    ax.set_xticks(range(len(values) + 1), [*labels, "Rev3.3"], fontsize=8.5)
     ax.set_ylim(min(values) - 120, max(values) + 60)
     ax.set_ylabel("MGW (kg)")
     ax.grid(axis="x", visible=False)

@@ -10,7 +10,7 @@ from rotorcraft.app.benchmarks import BENCHMARKS
 from rotorcraft.app.plotstyle import GREY, LIGHT, NAVY, ORANGE, RED, TEAL, save
 from rotorcraft.common.constants import D_VALUE_LIMIT_M, MR_HUB_STATION_M
 from rotorcraft.common.units import m_s_to_kt
-from rotorcraft.core.engine import Powerplant
+from rotorcraft.core.engine import Powerplant, power_lapse
 
 __all__ = [
     "fig_benchmark",
@@ -190,7 +190,7 @@ def fig_propulsion(d: Data, path: Path) -> Path:
 def fig_psfc(d: Data, path: Path) -> Path:
     """Implied per-engine SFC of the linear fuel model and mission points."""
     pp = Powerplant()
-    install = (1.0 - pp.installation_loss) * pp.hot_day_factor
+    install = (1.0 - pp.installation_loss) * power_lapse(0.0)
     p_inst = np.linspace(300.0, 3600.0, 200)
     per_engine = p_inst / (pp.count * install)
     sfc = np.array([pp.fuel_flow_kg_h(p, 0.0) for p in p_inst]) / pp.count / per_engine

@@ -54,17 +54,19 @@ VLRC_SPECIFIC_RANGE_RATIO = 0.99  # V_LRC: 1 % less fuel efficiency than V_BR (�
 DAILY_PAX_PER_MISSION = 200  # §2.4
 OPERATING_DAY_S = 12.0 * 3600.0  # 12 h per aircraft per day (§2.4)
 AIRPORT_TURN_S = 40.0 * 60.0  # refuel, unload, load (§2.4)
-ROTOR_DROOP_LIMIT = 0.90  # NR may not fall below 90 % in the first second (§2.5)
-OEI_RECOGNITION_S = 1.0  # controls frozen for 1 s after failure (§2.5)
+OEI_RECOGNITION_S = 1.0  # pilot recognition after failure, team (struck §2.5 value)
+CAT_A_NR_FLOOR = 0.90  # lowest NR in the CAT A energy screen, team (struck §2.5 value)
 
 # --- Fuel -----------------------------------------------------------------
 FUEL_DENSITY_KG_L = 0.81482  # Jet A-1 at 15 °C, Rev2 value
 
 # --- Powerplant (Rev2 team assumptions unless stated) ---------------------
 ENGINE_COUNT = 2
-HOT_DAY_FACTOR = 0.96  # extra ISA+15 lapse, team assumption
-CRUISE_LAPSE_FACTOR = 0.92  # MCP ratio at 1830 m, team assumption
-LAPSE_REFERENCE_ALTITUDE_M = 1830.0
+# Power lapse without manufacturer data, 500-4000 hp class [UUM527E-Systems, p. 9]
+LAPSE_K_T = 1.07  # temperature term of (theta - 1)
+LAPSE_K_T2 = 5.4  # temperature term of (theta - 1)^2
+LAPSE_K_H = 1.14  # pressure term of (delta - 1)
+LAPSE_K_H2 = 0.2  # pressure term of (delta - 1)^2
 TEAM_FUEL_FLOW_INTERCEPT_KG_H = 95.0  # Rev2/Rev3 two-engine linear law, team fit (sensitivity)
 TEAM_FUEL_FLOW_SLOPE_KG_KWH = 0.29
 # Fuel-law cross-checks (Phase 7 audit)
@@ -120,8 +122,6 @@ STEEL_DENSITY_KG_M3 = 7850.0  # alloy steel, mast extension
 MAST_DRAG_COEFFICIENT = 1.0  # exposed mast, subcritical cylinder, high at Re 1e6 [Hoerner1965]
 MR_HINGE_OFFSET_M = 0.382  # UH-60A scaled flap/lag hinge offset
 MR_MAST_TILT_DEG = 4.5  # forward shaft tilt (balances hover and cruise attitude)
-MR_TIP_MASS_KG = 7.0  # per blade at 0.96R: RFP §2.5 1-s droop with P ~ Omega^3 (ADR 0004)
-MR_TIP_MASS_STATION = 0.96
 RADIAL_STATIONS = 42  # Gauss-Legendre stations
 AZIMUTH_STATIONS = 96
 

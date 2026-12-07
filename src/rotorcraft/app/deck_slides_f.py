@@ -1,4 +1,4 @@
-"""Rev3.2 slide: blade-fuselage clearance and the mast extension (ADR 0007)."""
+"""Blade-fuselage clearance slide: Rev3.2 hub raise and the mast extension (ADR 0007)."""
 
 from pathlib import Path
 from typing import Any

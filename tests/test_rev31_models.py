@@ -1,7 +1,6 @@
 """Rev3.1 models: layout areas, AFDD build-up, blade inputs and reference cards (fast)."""
 
 import math
-from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -118,12 +117,6 @@ def test_reference_card_units():
     assert uh60.inertia_kg_m2 == pytest.approx(7060.0 * 1.355818, rel=1e-6)
     assert uh60.radius_m == pytest.approx(26.83 * 0.3048, rel=1e-12)
     assert 0.010 < uh60.inertia_ratio < 0.020
-
-
-def test_rotor_design_keeps_tip_mass_out_of_aerodynamics():
-    base = RotorDesign()
-    heavy = replace(base, tip_mass_kg=20.0)
-    assert np.array_equal(blade_mesh(base).chord_m, blade_mesh(heavy).chord_m)
 
 
 def test_afdd_chord_is_the_span_mean_from_root_cutout():

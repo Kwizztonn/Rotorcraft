@@ -1,4 +1,4 @@
-"""Blade dynamics screens for the graduate rotor task [BellVFS2026RFP, §2.5].
+"""Rigid blade model: hub stiffness, inertia, Lock number and trim flapping.
 
 Rigid articulated blade with hinge offset e = r_h / R, first moment S_beta
 and inertia I_b about the hinge:
@@ -10,15 +10,14 @@ which for a uniform blade is 3 e / (2 (1 - e)) under the root
 [Leishman2006, Ch. 4; Johnson2013]. Lock number
 gamma = rho a c R^4 / I_b. Hub moment stiffness of an offset-hinge rotor,
 K_beta = (N_b / 2) e R Omega^2 S_beta [Johnson2013, Ch. 5]. One blade model
-serves all three: blade mass m_b uniform from the hinge to the tip plus a
-tip mass m_t at x_t R, giving
+serves all three: blade mass m_b uniform from the hinge to the tip, giving
 
-    S_beta = m_b R (1 - e) / 2 + m_t R (x_t - e),
-    I_b    = m_b R^2 (1 - e)^2 / 3 + m_t R^2 (x_t - e)^2   (about the hinge),
-    I_axis = m_b R^2 (1 + e + e^2) / 3 + m_t (x_t R)^2      (about the shaft).
+    S_beta = m_b R (1 - e) / 2,
+    I_b    = m_b R^2 (1 - e)^2 / 3        (about the hinge),
+    I_axis = m_b R^2 (1 + e + e^2) / 3    (about the shaft).
 
-Elastic (bending, torsion) modes need the section stiffness model and are not
-computed here.
+Elastic (bending, torsion) modes are out of scope: the course brief strikes
+the graduate rotor task [BellVFS2026RFP, §2.5] (ADR 0008).
 
 Trim attitude and flapping: the fuselage hangs below the hub and rotates until
 the moment of the rotor force about the CG is balanced by the hub moment,
@@ -85,18 +84,15 @@ def blade_mass_moments(
     blade_mass_kg: float,
     radius_m: float,
     hinge_offset: float,
-    tip_mass_kg: float,
-    tip_station: float,
 ) -> BladeMoments:
-    """Moments of a blade with mass uniform from the hinge plus a tip mass (module docstring)."""
+    """Moments of a blade with mass uniform from the hinge (module docstring)."""
     m, r, e = blade_mass_kg, radius_m, hinge_offset
-    if m <= 0.0 or tip_mass_kg < 0.0 or not 0.0 <= e < tip_station <= 1.0:
-        raise ModelInputError(f"invalid blade: m={m}, tip={tip_mass_kg}, e={e}, x_t={tip_station}")
-    arm = (tip_station - e) * r
+    if m <= 0.0 or not 0.0 <= e < 1.0:
+        raise ModelInputError(f"invalid blade: m={m}, e={e}")
     return BladeMoments(
-        m * r * (1.0 - e) / 2.0 + tip_mass_kg * arm,
-        m * r**2 * (1.0 - e) ** 2 / 3.0 + tip_mass_kg * arm**2,
-        m * r**2 * (1.0 + e + e * e) / 3.0 + tip_mass_kg * (tip_station * r) ** 2,
+        m * r * (1.0 - e) / 2.0,
+        m * r**2 * (1.0 - e) ** 2 / 3.0,
+        m * r**2 * (1.0 + e + e * e) / 3.0,
     )
 
 

@@ -1,15 +1,6 @@
-"""One-engine-inoperative screens: static limit, rotor droop and CAT A energy.
+"""One-engine-inoperative screens: static limit and CAT A energy.
 
 Static limit: the largest mass m with P_inst(m, V) = P_OEI,30s at sea level.
-
-Rotor droop in the first second [BellVFS2026RFP, §2.5]: controls frozen,
-remaining engine at its 30-s rating, rotor kinetic energy balance
-
-    I Omega dOmega/dt = P_avail - P_load(Omega),
-    P_load = P_0 (Omega / Omega_0)^k,
-
-k = 0 (frozen power, upper bound) or k = 3 (fixed pitch: aerodynamic torque
-scales with Omega^2) (rotor kinetic-energy balance).
 
 CAT A rejected landing (energy method) [BellVFS2026RFP, §2.4]: along a
 prescribed deceleration from the landing decision point (LDP) the shaft
@@ -26,7 +17,6 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.integrate import solve_ivp
 from scipy.optimize import brentq
 
 from rotorcraft.common.constants import (
@@ -37,17 +27,15 @@ from rotorcraft.common.constants import (
     OEI_RECOGNITION_S,
     OEI_SINK_LIMIT_M_S,
 )
-from rotorcraft.common.exceptions import ConvergenceError, ModelInputError, SizingError
+from rotorcraft.common.exceptions import ModelInputError, SizingError
 from rotorcraft.common.types import FloatArray
 from rotorcraft.core.aircraft import AircraftModel, level_flight
 
 __all__ = [
     "LandingProfile",
     "LandingResult",
-    "droop_history",
     "net_shaft_kw",
     "rejected_landing",
-    "required_inertia_kg_m2",
     "static_oei_mass_limit",
 ]
 
@@ -75,59 +63,6 @@ def static_oei_mass_limit(aircraft: AircraftModel, oei_kw: float, speed_m_s: flo
 def net_shaft_kw(installed_kw: float) -> float:
     """Power delivered to the rotors: (P - P_acc) eta_drive, kW."""
     return (installed_kw - ACCESSORY_POWER_KW) * DRIVELINE_EFFICIENCY
-
-
-def required_inertia_kg_m2(
-    load_kw: float, avail_kw: float, omega0: float, floor: float, exponent: int
-) -> float:
-    """Rotor inertia that limits droop to ``floor`` x Omega_0 after the recognition time.
-
-    For k = 0 the closed form is I = 2 dP t / (Omega_0^2 (1 - n^2)); for k > 0 the
-    droop ODE is integrated and I found by Brent's method.
-
-    Parameters
-    ----------
-    load_kw, avail_kw : float
-        Net shaft power before the failure and net OEI power after it.
-    omega0 : float
-        Nominal rotor speed, rad/s.
-    floor : float
-        Allowed NR fraction at t = 1 s (0.90).
-    exponent : int
-        Load-power exponent k.
-    """
-    deficit = (load_kw - avail_kw) * 1000.0
-    if exponent == 0:
-        return 2.0 * deficit * OEI_RECOGNITION_S / (omega0**2 * (1.0 - floor**2))
-    return float(
-        brentq(
-            lambda i: droop_history(i, load_kw, avail_kw, omega0, exponent)[1][-1] - floor,
-            1000.0,
-            200_000.0,
-        )
-    )
-
-
-def droop_history(
-    inertia: float, load_kw: float, avail_kw: float, omega0: float, exponent: int
-) -> tuple[FloatArray, FloatArray]:
-    """Integrate I Omega dOmega/dt = P_avail - P_load (Omega/Omega0)^k over 1 s.
-
-    Returns
-    -------
-    tuple[FloatArray, FloatArray]
-        Time (s) and NR fraction Omega / Omega_0.
-    """
-
-    def rhs(_t: float, y: FloatArray) -> FloatArray:
-        n = y[0]
-        return np.array([(avail_kw - load_kw * n**exponent) * 1000.0 / (inertia * omega0**2 * n)])
-
-    t = np.linspace(0.0, OEI_RECOGNITION_S, 101)
-    sol = solve_ivp(rhs, (0.0, OEI_RECOGNITION_S), [1.0], t_eval=t, rtol=1e-9, atol=1e-12)
-    if not sol.success:
-        raise ConvergenceError(f"droop integration failed: {sol.message}")
-    return t, np.asarray(sol.y[0], dtype=np.float64)
 
 
 @dataclass(frozen=True)
