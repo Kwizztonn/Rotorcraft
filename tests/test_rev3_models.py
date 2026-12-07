@@ -4,7 +4,12 @@ import math
 
 import pytest
 
-from rotorcraft.common.constants import CT7_FAMILY_MCP_SFC_KG_KWH, OEI_SINK_LIMIT_M_S, T0_ISA_K
+from rotorcraft.common.constants import (
+    CT7_FAMILY_MCP_SFC_KG_KWH,
+    INSTALLATION_LOSS,
+    OEI_SINK_LIMIT_M_S,
+    T0_ISA_K,
+)
 from rotorcraft.common.exceptions import ModelInputError, SizingError
 from rotorcraft.core.aircraft import AircraftModel, d_value_m, level_flight, tip_gap_m
 from rotorcraft.core.dynamics import flapping_trim
@@ -43,8 +48,9 @@ def test_adopted_law_returns_the_engine_mcp_fuel_flow():
 
 def test_lecture_law_passes_through_chart_points():
     a, b = fuel_laws(1736.0)["lecture_rtm322"]
-    for p, sfc in ((550.0, 0.335), (1200.0, 0.300)):
-        assert (a / 2.0 + b * p) / p == pytest.approx(sfc, rel=1e-12)  # one engine
+    for p, sfc in ((550.0, 0.335), (1200.0, 0.300)):  # chart power is engine power
+        installed = p * (1.0 - INSTALLATION_LOSS)
+        assert (a / 2.0 + b * installed) / p == pytest.approx(sfc, rel=1e-12)  # one engine
 
 
 def _hover(x_cg: float):

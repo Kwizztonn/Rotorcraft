@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rotorcraft"
-version = "0.5.0"
+version = "0.6.0"
 description = "Team 3 offshore rotorcraft preliminary sizing (UUM 527E, Bell/VFS 44th SDC RFP)"
 requires-python = ">=3.12"
 dependencies = [

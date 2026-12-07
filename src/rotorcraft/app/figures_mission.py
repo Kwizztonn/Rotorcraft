@@ -202,7 +202,7 @@ def fig_psfc(d: Data, path: Path) -> Path:
     points = {
         "FPSO idle 10 % MCP": seg[5]["power_kw"],
         "descent": seg[3]["power_kw"],
-        "cruise 135 KTAS": seg[2]["power_kw"],
+        "cruise V_LRC": seg[2]["power_kw"],
         "AEO MCP": d["ratings"]["mcp_aeo_kw"],
         "AEO TOP": d["ratings"]["top_aeo_kw"],
     }
@@ -275,7 +275,7 @@ def fig_specific_range(d: Data, path: Path) -> Path:
         ax.text(x - 1.0, 0.205, label, rotation=90, color=c, fontsize=10, ha="right", va="bottom")
     ax.set_xlabel("True airspeed at 1830 m, ISA+15 (kt)")
     ax.set_ylabel("Specific range (km/kg)")
-    ax.set_ylim(0.2, 0.47)
+    ax.set_ylim(0.2, 1.05 * sr.max())
     ax2 = ax.twinx()
     ax2.plot(kt, sp["stall"], color=ORANGE, lw=1.6, label="peak $C_l/C_{l,max}$")
     ax2.axhline(1.0, color=RED, lw=1.0)

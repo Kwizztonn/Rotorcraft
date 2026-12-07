@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.6.0 — 2026-12-07 (Rev3.2)
+
+### Changed (breaking)
+- `AircraftModel.hub_height_m` (default `MR_HUB_HEIGHT_M` = 4.55 m, ADR 0007); a hub below
+  the Rev3.1 4.05 m raises `ModelInputError`. The mass-review variant `x_hub_mast` reads it
+  (`_ROTOR_TO_HUB_M` removed). `AirframeInputs.mast_extension_m` adds the mast-extension item
+  to the drive group.
+- `dynamics.rigid_modes(hinge_offset, radius_m, blade)` takes the blade model
+  (nu^2 = 1 + e R S_beta / I_b) instead of assuming a uniform blade.
+
+### Fixed
+- Profile power integrates section drag times U_T, so it carries the work against the rotor
+  H-force, (1 + 3 mu^2) [Leishman2006, Ch. 5]; cruise power rises at V_LRC.
+- AFDD blade-weight input uses the mean chord from root cutout to tip [Johnson2012NDARC, §11-2],
+  not blade area over R.
+- OEI slide: one engine on 30-s power hovers at both FPSO masses (the sign was inverted).
+- Team-budget mass fractions divide by the team empty mass; AFDD error bands for drive shafts
+  and rotor brake (NDARC Tables 19-21).
+- Lecture RTM322 fuel law divides its slope by the installation loss like the NDARC law.
+- Slide wording: CG position against the mast, compliance claims, mission deck margin, GE
+  part-power SFC gap stated as open, SR plot shows SR_max, PSFC point labels.
+
+### Added
+- `core.layout.blade_clearance`, `mast_extension_kg`, `mast_extension_drag_m2`;
+  `rotor_review.clearance_review` (Rev3.1 vs Rev3.2 and a hub scan); calm hover in the
+  flapping sweep; clearance figure and slide; waterfall step "hub +0.50 m".
+- ADR 0007.
+- `deliverables/Team3_Ara_Sunum_Rev3.2.pptx`: the team's 57-slide deck updated in place to
+  Rev3.2 (58 slides, clearance slide 35); shorter titles on slides that wrapped.
+
 ## 0.5.0 — 2026-12-01 (Rev3.1)
 
 ### Changed (breaking)

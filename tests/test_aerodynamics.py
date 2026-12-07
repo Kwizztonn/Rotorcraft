@@ -2,15 +2,16 @@
 
 import math
 
+import numpy as np
 import pytest
 
-from rotorcraft.common.constants import KNOT_M_S
+from rotorcraft.common.constants import KNOT_M_S, REV31_HUB_HEIGHT_M
 from rotorcraft.core.aircraft import AircraftModel, TailRotor, level_flight
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.closed_form import hover_cp, hover_fm
 from rotorcraft.core.forward import forward_bet, momentum_inflow
 from rotorcraft.core.hover import hover_bemt
-from rotorcraft.core.rotor import RotorDesign
+from rotorcraft.core.rotor import RotorDesign, blade_mesh
 
 MGW = 10374.579262349642
 
@@ -41,7 +42,9 @@ def test_forward_trim_converges_with_small_hub_moments():
 
 
 REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
-    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None), TailRotor(3.30, 25.0)
+    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None),
+    TailRotor(3.30, 25.0),
+    REV31_HUB_HEIGHT_M,
 )
 
 
@@ -57,7 +60,8 @@ def test_force_balance_in_level_flight():
     s = level_flight(AircraftModel(), MGW, 1830.0, 135 * KNOT_M_S)
     weight = MGW * 9.80665
     # Thrust balances weight (download vanishes at 70 m/s) and drag: tilt = atan(D/W).
-    drag = 0.5 * hot_day(1830.0).density_kg_m3 * 3.4 * (135 * KNOT_M_S) ** 2
+    # f = 3.4 m^2 airframe + 1.0 x 0.20 m x 0.50 m mast extension (C_d D L).
+    drag = 0.5 * hot_day(1830.0).density_kg_m3 * (3.4 + 0.1) * (135 * KNOT_M_S) ** 2
     assert s.pitch_deg == pytest.approx(
         math.degrees(
             math.atan2(drag, weight * (1 + 0.03 * math.exp(-((135 * KNOT_M_S / 25) ** 2))))
@@ -82,3 +86,21 @@ def test_closed_form_ideal_limit():
     # kappa = 1 and C_d0 = 0 give the ideal rotor, FM = 1.
     assert float(hover_fm(0.01, 0.1, kappa=1.0, cd0=0.0)) == pytest.approx(1.0, rel=1e-12)
     assert float(hover_cp(0.01, 0.1)) > 0.01**1.5 / math.sqrt(2)
+
+
+def test_bet_profile_power_includes_the_h_force_work():
+    # Constant C_d: P_0 ~ sum c (x^3 + 1.5 mu^2 x), i.e. (1 + 3 mu^2) on a uniform blade
+    # [Leishman2006, Ch. 5]; torque alone would give (1 + mu^2).
+    rotor = RotorDesign(airfoils=None, cd2=0.0)
+    mesh = blade_mesh(rotor)
+    atmos = hot_day(0.0)
+
+    def shape(mu):
+        return float(np.dot(mesh.weights, mesh.chord_m * (mesh.x**3 + 1.5 * mu**2 * mesh.x)))
+
+    slow = forward_bet(rotor, atmos, 60_000.0, 1.0, 0.0)
+    for speed in (40.0, 60.0):
+        fast = forward_bet(rotor, atmos, 60_000.0, speed, 0.0)
+        expected = shape(speed / rotor.tip_speed_m_s) / shape(1.0 / rotor.tip_speed_m_s)
+        # cos(cone) and the inflow term of the dynamic pressure: below 0.5 %.
+        assert fast.profile_kw / slow.profile_kw == pytest.approx(expected, rel=5e-3)

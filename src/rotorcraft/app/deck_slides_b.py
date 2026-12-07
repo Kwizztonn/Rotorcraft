@@ -13,6 +13,7 @@ from rotorcraft.common.constants import (
     KNOT_M_S,
     MR_BLADES,
     MR_HINGE_OFFSET_M,
+    MR_HUB_STATION_M,
     MR_RADIUS_M,
     MR_TAPER_RATIO,
     MR_TWIST_DEG,
@@ -306,9 +307,18 @@ def s16_blade(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 def s17_forward(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Forward-flight power components."""
     rows_sl = [r for r in d["power_curve"]["rows"] if r["h"] == 0.0]
+    n = d["power_curve"]["notes"]
+    gap = [
+        (n["induced"][i] + n["profile"][i] + n["parasite"][i])
+        / (r["induced"] + r["profile"] + r["parasite"])
+        - 1.0
+        for i, r in enumerate(rows_sl)
+        if r["kt"] >= 40
+    ]
+    worst = max(gap, key=abs)
     s = k.slide(
         "Forward Flight",
-        "The notes' power equation follows the trimmed BET within 3 %",
+        f"The notes' power equation follows the trimmed BET within {f0(100 * abs(worst) + 0.5)} % above 40 kt",
         "Course notes 4 (ADT Forward), 7 (Forward Flight), 8 (Performance) pp. 3, 8-9 · K = 4.65, f = 3.4 m²",
     )
     k.picture(s, figs["power_curve"], 0.83, 1.9, w=6.6)
@@ -325,8 +335,8 @@ def s17_forward(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Interpretation", {"size": 13, "color": GREY}),
             (
                 f"Minimum power {f0(vmin['installed'])} kW near {vmin['kt']} kt (V_BE at SL). Induced power falls with speed, "
-                "parasite power grows as V³; the notes' equation reads slightly low because it has no stall, compressibility "
-                "or tail-rotor profile terms.",
+                f"parasite power grows as V³. The notes' equation reads {'high' if worst > 0 else 'low'} by up to {f1(100 * abs(worst))} %: "
+                "K = 4.65 adds radial drag, while the BET keeps (1 + 3μ²) with stall and wave drag.",
                 {"bold": False, "size": 13},
             ),
         ],
@@ -408,16 +418,18 @@ def s19_yaw(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             (f"light wind {min(rev2[0]) / 1000:+.2f} kN", {"size": 13}),
         ],
     )
+    margin_tr = f"{min(rev3[0]) / 1000:.1f}".replace(".", ",")
     k.notes(
         s,
         "EN: The RFP asks for heading hold in a 35 kt OGE hover from any direction at minimum and maximum gross weight. "
         f"Low weight here is crew plus the M2 reserves, {f0(y['low_mass_kg'])} kg. At 35 kt the main rotor torque falls "
         "faster than the wind moment grows, so the worst case is light wind at MGW. At the Rev3 mass the 3.30 m tail "
-        "failed that case; at the lighter Rev3.1 MGW the 3.38 m tail keeps every wind positive with about 1 kN.\n"
+        f"failed that case; at the lighter Rev3.2 MGW the 3.38 m tail keeps every wind positive, by at least "
+        f"{min(rev3[0]) / 1000:.1f} kN.\n"
         f"TR: RFP her yönden 35 kt rüzgârda minimum ve maksimum ağırlıkta yön tutmayı istiyor. Düşük ağırlık mürettebat + M2 "
         f"rezervi, {f0(y['low_mass_kg'])} kg. 35 kt'ta ana rotor torku rüzgâr momentinden hızlı düşüyor; en kötü durum "
-        "MGW'de hafif rüzgâr. Rev3 kütlesinde 3,30 m kuyruk bu durumu geçemiyordu; hafifleyen Rev3.1 MGW'sinde 3,38 m "
-        "kuyruk her rüzgârda yaklaşık 1 kN payla pozitif.",
+        "MGW'de hafif rüzgâr. Rev3 kütlesinde 3,30 m kuyruk bu durumu geçemiyordu; hafifleyen Rev3.2 MGW'sinde 3,38 m "
+        f"kuyruk her rüzgârda en az {margin_tr} kN payla pozitif.",
     )
 
 
@@ -428,9 +440,12 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     tails = {t["diameter_m"]: t for t in y["tails"]}
     area_ft2 = np.pi * (MR_RADIUS_M / M_PER_FT) ** 2
     wa = kg_to_lb(d["mgw_kg"]) / area_ft2
+    short = [f"Ø{f2(t['diameter_m'])} m" for t in y["tails"] if 0.75 * t["capacity_n"] < worst]
+    short_en = f"{', '.join(short)} falls short" if short else "every candidate stays positive"
+    short_tr = f"{', '.join(short).replace('.', ',')} yetmiyor" if short else "tüm adaylar pozitif"
     s = k.slide(
         "DDN 3 · Tail Rotor",
-        "Ø3.38 m is kept: every candidate now closes the wind cases, and AFDD charges no mass for it",
+        f"Ø3.38 m is kept: the largest wind margin of the candidates; {short_en}",
         "Johnson, NDARC Theory release 1.6, §11-2, Fig. 11-1 · Leishman (2006) Ch. 6 · rotorcraft.core.trade_studies",
     )
     k.picture(s, figs["yaw_candidates"], 0.83, 1.9, w=5.6)
@@ -473,11 +488,11 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: Capacity scales with the cube of the tail radius at fixed rpm, chord and blade count, so 3.38 m adds "
         f"{100 * ((3.38 / 3.30) ** 3 - 1):.1f} % thrust for a 0.04 m longer D-value. The chart shows the worst-heading "
-        "margin over wind for the candidates: at the lighter Rev3.1 MGW every candidate stays positive, and the 3.38 m "
+        f"margin over wind for the candidates: at the Rev3.2 MGW {short_en}, and the 3.38 m "
         "tail keeps the largest margin at almost no mass cost in the AFDD equation.\n"
         "TR: Sabit devir, kord ve pal sayısında kapasite yarıçapın küpüyle ölçekleniyor; 3,38 m "
         f"%{100 * ((3.38 / 3.30) ** 3 - 1):.1f} itki ekliyor, D-value 0,04 m uzuyor. Grafik adaylar için en kötü yön "
-        "payını rüzgâra göre gösteriyor: hafifleyen Rev3.1 MGW'sinde tüm adaylar pozitif; 3,38 m kuyruk AFDD "
+        f"payını rüzgâra göre gösteriyor: Rev3.2 MGW'sinde {short_tr}; 3,38 m kuyruk AFDD "
         "denkleminde neredeyse kütle maliyeti olmadan en büyük payı veriyor.",
     )
 
@@ -513,7 +528,7 @@ def s21_cg_flapping(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         1.2,
         [
             f"Loaded CG x = {lo:.3f}-{hi:.3f} m (ahead of the 6.85 m mast); minimum weight "
-            f"{f0(light['mass_kg'])} kg puts it at {light['x_min_m']:.3f} m, behind the mast. 35 kt from 24 bearings "
+            f"{f0(light['mass_kg'])} kg puts it at {light['x_min_m']:.3f} m, {f0(100 * (MR_HUB_STATION_M - light['x_min_m']))} cm ahead. Calm and 35 kt from 24 bearings "
             "at both weights; the fuselage rotates until hub moment and pendulum moment balance."
         ],
         size=11,
@@ -525,11 +540,11 @@ def s21_cg_flapping(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "Rev. 3 solves the moment balance about the CG: the fuselage hangs below the hub like a pendulum and rotates "
         "until the hub moment of the offset hinges and the thrust moment cancel; the flapping relative to the shaft "
         "follows. The previous slide set held the fuselage level and added the hub moment on top, which double "
-        "counted. Empty and light, the CG moves behind the mast, which we now trim with its own CG.\n"
+        "counted. Empty and light, the CG moves to within a few centimetres of the mast, which we now trim with its own CG.\n"
         "TR: RFP 35 kt OGE hover'da ağırlık ve CG aralığında cyclic otoritesini istiyor. Rev. 3 CG etrafında moment "
         "dengesini çözüyor: gövde göbeğin altında sarkaç gibi asılı ve menteşe ofsetinin göbek momenti ile itki "
         "momenti dengelenene kadar dönüyor; şafta göre flapping buradan çıkıyor. Önceki sürüm gövdeyi düz tutup "
-        "göbek momentini üstüne ekliyordu, bu çift sayımdı. Hafif ağırlıkta CG mastın arkasına geçiyor; bu durumu "
+        "göbek momentini üstüne ekliyordu, bu çift sayımdı. Hafif ağırlıkta CG mastın birkaç cm önüne geliyor; bu durumu "
         "kendi CG'siyle trim ediyoruz.",
     )
 

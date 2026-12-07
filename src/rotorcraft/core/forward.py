@@ -6,7 +6,10 @@ first-harmonic hub moments to vanish (articulated rotor, disc tilts with the
 thrust) [Leishman2006, Ch. 4]. Induced velocity: Glauert momentum
 inflow lambda_i = T / (2 rho A sqrt(V^2 + v_i^2)) with a linear longitudinal
 skew v_i(1 - k x cos psi) [Leishman2006, Ch. 3, linear inflow models].
-Induced power uses kappa T v_i; profile power integrates C_d over the disc.
+Induced power uses kappa T v_i; profile power integrates the section drag
+times the in-plane velocity U_T = Omega r + V sin psi, i.e. rotor torque plus
+the H-force work, which gives P_0 ~ (1 + 3 mu^2) for constant C_d
+[Leishman2006, Ch. 5, profile power in forward flight].
 """
 
 import math
@@ -115,10 +118,10 @@ class _Disc:
             self.loss * self.dn * (sec.cl * np.cos(self.cone) - sec.cd * np.sin(self.cone)),
             0.0,
         )
-        dp = np.where(
+        dp = np.where(  # drag x |U_T|: torque plus the rotor H-force work
             forward_flow,
-            sec.cd * self.dn * np.cos(self.cone) * self.omega_r,
-            REVERSE_FLOW_DRAG_COEFF * self.dn * self.omega_r,
+            sec.cd * self.dn * np.cos(self.cone) * self.vt,
+            REVERSE_FLOW_DRAG_COEFF * self.dn * np.abs(self.vt),
         )
         return {"dt": dt, "dp": dp, "load": sec.stall_ratio, "alpha": alpha, "cl": sec.cl}
 

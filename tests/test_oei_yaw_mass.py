@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from rotorcraft.common.constants import KNOT_M_S
+from rotorcraft.common.constants import KNOT_M_S, REV31_HUB_HEIGHT_M
 from rotorcraft.core.aircraft import AircraftModel, TailRotor
 from rotorcraft.core.engine import Powerplant
 from rotorcraft.core.mass import cg_envelope, empty_groups
@@ -16,7 +16,9 @@ OEI = Powerplant().ratings(0.0).oei30_kw
 
 
 REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
-    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None), TailRotor(3.30, 25.0)
+    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None),
+    TailRotor(3.30, 25.0),
+    REV31_HUB_HEIGHT_M,
 )
 
 
@@ -39,7 +41,9 @@ def test_yaw_sweep_any_direction():
     pts = yaw_sweep(REV2, 10374.58, (35 * KNOT_M_S,), step_deg=30.0)
     assert len(pts) == 12
     worst = worst_heading(pts, 35 * KNOT_M_S)
-    assert worst.required_n == pytest.approx(6643.9, rel=1e-3)  # Rev2 audit.json at 35 kt
+    # Rev2 audit.json at 35 kt: 6,643.9 N; +0.23 % since the profile power
+    # carries the H-force work (Rev3.2).
+    assert worst.required_n == pytest.approx(6659.26, rel=1e-3)
 
 
 def test_cg_envelope_single_seating_and_weighted_mean():

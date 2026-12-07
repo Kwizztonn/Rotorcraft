@@ -5,7 +5,8 @@
   blade + hub delta), all at the Rev2 135 KTAS cap, then cruise at V_LRC as the
   RFP requires (Rev3); then the CT7 MCP fuel flow (RFP §6), the Bousman
   airfoil data in the UH-60A layout (ADR 0005) and the AFDD group masses with
-  the droop tip masses (Rev3.1, ADR 0004).
+  the droop tip masses (Rev3.1, ADR 0004); then the hub raised 0.50 m for
+  blade-fuselage clearance (Rev3.2, ADR 0007).
 * Yaw: thrust margin eta T_max - T_TR over wind speed (worst heading, 10 deg
   steps) for the tail / rotor-speed candidates at both weights
   [BellVFS2026RFP, §2.4].
@@ -26,6 +27,7 @@ from rotorcraft.common.constants import (
     REV2_TAIL_INCREMENT_KG,
     REV2_TAPER_RATIO,
     REV2_TWIST_DEG,
+    REV31_HUB_HEIGHT_M,
     TEAM_FUEL_FLOW_INTERCEPT_KG_H,
     TEAM_FUEL_FLOW_SLOPE_KG_KWH,
 )
@@ -58,25 +60,33 @@ def _waterfall(design: Design) -> list[dict[str, float | str]]:
         flow_intercept_kg_h=TEAM_FUEL_FLOW_INTERCEPT_KG_H,
         flow_slope_kg_kwh=TEAM_FUEL_FLOW_SLOPE_KG_KWH,
     )
-    rev3_ac = replace(design.aircraft, rotor=surrogate)
-    rev3 = replace(design, aircraft=rev3_ac, powerplant=team_law, mass_budget="team")
+    low = REV31_HUB_HEIGHT_M
+    rev31_ac = replace(design.aircraft, hub_height_m=low)
+    rev3 = replace(
+        design,
+        aircraft=replace(rev31_ac, rotor=surrogate),
+        powerplant=team_law,
+        mass_budget="team",
+    )
     ct7 = replace(rev3, powerplant=design.powerplant)
+    rev31 = replace(design, aircraft=rev31_ac)
     steps = (
         (
             "Rev2 geometry, referred fuel law",
-            replace(rev3, aircraft=AircraftModel(_rev2_rotor(surrogate), rev2_tail)),
+            replace(rev3, aircraft=AircraftModel(_rev2_rotor(surrogate), rev2_tail, low)),
             cap,
         ),
         (
             "+ tail Ø3.38 m (+35 kg)",
-            replace(rev3, aircraft=AircraftModel(_rev2_rotor(surrogate), design.aircraft.tail)),
+            replace(rev3, aircraft=AircraftModel(_rev2_rotor(surrogate), rev31_ac.tail, low)),
             cap,
         ),
         ("+ blade -18° / 0.68", rev3, cap),
         ("+ cruise at V_LRC (Rev3)", rev3, Conditions()),
         ("+ CT7 fuel flow at MCP", ct7, Conditions()),
-        ("+ Bousman airfoil data", replace(ct7, aircraft=design.aircraft), Conditions()),
-        ("+ AFDD masses, tip masses (Rev3.1)", design, Conditions()),
+        ("+ Bousman airfoil data", replace(ct7, aircraft=rev31_ac), Conditions()),
+        ("+ AFDD masses, tip masses (Rev3.1)", rev31, Conditions()),
+        ("+ hub +0.50 m for blade clearance (Rev3.2)", design, Conditions()),
     )
     out: list[dict[str, float | str]] = []
     for label, case, cond in steps:

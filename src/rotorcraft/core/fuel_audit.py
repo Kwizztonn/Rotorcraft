@@ -8,7 +8,8 @@ m_dot = a delta sqrt(theta) + b P_inst (two engines, kg/h, kW):
   [Johnson2012NDARC, §18-7; GE2004T700T6A];
 * team calibration a = 95, b = 0.29 [Team3Rev2];
 * lecture RTM322 chart: two read-off points (P_i, SFC_i) of one engine give
-  b = (P_2 SFC_2 - P_1 SFC_1) / (P_2 - P_1), a = 2 (P_1 SFC_1 - b P_1)
+  b_e = (P_2 SFC_2 - P_1 SFC_1) / (P_2 - P_1), a = 2 (P_1 SFC_1 - b_e P_1),
+  b = b_e / (1 - 0.045) as the chart power is engine power
   [UUM527E-Propulsion, slide 63];
 * NDARC typical engine: sfc0C interpolated in log2(P) from Table 18-3 at the
   catalogue MCP, w = w0C (0.20 + 0.80 q) with q = P_q / P0C and
@@ -52,8 +53,9 @@ _CURVE_POWERS_KW = tuple(float(p) for p in range(300, 3601, 150))
 def fuel_laws(mcp_kw: float) -> dict[str, tuple[float, float]]:
     """Return (intercept kg/h, slope kg/kWh) of the four two-engine laws."""
     (p1, s1), (p2, s2) = LECTURE_RTM322_SFC_POINTS
-    b_lec = (p2 * s2 - p1 * s1) / (p2 - p1)
-    a_lec = 2.0 * (p1 * s1 - b_lec * p1)
+    b_eng = (p2 * s2 - p1 * s1) / (p2 - p1)  # per kW of engine power
+    a_lec = 2.0 * (p1 * s1 - b_eng * p1)
+    b_lec = b_eng / (1.0 - INSTALLATION_LOSS)  # chart power is engine power, as NDARC's P_q
     (q1, f1), (q2, f2) = NDARC_SFC0_POINTS
     sfc0 = f1 + (f2 - f1) * math.log2(mcp_kw / q1) / math.log2(q2 / q1)
     a_nd = 2.0 * NDARC_WILLANS_INTERCEPT * sfc0 * mcp_kw

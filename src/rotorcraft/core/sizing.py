@@ -41,6 +41,7 @@ from rotorcraft.common.exceptions import ConvergenceError, ModelInputError, Sizi
 from rotorcraft.core.aircraft import AircraftModel
 from rotorcraft.core.airframe_weights import AirframeInputs, afdd_mass_groups
 from rotorcraft.core.engine import Powerplant
+from rotorcraft.core.layout import mast_extension_kg
 from rotorcraft.core.mass import BASE_GROUP_SUM_KG, MassGroup, empty_groups
 from rotorcraft.core.mission import Conditions, MissionModel, MissionResult, fly_mission
 from rotorcraft.core.performance import power_grid
@@ -117,8 +118,9 @@ def rotor_mass_delta_kg(rotor: RotorDesign) -> float:
 
 
 def _mean_chord_m(rotor: RotorDesign) -> float:
-    """Mean geometric chord over the aerodynamic span (AFDD weight input), m."""
-    return planform_geometry(rotor).geometric_solidity * math.pi * rotor.radius_m / rotor.blades
+    """Mean chord from root cutout to tip (AFDD weight input), m [Johnson2012NDARC, §11-2]."""
+    area_solidity = planform_geometry(rotor).geometric_solidity  # N x blade area / disc area
+    return area_solidity * math.pi * rotor.radius_m / (rotor.blades * (1.0 - rotor.root_cut))
 
 
 def airframe_inputs(design: Design, mgw_kg: float) -> AirframeInputs:
@@ -141,6 +143,7 @@ def airframe_inputs(design: Design, mgw_kg: float) -> AirframeInputs:
         pp.count,
         pp.flow_intercept_kg_h + pp.flow_slope_kg_kwh * takeoff,
         r.tip_mass_kg,
+        design.aircraft.mast_extension_m,
     )
 
 
@@ -160,6 +163,7 @@ def empty_mass_kg(design: Design, mgw_kg: float) -> float:
         + design.aircraft.tail.added_mass_kg
         + rotor_mass_delta_kg(design.aircraft.rotor)
         + engine_delta
+        + mast_extension_kg(design.aircraft.mast_extension_m)
         + design.extra_empty_kg
     )
 
@@ -171,9 +175,8 @@ def mass_groups(design: Design, mgw_kg: float) -> list[MassGroup]:
         last = groups[-1]
         return [*groups[:-1], last._replace(mass_kg=last.mass_kg + design.extra_empty_kg)]
     rotor = SIXTH_BLADE_INCREMENT_KG + rotor_mass_delta_kg(design.aircraft.rotor)
-    return empty_groups(
-        gear_mass_kg(mgw_kg), rotor, design.aircraft.tail.added_mass_kg, design.extra_empty_kg
-    )
+    drive = mast_extension_kg(design.aircraft.mast_extension_m) + design.extra_empty_kg
+    return empty_groups(gear_mass_kg(mgw_kg), rotor, design.aircraft.tail.added_mass_kg, drive)
 
 
 def mission_model(design: Design, mgw_kg: float) -> MissionModel:

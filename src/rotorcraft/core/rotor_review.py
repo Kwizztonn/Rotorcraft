@@ -16,13 +16,14 @@ from rotorcraft.common.constants import (
     CLIMB_POWER_FACTOR,
     CRUISE_ALTITUDE_M,
     DRIVELINE_EFFICIENCY,
+    FLAPPING_STOP_DEG,
     G_M_S2,
     KNOT_M_S,
     MR_HINGE_OFFSET_M,
-    MR_HUB_HEIGHT_M,
     MR_MAST_TILT_DEG,
     MR_TIP_MASS_STATION,
     POLAR_LIFT_SLOPE_PER_RAD,
+    REV31_HUB_HEIGHT_M,
 )
 from rotorcraft.core.aircraft import TailRotor, d_value_m, level_flight, tip_gap_m
 from rotorcraft.core.atmosphere import hot_day
@@ -34,6 +35,7 @@ from rotorcraft.core.dynamics import (
     lock_number,
     rigid_modes,
 )
+from rotorcraft.core.layout import blade_clearance, mast_extension_drag_m2, mast_extension_kg
 from rotorcraft.core.oei import (
     LandingProfile,
     droop_history,
@@ -49,10 +51,18 @@ from rotorcraft.core.sizing import (
 )
 from rotorcraft.core.yaw import ndarc_tail_diameter_m, worst_heading, yaw_sweep
 
-__all__ = ["blade_model", "dynamics_review", "flapping_review", "oei_review", "yaw_review"]
+__all__ = [
+    "blade_model",
+    "clearance_review",
+    "dynamics_review",
+    "flapping_review",
+    "oei_review",
+    "yaw_review",
+]
 
 _MAST_TILTS_DEG = (0.0, 1.0, 2.0, 3.0, 4.0, 4.5, 5.0, 6.0)
 _YAW_WINDS_KT = (0.0, 0.5, 1.0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 20.0, 25.0, 30.0, 35.0)
+_HUB_SCAN_M = tuple(REV31_HUB_HEIGHT_M + 0.05 * i for i in range(13))  # 4.05-4.65 m
 _OEI_SPEEDS_KT = (0.0, 10.0, 20.0, 25.0, 30.0, 35.0, 40.0, 46.65, 50.0, 60.0, 70.0, 80.0)
 
 
@@ -70,7 +80,7 @@ def blade_model(rotor: RotorDesign) -> BladeMoments:
 def flapping_review(
     sized: SizedDesign, cases: list[tuple[float, list[float], float]]
 ) -> dict[str, Any]:
-    """Hover/35 kt and cruise flapping for each mast tilt (hub-moment equilibrium).
+    """Hover (calm and 35 kt) and cruise flapping for each mast tilt (hub-moment equilibrium).
 
     ``cases`` holds (mass, CG stations, CG height) at the maximum and minimum
     weight [BellVFS2026RFP, §2.4: cyclic authority, 35 kt any direction].
@@ -81,11 +91,14 @@ def flapping_review(
     blade = blade_model(r)
     k_hub = hub_stiffness_nm_rad(r.blades, e, r.radius_m, r.omega_rad_s, blade.first_moment_kg_m)
     wind = 35 * KNOT_M_S
+    airs = [(0.0, 0.0)] + [
+        (wind * math.cos(b), wind * math.sin(b)) for b in np.radians(np.arange(0.0, 360.0, 15.0))
+    ]
     hover = [
-        (z, level_flight(ac, mass, 0.0, wind * math.cos(b), wind * math.sin(b), x_cg_m=x, z_cg_m=z))
+        (z, level_flight(ac, mass, 0.0, u, v, x_cg_m=x, z_cg_m=z))
         for mass, xs, z in cases
         for x in xs
-        for b in np.radians(np.arange(0.0, 360.0, 15.0))
+        for u, v in airs
     ]
     _, xs, z = cases[0]
     x_mid = sum(xs) / len(xs)
@@ -97,8 +110,8 @@ def flapping_review(
     }
     study = []
     for tau in _MAST_TILTS_DEG:
-        fl = [flapping_trim(st, tau, k_hub, MR_HUB_HEIGHT_M - zc) for zc, st in hover]
-        cr = {kt: flapping_trim(st, tau, k_hub, MR_HUB_HEIGHT_M - z) for kt, st in cruise.items()}
+        fl = [flapping_trim(st, tau, k_hub, ac.hub_height_m - zc) for zc, st in hover]
+        cr = {kt: flapping_trim(st, tau, k_hub, ac.hub_height_m - z) for kt, st in cruise.items()}
         study.append(
             {
                 "mast_tilt_deg": tau,
@@ -118,6 +131,39 @@ def flapping_review(
         "cyclic145_deg": cruise[145].rotor.cyclic_deg,
         "hub_stiffness_nm_deg": k_hub * math.pi / 180.0,
         "cases": [{"mass_kg": m, "x_cg_m": x, "z_cg_m": zc} for m, x, zc in cases],
+    }
+
+
+def _clearance_row(hub_m: float, demand_deg: float) -> dict[str, float]:
+    stop = blade_clearance(hub_m, FLAPPING_STOP_DEG)
+    return {
+        "hub_m": hub_m,
+        "gap0_m": blade_clearance(hub_m, 0.0).gap_m,
+        "gap_demand_m": blade_clearance(hub_m, demand_deg).gap_m,
+        "gap_stop_m": stop.gap_m,
+        "x_stop_m": stop.x_m,
+        "y_stop_m": stop.y_m,
+    }
+
+
+def clearance_review(sized: SizedDesign, flap_demand_deg: float) -> dict[str, Any]:
+    """Blade-fuselage clearance over hub height, blade flapped down at any azimuth.
+
+    Gaps at 0 deg, at the largest trim flapping (applied downward everywhere,
+    conservative) and at the flapping stop; CS 29.661 [EASACS29]. The mast
+    extension mass and drag follow ``layout`` [Hoerner1965].
+    """
+    ac = sized.design.aircraft
+    return {
+        "hub_height_m": ac.hub_height_m,
+        "flap_stop_deg": FLAPPING_STOP_DEG,
+        "flap_demand_deg": flap_demand_deg,
+        "rev31": _clearance_row(REV31_HUB_HEIGHT_M, flap_demand_deg),
+        "design": _clearance_row(ac.hub_height_m, flap_demand_deg),
+        "scan": [_clearance_row(h, flap_demand_deg) for h in _HUB_SCAN_M],
+        "mast_extension_m": ac.mast_extension_m,
+        "mast_kg": mast_extension_kg(ac.mast_extension_m),
+        "mast_drag_m2": mast_extension_drag_m2(ac.mast_extension_m),
     }
 
 
@@ -203,8 +249,8 @@ def dynamics_review(sized: SizedDesign) -> dict[str, float]:
     """Rigid flap/lag frequencies, Lock number and blade mass data (§2.5)."""
     r = sized.design.aircraft.rotor
     e = MR_HINGE_OFFSET_M / r.radius_m
-    modes = rigid_modes(e)
     blade = blade_model(r)
+    modes = rigid_modes(e, r.radius_m, blade)
     return {
         "hinge_offset": e,
         "flap_per_rev": modes.flap_per_rev,

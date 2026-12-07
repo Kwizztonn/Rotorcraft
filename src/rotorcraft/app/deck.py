@@ -8,6 +8,7 @@ from rotorcraft.app import deck_slides_b as b
 from rotorcraft.app import deck_slides_c as c
 from rotorcraft.app import deck_slides_d as n
 from rotorcraft.app import deck_slides_e as e
+from rotorcraft.app import deck_slides_f as g
 from rotorcraft.app.deck_content import equation_registry
 from rotorcraft.app.deck_kit import DeckKit
 from rotorcraft.app.equations import EquationRenderer
@@ -49,6 +50,7 @@ ORDER = (
     b.s20_tail,
     b.s21_cg_flapping,
     n.f08_mast,
+    g.g01_clearance,
     b.s22_powerplant,
     n.f09_engines,
     c.s23_oei,

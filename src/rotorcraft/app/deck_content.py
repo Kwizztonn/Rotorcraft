@@ -100,7 +100,7 @@ def equation_registry(d: Data) -> dict[str, str]:
         "margin_y": r"\Delta T = \eta\,T_{max} - T_{TR},\quad \eta = 0.75",
         "ndarc_tr": r"R_{TR} = R\,(0.1348 + 0.0071\,W/A)",
         "tilt": r"\alpha_T = \tan^{-1}\frac{D}{W} = \tan^{-1}\frac{\rho V^2 f}{2W}",
-        "kbeta": r"K_\beta = \frac{N_b}{2}\,e R\,\Omega^2 S_\beta,\quad S_\beta = \frac{m_b R (1 - e)}{2}",
+        "kbeta": r"K_\beta = \frac{N_b}{2}\,e R\,\Omega^2 S_\beta,\quad S_\beta = \frac{m_b R (1 - e)}{2} + m_t R (x_t - e)",
         "beta": r"\theta_F = \frac{M_0 + K_\beta(\tau - \alpha_T)}{K_\beta + h\,F_z},\quad \beta_{aft} = \tau - \alpha_T - \theta_F",
         "ratings": r"P_{TOP} = 1.10\,P_{MCP},\quad P_{OEI} = 1.37\,P_{MCP}",
         "install": r"P_{inst} = P_{cat}\,(1 - 0.045) \cdot 0.96",

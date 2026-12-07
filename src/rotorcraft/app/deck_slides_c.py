@@ -9,8 +9,10 @@ from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, TEAL, DeckKit
 from rotorcraft.common.constants import (
     DRIVELINE_EFFICIENCY,
     FUEL_DENSITY_KG_L,
+    G_M_S2,
     MR_BLADES,
     MR_HINGE_OFFSET_M,
+    MR_HUB_HEIGHT_M,
     MR_RADIUS_M,
     MR_TIP_MASS_STATION,
     PAX_MASS_KG,
@@ -31,7 +33,7 @@ def s23_oei(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     l1, l2 = o["landing"]["m1"], o["landing"]["m2"]
     s = k.slide(
         "OEI · Category A",
-        f"OEI: no hover at the FPSO, but a CAT A landing keeps NR above {f0(100 * min(l1['nr_min'], l2['nr_min']) - 0.5)} %",
+        f"OEI: one engine (30 s) hovers at both FPSO masses; CAT A landing keeps NR at {f0(100 * min(l1['nr_min'], l2['nr_min']))} %",
         "RFP §2.4 (LDP, 35 m deck, 30-s OEI, sink ≤ 3 ft/s) · rotorcraft.core.oei energy screen · J = blades only",
     )
     k.picture(s, figs["oei_static"], 0.83, 1.9, w=5.9)
@@ -45,8 +47,8 @@ def s23_oei(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.7,
         0.3,
         [
-            f"LDP 24 m/s, {f1(l1['ldp_height_m'])} m above and {f0(l1['ldp_distance_m'])} m before the deck · hover deficit "
-            f"{f0(-l1['hover_margin_kw'])} / {f0(-l2['hover_margin_kw'])} kW (M1/M2) · NR min {100 * l1['nr_min']:.1f} / {100 * l2['nr_min']:.1f} % · "
+            f"LDP 24 m/s, {f1(l1['ldp_height_m'])} m above and {f0(l1['ldp_distance_m'])} m before the deck · OEI hover margin "
+            f"{l1['hover_margin_kw']:+.0f} / {l2['hover_margin_kw']:+.0f} kW (M1/M2) · NR min {100 * l1['nr_min']:.1f} / {100 * l2['nr_min']:.1f} % · "
             f"continued flight: OEI climb {f1(o['oei_climb_80kt_m_s']['m1'])} m/s at 80 kt"
         ],
         size=10.5,
@@ -55,18 +57,20 @@ def s23_oei(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.notes(
         s,
-        f"EN: Left, the static screen: at zero speed one engine at 30-s power holds only {o['mass_limit_kg'][0] / 1000:.2f} t, "
-        "below both approach masses, so the FPSO approach must keep speed to the landing decision point; from 46.65 kt the "
-        "limit is above 12 t. Right, the energy screen required by the RFP: after a failure at the LDP the aircraft "
-        f"descends {f1(l1['ldp_height_m'])} m to the deck; the power deficit near touchdown is drawn from rotor energy and NR "
-        f"stays above {100 * min(l1['nr_min'], l2['nr_min']):.1f} %, with a 0.75 m/s touchdown sink (RFP limit 0.91 m/s). "
+        f"EN: Left, the static screen: at zero speed one engine at 30-s power holds {o['mass_limit_kg'][0] / 1000:.2f} t, "
+        f"above both landing masses ({l1['mass_kg'] / 1000:.2f} and {l2['mass_kg'] / 1000:.2f} t), so the aircraft can hover "
+        "out of ground effect at the deck on 30-s power; from 46.65 kt the limit is above 12 t. Right, the energy screen "
+        f"required by the RFP: after a failure at the LDP the aircraft descends {f1(l1['ldp_height_m'])} m to the deck. The "
+        "required power stays below the 30-s OEI power, so the screen never draws on rotor energy and NR stays at "
+        f"{100 * min(l1['nr_min'], l2['nr_min']):.0f} %; the 0.75 m/s touchdown sink is the prescribed profile (RFP limit 0.91 m/s). "
         f"Continued flight from the LDP climbs at {f1(o['oei_climb_80kt_m_s']['m1'])} m/s at 80 kt, so the 35 m deck "
         "height is not used.\n"
-        f"TR: Solda statik tarama: sıfır hızda tek motor 30 sn güçte yalnız {o['mass_limit_kg'][0] / 1000:.2f} t taşıyor; "
-        "iki yaklaşma kütlesinin de altında, bu yüzden FPSO yaklaşması LDP'ye kadar hızı korumalı. Sağda RFP'nin istediği "
-        f"enerji analizi: LDP'de arızadan sonra uçak {f1(l1['ldp_height_m'])} m alçalıyor; temas öncesi güç açığı rotor "
-        f"enerjisinden karşılanıyor, NR %{100 * min(l1['nr_min'], l2['nr_min']):.1f}'in üstünde, temas hızı 0,75 m/s "
-        f"(RFP sınırı 0,91 m/s). LDP'den devam eden uçuş 80 kt'ta {f1(o['oei_climb_80kt_m_s']['m1'])} m/s tırmanıyor; "
+        f"TR: Solda statik tarama: sıfır hızda tek motor 30 sn güçte {o['mass_limit_kg'][0] / 1000:.2f} t taşıyor; "
+        f"iki iniş kütlesinin de ({l1['mass_kg'] / 1000:.2f} ve {l2['mass_kg'] / 1000:.2f} t) üstünde, yani uçak 30 sn "
+        "güçte güverte üstünde OGE hover yapabiliyor; 46,65 kt'tan sonra sınır 12 t'nin üstünde. Sağda RFP'nin istediği "
+        f"enerji analizi: LDP'de arızadan sonra uçak {f1(l1['ldp_height_m'])} m alçalıyor. Gereken güç 30 sn OEI gücünün "
+        f"altında kaldığı için rotor enerjisine hiç başvurulmuyor, NR %{100 * min(l1['nr_min'], l2['nr_min']):.0f}'de kalıyor; "
+        f"0,75 m/s temas hızı öngörülen profil (RFP sınırı 0,91 m/s). LDP'den devam eden uçuş 80 kt'ta {f1(o['oei_climb_80kt_m_s']['m1'])} m/s tırmanıyor; "
         "35 m güverte yüksekliği kullanılmıyor.",
     )
 
@@ -106,8 +110,8 @@ def s24_inertia(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.7,
         0.85,
         [
-            f"Blades alone give J/(m R²) = {ratio:.4f}, next to the UH-60A ({uh60:.4f}) and inside the "
-            f"{cards[0]:.4f}-{cards[-1]:.4f} range of 13 production rotors; the RFP droop needs more, so the tip masses "
+            f"Blades alone give J/(m R²) = {ratio:.4f}, inside the {cards[0]:.4f}-{cards[-1]:.4f} range of 13 production "
+            f"rotors (A109 aside; UH-60A {uh60:.4f}); the RFP droop needs more, so the tip masses "
             f"(+{f0(MR_BLADES * dy['tip_mass_kg'])} kg, in the rotor group) bring it. Hub and drive inertia add margin."
         ],
         size=12.5,
@@ -164,11 +168,14 @@ def s25_dynamics(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.notes(
         s,
-        "EN: For an articulated blade the rigid flap and lag frequencies follow from the hinge offset alone. Flap sits "
-        "just above 1/rev, lag at 0.27/rev; both are far from the 2-6/rev excitation. The elastic modes the RFP asks for "
-        "need a composite section model, which is the main open graduate item.\n"
-        "TR: Mafsallı palda rijit flap ve lag frekansları yalnız menteşe ofsetinden çıkıyor. Flap 1/rev'in hemen üstünde, "
-        "lag 0,27/rev; ikisi de 2-6/rev uyarılarından uzak. RFP'nin istediği elastik modlar için kompozit kesit modeli gerekiyor.",
+        "EN: For an articulated blade the rigid flap and lag frequencies follow from the hinge offset and the blade's "
+        "first moment and inertia about the hinge (the same blade model, with tip masses, as the hub stiffness). Flap "
+        f"sits just above 1/rev, lag at {f2(dy['lag_per_rev'])}/rev; both are far from the 2-6/rev excitation. The "
+        "elastic modes the RFP asks for need a composite section model, which is the main open graduate item.\n"
+        "TR: Mafsallı palda rijit flap ve lag frekansları menteşe ofsetinden ve palın menteşeye göre birinci momenti ile "
+        "ataletinden çıkıyor (göbek rijitliğiyle aynı, uç kütleli pal modeli). Flap 1/rev'in hemen üstünde, lag "
+        f"{f2(dy['lag_per_rev']).replace('.', ',')}/rev; ikisi de 2-6/rev uyarılarından uzak. RFP'nin istediği elastik "
+        "modlar için kompozit kesit modeli gerekiyor.",
     )
 
 
@@ -297,7 +304,7 @@ def s28_table_xx(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Table XX",
         "Final configuration parameters in SI and US units",
-        "RFP Table XX (items 1-15) · empty weight = MGW − payload − fuel · I_b uniform 0.2R-R · c_e = 3∫c x² dx",
+        "RFP Table XX (1-15) · empty = MGW − payload − fuel · I_b uniform from hinge + tip mass · c_e = 3∫c x² dx",
     )
 
     def kg(x: float) -> list[str]:
@@ -353,12 +360,15 @@ def s28_table_xx(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             ("Notes", {"size": 13, "color": GREY}),
             (
-                f"Fuel volume {f0(d['tank_kg'] / FUEL_DENSITY_KG_L)} L at 0.815 kg/L.",
+                f"Fuel volume {f0(d['tank_kg'] / FUEL_DENSITY_KG_L)} L at {FUEL_DENSITY_KG_L} kg/L (RFP).",
                 {"bold": False, "size": 11},
             ),
-            ("Ideal power = T v_i with T = 1.03 W (download).", {"bold": False, "size": 11}),
             (
-                "Rev3.1: −18° / 0.68 blade, Ø3.38 m tail, CT7 fuel law, AFDD masses.",
+                f"Ideal power = T v_i, T = {d['hover']['thrust_n'] / (d['mgw_kg'] * G_M_S2):.3f} W (download, tail side force).",
+                {"bold": False, "size": 11},
+            ),
+            (
+                f"Rev3.2: −18° / 0.68 blade, Ø3.38 m tail, CT7 fuel law, AFDD masses, hub {MR_HUB_HEIGHT_M} m.",
                 {"bold": False, "size": 11},
             ),
         ],
@@ -383,7 +393,7 @@ def s29_scenarios(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "cruise leg",
     )
     rows = [
-        ["Re-closed design", "Rev3.1 (AFDD)", "Rev3 team budget", "35 kt crosswind"],
+        ["Re-closed design", "Rev3.2 (AFDD)", "Rev3 team budget", "35 kt crosswind"],
         ["Empty mass (kg)", f1(b["empty_kg"]), f1(tm["empty_kg"]), f1(cx["empty_kg"])],
         ["MGW (kg)", f1(b["mgw_kg"]), f1(tm["mgw_kg"]), f1(cx["mgw_kg"])],
         [
@@ -516,10 +526,11 @@ def s30_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 
 def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Summary and next steps."""
+    lighter = d["rev3"]["waterfall"][3]["mgw_kg"] - d["mgw_kg"]
     s = k.slide(
         "Summary",
-        f"Rev3.1 closes at {f0(d['mgw_kg'])} kg with AFDD masses; next we test the swept tip and a lower rotor speed",
-        "Team 3 Rev. 3.1 · github.com/Kwizztonn/Rotorcraft",
+        f"Rev3.2 closes at {f0(d['mgw_kg'])} kg with a 0.50 m higher hub; next: swept tip and lower rotor speed",
+        "Team 3 Rev. 3.2 · github.com/Kwizztonn/Rotorcraft",
     )
     stats = [
         (f"{f1(d['mgw_kg'])} kg", "maximum gross weight"),
@@ -562,14 +573,17 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The configuration and rotor diameter hold. Rev. 3 set the -18 degree, 0.68 taper blade and the 3.38 m tail. "
-        "Rev. 3.1 corrects three calculations: the fuel law now starts from the CT7 fuel flow at MCP, the airfoils use "
-        "measured SC1095 and SC1094 R8 data, and the empty mass comes from the AFDD equations. The aircraft is about "
-        "one tonne lighter; the open items are the advancing tip past drag divergence at V_LRC and the regression "
-        "uncertainty of the weights.\n"
+        "Rev. 3.1 corrected three calculations: the fuel law now starts from the CT7 fuel flow at MCP, the airfoils use "
+        "measured SC1095 and SC1094 R8 data, and the empty mass comes from the AFDD equations. Rev. 3.2 raises the hub "
+        "0.50 m for blade clearance and fixes the blade-weight chord and the H-force work in the profile power. The "
+        f"aircraft is {f0(lighter)} kg lighter than Rev. 3; the open items are the advancing tip past drag divergence at "
+        "V_LRC, the part-power SFC and the regression uncertainty of the weights.\n"
         "TR: Konfigürasyon ve rotor çapı geçerli. Rev. 3 -18 derece, 0,68 taper'lı palayı ve 3,38 m kuyruğu getirdi. Rev. "
-        "3.1 üç hesabı düzeltiyor: yakıt yasası CT7'nin MCP debisinden başlıyor, profiller ölçülmüş SC1095 ve SC1094 R8 "
-        "verisini kullanıyor, boş kütle AFDD denklemlerinden geliyor. Uçak yaklaşık bir ton hafifledi; açık noktalar "
-        "V_LRC'de sürükleme ıraksamasını geçen ilerleyen uç ve ağırlıkların regresyon belirsizliği.",
+        "3.1 üç hesabı düzeltti: yakıt yasası CT7'nin MCP debisinden başlıyor, profiller ölçülmüş SC1095 ve SC1094 R8 "
+        "verisini kullanıyor, boş kütle AFDD denklemlerinden geliyor. Rev. 3.2 pala açıklığı için göbeği 0,50 m "
+        "yükseltiyor; pala ağırlığındaki veteri ve profil gücündeki H-kuvveti işini düzeltiyor. Uçak Rev. 3'ten "
+        f"{f0(lighter)} kg hafif; açık noktalar V_LRC'de sürükleme ıraksamasını geçen ilerleyen uç, kısmi güç SFC'si ve "
+        "ağırlıkların regresyon belirsizliği.",
     )
 
 

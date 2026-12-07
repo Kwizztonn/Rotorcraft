@@ -30,13 +30,13 @@ __all__ = ["mass_review"]
 
 _DRIVE, _ENGINES = 3, 4
 _RANGES_LB = {8: AFDD_SYSTEMS_RANGE_LB, 9: AFDD_FURNISHING_RANGE_LB}
-_ROTOR_TO_HUB_M = 4.05  # short-shaft variant of x_hub (main rotor hub height)
 
 
 def _drive_variants(sized: SizedDesign, items: dict[str, float]) -> dict[str, dict[str, float]]:
     inp = airframe_inputs(sized.design, sized.mgw_kg)
     out = {}
-    for label, length in (("x_hub_10_20", TAIL_ARM_M), ("x_hub_4_05", _ROTOR_TO_HUB_M)):
+    hub = sized.design.aircraft.hub_height_m  # short-shaft variant: x_hub = hub height
+    for label, length in (("x_hub_10_20", TAIL_ARM_M), ("x_hub_mast", hub)):
         w = drive_weights(
             DriveInputs(
                 inp.drive_power_kw,
@@ -62,20 +62,21 @@ def _drive_variants(sized: SizedDesign, items: dict[str, float]) -> dict[str, di
 
 def _fractions(sized: SizedDesign, groups: list[Any], team: list[Any]) -> dict[str, Any]:
     mcp = sized.design.powerplant.ratings(0.0).mcp_aeo_kw
+    team_empty = sum(t.mass_kg for t in team)  # each budget against its own empty mass
     rows = (
-        ("team_drive", team[_DRIVE].mass_kg),
-        ("ndarc_drive", groups[_DRIVE].mass_kg),
-        ("team_propulsion", team[_DRIVE].mass_kg + team[_ENGINES].mass_kg),
-        ("ndarc_propulsion", groups[_DRIVE].mass_kg + groups[_ENGINES].mass_kg),
-        ("lecture_transmission", lecture_transmission_kg(mcp)),
+        ("team_drive", team[_DRIVE].mass_kg, team_empty),
+        ("ndarc_drive", groups[_DRIVE].mass_kg, sized.empty_kg),
+        ("team_propulsion", team[_DRIVE].mass_kg + team[_ENGINES].mass_kg, team_empty),
+        ("ndarc_propulsion", groups[_DRIVE].mass_kg + groups[_ENGINES].mass_kg, sized.empty_kg),
+        ("lecture_transmission", lecture_transmission_kg(mcp), sized.empty_kg),
     )
     return {
         name: {
             "kg": kg,
-            "pct_empty": 100.0 * kg / sized.empty_kg,
+            "pct_empty": 100.0 * kg / empty,
             "pct_mgw": 100.0 * kg / sized.mgw_kg,
         }
-        for name, kg in rows
+        for name, kg, empty in rows
     }
 
 

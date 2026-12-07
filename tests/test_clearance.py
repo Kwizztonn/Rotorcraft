@@ -1,0 +1,69 @@
+"""Blade-fuselage clearance and the mast extension (Rev3.2, ADR 0007)."""
+
+import math
+
+import pytest
+
+from rotorcraft.common.constants import (
+    COWLING_BOX_M,
+    FLAPPING_STOP_DEG,
+    MR_HUB_HEIGHT_M,
+    MR_HUB_STATION_M,
+    MR_MAST_TILT_DEG,
+    REV31_HUB_HEIGHT_M,
+)
+from rotorcraft.common.exceptions import ModelInputError
+from rotorcraft.core.aircraft import AircraftModel
+from rotorcraft.core.airframe_weights import afdd_items
+from rotorcraft.core.layout import blade_clearance, mast_extension_drag_m2, mast_extension_kg
+from rotorcraft.core.sizing import Design, airframe_inputs
+
+
+def test_level_blade_clears_the_cowling_front_edge_by_hand():
+    # beta = 0: the forward blade (y = 0) crosses the cowling front x0 at a disc
+    # distance (x_hub - x0) / cos(tau) ahead of the hub, z = h - that * sin(tau).
+    x0, z_top = COWLING_BOX_M[0], COWLING_BOX_M[4]
+    tau = math.radians(MR_MAST_TILT_DEG)
+    ahead = (MR_HUB_STATION_M - x0) / math.cos(tau)
+    gap = REV31_HUB_HEIGHT_M - ahead * math.sin(tau) - z_top
+    c = blade_clearance(REV31_HUB_HEIGHT_M, 0.0)
+    # Span grid 7.8 m / 199 = 0.039 m times the disc slope tan 4.5 deg = 0.003 m.
+    assert c.gap_m == pytest.approx(gap, abs=0.005)
+    assert c.x_m == pytest.approx(x0, abs=0.05)  # one span station
+    assert c.y_m == pytest.approx(0.0, abs=1e-9)  # psi = 180 deg is a grid point
+
+
+def test_raising_the_hub_shifts_every_gap_by_the_same_height():
+    for beta in (0.0, 6.3, FLAPPING_STOP_DEG):
+        low, high = blade_clearance(4.05, beta), blade_clearance(4.30, beta)
+        assert high.gap_m - low.gap_m == pytest.approx(0.25, abs=1e-12)  # rigid translation
+        assert (high.x_m, high.y_m) == (low.x_m, low.y_m)
+
+
+def test_flapping_down_reduces_the_gap():
+    gaps = [blade_clearance(REV31_HUB_HEIGHT_M, b).gap_m for b in (0.0, 3.0, 6.0, 10.0)]
+    assert gaps == sorted(gaps, reverse=True)
+
+
+def test_rev32_hub_clears_the_stop_and_rev31_did_not():
+    assert blade_clearance(REV31_HUB_HEIGHT_M, FLAPPING_STOP_DEG).gap_m < 0.0  # roof strike
+    assert blade_clearance(MR_HUB_HEIGHT_M, FLAPPING_STOP_DEG).gap_m > 0.2  # design margin
+
+
+def test_mast_tube_mass_equals_thin_wall_identity():
+    # (D^2 - d^2) / 4 = t (D - t) exactly: 7850 pi 0.188 0.012 L.
+    thin_wall = 7850.0 * math.pi * 0.188 * 0.012 * 0.5
+    assert mast_extension_kg(0.5) == pytest.approx(thin_wall, rel=1e-12)  # float rounding only
+    assert mast_extension_drag_m2(0.5) == pytest.approx(1.0 * 0.20 * 0.5, rel=1e-12)
+    assert mast_extension_kg(0.0) == 0.0
+
+
+def test_mast_extension_enters_the_drive_group_and_is_validated():
+    design = Design()
+    items = afdd_items(airframe_inputs(design, 9400.0))
+    assert items["mast_extension"] == pytest.approx(mast_extension_kg(0.5), rel=1e-12)
+    assert design.aircraft.mast_extension_m == pytest.approx(0.5, abs=1e-12)
+    with pytest.raises(ModelInputError):
+        AircraftModel(hub_height_m=4.0)
+    with pytest.raises(ModelInputError):
+        mast_extension_kg(-0.1)

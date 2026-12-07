@@ -45,7 +45,13 @@ from rotorcraft.core.oei import (
 from rotorcraft.core.performance import GRID_SPEEDS_M_S, SpeedSchedule, power_grid
 from rotorcraft.core.reference_rotors import PROUTY_CARDS
 from rotorcraft.core.rotor import blade_mesh, planform_geometry
-from rotorcraft.core.rotor_review import dynamics_review, flapping_review, oei_review, yaw_review
+from rotorcraft.core.rotor_review import (
+    clearance_review,
+    dynamics_review,
+    flapping_review,
+    oei_review,
+    yaw_review,
+)
 from rotorcraft.core.sizing import (
     Design,
     SizedDesign,
@@ -330,6 +336,8 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         )
         fleets[label] = plan.__dict__
     oei = oei_review(sized)
+    flapping = flapping_review(sized, flap_cases)
+    demand = max(flapping["aft_deg"], flapping["forward_deg"], flapping["lateral_deg"])
     history = closure_history(design, 9100.0, 8)
     return {
         "closure_history": history,
@@ -358,7 +366,8 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "cg": cg,
         "cg_x_band_m": x_band,
         "cg_minimum_weight": light.__dict__,
-        "flapping": flapping_review(sized, flap_cases),
+        "flapping": flapping,
+        "clearance": clearance_review(sized, demand),
         "yaw": yaw_review(sized, low_mass),
         "oei": oei,
         "dynamics": dynamics_review(sized),

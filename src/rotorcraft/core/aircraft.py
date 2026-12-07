@@ -27,6 +27,7 @@ from rotorcraft.common.constants import (
     G_M_S2,
     MR_HUB_HEIGHT_M,
     MR_HUB_STATION_M,
+    REV31_HUB_HEIGHT_M,
     SIDE_AREA_M2,
     SIDE_FORCE_HEIGHT_M,
     TAIL_ARM_M,
@@ -48,6 +49,7 @@ from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.forward import forward_bet
 from rotorcraft.core.hover import RotorState
+from rotorcraft.core.layout import mast_extension_drag_m2
 from rotorcraft.core.rotor import RotorDesign
 
 __all__ = ["AircraftModel", "LevelFlight", "TailRotor", "d_value_m", "level_flight", "tip_gap_m"]
@@ -135,10 +137,27 @@ def tip_gap_m(main_radius_m: float, tail_radius_m: float, tail_arm_m: float = TA
 
 @dataclass(frozen=True)
 class AircraftModel:
-    """Aircraft = main rotor design + tail rotor."""
+    """Aircraft = main rotor design + tail rotor + hub height above the ground line, m.
+
+    A hub above the Rev3.1 one needs a mast extension; its drag area adds to the
+    airframe drag and side areas (``layout.mast_extension_drag_m2``).
+    """
 
     rotor: RotorDesign = field(default_factory=RotorDesign)
     tail: TailRotor = field(default_factory=TailRotor)
+    hub_height_m: float = MR_HUB_HEIGHT_M
+
+    def __post_init__(self) -> None:
+        """Validate the hub height (no mast shorter than the Rev3.1 one)."""
+        if self.hub_height_m < REV31_HUB_HEIGHT_M:
+            raise ModelInputError(
+                f"hub height {self.hub_height_m} m is below the {REV31_HUB_HEIGHT_M} m mast base"
+            )
+
+    @property
+    def mast_extension_m(self) -> float:
+        """Mast length added above the Rev3.1 hub, m."""
+        return self.hub_height_m - REV31_HUB_HEIGHT_M
 
 
 @dataclass(frozen=True)
@@ -173,12 +192,12 @@ class _Airloads:
     fz: float
 
 
-def _airloads(density: float, mass_kg: float, u: float, v: float) -> _Airloads:
+def _airloads(density: float, mass_kg: float, u: float, v: float, mast_m2: float) -> _Airloads:
     """Airframe drag, side force, wind yaw moment and vertical rotor demand."""
     speed = math.hypot(u, v)
     q = 0.5 * density * speed * speed
     angle = math.atan2(v, u) if speed > 0.0 else 0.0
-    area = DRAG_AREA_FORWARD_M2 if u >= 0.0 else DRAG_AREA_REARWARD_M2
+    area = (DRAG_AREA_FORWARD_M2 if u >= 0.0 else DRAG_AREA_REARWARD_M2) + mast_m2
     fz = (
         mass_kg
         * G_M_S2
@@ -186,7 +205,7 @@ def _airloads(density: float, mass_kg: float, u: float, v: float) -> _Airloads:
     )
     return _Airloads(
         q * area * math.cos(angle) * abs(math.cos(angle)),
-        q * SIDE_AREA_M2 * math.sin(angle) * abs(math.sin(angle)),
+        q * (SIDE_AREA_M2 + mast_m2) * math.sin(angle) * abs(math.sin(angle)),
         q * YAW_MOMENT_VOLUME_M3 * math.sin(angle),
         fz,
     )
@@ -226,7 +245,8 @@ def level_flight(
         raise ModelInputError(f"mass must be positive, got {mass_kg}")
     atmos = hot_day(altitude_m)
     rho = atmos.density_kg_m3
-    loads = _airloads(rho, mass_kg, u_m_s, v_m_s)
+    mast_m2 = mast_extension_drag_m2(aircraft.mast_extension_m)
+    loads = _airloads(rho, mass_kg, u_m_s, v_m_s, mast_m2)
     tail_thrust = TAIL_THRUST_SEED_N
     for _ in range(_COUPLING_PASSES):
         fy_total = float(loads.fy - tail_thrust)
@@ -239,7 +259,7 @@ def level_flight(
         torque = main * 1000.0 / aircraft.rotor.omega_rad_s
         tail_thrust = (torque + loads.yaw) / TAIL_ARM_M
     tail_kw = aircraft.tail.power_kw(abs(tail_thrust), rho)
-    dz = MR_HUB_HEIGHT_M - z_cg_m
+    dz = aircraft.hub_height_m - z_cg_m
     sigma_e = aircraft.rotor.equivalent_solidity
     return LevelFlight(
         installed_kw=(main + tail_kw) / DRIVELINE_EFFICIENCY + ACCESSORY_POWER_KW,

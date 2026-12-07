@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from rotorcraft.app import figures_blade as fb
+from rotorcraft.app import figures_clearance as fc
 from rotorcraft.app import figures_exploded as fx
 from rotorcraft.app import figures_layout as fl
 from rotorcraft.app import figures_mission as fm
@@ -43,6 +44,7 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "helicopters": f3.fig_helicopters,
     "layout": fl.fig_layout,
     "cabin_section": fl.fig_cabin_section,
+    "clearance": fc.fig_clearance,
     "exploded": fx.fig_exploded,
     "tip_shapes": fb.fig_tip_shapes,
     "airfoil_data": fb.fig_airfoil_data,

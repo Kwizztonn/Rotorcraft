@@ -6,12 +6,17 @@ from typing import Any
 from rotorcraft.app.deck_content import f0, f1, f2, panel, pg
 from rotorcraft.app.deck_kit import GREY, DeckKit
 from rotorcraft.common.constants import (
+    CT7_PART_POWER_SFC_KG_KWH,
     GEAR_MASS_FRACTION,
+    INSTALLATION_LOSS,
     MR_BLADES,
+    MR_HUB_HEIGHT_M,
     MR_HUB_STATION_M,
     MR_RADIUS_M,
     MR_TAPER_RATIO,
     MR_TWIST_DEG,
+    REV31_HUB_HEIGHT_M,
+    REV31_MGW_KG,
     S92A_AVERAGE_FUEL_FLOW_KG_H,
 )
 
@@ -98,11 +103,11 @@ def f01_helicopters(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: We extended the five-aircraft benchmark with the AW139 and H160, which are below our seat requirement, and "
-        "with the UH-60A and AS532 for rotor geometry. Our D-value sits on the class trend and our disk loading is in the "
-        "middle of the offshore band. The S-92A lists a main, an intermediate and a tail gearbox, the same drive layout "
+        "with the UH-60A and AS532 for rotor geometry. Our D-value sits on the class trend and our disk loading is at the "
+        "lower end of the offshore band. The S-92A lists a main, an intermediate and a tail gearbox, the same drive layout "
         "we use.\n"
         "TR: Beş uçaklık emsal setini 16 koltuk isterini karşılamayan AW139 ve H160 ile, rotor geometrisi için UH-60A ve "
-        "AS532 ile genişlettik. D-value değerimiz sınıf eğilimi üzerinde, disk yüklememiz offshore bandının ortasında. "
+        "AS532 ile genişlettik. D-value değerimiz sınıf eğilimi üzerinde, disk yüklememiz offshore bandının alt ucunda. "
         "S-92A ana, ara ve kuyruk dişli kutusunu ayrı listeliyor; bizim aktarma düzenimiz de böyle.",
     )
 
@@ -112,7 +117,10 @@ def f02_fuel_laws(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     fa = d["fuel_audit"]
     laws = fa["laws"]
     cruise = next(s for s in d["m1"]["segments"] if s["kind"] == "LRC")
-    sfc_cruise = cruise["fuel_flow_kg_h"] / cruise["power_kw"] * (1.0 - 0.045)
+    sfc_cruise = cruise["fuel_flow_kg_h"] / cruise["power_kw"] * (1.0 - INSTALLATION_LOSS)
+    ge_gap_pct = 100.0 * (CT7_PART_POWER_SFC_KG_KWH / sfc_cruise - 1.0)
+    fs = d["fuel_study"]
+    per_pct = fs["reference"]["margin_kg"] - fs["flow_plus_1pct"]["margin_kg"]
     spread = max(v["mgw_kg"] for v in laws.values()) - min(v["mgw_kg"] for v in laws.values())
     s = k.slide(
         "Fuel Re-evaluation",
@@ -146,8 +154,9 @@ def f02_fuel_laws(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         1.6,
         [
             (
-                f"Checks: the law returns GE's MCP flow by construction; at our cruise it gives "
-                f"{sfc_cruise:.3f} kg/kWh shaft SFC against GE's 0.328 for the class at part power; at 135 KTAS it "
+                f"Checks: the law returns GE's MCP flow by construction. At our cruise it gives "
+                f"{sfc_cruise:.3f} kg/kWh, {ge_gap_pct:.0f} % below GE's {CT7_PART_POWER_SFC_KG_KWH} for the class at "
+                f"part power (open: at GE's value M2 loses about {f0(ge_gap_pct * per_pct)} kg). At 135 KTAS it "
                 f"burns {f0(chk[1]['flow_kg_h'])}-{f0(chk[2]['flow_kg_h'])} kg/h at 11-12 t (S-92A+ average "
                 f"{f0(S92A_AVERAGE_FUEL_FLOW_KG_H)} kg/h).",
                 {"bold": False, "size": 11},
@@ -192,7 +201,6 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
             ]
         )
     k.table(s, 0.83, 1.9, [2.9, 0.9, 0.95, 0.75, 0.95], rows, size=10, row_h=0.285)
-    base = fa["laws"]["team"]
     srows = [["Sensitivity (re-closed)", "MGW kg", "ΔMGW", "M2 kg"]]
     for key, name in (
         ("cruise_cap_135", "Cruise capped at 135 KTAS (Rev2)"),
@@ -204,7 +212,7 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
             [
                 name,
                 f0(r["mgw_kg"]),
-                f"{r['mgw_kg'] - base['mgw_kg']:+.1f}",
+                f"{r['mgw_kg'] - d['mgw_kg']:+.1f}",
                 f"{r['m2_ten_margin_kg']:+.1f}",
             ]
         )
@@ -237,19 +245,21 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
 
 
 def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """MGW change from Rev2 through Rev3 to Rev3.1."""
+    """MGW change from Rev2 through Rev3 and Rev3.1 to Rev3.2."""
     wf = d["rev3"]["waterfall"]
-    rev3, afdd = wf[3]["mgw_kg"], wf[-1]["mgw_kg"] - wf[-2]["mgw_kg"]
+    rev3, afdd = wf[3]["mgw_kg"], wf[-2]["mgw_kg"] - wf[-3]["mgw_kg"]
+    hub = wf[-1]["mgw_kg"] - wf[-2]["mgw_kg"]
+    fixes = wf[-2]["mgw_kg"] - REV31_MGW_KG
     s = k.slide(
         "Mass Closure",
-        f"Rev3.1 closes at {f1(d['mgw_kg'])} kg: the AFDD masses take {f0(-afdd)} kg off Rev3",
+        f"Rev3.2 closes at {f1(d['mgw_kg'])} kg: AFDD masses −{f0(-afdd)} kg vs the team budget, hub raise +{f0(hub)} kg",
         "rotorcraft.core.trade_studies waterfall · each step re-closes MGW on Mission 1 (RFP §2.3) · ADR 0004, 0005",
     )
     k.picture(s, figs["waterfall"], 0.83, 1.9, w=6.75)
     rows = [["Step", "MGW kg", "M2 10 pax kg"]]
     rows.append(["Rev2 (old fuel law, 135 KTAS)", f1(d["rev2_mgw_kg"]), "+1.8"])
     rows += [[w["label"], f1(w["mgw_kg"]), f"{w['m2_ten_margin_kg']:+.1f}"] for w in wf]
-    k.table(s, 7.75, 1.9, [2.9, 0.9, 1.0], rows, size=10, row_h=0.3, tint_rows=(4, len(rows) - 1))
+    k.table(s, 7.75, 1.9, [2.9, 0.9, 1.0], rows, size=10, row_h=0.3, tint_rows=(5, len(rows) - 1))
     k.text(
         s,
         7.75,
@@ -257,7 +267,7 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         4.8,
         2.0,
         [
-            ("Why each Rev3.1 step", {"size": 12, "color": GREY}),
+            ("Why each Rev3.1 and Rev3.2 step", {"size": 12, "color": GREY}),
             (
                 "CT7 fuel flow: RFP §6 lets us use the selected engine's MCP flow (GE data).",
                 {"bold": False, "size": 11},
@@ -271,6 +281,15 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 "for the 1-s droop.",
                 {"bold": False, "size": 11},
             ),
+            (
+                f"Hub {REV31_HUB_HEIGHT_M} → {MR_HUB_HEIGHT_M} m: the blade at the flapping stop clears the cabin.",
+                {"bold": False, "size": 11},
+            ),
+            (
+                f"Model fixes (blade chord, H-force) lift every bar; +{f0(fixes)} kg on the "
+                f"published Rev3.1 ({f1(REV31_MGW_KG)} kg).",
+                {"bold": False, "size": 11},
+            ),
         ],
         space_after=4,
     )
@@ -279,11 +298,19 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"EN: The first four steps are the Rev3 decisions, which closed at {f1(rev3)} kg. Rev3.1 adds three calculation "
         "corrections: the engine-specific fuel law and the measured airfoil data each move MGW by a few kilograms; the "
         f"AFDD empty mass removes {f0(-afdd)} kg, because the team's fuselage budget was far above the AFDD body equation. "
-        "The tip masses for the droop requirement are inside that step.\n"
+        f"The tip masses for the droop requirement are inside that step. Rev3.2 raises the hub {f2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M)} m "
+        f"for blade clearance (mast tube and its drag: +{f0(hub)} kg). An independent re-check found two model errors that "
+        "now apply to every bar: the AFDD blade weight takes the mean chord from root cutout to tip (NDARC §11-2), and the "
+        "profile power includes the work against the rotor H-force (Leishman Ch. 5). Together they add "
+        f"{f0(fixes)} kg to the published Rev3.1 closure of {f1(REV31_MGW_KG)} kg.\n"
         f"TR: İlk dört adım Rev3 kararları; {f1(rev3)} kg'da kapanmıştı. Rev3.1 üç hesap düzeltmesi ekliyor: motora özgü "
         "yakıt yasası ve ölçülmüş profil verisi MGW'yi birkaç kilogram oynatıyor; AFDD boş kütlesi "
         f"{f0(-afdd)} kg düşürüyor, çünkü takımın gövde bütçesi AFDD gövde denkleminin çok üstündeydi. NR düşüşü için uç "
-        "kütleleri bu adımın içinde.",
+        f"kütleleri bu adımın içinde. Rev3.2 pala açıklığı için göbeği {f2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M).replace('.', ',')} m "
+        f"yükseltiyor (direk borusu ve sürüklemesi: +{f0(hub)} kg). Bağımsız kontrol iki model hatası buldu; artık her "
+        "sütunda düzeltilmiş: AFDD pala ağırlığı kök kesiminden uca ortalama veteri alıyor (NDARC §11-2) ve profil gücü "
+        f"rotor H-kuvvetine karşı yapılan işi içeriyor (Leishman Bölüm 5). İkisi birlikte sunulan Rev3.1 kapanışına "
+        f"({f1(REV31_MGW_KG)} kg) {f0(fixes)} kg ekliyor.",
     )
 
 
@@ -349,7 +376,7 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Screens and choice", {"size": 12.5, "color": GREY}),
             (
                 f"{len(ok)} of {len(pts)} pass f ≤ 1 and M_adv ≤ 0.85 at 145 KTAS. Lower rpm saves 10-20 kW and "
-                "lowers the tip Mach, but raises torque and drive mass; at Rev3.1 masses it passes yaw, so it is a "
+                "lowers the tip Mach, but raises torque and drive mass; at Rev3.2 masses it passes yaw, so it is a "
                 "Rev4 trade. R = 8.4 m needs the tail 0.2 m further aft "
                 f"(D = {f2(next(r['d_value_m'] for r in d['trades']['radius'] if r['radius_m'] == 8.4))} m) and a new "
                 "CG and boom; kept as a Rev4 option.",
@@ -361,11 +388,11 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: We swept blade count, radius, rpm, twist and taper with the same BEMT and blade-element models that close the "
         "design, at constant equivalent solidity. More twist and more taper help at every blade count. We keep six "
-        "blades, 8.2 m and 248 rpm for this review: with the lighter Rev3.1 aircraft the lower-rpm rotors pass the yaw "
+        "blades, 8.2 m and 248 rpm for this review: with the lighter Rev3.2 aircraft the lower-rpm rotors pass the yaw "
         "check and lower the tip Mach, but they need a new drive and torque check, so they are the first Rev4 trade.\n"
         "TR: Pal sayısı, yarıçap, devir, twist ve taper'ı tasarımı kapatan aynı BEMT ve pal elemanı modelleriyle, sabit "
         "eşdeğer solidity'de taradık. Daha fazla twist ve taper her pal sayısında yardımcı. Altı pal, 8,2 m ve 248 rpm'i "
-        "bu inceleme için koruyoruz: hafifleyen Rev3.1 uçağında düşük devirli rotorlar yaw kontrolünü geçiyor ve uç Mach'ını "
+        "bu inceleme için koruyoruz: hafifleyen Rev3.2 uçağında düşük devirli rotorlar yaw kontrolünü geçiyor ve uç Mach'ını "
         "düşürüyor, ama yeni aktarma ve tork kontrolü istiyor; Rev4'ün ilk ödünleşimi.",
     )
 
@@ -490,12 +517,12 @@ def f07_lit_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: Leishman's tip-speed window explains why we stay at 248 rpm: lower speed approaches the retreating-blade "
         "stall limit, higher speed the compressibility limit. Bramwell shows how a section moves in angle and Mach "
-        "around the disc, and Bousman's wind-tunnel scatter is why we test a five percent lower lift limit. Rev2 "
-        "would stall at 145 knots with that polar; Rev3 does not.\n"
+        "around the disc, and Bousman's wind-tunnel scatter is why we test a five percent lower lift limit; the table shows the "
+        "stall ratio of each blade with it.\n"
         "TR: Leishman'ın uç hızı penceresi 248 rpm'de kalma nedenimiz: düşük hız gerileyen pal stall sınırına, yüksek "
         "hız sıkıştırılabilirlik sınırına yaklaşıyor. Bramwell bir kesitin disk etrafında açı ve Mach'ta nasıl dolaştığını, "
-        "Bousman'ın rüzgâr tüneli saçılımı yüzde beş düşük lift sınırını neden test ettiğimizi gösteriyor. Rev2 bu polarla "
-        "145 knot'ta stall'a giriyor; Rev3 girmiyor.",
+        "Bousman'ın rüzgâr tüneli saçılımı yüzde beş düşük lift sınırını neden test ettiğimizi gösteriyor; tablo her palın "
+        "bu sınırla stall oranını veriyor.",
     )
 
 
@@ -505,7 +532,7 @@ def f08_mast(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     st = {r["mast_tilt_deg"]: r for r in fl["study"]}
     s = k.slide(
         "DDN 2 · Mast Tilt",
-        f"{f1(fl['mast_tilt_deg'])}° forward mast tilt balances hover nose-up and cruise nose-down attitude",
+        f"{f1(fl['mast_tilt_deg'])}° forward mast tilt holds hover pitch to {fl['hover_pitch_max_deg']:+.1f}° and 135 kt pitch to {fl['cruise135_pitch_deg']:+.1f}° with {f1(fl['aft_deg'])}° flapping",
         "Johnson (2013) §6.21, Fig. 6.28 (force and moment equilibrium) · rotorcraft.core.dynamics.flapping_trim",
     )
     k.picture(s, figs["mast"], 0.83, 1.9, w=6.4)
@@ -538,13 +565,15 @@ def f08_mast(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The mast angle is a trade between hover and cruise. We solve the moment balance for every tilt from zero "
-        "to six degrees. At four and a half degrees the hover nose-up attitude and the cruise nose-down attitude are "
-        "about equal, about four degrees each, and the flapping stays well inside the stops. The md listed 0, 2 and 4 "
-        "degrees as candidates; the numbers here show why we keep 4.5.\n"
+        f"to six degrees. At {f1(fl['mast_tilt_deg'])} degrees the hover nose-up attitude peaks at "
+        f"{fl['hover_pitch_max_deg']:+.1f} degrees and the 135 kt nose-down attitude is {fl['cruise135_pitch_deg']:+.1f}; "
+        "equal attitudes would need more tilt and more hover flapping. We keep 4.5 as the compromise that leaves "
+        f"{f1(10.0 - fl['aft_deg'])} degrees to the flapping stops. The md listed 0, 2 and 4 degrees as candidates.\n"
         "TR: Mast açısı hover ile seyir arasında bir denge. Sıfırdan altı dereceye kadar her açı için moment dengesini "
-        "çözüyoruz. Dört buçuk derecede hover burun yukarı ve seyir burun aşağı açıları yaklaşık eşit, dörder derece; "
-        "flapping stop'ların içinde kalıyor. Notlarda 0, 2 ve 4 derece aday olarak geçiyordu; sayılar 4,5'i neden "
-        "koruduğumuzu gösteriyor.",
+        f"çözüyoruz. {f1(fl['mast_tilt_deg'])} derecede hover burun yukarı açısı en çok {fl['hover_pitch_max_deg']:+.1f}°, "
+        f"135 kt burun aşağı açısı {fl['cruise135_pitch_deg']:+.1f}°; eşit açılar daha çok eğim ve daha çok hover "
+        f"flapping'i ister. 4,5'i flapping stop'larına {f1(10.0 - fl['aft_deg'])}° bırakan uzlaşma olarak tutuyoruz. "
+        "Notlarda 0, 2 ve 4 derece aday olarak geçiyordu.",
     )
 
 
@@ -662,7 +691,7 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"With AFDD masses our fuselage ({f1(fus_pct)} %) and drive ({f1(fr['ndarc_drive']['pct_mgw'])} %) "
         "sit near real helicopters",
         "NASA CR-3580 Tab. 2.11 (Mi-8, UH-60A group weights) · Johnson, NDARC Theory §19 · chart: team progress "
-        "deck (F18, Rev2 inputs); numbers on the right: Rev3.1",
+        "deck (F18, Rev2 inputs); numbers on the right: Rev3.2",
     )
     k.picture(s, assets / "group_weights_cr3580.png", 0.83, 1.9, w=7.0)
     k.text(
@@ -710,7 +739,7 @@ def f12_cg_table(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Centre of Gravity",
         f"Loaded CG stays {f0(100 * (MR_HUB_STATION_M - hi))}-{f0(100 * (MR_HUB_STATION_M - lo))} cm ahead of the mast; "
-        f"the light aircraft sits {f0(100 * (light['x_min_m'] - MR_HUB_STATION_M))} cm behind it",
+        f"the light aircraft comes within {f0(100 * (MR_HUB_STATION_M - light['x_min_m']))} cm of it",
         "rotorcraft.core.mass.cg_envelope · every seating of the M2 passengers · nose datum, x aft, z up",
     )
     rows = [["Load case", "Mass kg", "x CG (m)", "max |y| mm", "z CG (m)"]]
@@ -755,7 +784,7 @@ def f12_cg_table(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         9.2,
         1.8,
         [
-            "The minimum-weight CG is behind the mast, so the flapping check trims that case with its own CG "
+            "The minimum-weight CG comes closest to the mast, so the flapping check trims that case with its own CG "
             f"(slide {pg(d, 's21_cg_flapping')}). Lateral offsets come from asymmetric seating and baggage; balanced tanks "
             "keep the fuel on the centre line."
         ],

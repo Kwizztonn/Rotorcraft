@@ -124,3 +124,10 @@ def test_rotor_design_keeps_tip_mass_out_of_aerodynamics():
     base = RotorDesign()
     heavy = replace(base, tip_mass_kg=20.0)
     assert np.array_equal(blade_mesh(base).chord_m, blade_mesh(heavy).chord_m)
+
+
+def test_afdd_chord_is_the_span_mean_from_root_cutout():
+    # NDARC §11-2: mean chord = average from root cutout to tip; a rectangular blade's chord.
+    design = Design(aircraft=AircraftModel(RotorDesign(taper=1.0)))
+    chord = blade_mesh(design.aircraft.rotor).chord_m
+    assert airframe_inputs(design, 9400.0).mean_chord_m == pytest.approx(chord[0], rel=1e-12)

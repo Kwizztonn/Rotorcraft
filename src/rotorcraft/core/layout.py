@@ -13,30 +13,67 @@ using Ramanujan's second ellipse perimeter
 [Ramanujan1914].
 These areas feed the AFDD body and cowling weight equations
 [Johnson2012NDARC, §19-4, §19-6].
+
+Blade clearance: a rigid blade flapped down by beta about the hinge offset e,
+on a disc tilted forward by the mast tilt, must stay above the body and
+cowling upper surface at every azimuth (CS 29.661 rotor blade clearance
+[EASACS29]); the clearance is the minimum vertical gap on a 0.5 deg x 200
+station grid. The mast extension that buys it is a steel tube (mass
+rho pi (D^2 - d^2) L / 4) whose exposed length adds drag area C_d D L
+[Hoerner1965].
 """
 
 import math
 from collections.abc import Sequence
 from itertools import pairwise
+from typing import NamedTuple
+
+import numpy as np
+import numpy.typing as npt
 
 from rotorcraft.common.constants import (
     COWLING_BOX_M,
     FUSELAGE_STATIONS_M,
+    MAST_DRAG_COEFFICIENT,
+    MAST_OUTER_DIAMETER_M,
+    MAST_WALL_M,
+    MR_HINGE_OFFSET_M,
+    MR_HUB_STATION_M,
+    MR_MAST_TILT_DEG,
+    MR_RADIUS_M,
     SECTION_CORNER_RATIO,
     SPONSON_BOX_M,
+    STEEL_DENSITY_KG_M3,
 )
 from rotorcraft.common.exceptions import ModelInputError
 
 __all__ = [
+    "Clearance",
+    "blade_clearance",
+    "blade_points",
     "body_length_m",
     "body_wetted_area_m2",
     "cowling_wetted_area_m2",
     "ellipse_perimeter_m",
+    "mast_extension_drag_m2",
+    "mast_extension_kg",
     "section_perimeter_m",
     "sponson_wetted_area_m2",
+    "upper_surface_z_m",
 ]
 
 Station = tuple[float, float, float, float]
+Array = npt.NDArray[np.float64]
+_PSI = np.radians(np.arange(0.0, 360.0, 0.5))[:, None]  # azimuth from aft, deg grid
+_SPAN_POINTS = 200
+
+
+class Clearance(NamedTuple):
+    """Smallest blade-to-airframe gap (m) and where it occurs (x from the nose, y to starboard)."""
+
+    gap_m: float
+    x_m: float
+    y_m: float
 
 
 def ellipse_perimeter_m(a: float, b: float) -> float:
@@ -86,3 +123,55 @@ def cowling_wetted_area_m2(box: Sequence[float] = COWLING_BOX_M) -> float:
     height = z_top - z_roof
     side = 0.5 * ellipse_perimeter_m(half_width, height) * (x1 - x0)
     return side + math.pi * half_width * height  # two half-ellipse end caps
+
+
+def upper_surface_z_m(x: Array, y: Array) -> Array:
+    """Height of the body or cowling top surface above (x, y), m; -inf off the airframe."""
+    st = np.asarray(FUSELAGE_STATIONS_M)
+    a = np.interp(x, st[:, 0], st[:, 1])
+    zb, zt = np.interp(x, st[:, 0], st[:, 2]), np.interp(x, st[:, 0], st[:, 3])
+    rc = SECTION_CORNER_RATIO * np.minimum(a, 0.5 * (zt - zb))
+    ay = np.abs(y)
+    corner = zt - rc + np.sqrt(np.clip(rc**2 - (ay - (a - rc)) ** 2, 0.0, None))
+    on_body = (x >= st[0, 0]) & (x <= st[-1, 0]) & (ay <= a)
+    body = np.where(on_body, np.where(ay <= a - rc, zt, corner), -np.inf)
+    x0, x1, hw, z_roof, z_top = COWLING_BOX_M
+    on_cowl = (x >= x0) & (x <= x1) & (ay <= hw)
+    cowl = z_roof + (z_top - z_roof) * np.sqrt(np.clip(1.0 - (y / hw) ** 2, 0.0, None))
+    return np.where(on_cowl, np.maximum(body, cowl), body)
+
+
+def blade_points(
+    hub_height_m: float, flap_down_deg: float, psi_rad: Array = _PSI
+) -> tuple[Array, Array, Array]:
+    """Blade (x, y, z), m, at azimuths ``psi_rad`` (column, 0 = aft) x 200 span stations."""
+    tilt, beta = math.radians(MR_MAST_TILT_DEG), math.radians(flap_down_deg)
+    r = np.linspace(MR_HINGE_OFFSET_M, MR_RADIUS_M, _SPAN_POINTS)[None, :]
+    reach = MR_HINGE_OFFSET_M + (r - MR_HINGE_OFFSET_M) * math.cos(beta)
+    aft, y = reach * np.cos(psi_rad), reach * np.sin(psi_rad)
+    x = MR_HUB_STATION_M + aft * math.cos(tilt)
+    z = hub_height_m + aft * math.sin(tilt) - (r - MR_HINGE_OFFSET_M) * math.sin(beta)
+    return x, y, z
+
+
+def blade_clearance(hub_height_m: float, flap_down_deg: float) -> Clearance:
+    """Minimum gap between a rigid blade flapped down by ``flap_down_deg`` and the airframe."""
+    x, y, z = blade_points(hub_height_m, flap_down_deg)
+    gap = z - upper_surface_z_m(x, y)
+    i = np.unravel_index(np.argmin(gap), gap.shape)
+    return Clearance(float(gap[i]), float(x[i]), float(y[i]))
+
+
+def mast_extension_kg(length_m: float) -> float:
+    """Steel tube extension of the mast, rho pi (D^2 - (D - 2 t)^2) L / 4, kg."""
+    if length_m < 0.0:
+        raise ModelInputError(f"mast extension must be non-negative, got {length_m}")
+    inner = MAST_OUTER_DIAMETER_M - 2.0 * MAST_WALL_M
+    return STEEL_DENSITY_KG_M3 * math.pi * (MAST_OUTER_DIAMETER_M**2 - inner**2) / 4.0 * length_m
+
+
+def mast_extension_drag_m2(length_m: float) -> float:
+    """Drag area of the exposed mast extension, C_d D L, m^2 [Hoerner1965]."""
+    if length_m < 0.0:
+        raise ModelInputError(f"mast extension must be non-negative, got {length_m}")
+    return MAST_DRAG_COEFFICIENT * MAST_OUTER_DIAMETER_M * length_m

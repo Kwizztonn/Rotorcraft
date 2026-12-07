@@ -157,7 +157,7 @@ def e03_blade_compare(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Blade Design · Team 3",
         f"Measured airfoils add {f0(adopted['kw_lrc'] - sur['kw_lrc'])} kW at V_LRC; a 20° swept tip brings the "
-        "tip below M_dd",
+        "tip to M_dd",
         f"rotorcraft.core.blade_study · MGW {f0(d['mgw_kg'])} kg hover SL OGE; 1,830 m at V_LRC "
         f"{bs['v_lrc_m_s'] / 0.514444:.1f} kt, {f0(bs['cruise_mass_kg'])} kg; ISA+15 · c_e = 0.49 m held",
     )
@@ -363,7 +363,7 @@ def e06_prouty_cards(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Appendix: production rotor data cards."""
     s = k.slide(
         "Appendix · Reference Rotors",
-        "Production rotors: twist -6° to -20°, J/(m R²) 0.012-0.018; Team 3 blades sit with the UH-60A",
+        "Production rotors: twist -6° to -20°, J/(m R²) 0.012-0.018; Team 3 blades near the top",
         "Prouty, Helicopter Performance, Stability, and Control, App. A data cards, printed pp. 684-701 (PDF pp. 1-18) · "
         "tip geometry is not printed on any card",
     )

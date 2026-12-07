@@ -18,18 +18,18 @@ Outputs go to `output/` (git-ignored): `review.json`, `figures/*.png`,
 `deliverables/`. The deck uses native Office Math (OMML) equations with a PNG
 fallback; `pandoc` must be on the PATH to build it.
 
-## Baseline (Rev. 3.1, 1 Dec 2026)
+## Baseline (Rev. 3.2, 7 Dec 2026)
 
 | Item | Value |
 |---|---|
-| MGW / empty mass / usable fuel | 9,419.9 kg / 6,159.1 kg / 1,923.4 kg |
-| Empty mass | AFDD group equations (NDARC §19), team budget as scenario (10,367 kg MGW) |
-| Main rotor | Ø16.40 m, 6 blades, 248 rpm, c_e 0.49 m, −18° twist, taper 0.68, UH-60A airfoil layout, 7 kg tip mass per blade, mast 4.5° fwd |
+| MGW / empty mass / usable fuel | 9,734.7 kg / 6,415.0 kg / 1,982.3 kg (2 × 1,216 L) |
+| Empty mass | AFDD group equations (NDARC §19), team budget as scenario (10,449 kg MGW) |
+| Main rotor | Ø16.40 m, 6 blades, 248 rpm, c_e 0.49 m, −18° twist, taper 0.68, UH-60A airfoil layout, 7 kg tip mass per blade, mast 4.5° fwd, hub 4.55 m above ground (blade on the 10° stop clears the cockpit roof by 0.24 m) |
 | Tail rotor | Ø3.38 m |
 | Engines | 2 × CT7-8A6, installed MCP 3,183 kW, TOP 3,501 kW, OEI 30 s 2,180 kW |
 | Fuel law | CT7 family MCP fuel flow (GE, 0.452 lb/shp-h) with the NDARC RPTEM part-load shape, referred form |
-| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +60.0 kg; cruise at V_LRC 158.4 kt |
-| D-value / FPSO mass | 20.09 m / 8,989 kg and 8,658 kg |
+| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +23.5 kg; cruise at V_LRC 156.2 kt |
+| D-value / FPSO mass | 20.09 m / 9,281 kg and 8,930 kg |
 
 ## Layout
 
@@ -44,7 +44,7 @@ src/rotorcraft/
            blade_design (airfoil layout, tip shape), blade_study, reference_rotors, rotor_review
   io/      JSON results
   app/     cli, figures (incl. to-scale layout drawings), equations (LaTeX -> OMML), deck on the ITU template
-tests/     physics benchmarks, invariants, Rev3.1 golden values (Rev2 aero goldens kept)
+tests/     physics benchmarks, invariants, Rev3.2 golden values (Rev2 aero goldens kept)
 assets/    renders, team-deck layout images and book figures (cited on the slides)
 templates/ ITU course template (13.333 x 7.5 in, theme font Calibri)
 docs/      references.bib, adr/
@@ -72,4 +72,5 @@ Imports point downward only (`app -> io -> core -> common`, checked by `lint-imp
 The core started as a faithful port of the Team 3 Rev2 package (25 Nov 2026,
 ADR 0001). Rev3 changes the fuel law, blade, tail rotor and cruise speed
 (ADR 0003); Rev3.1 adds the AFDD empty mass, tip masses, the CT7 fuel law and the
-measured airfoil data (ADR 0004-0006). The Rev2 aerodynamics are still checked by golden tests.
+measured airfoil data (ADR 0004-0006); Rev3.2 raises the hub 0.50 m for blade clearance
+and fixes the blade mean chord and the H-force (ADR 0007). The Rev2 aerodynamics are still checked by golden tests.

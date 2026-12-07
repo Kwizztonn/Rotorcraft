@@ -1,10 +1,12 @@
 """Blade dynamics screens for the graduate rotor task [BellVFS2026RFP, §2.5].
 
-Rigid articulated blade with hinge offset e = r_h / R and uniform mass:
+Rigid articulated blade with hinge offset e = r_h / R, first moment S_beta
+and inertia I_b about the hinge:
 
-* flap frequency  nu_beta = sqrt(1 + 3 e / (2 (1 - e)))   [per rev],
-* lag frequency   nu_zeta = sqrt(3 e / (2 (1 - e)))       [per rev],
+* flap frequency  nu_beta = sqrt(1 + e R S_beta / I_b)   [per rev],
+* lag frequency   nu_zeta = sqrt(e R S_beta / I_b)       [per rev],
 
+which for a uniform blade is 3 e / (2 (1 - e)) under the root
 [Leishman2006, Ch. 4; Johnson2013]. Lock number
 gamma = rho a c R^4 / I_b. Hub moment stiffness of an offset-hinge rotor,
 K_beta = (N_b / 2) e R Omega^2 S_beta [Johnson2013, Ch. 5]. One blade model
@@ -58,12 +60,6 @@ class RigidModes(NamedTuple):
     lag_per_rev: float
 
 
-def rigid_modes(hinge_offset: float) -> RigidModes:
-    """Flap and lag natural frequencies of a uniform articulated blade, per rev."""
-    term = 3.0 * hinge_offset / (2.0 * (1.0 - hinge_offset))
-    return RigidModes(math.sqrt(1.0 + term), math.sqrt(term))
-
-
 def lock_number(
     density: float, lift_slope: float, chord_m: float, radius_m: float, inertia_kg_m2: float
 ) -> float:
@@ -77,6 +73,12 @@ class BladeMoments(NamedTuple):
     first_moment_kg_m: float
     hinge_inertia_kg_m2: float
     axis_inertia_kg_m2: float
+
+
+def rigid_modes(hinge_offset: float, radius_m: float, blade: BladeMoments) -> RigidModes:
+    """Flap and lag natural frequencies of an articulated blade, per rev (module docstring)."""
+    term = hinge_offset * radius_m * blade.first_moment_kg_m / blade.hinge_inertia_kg_m2
+    return RigidModes(math.sqrt(1.0 + term), math.sqrt(term))
 
 
 def blade_mass_moments(

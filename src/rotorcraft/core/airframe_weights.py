@@ -71,6 +71,7 @@ from rotorcraft.core.layout import (
     body_length_m,
     body_wetted_area_m2,
     cowling_wetted_area_m2,
+    mast_extension_kg,
     sponson_wetted_area_m2,
 )
 from rotorcraft.core.mass import TEAM_GROUPS, MassGroup
@@ -100,6 +101,8 @@ AFDD_ERROR_PCT = {
     "blades": 7.7,
     "hub": 10.2,
     "gearbox_rotor_shaft": 7.7,
+    "drive_shafts": 16.0,
+    "rotor_brake": 25.1,
     "controls_nonboosted": 10.4,
     "controls_boost": 6.5,
     "controls_boosted": 9.7,
@@ -130,6 +133,8 @@ class AirframeInputs:
         Fuel flow of all engines at take-off rating, SLS.
     tip_mass_kg : float
         Concentrated tip mass per blade (added to the rotor group).
+    mast_extension_m : float
+        Mast length above the Rev3.1 hub (steel tube, added to the drive group).
     """
 
     mgw_kg: float
@@ -147,6 +152,7 @@ class AirframeInputs:
     engines: int
     takeoff_flow_kg_h: float
     tip_mass_kg: float
+    mast_extension_m: float
 
 
 def _structure_lb(inp: AirframeInputs) -> dict[str, float]:
@@ -240,6 +246,7 @@ def afdd_items(inp: AirframeInputs) -> dict[str, float]:
         "gearbox_rotor_shaft": drive.gearbox_and_rotor_shaft_kg,
         "drive_shafts": drive.drive_shafts_kg,
         "rotor_brake": drive.rotor_brake_kg,
+        "mast_extension": mast_extension_kg(inp.mast_extension_m),
     }
     return items
 
@@ -248,7 +255,7 @@ _GROUP_ITEMS = (
     ("body", "body_crash", "horizontal_tail", "vertical_tail"),
     ("blades", "hub", "tip_masses"),
     ("tail_rotor",),
-    ("gearbox_rotor_shaft", "drive_shafts", "rotor_brake"),
+    ("gearbox_rotor_shaft", "drive_shafts", "rotor_brake", "mast_extension"),
     ("engines", "accessories", "engine_support", "air_induction", "cowling"),
     ("gear", "gear_retraction", "gear_crash"),
     ("fuel_tanks", "fuel_plumbing"),

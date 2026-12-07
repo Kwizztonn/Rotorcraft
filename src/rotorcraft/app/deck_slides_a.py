@@ -7,7 +7,11 @@ from pptx.enum.text import PP_ALIGN
 
 from rotorcraft.app.deck_content import f0, f1, f2, kt, panel, pg
 from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, TEAL, DeckKit
-from rotorcraft.common.constants import FUEL_FLOW_INTERCEPT_KG_H, FUEL_FLOW_SLOPE_KG_KWH
+from rotorcraft.common.constants import (
+    DECK_MASS_LIMIT_KG,
+    FUEL_FLOW_INTERCEPT_KG_H,
+    FUEL_FLOW_SLOPE_KG_KWH,
+)
 from rotorcraft.common.units import rpm_to_rad_s
 
 __all__: list[str] = []  # builders are listed in deck.ORDER
@@ -26,7 +30,7 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         2.95,
         11.33,
         0.45,
-        ["Preliminary Design Review · Rev. 3.1 · Team 3"],
+        ["Preliminary Design Review · Rev. 3.2 · Team 3"],
         size=18,
         bold=False,
         color=GREY,
@@ -47,11 +51,15 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: Rev. 3 re-optimised the blade and adopted the 3.38 m tail rotor. Rev. 3.1 rebuilds the fuel law from "
         "the CT7's own fuel flow at MCP, checks every weight group against the NASA AFDD equations, uses measured "
-        "airfoil data and adds the blade-tip study. All numbers come from the rotorcraft Python package on GitHub "
+        "airfoil data and adds the blade-tip study. Rev. 3.2 raises the rotor hub 0.50 m so that a blade at the "
+        "flapping stop clears the cabin, and fixes two model errors found in an independent re-check: the blade-weight "
+        "chord and the H-force work in the profile power. All numbers come from the rotorcraft Python package on GitHub "
         "(python -m rotorcraft.app.cli all). Cover: Team 3 render.\n"
         "TR: Rev. 3 palayı yeniden optimize etti ve Ø3,38 m kuyruk rotorunu aldı. Rev. 3.1 yakıt yasasını CT7'nin "
         "MCP'deki kendi debisinden kuruyor, her ağırlık grubunu NASA AFDD denklemleriyle kontrol ediyor, ölçülmüş "
-        "profil verisini kullanıyor ve pala ucu çalışmasını ekliyor. Tüm sayılar GitHub'daki rotorcraft Python "
+        "profil verisini kullanıyor ve pala ucu çalışmasını ekliyor. Rev. 3.2 göbeği 0,50 m yükseltiyor; flap "
+        "stopundaki pala kabine çarpmıyor. Bağımsız kontrolde bulunan iki model hatasını da düzeltiyor: pala ağırlığındaki "
+        "veter ve profil gücündeki H-kuvveti işi. Tüm sayılar GitHub'daki rotorcraft Python "
         "paketinden geliyor. Kapak: Team 3 görseli.",
     )
 
@@ -130,7 +138,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     yc = d["rev3"]["yaw_candidates"]["cases"]["Rev3 rotor, Ø3.38"]
     s = k.slide(
         "Design Brief",
-        "Every RFP requirement is met; the 1-s droop needs tip masses, the V_LRC tip passes M_dd",
+        "RFP met but MH/FH and elastic modes; droop needs tip masses; V_LRC tip > M_dd",
         "Bell/VFS 44th SDC RFP Rev. 2 §§2.2-2.5, DDN 1-6, Table XX",
     )
     rows = [
@@ -199,10 +207,17 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             pg(d, "s24_inertia"),
         ],
         [
+            "Blade frequencies, fan plot (§2.5)",
+            "flap, lag, torsion",
+            f"rigid flap {d['dynamics']['flap_per_rev']:.3f}/rev, lag {d['dynamics']['lag_per_rev']:.3f}/rev; EI, GJ not yet",
+            "Open",
+            pg(d, "s25_dynamics"),
+        ],
+        [
             "Fleet and mission cost factors (§2.4)",
             "table",
             f"{d['fleet']['calm']['aircraft']} aircraft, {f0(d['fleet']['calm']['fuel_per_day_kg'])} kg fuel/day",
-            "Met",
+            "Met; MH/FH open",
             pg(d, "s27_fleet"),
         ],
         [
@@ -213,7 +228,16 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             pg(d, "s28_table_xx"),
         ],
     ]
-    k.table(s, 0.83, 1.9, [3.9, 1.35, 4.2, 1.6, 0.65], rows, size=11, row_h=0.4, tint_rows=(5, 9))
+    k.table(
+        s,
+        0.83,
+        1.9,
+        [3.9, 1.35, 4.2, 1.6, 0.65],
+        rows,
+        size=11,
+        row_h=0.36,
+        tint_rows=(5, 9, 10, 11),
+    )
     k.notes(
         s,
         "EN: The matrix maps each 'shall' of the RFP to our number. With the AFDD masses the aircraft is lighter, "
@@ -654,7 +678,8 @@ def s11_mission(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     m1, m2 = d["m1"], d["m2"]
     s = k.slide(
         "Mission Fuel",
-        "Both missions land on the FPSO 2 t below the deck limit; M2 sizes the tank",
+        f"Both missions land on the FPSO {(DECK_MASS_LIMIT_KG - max(m1['deck_kg'], m2['deck_kg'])) / 1000:.1f} t "
+        "or more below the deck limit; M2 sizes the tank",
         "RFP §2.3 segment list · rotorcraft.core.mission ledger (13 segments, mid-mass iteration)",
     )
     k.picture(s, figs["mission"], 0.83, 1.9, w=6.8)
