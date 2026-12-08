@@ -17,7 +17,23 @@ package: UNVERIFIED). At the advancing tip (psi = 90 deg) the radial flow is
 zero, so the normal component is the whole sweep effect there; the model does
 not resolve 3-D tip relief, shock structure, the aft shift of the
 aerodynamic centre (pitching moment, pitch-link load), dynamic stall or BVI
-noise. Anhedral is geometry only (tip droop, clearance).
+noise.
+
+Anhedral droops the tip so the tip vortex passes farther below the following
+blade [Sikorsky1987RD]. The UH-60A anhedral tip (anhedral with taper and
+compound sweep) lifted 2 % more gross weight in hover at the same main-rotor
+power (YEH-60B flight test; whirlstand > 1.8 %) and showed no level-flight
+difference [Sikorsky1987RD]. With the profile power held, induced power
+scales as T^1.5, so the gain enters as a hover induced-power factor
+(1 + gain)^-1.5; forward flight gets no credit.
+
+Two airfoils beside the UH-60A pair are comparison cases. NACA 0012:
+C_l,max(0.4) 1.1 and M_dd 0.765 at C_l = 0 [Leishman2006, Fig. 7.47]. A thin
+8 % tip section (RAE 9634 class, as on BERP [Robinson2008BERPIV]) is an
+estimate from trends, not a measured airfoil: M_dd 0.84 from the 8 %
+symmetrical value 0.855 [Prouty1990, Fig. 6.28] less the 0.018 camber step
+between that curve at 9.5 % and SC1095; C_l,max(0.4) 1.10 between the 6 %
+sections (1.0-1.08) [Prouty1990, Fig. 6.18] and SC1095 (1.19).
 """
 
 import math
@@ -26,11 +42,18 @@ from itertools import pairwise
 
 import numpy as np
 
+from rotorcraft.common.constants import (
+    MR_TIP_ANHEDRAL_DEG,
+    MR_TIP_START,
+    MR_TIP_SWEEP_DEG,
+    TIP_ANHEDRAL_HOVER_THRUST_GAIN,
+)
 from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.common.types import FloatArray
 
 __all__ = [
     "AIRFOILS",
+    "DESIGN_TIP",
     "UH60A_LAYOUT",
     "UH60A_TIP",
     "AirfoilLayout",
@@ -67,6 +90,8 @@ class AirfoilSpec:
 AIRFOILS = {
     "SC1095": AirfoilSpec("SC1095", 1.19, 0.814, "Bousman2003, Tables 7 and 9"),
     "SC1094 R8": AirfoilSpec("SC1094 R8", 1.30, 0.798, "Bousman2003, Tables 8 and 10"),
+    "NACA 0012": AirfoilSpec("NACA 0012", 1.10, 0.765, "Leishman2006, Fig. 7.47"),
+    "Thin 8 %": AirfoilSpec("Thin 8 %", 1.10, 0.84, "estimate: Prouty1990, Figs. 6.18 and 6.28"),
 }
 
 
@@ -97,7 +122,7 @@ class TipShape:
     sweep_deg : float
         Quarter-chord sweep, aft positive.
     anhedral_deg : float
-        Tip droop angle (geometry only).
+        Tip droop angle; any anhedral earns the hover credit.
     """
 
     start: float
@@ -113,6 +138,13 @@ class TipShape:
         """Vertical tip displacement from anhedral, m."""
         return (1.0 - self.start) * radius_m * math.sin(math.radians(self.anhedral_deg))
 
+    @property
+    def hover_induced_credit(self) -> float:
+        """Hover induced-power factor (1 + gain)^-1.5 with anhedral, else 1 [Sikorsky1987RD]."""
+        if self.anhedral_deg <= 0.0:
+            return 1.0
+        return float((1.0 + TIP_ANHEDRAL_HOVER_THRUST_GAIN) ** -1.5)
+
 
 # UH-60A blade [Bousman2003, Table 3]: R = 322 in; SC1095 62-150 in, SC1094 R8 160-265 in,
 # SC1095 275-322 in; 20 deg sweep outboard of 299 in.
@@ -120,7 +152,8 @@ UH60A_LAYOUT = AirfoilLayout(
     ((62.0 / 322.0, 150.0 / 322.0, "SC1095"), (160.0 / 322.0, 265.0 / 322.0, "SC1094 R8"),
      (275.0 / 322.0, 1.0, "SC1095"))
 )  # fmt: skip
-UH60A_TIP = TipShape(299.0 / 322.0, 20.0)
+UH60A_TIP = TipShape(MR_TIP_START, MR_TIP_SWEEP_DEG)
+DESIGN_TIP = TipShape(MR_TIP_START, MR_TIP_SWEEP_DEG, MR_TIP_ANHEDRAL_DEG)  # Rev3.4 (ADR 0012)
 
 
 def layout_arrays(

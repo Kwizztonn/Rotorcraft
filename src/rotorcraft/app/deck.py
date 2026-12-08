@@ -9,6 +9,7 @@ from rotorcraft.app import deck_slides_c as c
 from rotorcraft.app import deck_slides_d as n
 from rotorcraft.app import deck_slides_e as e
 from rotorcraft.app import deck_slides_f as g
+from rotorcraft.app import deck_slides_g as h
 from rotorcraft.app.deck_content import equation_registry
 from rotorcraft.app.deck_kit import DeckKit
 from rotorcraft.app.equations import EquationRenderer
@@ -58,6 +59,8 @@ ORDER = (
     c.s26_cabin,
     n.f10_layout,
     n.f13_gear_systems,
+    h.h01_hydraulics,
+    h.h02_ditching,
     c.s27_fleet,
     c.s28_table_xx,
     c.s29_scenarios,

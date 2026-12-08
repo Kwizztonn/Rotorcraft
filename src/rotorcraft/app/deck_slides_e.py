@@ -146,12 +146,12 @@ def e02_blade_inputs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 def e03_blade_compare(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Focus slide 2: Team 3 comparison at equal mass and conditions."""
     bs = d["blade_study"]
-    adopted, swept = _cand(d, "Straight tip"), _cand(d, "20° sweep")
-    sur = _cand(d, "Surrogate")
+    adopted, straight = _cand(d, "20° sweep + "), _cand(d, "Straight tip")
+    thin, naca = _cand(d, "Thin 8 %"), _cand(d, "NACA 0012")
     s = k.slide(
         "Blade Design · Team 3",
-        f"Measured airfoils add {f0(adopted['kw_lrc'] - sur['kw_lrc'])} kW at V_LRC; a 20° swept tip brings the "
-        "tip to M_dd",
+        f"A 20° swept, 20° anhedral tip saves {f0(straight['hover_kw'] - adopted['hover_kw'])} kW in hover and "
+        "brings the tip below M_dd",
         f"rotorcraft.core.blade_study · MGW {f0(d['mgw_kg'])} kg hover SL OGE; 1,830 m at V_LRC "
         f"{bs['v_lrc_m_s'] / 0.514444:.1f} kt, {f0(bs['cruise_mass_kg'])} kg; ISA+15 · c_e = 0.49 m held",
     )
@@ -174,9 +174,9 @@ def e03_blade_compare(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         1.85,
         [3.4, 0.6, 0.85, 0.85, 0.55, 0.75, 0.75],
         rows,
-        size=10,
-        row_h=0.33,
-        tint_rows=(3, 6, 8),
+        size=9.5,
+        row_h=0.31,
+        tint_rows=(5, 8, 13),
     )
     k.text(
         s,
@@ -185,49 +185,51 @@ def e03_blade_compare(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         3.9,
         4.9,
         [
-            ("Decision", {"size": 12.5, "color": GREY}),
+            ("Decision (Rev3.4)", {"size": 12.5, "color": GREY}),
             (
-                "Adopted: UH-60A airfoil layout (sourced), -18° / 0.68 planform, straight tip.",
-                {"bold": False, "size": 11},
+                "UH-60A airfoil layout, -18° / 0.68 planform, UH-60A tip: 20° sweep and 20° anhedral from 0.93R.",
+                {"bold": False, "size": 10.5},
             ),
             (
-                f"Priority candidate: 20° sweep from 0.93R. M_n {swept['mach_n_lrc']:.3f} clears M_dd, "
-                f"{f0(adopted['kw_lrc'] - swept['kw_lrc'])} kW less at V_LRC: below the wave-drag law's "
-                "uncertainty, and a.c. shift and pitch-link load need C_m data (PF2: ~1° blade overtwist).",
-                {"bold": False, "size": 11},
+                f"Sweep: M_n {adopted['mach_n_lrc']:.3f} clears M_dd, {f0(straight['kw_lrc'] - adopted['kw_lrc'])} kW "
+                f"less at V_LRC. Anhedral: hover {f0(straight['hover_kw'] - adopted['hover_kw'])} kW less "
+                "(flight-test credit), droop "
+                f"{f2(adopted['droop_m'])} m. Open: C_m data and pitch-link load (PF2: ~1° overtwist).",
+                {"bold": False, "size": 10.5},
             ),
             (
-                f"Anhedral 20°: tip droop {f2(_cand(d, '20° anhedral')['droop_m'])} m; hover gain not modelled "
-                "(Sikorsky UH-60A: +2 % TOGW).",
-                {"bold": False, "size": 11},
+                f"Airfoils: NACA 0012 stalls (f {f2(naca['stall_lrc'])}); a thin 8 % tip section (estimate) gains "
+                f"{f0(adopted['kw_lrc'] - thin['kw_lrc'])} kW but raises f to {f2(thin['stall_lrc'])}: not adopted.",
+                {"bold": False, "size": 10.5},
             ),
             ("Model reach", {"size": 12.5, "color": GREY}),
             (
                 f"Resolved: {bs['capability']['resolved']}. Not resolved: {bs['capability']['not_resolved']}.",
-                {"bold": False, "size": 10},
+                {"bold": False, "size": 9.5},
             ),
         ],
         space_after=4,
     )
     k.notes(
         s,
-        "EN: All candidates fly the same mass, thrust and conditions with the same thrust-weighted chord. Step 1 replaces "
-        "the surrogate polar by the measured SC1095 and SC1094 R8 data: the stall ratio rises and the tip passes the "
-        "measured drag-divergence Mach at V_LRC. Step 2 shows the planform choice is unchanged. Step 3 shows that a 20 "
-        "degree swept tip, the UH-60A geometry, moves the normal Mach number below drag divergence; the power gain is "
-        "small and inside the uncertainty of our wave-drag law, and the aerodynamic-centre shift needs pitching-moment "
-        "data, so it stays the priority candidate. Sources: Bousman 2003 Table 3; Guillet and Philippe 1984 page 94-4.\n"
-        "TR: Tüm adaylar aynı kütle, itki, koşul ve itki ağırlıklı veterle uçuyor. Adım 1 yaklaşık poların yerine "
-        "ölçülmüş SC1095 ve SC1094 R8 verisini koyuyor: stall oranı artıyor ve uç V_LRC'de ölçülmüş sürükleme ıraksama "
-        "Mach'ını geçiyor. Adım 2 planform seçiminin değişmediğini gösteriyor. Adım 3: UH-60A geometrisindeki 20 derece "
-        "süpürmeli uç normal Mach'ı sürükleme ıraksamasının altına indiriyor; güç kazancı küçük ve dalga sürüklemesi "
-        "yasamızın belirsizliği içinde, aerodinamik merkezin kayması yunuslama momenti verisi istiyor; öncelikli aday "
-        "olarak kalıyor. Kaynak: Bousman 2003 Tablo 3; Guillet ve Philippe 1984 s. 94-4.",
+        "EN: All candidates fly the same mass, thrust and conditions with the same thrust-weighted chord; steps 1 and 2 "
+        "fly the adopted tip. Step 1 tests airfoils: the measured SC1095 and SC1094 R8 layout stays; NACA 0012 stalls "
+        "early, and a thin 8 percent tip section, estimated from Prouty's thickness trends, trims cruise power but "
+        "stalls sooner, which costs us the turn margin. Step 2 keeps the planform. Step 3 adopts the UH-60A tip: sweep "
+        "moves the normal Mach number below drag divergence, and anhedral earns the measured hover gain of 2 percent "
+        "lift at the same main-rotor power. Sources: Bousman 2003 Table 3; Leishman Fig. 7.47; Prouty Figs. 6.18 and "
+        "6.28; Sikorsky NASA N88-16659.\n"
+        "TR: Tüm adaylar aynı kütle, itki, koşul ve itki ağırlıklı veterle uçuyor; adım 1 ve 2 seçilen ucu kullanıyor. "
+        "Adım 1 profilleri deniyor: ölçülmüş SC1095 ve SC1094 R8 dağılımı kalıyor; NACA 0012 erken stall oluyor; "
+        "Prouty'nin kalınlık eğilimlerinden tahmin ettiğimiz yüzde 8 kalınlıktaki ince uç kesiti seyir gücünü biraz "
+        "düşürüyor ama daha erken stall oluyor, dönüş payını yiyor. Adım 2 planformu koruyor. Adım 3 UH-60A ucunu "
+        "seçiyor: süpürme normal Mach'ı sürükleme ıraksamasının altına indiriyor, anhedral ölçülmüş hover kazancını, "
+        "aynı ana rotor gücünde yüzde 2 fazla kaldırmayı getiriyor.",
     )
 
 
 _TIP_ROWS = (
-    ("Straight", "baseline", "—", "adopted"),
+    ("Straight", "baseline", "—", "Rev3.3"),
     (
         "Tapered planform",
         "hover FM, tip loss",
@@ -238,7 +240,7 @@ _TIP_ROWS = (
         "Swept, UH-60A",
         "advancing-blade Mach",
         "20° from 0.929R (Bousman 2003, Table 3)",
-        "computed: M_n",
+        "adopted: M_n computed",
     ),
     (
         "Parabolic PF2",
@@ -249,21 +251,21 @@ _TIP_ROWS = (
     (
         "BERP III / IV",
         "retreating stall, transonic",
-        "attached flow outboard of notch (Brocklehurst 1990); IV vs III hover > +5 %, high W/σ "
-        "-10-15 % power (Robinson 2008)",
-        "mechanism only",
+        "attached flow outboard of notch (Brocklehurst 1990); IV vs III hover power about -5 %, high W/σ "
+        "-10-15 %, stall +12 kt; gains mix airfoils, twist, 25° anhedral (Robinson 2008)",
+        "proprietary; not separable",
     ),
     (
         "Anhedral",
         "hover FM (vortex miss)",
-        "UH-60A tip caps: +2 % TOGW, -2 dB hover noise (Sikorsky, NASA N88-16659)",
-        "geometry only",
+        "YEH-60B flight: hover +2 % GW at constant MR power, level flight no change (Sikorsky, N88-16659)",
+        "adopted: hover credit",
     ),
     (
         "Blue Edge, double swept",
         "BVI noise on approach",
-        "H160 result includes Fenestron and variable NR (Airbus SPN 3684-P-00, p. 7)",
-        "mechanism only",
+        "noise only: H160 result includes Fenestron and variable NR (Airbus SPN 3684-P-00, p. 7)",
+        "rejected: no performance gain",
     ),
     (
         "Ogee, sub-wing",
@@ -278,7 +280,7 @@ def e04_tip_sources(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Appendix: which tip targets which problem, with the evidence."""
     s = k.slide(
         "Appendix · Tip Families",
-        "Each tip family targets one problem; only sweep has a model we can trust here",
+        "Each tip family targets one problem; we adopt sweep plus anhedral, both with flight data",
         "Bousman 2003 · Guillet & Philippe 1984 (10th ERF, 94) · Brocklehurst 1990 (NASA NTRS 19900058803) · "
         "Robinson & Brocklehurst 2008 (34th ERF) · NASA N88-16659 · Airbus SPN 3684-P-00 · NASA/CR-2002-211650",
     )
@@ -287,12 +289,16 @@ def e04_tip_sources(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.table(s, 0.83, 1.85, [2.2, 2.2, 5.8, 1.6], rows, size=10, row_h=0.52)
     k.notes(
         s,
-        "EN: The table separates evidence from our calculation. Only the swept tip enters our solver, through the normal "
-        "Mach number; PF2, BERP, anhedral, Blue Edge, ogee and sub-wing results come from their own blades and aircraft "
-        "and are not transferred to ours. The H160 noise result belongs to the whole aircraft, not to the blade alone.\n"
-        "TR: Tablo kanıtı kendi hesabımızdan ayırıyor. Çözücümüze yalnız süpürmeli uç normal Mach üzerinden giriyor; "
-        "PF2, BERP, anhedral, Blue Edge, ogee ve sub-wing sonuçları kendi pala ve uçaklarına ait, bizimkine "
-        "aktarılmıyor. H160 gürültü sonucu yalnız palaya değil, tüm uçağa ait.",
+        "EN: The table separates evidence from our calculation. Sweep enters our solver through the normal Mach number; "
+        "anhedral enters as the measured UH-60A hover gain, 2 percent more lift at the same main-rotor power, with no "
+        "credit in forward flight where the flight test saw no difference. BERP gains mix new airfoils, twist and "
+        "anhedral on a proprietary blade, so we cannot separate them; Blue Edge targets noise only; PF2, ogee and "
+        "sub-wing results stay with their own aircraft.\n"
+        "TR: Tablo kanıtı kendi hesabımızdan ayırıyor. Süpürme çözücümüze normal Mach üzerinden giriyor; anhedral, "
+        "UH-60A'da ölçülen hover kazancıyla giriyor: aynı ana rotor gücünde yüzde 2 fazla kaldırma; uçuş testinde "
+        "fark görülmediği için ileri uçuşta kazanç yok. BERP kazançları yeni profil, twist ve anhedralın karışımı ve "
+        "pala tescilli, ayıramıyoruz; Blue Edge yalnız gürültü hedefliyor; PF2, ogee ve sub-wing sonuçları kendi "
+        "uçaklarında kalıyor.",
     )
 
 

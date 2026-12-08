@@ -42,7 +42,7 @@ def test_forward_trim_converges_with_small_hub_moments():
 
 
 REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
-    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None),
+    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None, tip=None),
     TailRotor(3.30, 25.0),
     REV31_HUB_HEIGHT_M,
 )

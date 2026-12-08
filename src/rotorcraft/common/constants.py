@@ -44,6 +44,11 @@ FPSO_IDLE_S = 15.0 * 60.0  # 15 min at 10 % MCP on the FPSO
 FPSO_IDLE_MCP_FRACTION = 0.10
 ALTERNATE_DISTANCE_M = 50_000.0  # reserve cruise at V_BR (§2.3 item 12)
 FINAL_RESERVE_S = 30.0 * 60.0  # reserve hold at V_BE
+# CTM maintenance cost per flight hour, 1994 $: c = k W_E^a P^b (W_E lb, P take-off hp,
+# all engines) [Johnson2012NDARC, §6-1; HarrisScully1998]
+CTM_MAINTENANCE_COEFF = 0.49885
+CTM_MAINTENANCE_EMPTY_EXP = 0.3746
+CTM_MAINTENANCE_POWER_EXP = 0.4635
 TOP_TO_MCP = 1.10  # 5-min take-off power = 110 % MCP (DDN 6)
 OEI30_TO_MCP = 1.37  # 30-s OEI power = 137 % MCP (DDN 6)
 INSTALLATION_LOSS = 0.045  # 4.5 % of rated power (DDN 6)
@@ -120,6 +125,13 @@ MAST_OUTER_DIAMETER_M = 0.20  # mast extension tube, team assumption
 MAST_WALL_M = 0.012  # mast extension wall, team assumption
 STEEL_DENSITY_KG_M3 = 7850.0  # alloy steel, mast extension
 MAST_DRAG_COEFFICIENT = 1.0  # exposed mast, subcritical cylinder, high at Re 1e6 [Hoerner1965]
+MR_TIP_START = 299.0 / 322.0  # tip cap start, r/R: UH-60A swept tip station [Bousman2003, Table 3]
+MR_TIP_SWEEP_DEG = 20.0  # quarter-chord sweep of the tip cap (UH-60A) [Bousman2003, Table 3]
+MR_TIP_ANHEDRAL_DEG = 20.0  # BERP III anhedral (BERP IV went to 25) [Robinson2008BERPIV]
+# Hover thrust gain at constant main-rotor power of the UH-60A anhedral tip,
+# YEH-60B flight test 1981 (whirlstand > 1.8 %; level flight: no difference) [Sikorsky1987RD]
+TIP_ANHEDRAL_HOVER_THRUST_GAIN = 0.02
+ADVANCING_TIP_MACH_LIMIT = 0.92  # Mach tuck and blade loads above this [Prouty1990, Ch. 10]
 MR_HINGE_OFFSET_M = 0.382  # UH-60A scaled flap/lag hinge offset
 MR_MAST_TILT_DEG = 4.5  # forward shaft tilt (balances hover and cruise attitude)
 RADIAL_STATIONS = 42  # Gauss-Legendre stations
@@ -219,6 +231,15 @@ CABIN_X_M = (3.30, 7.70)
 CABIN_WIDTH_M = 2.55
 CABIN_HEIGHT_M = 1.78
 CABIN_FLOOR_Z_M = 1.33
+# Emergency floats (notional, team layout): inflated cylinders stowed in the nose fairing and
+# the sponson tops; the floats alone carry MGW, the hull buoyancy is the reserve.
+SEAWATER_DENSITY_KG_M3 = 1025.0  # surface seawater, nominal (UNVERIFIED citation)
+LIFE_RAFT_PACKED_KG = 48.0  # 18-person raft, packed; team-cited Survitec 18R (UNVERIFIED)
+# Two roof-edge inversion-prevention floats: team allowance booked inside the 165 kg maturity
+# allowance (no sourced float mass found; UNVERIFIED), so MGW does not change.
+ANTI_INVERSION_FLOAT_KG = 40.0
+NOSE_FLOAT_X_M = (0.90, 2.60)  # x0, x1 of each nose float
+SPONSON_FLOAT_X_M = (6.10, 9.30)  # x0, x1 of each sponson float (sponson length)
 SPONSON_BOX_M = (6.10, 9.30, 1.40, 1.95, 0.62, 1.40)  # x0, x1, y_in, y_out, z0, z1 (each side)
 COWLING_BOX_M = (5.70, 9.40, 0.95, 3.20, 3.85)  # x0, x1, half-width, z_roof, z_top
 BAGGAGE_BAY_M = (7.85, 9.20, 0.85, 1.10, 1.74)  # x0, x1, half-width, z0, z1 (1.47 m^3)

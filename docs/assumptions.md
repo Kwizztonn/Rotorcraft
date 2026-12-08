@@ -1,8 +1,8 @@
-# Assumption register — Rev. 3.3 (sizing frozen, 7 Dec 2026)
+# Assumption register — Rev. 3.4 (swept anhedral tip, 8 Dec 2026)
 
 Every value the sizing uses, where it comes from and how much it matters. The code values live in
 `src/rotorcraft/common/constants.py`; citation keys refer to `docs/references.bib`. The decision to
-freeze the sizing is ADR 0008.
+freeze the sizing is ADR 0008; the Rev3.4 tip and the closed open items are ADR 0012.
 
 **Status**: **RFP** = fixed by the Bell/VFS 44th SDC RFP [BellVFS2026RFP];
 **Source** = taken from a cited document; **Lecture** = UUM 527E course notes; **Team** = team
@@ -11,14 +11,14 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 
 ## Baseline result
 
-| Item | Rev. 3.3 |
+| Item | Rev. 3.4 |
 |---|---|
-| MGW / empty / usable fuel | 9,650.8 kg / 6,336.5 kg / 1,976.9 kg (2 × 1,213 L) |
+| MGW / empty / usable fuel | 9,650.4 kg / 6,336.5 kg / 1,976.9 kg (2 × 1,213 L) |
 | M1 (16 pax, 193 km) | reserve margin 0.0 kg (sizing case), FPSO mass 9,199 kg |
-| M2 (10 pax, 362 km) | reserve margin +26.0 kg, FPSO mass 8,849 kg |
+| M2 (10 pax, 362 km) | reserve margin +26.1 kg, FPSO mass 8,849 kg |
 | Speeds at 1,830 m ISA+15 | V_LRC 155.9 kt, V_BR 142.5 kt, V_BE 87.5 kt |
 | Installed ratings at SL ISA+15 | MCP 3,083 kW, TOP 3,391 kW, OEI 30 s 2,112 kW |
-| OEI hover at the M1 FPSO mass | +14.5 kW margin (static limit 9,265 kg) — the tightest constraint |
+| OEI hover at the M1 FPSO mass | +63.7 kW margin (static limit 9,439 kg) — still the tightest constraint (Rev3.3: +14.5 kW) |
 
 ## 1. Mission and requirements
 
@@ -60,8 +60,10 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 |---|---|---|
 | 6 blades, R 8.20 m, 248 rpm (tip 213 m/s) | Team | Rev2 sizing choice |
 | Twist −18°, c_e 0.49 m, taper 0.68 from 0.75R, root cut 0.20R | Team | Rev3 blade sweep (ADR 0003) |
-| UH-60A airfoil layout, SC1095 / SC1094 R8 Clmax | Source [Bousman2003] | |
-| Drag-divergence Mach 0.85 in the polar | Rev2 | Bousman gives 0.81 / 0.80; tip at V_LRC is past M_dd (open) |
+| UH-60A airfoil layout, SC1095 / SC1094 R8 Clmax | Source [Bousman2003] | NACA 0012 [Leishman2006, Fig. 7.47] and a thin 8 % tip section (Prouty Figs. 6.18, 6.28, UNVERIFIED reading) evaluated and rejected (ADR 0012) |
+| Tip: 20° sweep and 20° anhedral from 0.929R | Source [Guillet1984; Robinson2008BERPIV] | ADR 0012; M_n at V_LRC 0.807 < M_dd 0.814 |
+| Anhedral hover credit: induced power × (1.02)^-1.5 | Source [Sikorsky1987RD] | UH-60A flight test, +2 % GW; hover only (bib authors/year UNVERIFIED) |
+| Drag-divergence Mach 0.85 in the polar | Rev2 | Bousman gives 0.81 / 0.80; with the swept tip M_n 0.807 at V_LRC |
 | CD0 0.0095, CD2 0.011 | Rev2 | |
 | κ hover 1.055, κ forward 1.16, wake skew 0.46 | Rev2 | |
 | Flap/lag hinge 0.382 m (UH-60A scaled), mast tilt 4.5° fwd | Team | |
@@ -107,10 +109,13 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 ## 8. Out of scope (ADR 0008)
 
 Course brief strikes §2.5 (graduate rotor task) and §2.6: 1-s rotor droop, tip masses, elastic
-modes and the fan plot are not part of the sizing. Ground resonance and mast bending are not
-checked.
+modes and the fan plot are not part of the sizing. The lag whirl frequencies for ground resonance
+are computed (ADR 0012); the gear/damper check and mast bending are not.
 
 ## 9. Lecture cross-checks
+
+The tables were run on Rev. 3.3 (straight tip). The Rev. 3.4 tip lowers MGW hover power by 2.4 %
+(κ_eff 1.107 → 1.075) and changes no other row except where marked.
 
 Role-table coverage (course roles and Design Brief): concept and cost, rotor sizing and power, layout and CG, engine/transmission/fuel, point and mission performance with OEI and autorotation, GA and interfaces, and systems (landing gear in our deck; fuel, hydraulics, flotation and avionics on the team deck slides 44-47). Stability is kept at trim and CG level, not dynamic modes.
 
@@ -167,34 +172,43 @@ SL ISA+15 (ρ 1.1644); power curve at the cruise mid-mass 9,455 kg, 1,830 m ISA+
 | Lowest tip speed | ≈ 207 m/s (680 ft/s) [Leishman2006, §6.4.2] | 213 m/s | pass |
 | Solidity | 0.06–0.12 [Leishman2006, §6.4.3] | 0.097 geometric, 0.114 thrust-weighted | pass |
 | Mean lift coefficient 6 C_T/σ | 0.4–0.7 [Leishman2006, §6.4.3] | 0.46 (σ_e), 0.54 (σ_geo), MGW hover | pass |
-| No stall at 1.15 g (30° bank), MGW | civil minimum [Leishman2006, §6.4.3] | stall-free to 145 kt (144 kt on the 2 kt grid of `point_performance`) at 1,830 m ISA+15 (150 kt at 9,455 kg), all speeds to 168 kt at SL; 4–6 % of the disc past c_l,max at V_LRC 156 kt | open: turns at V_LRC need ≤ 145 kt or a bank limit |
+| No stall at 1.15 g (30° bank), MGW | civil minimum [Leishman2006, §6.4.3] | stall-free to 146 kt at 1,830 m ISA+15; at V_LRC 157 kt the stall-free limit is 1.10 g (24° bank) | bank limit 24° at V_LRC, 1,830 m (ADR 0012) |
+| Advancing-tip Mach limit 0.92 | [Prouty1990, Ch. 10] | V = 0.92 a − ΩR: 210 kt SL, 198 kt at 1,830 m, above the power-limited V_max 185 / 179 kt | pass |
+| Ground resonance | lag modes [Seddon2011, §4.4.6] | regressive 3.0 Hz, progressive 5.3 Hz (ν_ζ 0.27/rev, 4.13 Hz rotor) | gear and dampers must keep body modes off 3 Hz (not analysed) |
 
-## 10. Sensitivities (re-sized each time; base MGW 9,650.8 kg)
+## 10. Sensitivities (re-sized each time; base MGW 9,650.4 kg)
 
 | Change | ΔMGW (kg) | OEI M1 hover (kW) | M2 margin (kg) |
 |---|---|---|---|
-| Base | 0 | +14.5 | +26.0 |
-| Flat-plate area +10 % | +33.6 | +8.5 | +4.7 |
-| CD0 +10 % | +25.3 | −28.2 | +13.5 |
-| Driveline efficiency 0.95 | +19.0 | −32.3 | +16.6 |
-| κ forward +5 % | +11.6 | +12.2 | +21.3 |
-| Accessories 60 kW | +9.2 | −2.3 | +21.5 |
-| Hover download 5 % | −0.1 | −37.7 | +25.7 |
-| κ hover +5 % | 0.0 | −70.7 | +26.0 |
+| Base | 0 | +63.7 | +26.1 |
+| Flat-plate area +10 % | +33.8 | +57.8 | +4.8 |
+| CD0 +10 % | +25.2 | +21.2 | +13.7 |
+| Driveline efficiency 0.95 | +19.0 | +18.0 | +16.8 |
+| κ forward +5 % | +11.6 | +61.4 | +21.6 |
+| Accessories 60 kW | +9.2 | +47.0 | +21.7 |
+| Hover download 5 % | −0.1 | +13.0 | +25.8 |
+| κ hover +5 % | 0.0 | −18.9 | +26.1 |
+| Fuel flow at GE part-power SFC (× 1.117) | +174.3 | — | 9 pax, −51.4 |
 
 The sizing (MGW) is robust: no single change moves it more than 0.4 %. The OEI hover margin at the
-M1 FPSO mass is not: five of the seven changes make it negative.
+M1 FPSO mass is: with the anhedral tip only κ hover +5 % makes it negative (Rev3.3: five of seven).
+The GE part-power SFC case is the largest single risk: MGW +1.8 % and M2 loses a passenger.
 
 ## 11. Open items
 
-- OEI hover margin +14.5 kW is within the model uncertainty (section 10); the generic book
-  κ = 1.15 instead of the BEMT κ_eff 1.107 would make it negative.
-- At 1,830 m ISA+15 a 30° bank (1.15 g) at V_LRC stalls 4–6 % of the disc (BEMT trim);
-  stall-free to 145 kt at MGW. Turns at cruise altitude need a speed or bank limit, or more
-  solidity.
+- OEI hover margin +63.7 kW rests on the anhedral credit (one flight test on another rotor);
+  κ hover +5 % still makes it negative (section 10).
+- At V_LRC, 1,830 m ISA+15 the stall-free limit is 1.10 g (24° bank); 1.15 g is stall-free to
+  146 kt. Flight-manual bank limit, or more solidity in Rev4.
 - Gear is rigid: the tail-bumper margins (0.3° above 8°, 0.6° to the tail-rotor disc) need
   the real oleo stroke.
-- Tip Mach at V_LRC is past the Bousman M_dd; a swept tip is the next step.
-- CT7-8A6 SFC is a T700 proxy; the model's cruise SFC (0.294 kg/kWh) is 11 % below GE's
-  part-power value for the class (0.328 kg/kWh) [Donohie1986ERF], so the fuel may be optimistic.
-- Ground resonance and mast bending are not checked; CAD and renders still show the 4.05 m hub.
+- Swept tip: M_n at V_LRC 0.807 is 0.007 below M_dd; the aerodynamic-centre shift and pitch-link
+  loads need C_m data (not modelled).
+- CT7-8A6 SFC is a T700 proxy; GE's part-power value for the class is 11.7 % above the model's
+  cruise SFC [Donohie1986ERF]. Re-closed at that SFC: MGW 9,825 kg, M2 9 pax (section 10).
+- Maintenance: CTM model gives $933 per flight hour (1994 $) [Johnson2012NDARC; HarrisScully1998];
+  MH/FH has no source and stays open.
+- Ground resonance: regressive lag mode 3.0 Hz computed, the gear/damper check is not done; mast
+  bending not checked. CAD and renders still show the 4.05 m hub and a straight tip.
+- Ditching: float volumes from `core/ditching.py`; anti-inversion floats (40 kg), raft mass
+  (48 kg) and seawater density citation are UNVERIFIED.

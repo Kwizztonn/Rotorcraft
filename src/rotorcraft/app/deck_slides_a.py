@@ -30,7 +30,7 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         2.95,
         11.33,
         0.45,
-        ["Preliminary Design Review · Rev. 3.3 · Team 3"],
+        ["Preliminary Design Review · Rev. 3.4 · Team 3"],
         size=18,
         bold=False,
         color=GREY,
@@ -53,13 +53,13 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "the CT7's own fuel flow at MCP, checks every weight group against the NASA AFDD equations, uses measured "
         "airfoil data and adds the blade-tip study. Rev. 3.2 raises the rotor hub 0.50 m so that a blade at the "
         "flapping stop clears the cabin, and fixes two model errors found in an independent re-check: the blade-weight "
-        "chord and the H-force work in the profile power. Rev. 3.3 freezes the sizing: the engine ratings use the lecture power lapse, the blade tip masses are removed and the graduate rotor-dynamics task (§2.5) is out of scope. All numbers come from the rotorcraft Python package on GitHub "
+        "chord and the H-force work in the profile power. Rev. 3.3 freezes the sizing: the engine ratings use the lecture power lapse, the blade tip masses are removed and the graduate rotor-dynamics task (§2.5) is out of scope. Rev. 3.4 adopts a 20° swept, 20° anhedral blade tip and adds the hydraulics and ditching slides. All numbers come from the rotorcraft Python package on GitHub "
         "(python -m rotorcraft.app.cli all). Cover: Team 3 render.\n"
         "TR: Rev. 3 palayı yeniden optimize etti ve Ø3,38 m kuyruk rotorunu aldı. Rev. 3.1 yakıt yasasını CT7'nin "
         "MCP'deki kendi debisinden kuruyor, her ağırlık grubunu NASA AFDD denklemleriyle kontrol ediyor, ölçülmüş "
         "profil verisini kullanıyor ve pala ucu çalışmasını ekliyor. Rev. 3.2 göbeği 0,50 m yükseltiyor; flap "
         "stopundaki pala kabine çarpmıyor. Bağımsız kontrolde bulunan iki model hatasını da düzeltiyor: pala ağırlığındaki "
-        "veter ve profil gücündeki H-kuvveti işi. Rev. 3.3 boyutlandırmayı donduruyor: motor güçleri ders notundaki güç düşüş formülünü kullanıyor, pala ucu kütleleri kaldırıldı ve §2.5 rotor dinamiği görevi kapsam dışı. Tüm sayılar GitHub'daki rotorcraft Python "
+        "veter ve profil gücündeki H-kuvveti işi. Rev. 3.3 boyutlandırmayı donduruyor: motor güçleri ders notundaki güç düşüş formülünü kullanıyor, pala ucu kütleleri kaldırıldı ve §2.5 rotor dinamiği görevi kapsam dışı. Rev. 3.4 20° süpürmeli, 20° anhedrallı pala ucunu alıyor; hidrolik ve suya iniş slaytlarını ekliyor. Tüm sayılar GitHub'daki rotorcraft Python "
         "paketinden geliyor. Kapak: Team 3 görseli.",
     )
 
@@ -128,8 +128,8 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 
 
 def _adopted(d: Data) -> dict[str, Any]:
-    """Blade-study row of the adopted blade (UH-60A layout, straight tip)."""
-    return next(c for c in d["blade_study"]["candidates"] if c["label"].startswith("Straight tip"))
+    """Blade-study row of the adopted blade (UH-60A layout, swept anhedral tip)."""
+    return next(c for c in d["blade_study"]["candidates"] if c["label"].startswith("20° sweep + "))
 
 
 def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
@@ -138,7 +138,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     yc = d["rev3"]["yaw_candidates"]["cases"]["Rev3 rotor, Ø3.38"]
     s = k.slide(
         "Design Brief",
-        "RFP met except MH/FH cost data; V_LRC tip past M_dd; §2.5 rotor task out of scope",
+        "RFP met: the swept anhedral tip clears M_dd at V_LRC; MH/FH given as CTM cost; §2.5 out of scope",
         "Bell/VFS 44th SDC RFP Rev. 2 §§2.2-2.5, DDN 1-6, Table XX",
     )
     rows = [
@@ -174,8 +174,8 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             "Cruise at V_LRC (§2.3)",
             "V_LRC",
-            f"V_LRC {kt(d['speeds']['vlrc_m_s'])} kt flown; tip M {_adopted(d)['mach_lrc']:.3f} vs M_dd 0.814",
-            "Met; tip past M_dd",
+            f"V_LRC {kt(d['speeds']['vlrc_m_s'])} kt flown; tip M_n {_adopted(d)['mach_n_lrc']:.3f} vs M_dd 0.814",
+            "Met",
             pg(d, "s13_cruise"),
         ],
         [
@@ -200,6 +200,13 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             pg(d, "s23_oei"),
         ],
         [
+            "Ditching: floats, rafts, upright/inverted egress (§2.4)",
+            "describe",
+            f"floats {f1(d['ditching']['total_m3'])} m³, roof floats against inversion",
+            "Met (notional)",
+            pg(d, "h01_hydraulics", "h02_ditching"),
+        ],
+        [
             "Graduate rotor task: 1-s droop, fan plot (§2.5)",
             "struck in course brief",
             f"no tip masses; rigid flap {d['dynamics']['flap_per_rev']:.3f}/rev, lag {d['dynamics']['lag_per_rev']:.3f}/rev",
@@ -209,7 +216,8 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             "Fleet and mission cost factors (§2.4)",
             "table",
-            f"{d['fleet']['calm']['aircraft']} aircraft, {f0(d['fleet']['calm']['fuel_per_day_kg'])} kg fuel/day",
+            f"{d['fleet']['calm']['aircraft']} aircraft, {f0(d['fleet']['calm']['fuel_per_day_kg'])} kg fuel/day, "
+            f"${f0(d['maintenance_usd_1994_per_fh'])}/FH (1994)",
             "Met; MH/FH open",
             pg(d, "s27_fleet"),
         ],
@@ -228,19 +236,21 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [3.9, 1.35, 4.2, 1.6, 0.65],
         rows,
         size=11,
-        row_h=0.36,
-        tint_rows=(5, 9, 10),
+        row_h=0.34,
+        tint_rows=(10,),
     )
     k.notes(
         s,
         "EN: The matrix maps each 'shall' of the RFP to our number. With the AFDD masses the aircraft is lighter, "
         "so the yaw margins are comfortable. The course version of the brief strikes the graduate rotor task (§2.5), "
-        "so the droop tip masses are gone and the elastic modes are not analysed; at V_LRC the advancing tip is past "
-        "the drag-divergence Mach of the SC1095, which a swept tip would fix.\n"
+        "so the droop tip masses are gone and the elastic modes are not analysed. The 20 degree swept, 20 degree "
+        "anhedral tip brings the normal Mach number at V_LRC below the drag-divergence Mach of the SC1095. Maintenance "
+        "is given as the NASA CTM cost per flight hour; a man-hour figure has no verified source.\n"
         "TR: Matris RFP'deki her 'shall' maddesini sayımızla eşleştiriyor. AFDD kütleleriyle uçak hafifledi, yaw "
         "payları rahat. Ders sürümündeki brief §2.5 rotor görevini çıkarıyor; droop için konan uç kütleleri kalktı, "
-        "elastik modlar incelenmiyor. V_LRC'de ilerleyen uç SC1095'in "
-        "sürükleme ıraksama Mach'ını geçiyor, süpürmeli uç bunu çözer.",
+        "elastik modlar incelenmiyor. 20 derece süpürmeli, 20 derece anhedrallı uç V_LRC'de normal Mach'ı SC1095'in "
+        "sürükleme ıraksama Mach'ının altına indiriyor. Bakım, NASA CTM modelinin uçuş saati başına maliyetiyle "
+        "veriliyor; adam-saat için doğrulanmış kaynak yok.",
     )
 
 

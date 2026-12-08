@@ -10,7 +10,9 @@ ceiling is the altitude where the best climb rate falls to 0.3 m/s, the OGE
 hover ceiling where a rating equals the hover power [UUM527E-8; Johnson2013,
 §7.2.5]. The maximum speed is power-limited (MCP is the drive limit); the turn
 check flies 1.15 g and reports the fastest speed without retreating-blade stall
-[Leishman2006, §6.4.3].
+[Leishman2006, §6.4.3]; at V_LRC it reports the largest stall-free load
+factor n and the bank angle acos(1/n) of a level turn. The advancing-tip Mach
+limit 0.92 [Prouty1990, Ch. 10] caps the speed at V = 0.92 a - Omega R.
 """
 
 from collections.abc import Callable
@@ -20,6 +22,7 @@ import numpy as np
 
 from rotorcraft.common.constants import (
     ACCESSORY_POWER_KW,
+    ADVANCING_TIP_MACH_LIMIT,
     CEILING_SEARCH_TOP_M,
     CEILING_TOLERANCE_M,
     CLIMB_POWER_FACTOR,
@@ -33,6 +36,7 @@ from rotorcraft.common.constants import (
 from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.common.types import FloatArray
 from rotorcraft.core.aircraft import AircraftModel, level_flight
+from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.engine import Powerplant
 from rotorcraft.core.sizing import SizedDesign
 
@@ -42,11 +46,13 @@ __all__ = [
     "climb_rate_m_s",
     "max_speed_m_s",
     "point_performance_review",
+    "tip_mach_speed_m_s",
 ]
 
 _CURVE_KT = np.arange(20.0, 195.0, 5.0)  # forward flight only: the energy method fails in VRS
 _SERVICE_KT = np.arange(50.0, 111.0, 10.0)  # minimum-power band searched at each altitude
 _TURN_KT = np.arange(120.0, 172.0, 2.0)
+_LOAD_FACTOR_TOLERANCE = 0.002
 
 
 def climb_rate_m_s(available_kw: float, required_kw: FloatArray, mass_kg: float) -> FloatArray:
@@ -131,9 +137,34 @@ def _turn_stall_free_kt(ac: AircraftModel, mass: float, h: float) -> float:
     return float(max(clean))
 
 
+def tip_mach_speed_m_s(ac: AircraftModel, altitude_m: float) -> float:
+    """Airspeed at which the advancing tip reaches the Mach limit, 0.92 a - Omega R, m/s."""
+    sound = hot_day(altitude_m).sound_speed_m_s
+    return ADVANCING_TIP_MACH_LIMIT * sound - ac.rotor.tip_speed_m_s
+
+
+def _stall_free_load_factor(ac: AircraftModel, mass: float, h: float, speed: float) -> float:
+    """Largest load factor in [1, 1.15] with no stalled disc area, by bisection."""
+
+    def clean(n: float) -> bool:
+        return level_flight(ac, n * mass, h, speed).rotor.stall_fraction == 0.0
+
+    if not clean(1.0):
+        raise ModelInputError(f"stall in level flight at {speed:.1f} m/s")
+    if clean(TURN_LOAD_FACTOR):
+        return TURN_LOAD_FACTOR
+    lo, hi = 1.0, TURN_LOAD_FACTOR
+    while hi - lo > _LOAD_FACTOR_TOLERANCE:
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if clean(mid) else (lo, mid)
+    return lo
+
+
 def point_performance_review(sized: SizedDesign) -> dict[str, Any]:
-    """Climb, ceilings, V_max, autorotation and the 1.15 g turn at MGW (ISA+15)."""
+    """Climb, ceilings, V_max, tip-Mach speed, autorotation and the turn limits at MGW (ISA+15)."""
     ac, pp, m = sized.design.aircraft, sized.design.powerplant, sized.mgw_kg
+    v_lrc = next(s for s in sized.m1.segments if s.kind == "LRC").tas_m_s
+    n_lrc = _stall_free_load_factor(ac, m, CRUISE_ALTITUDE_M, v_lrc)
 
     def hover_margin(rating: str) -> Callable[[float], float]:
         def margin(h: float) -> float:
@@ -155,4 +186,13 @@ def point_performance_review(sized: SizedDesign) -> dict[str, Any]:
         "hover_ceiling_mcp_m": ceiling_m(hover_margin("mcp_aeo_kw")),
         "service_ceiling_m": ceiling_m(service_margin),
         "turn_stall_free_kt": _turn_stall_free_kt(ac, m, CRUISE_ALTITUDE_M),
+        "turn_vlrc": {
+            "kt": v_lrc / KNOT_M_S,
+            "load_factor": n_lrc,
+            "bank_deg": float(np.degrees(np.arccos(1.0 / n_lrc))),
+        },
+        "tip_mach_speed_kt": {
+            "sea_level": tip_mach_speed_m_s(ac, 0.0) / KNOT_M_S,
+            "cruise": tip_mach_speed_m_s(ac, CRUISE_ALTITUDE_M) / KNOT_M_S,
+        },
     }

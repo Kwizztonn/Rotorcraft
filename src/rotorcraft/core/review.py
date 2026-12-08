@@ -18,6 +18,7 @@ from rotorcraft.common.constants import (
     CRUISE_ALTITUDE_M,
     CT7_8A6_MCP_OUTPUT_RPM,
     D_VALUE_LIMIT_M,
+    ENGINE_COUNT,
     FUEL_DENSITY_KG_L,
     KNOT_M_S,
     M1_PAX,
@@ -29,12 +30,14 @@ from rotorcraft.common.constants import (
     REV2_CRUISE_CAP_KT,
     REV2_MGW_KG,
     TAIL_RPM,
+    TOP_TO_MCP,
 )
 from rotorcraft.core.aircraft import d_value_m, level_flight, tip_gap_m
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.blade_study import blade_study
 from rotorcraft.core.closed_form import forward_power_components, hover_cp
-from rotorcraft.core.fleet import plan_fleet
+from rotorcraft.core.ditching import size_floats
+from rotorcraft.core.fleet import ctm_maintenance_usd_per_fh, plan_fleet
 from rotorcraft.core.fuel_audit import fuel_audit
 from rotorcraft.core.mass import cg_envelope
 from rotorcraft.core.mass_review import mass_review
@@ -356,7 +359,7 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "drivetrain": _drivetrain(sized),
         "speeds": _speeds(sized),
         "fuel_study": _fuel_study(sized),
-        "fuel_audit": fuel_audit(design),
+        "fuel_audit": fuel_audit(sized),
         "blade_study": blade_study(sized),
         "prouty_cards": [
             {**c._asdict(), "mto_kg": c.mto_kg, "radius_m": c.radius_m, "ratio": c.inertia_ratio}
@@ -376,6 +379,10 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "trades": _trades(sized),
         "power_curve": _power_curve(sized),
         "fleet": fleets,
+        "ditching": size_floats(sized.mgw_kg, cg["m1"][0]["x_min_m"])._asdict(),
+        "maintenance_usd_1994_per_fh": ctm_maintenance_usd_per_fh(
+            sized.empty_kg, ENGINE_COUNT * TOP_TO_MCP * design.powerplant.engine.mcp_kw
+        ),
         "team_scenario": {
             "mgw_kg": team_case.mgw_kg,
             "empty_kg": team_case.empty_kg,

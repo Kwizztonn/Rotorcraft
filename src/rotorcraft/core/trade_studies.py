@@ -54,7 +54,8 @@ def _rev2_rotor(rotor: RotorDesign) -> RotorDesign:
 
 def _waterfall(design: Design) -> list[dict[str, float | str]]:
     rev2_tail = TailRotor(REV2_TAIL_DIAMETER_M, REV2_TAIL_INCREMENT_KG)
-    surrogate = replace(design.aircraft.rotor, airfoils=None)  # Rev2/Rev3 polar
+    straight = replace(design.aircraft.rotor, tip=None)  # Rev2-Rev3.3 straight tip
+    surrogate = replace(straight, airfoils=None)  # Rev2/Rev3 polar
     cap = Conditions(cruise_cap_m_s=REV2_CRUISE_CAP_KT * KNOT_M_S)
     team_law = replace(
         design.powerplant,
@@ -62,7 +63,8 @@ def _waterfall(design: Design) -> list[dict[str, float | str]]:
         flow_slope_kg_kwh=TEAM_FUEL_FLOW_SLOPE_KG_KWH,
     )
     low = REV31_HUB_HEIGHT_M
-    rev31_ac = replace(design.aircraft, hub_height_m=low)
+    rev32_ac = replace(design.aircraft, rotor=straight)
+    rev31_ac = replace(rev32_ac, hub_height_m=low)
     rev3 = replace(
         design,
         aircraft=replace(rev31_ac, rotor=surrogate),
@@ -87,7 +89,12 @@ def _waterfall(design: Design) -> list[dict[str, float | str]]:
         ("+ CT7 fuel flow at MCP", ct7, Conditions()),
         ("+ Bousman airfoil data", replace(ct7, aircraft=rev31_ac), Conditions()),
         ("+ AFDD masses (Rev3.1)", rev31, Conditions()),
-        ("+ hub +0.50 m for blade clearance (Rev3.2)", design, Conditions()),
+        (
+            "+ hub +0.50 m for blade clearance (Rev3.2)",
+            replace(design, aircraft=rev32_ac),
+            Conditions(),
+        ),
+        ("+ 20° sweep, 20° anhedral tip (Rev3.4)", design, Conditions()),
     )
     out: list[dict[str, float | str]] = []
     for label, case, cond in steps:

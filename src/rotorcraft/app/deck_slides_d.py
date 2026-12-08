@@ -118,9 +118,7 @@ def f02_fuel_laws(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     laws = fa["laws"]
     cruise = next(s for s in d["m1"]["segments"] if s["kind"] == "LRC")
     sfc_cruise = cruise["fuel_flow_kg_h"] / cruise["power_kw"] * (1.0 - INSTALLATION_LOSS)
-    ge_gap_pct = 100.0 * (CT7_PART_POWER_SFC_KG_KWH / sfc_cruise - 1.0)
-    fs = d["fuel_study"]
-    per_pct = fs["reference"]["margin_kg"] - fs["flow_plus_1pct"]["margin_kg"]
+    ge_gap_pct = 100.0 * (1.0 - sfc_cruise / CT7_PART_POWER_SFC_KG_KWH)
     spread = max(v["mgw_kg"] for v in laws.values()) - min(v["mgw_kg"] for v in laws.values())
     s = k.slide(
         "Fuel Re-evaluation",
@@ -156,7 +154,8 @@ def f02_fuel_laws(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             (
                 f"Checks: the law returns GE's MCP flow by construction. At our cruise it gives "
                 f"{sfc_cruise:.3f} kg/kWh, {ge_gap_pct:.0f} % below GE's {CT7_PART_POWER_SFC_KG_KWH} for the class at "
-                f"part power (open: at GE's value M2 loses about {f0(ge_gap_pct * per_pct)} kg). At 135 KTAS it "
+                f"part power (re-closed at GE's value: MGW {fa['sensitivities']['flow_ge_part_power']['mgw_kg'] - d['mgw_kg']:+.0f} kg, "
+                f"M2 {fa['sensitivities']['flow_ge_part_power']['m2_pax']:.0f} pax). At 135 KTAS it "
                 f"burns {f0(chk[1]['flow_kg_h'])}-{f0(chk[2]['flow_kg_h'])} kg/h at 11-12 t (S-92A+ average "
                 f"{f0(S92A_AVERAGE_FUEL_FLOW_KG_H)} kg/h).",
                 {"bold": False, "size": 11},
@@ -206,6 +205,10 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
         ("cruise_cap_135", "Cruise capped at 135 KTAS (Rev2)"),
         ("descent_relief_k1", "Descent relief k = 1"),
         ("flow_plus_5pct", "Fuel flow +5 %"),
+        (
+            "flow_ge_part_power",
+            f"Flow at GE SFC (+{100 * (d['fuel_audit']['ge_flow_scale'] - 1):.0f} %)",
+        ),
     ):
         r = sens[key]
         srows.append(
@@ -217,13 +220,13 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
             ]
         )
     k.table(s, 7.75, 1.95, [2.35, 0.85, 0.75, 0.75], srows, size=10.5, row_h=0.31)
-    k.equations(s, 7.75, 3.35, ["burn", "ff"], size=12)
+    k.equations(s, 7.75, 3.6, ["burn", "ff"], size=12)
     k.text(
         s,
         7.75,
-        4.45,
+        4.65,
         4.8,
-        2.4,
+        2.2,
         [
             ("What we checked", {"size": 12.5, "color": GREY}),
             (
@@ -245,50 +248,55 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
 
 
 def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """MGW change from Rev2 through Rev3, Rev3.1 and Rev3.2 to Rev3.3 (Rev3.3 assumptions)."""
+    """MGW change from Rev2 through Rev3, Rev3.1, Rev3.2 and Rev3.3 to Rev3.4 (Rev3.3 assumptions)."""
     wf = d["rev3"]["waterfall"]
-    rev3, afdd = wf[3]["mgw_kg"], wf[-2]["mgw_kg"] - wf[-3]["mgw_kg"]
-    hub = wf[-1]["mgw_kg"] - wf[-2]["mgw_kg"]
-    fixes = wf[-2]["mgw_kg"] - REV31_MGW_KG
+    rev3, afdd = wf[3]["mgw_kg"], wf[-3]["mgw_kg"] - wf[-4]["mgw_kg"]
+    hub = wf[-2]["mgw_kg"] - wf[-3]["mgw_kg"]
+    tip = wf[-1]["mgw_kg"] - wf[-2]["mgw_kg"]
+    fixes = wf[-3]["mgw_kg"] - REV31_MGW_KG
     s = k.slide(
         "Mass Closure",
-        f"Rev3.3 closes at {f1(d['mgw_kg'])} kg: AFDD masses −{f0(-afdd)} kg vs the team budget, hub raise +{f0(hub)} kg",
+        f"Rev3.4 closes at {f1(d['mgw_kg'])} kg: AFDD masses −{f0(-afdd)} kg vs the team budget, hub raise +{f0(hub)} kg",
         "rotorcraft.core.trade_studies waterfall · each step re-closes MGW on Mission 1 (RFP §2.3) · every bar with "
-        "the Rev3.3 assumptions (lecture lapse, no tip masses) · ADR 0004, 0005, 0008",
+        "the Rev3.3 assumptions (lecture lapse, no tip masses; straight tip before Rev3.4) · ADR 0004, 0005, 0008, 0012",
     )
     k.picture(s, figs["waterfall"], 0.83, 1.9, w=6.75)
     rows = [["Step", "MGW kg", "M2 10 pax kg"]]
     rows.append(["Rev2 (old fuel law, 135 KTAS)", f1(d["rev2_mgw_kg"]), "+1.8"])
     rows += [[w["label"], f1(w["mgw_kg"]), f"{w['m2_ten_margin_kg']:+.1f}"] for w in wf]
-    k.table(s, 7.75, 1.9, [2.9, 0.9, 1.0], rows, size=10, row_h=0.3, tint_rows=(5, len(rows) - 1))
+    k.table(s, 7.75, 1.9, [2.9, 0.9, 1.0], rows, size=10, row_h=0.28, tint_rows=(5, len(rows) - 1))
     k.text(
         s,
         7.75,
-        4.9,
+        5.05,
         4.8,
-        2.0,
+        1.9,
         [
-            ("Why each Rev3.1 and Rev3.2 step", {"size": 12, "color": GREY}),
+            ("Why each Rev3.1 to Rev3.4 step", {"size": 12, "color": GREY}),
             (
                 "CT7 fuel flow: RFP §6 lets us use the selected engine's MCP flow (GE data).",
-                {"bold": False, "size": 11},
+                {"bold": False, "size": 10},
             ),
             (
                 "Bousman airfoils: measured C_l,max and M_dd replace the surrogate polar.",
-                {"bold": False, "size": 11},
+                {"bold": False, "size": 10},
             ),
             (
                 "AFDD masses: every group with an NDARC equation.",
-                {"bold": False, "size": 11},
+                {"bold": False, "size": 10},
             ),
             (
                 f"Hub {REV31_HUB_HEIGHT_M} → {MR_HUB_HEIGHT_M} m: the blade at the flapping stop clears the cabin.",
-                {"bold": False, "size": 11},
+                {"bold": False, "size": 10},
+            ),
+            (
+                f"Swept anhedral tip: {tip:+.1f} kg (fuel-driven sizing; the gain is in hover).",
+                {"bold": False, "size": 10},
             ),
             (
                 f"Model fixes (blade chord, H-force) and the Rev3.3 assumptions shift every bar: "
                 f"{fixes:+.0f} kg on the published Rev3.1 ({f1(REV31_MGW_KG)} kg).",
-                {"bold": False, "size": 11},
+                {"bold": False, "size": 10},
             ),
         ],
         space_after=4,
@@ -303,7 +311,8 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "now apply to every bar: the AFDD blade weight takes the mean chord from root cutout to tip (NDARC §11-2), and the "
         "profile power includes the work against the rotor H-force (Leishman Ch. 5). Rev3.3 then applies the lecture "
         "power lapse and drops the droop tip masses on every bar. Together they move the published Rev3.1 closure of "
-        f"{f1(REV31_MGW_KG)} kg by {fixes:+.0f} kg.\n"
+        f"{f1(REV31_MGW_KG)} kg by {fixes:+.0f} kg. Rev3.4 adds the 20° swept, 20° anhedral tip: {tip:+.1f} kg, because "
+        "the sizing mission is fuel-driven and the anhedral credit is a hover-only induced-power gain.\n"
         f"TR: İlk dört adım Rev3 kararları; {f1(rev3)} kg'da kapanmıştı. Rev3.1 üç hesap düzeltmesi ekliyor: motora özgü "
         "yakıt yasası ve ölçülmüş profil verisi MGW'yi birkaç kilogram oynatıyor; AFDD boş kütlesi "
         f"{f0(-afdd)} kg düşürüyor, çünkü takımın gövde bütçesi AFDD gövde denkleminin çok üstündeydi. Rev3.2 pala açıklığı için göbeği {f2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M).replace('.', ',')} m "
@@ -311,7 +320,8 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "sütunda düzeltilmiş: AFDD pala ağırlığı kök kesiminden uca ortalama veteri alıyor (NDARC §11-2) ve profil gücü "
         f"rotor H-kuvvetine karşı yapılan işi içeriyor (Leishman Bölüm 5). Rev3.3 her sütunda dersin güç düşüş yasasını "
         f"kullanıyor ve droop uç kütlelerini kaldırıyor. Hepsi birlikte sunulan Rev3.1 kapanışını ({f1(REV31_MGW_KG)} kg) "
-        f"{fixes:+.0f} kg değiştiriyor.",
+        f"{fixes:+.0f} kg değiştiriyor. Rev3.4 20° süpürmeli, 20° anhedrallı ucu ekliyor: {tip:+.1f} kg; boyutlandırma "
+        "yakıt güdümlü ve anhedral kazancı yalnız hover'daki indüklenmiş güçte.",
     )
 
 
@@ -692,7 +702,7 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"With AFDD masses our fuselage ({f1(fus_pct)} %) and drive ({f1(fr['ndarc_drive']['pct_mgw'])} %) "
         "sit near real helicopters",
         "NASA CR-3580 Tab. 2.11 (Mi-8, UH-60A group weights) · Johnson, NDARC Theory §19 · chart: team progress "
-        "deck (F18, Rev2 inputs); numbers on the right: Rev3.3 · empty/MTOW: Airbus H175, Lockheed Martin S-92 data",
+        "deck (F18, Rev2 inputs); numbers on the right: Rev3.4 · empty/MTOW: Airbus H175, Lockheed Martin S-92 data",
     )
     k.picture(s, assets / "group_weights_cr3580.png", 0.83, 1.9, w=7.0)
     k.text(

@@ -40,7 +40,13 @@ from rotorcraft.common.constants import (
 from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.common.types import FloatArray
 from rotorcraft.core.airfoil import Sections
-from rotorcraft.core.blade_design import UH60A_LAYOUT, AirfoilLayout, TipShape, layout_arrays
+from rotorcraft.core.blade_design import (
+    DESIGN_TIP,
+    UH60A_LAYOUT,
+    AirfoilLayout,
+    TipShape,
+    layout_arrays,
+)
 
 _SC1095_ONLY = AirfoilLayout(((0.0, 1.0, "SC1095"),))
 
@@ -90,7 +96,8 @@ class RotorDesign:
         with Bousman data (ADR 0005). None selects the Rev2/Rev3 surrogate
         (SC1095 with a smooth SC1094 R8 mid-span C_l,max bonus, M_dd 0.85).
     tip : TipShape or None
-        Swept / drooped tip; None is a straight tip.
+        Swept / drooped tip; default the 20 deg sweep, 20 deg anhedral tip from
+        0.929R (ADR 0012); None is a straight tip.
     radial_stations, azimuth_stations : int
         Mesh resolution (convergence studies).
     """
@@ -110,7 +117,7 @@ class RotorDesign:
     hover_induced_factor: float = MR_HOVER_INDUCED_FACTOR
     forward_induced_factor: float = MR_FORWARD_INDUCED_FACTOR
     airfoils: AirfoilLayout | None = UH60A_LAYOUT
-    tip: TipShape | None = None
+    tip: TipShape | None = DESIGN_TIP
     radial_stations: int = RADIAL_STATIONS
     azimuth_stations: int = AZIMUTH_STATIONS
 

@@ -5,20 +5,26 @@ import pytest
 
 from rotorcraft.common.constants import (
     ACCESSORY_POWER_KW,
+    ADVANCING_TIP_MACH_LIMIT,
     CEILING_SEARCH_TOP_M,
     CEILING_TOLERANCE_M,
     CLIMB_POWER_FACTOR,
     DRIVELINE_EFFICIENCY,
     G_M_S2,
+    GAMMA_AIR,
+    KNOT_M_S,
+    R_AIR_J_KG_K,
+    TURN_LOAD_FACTOR,
 )
 from rotorcraft.common.exceptions import ModelInputError
-from rotorcraft.core.aircraft import level_flight
+from rotorcraft.core.aircraft import AircraftModel, level_flight
 from rotorcraft.core.point_performance import (
     autorotation_descent_m_s,
     ceiling_m,
     climb_rate_m_s,
     max_speed_m_s,
     point_performance_review,
+    tip_mach_speed_m_s,
 )
 from rotorcraft.core.sizing import SizedDesign
 
@@ -74,3 +80,29 @@ def test_point_performance_invariants(baseline: SizedDesign) -> None:
     assert r["service_ceiling_m"] is None or r["service_ceiling_m"] > h
     assert r["service_ceiling_m"] is None or r["service_ceiling_m"] <= CEILING_SEARCH_TOP_M
     assert sl["vmax_kt"] is None or sl["vmax_kt"] > r["turn_stall_free_kt"]
+
+
+def test_tip_mach_speed_by_hand() -> None:
+    # V = 0.92 a - Omega R [Prouty1990, Ch. 10]; SL ISA+15: T = 303.15 K, a = sqrt(gamma R T)
+    ac = AircraftModel()
+    a = (GAMMA_AIR * R_AIR_J_KG_K * 303.15) ** 0.5
+    expected = ADVANCING_TIP_MACH_LIMIT * a - ac.rotor.tip_speed_m_s
+    assert tip_mach_speed_m_s(ac, 0.0) == pytest.approx(expected, rel=1e-12)  # round-off only
+    assert tip_mach_speed_m_s(ac, 1830.0) < tip_mach_speed_m_s(ac, 0.0)  # colder air aloft
+
+
+@pytest.mark.slow
+def test_turn_limit_at_vlrc(baseline: SizedDesign) -> None:
+    r = point_performance_review(baseline)
+    t = r["turn_vlrc"]
+    ac, m = baseline.design.aircraft, baseline.mgw_kg
+    assert 1.0 < t["load_factor"] <= TURN_LOAD_FACTOR
+    assert np.cos(np.radians(t["bank_deg"])) == pytest.approx(1.0 / t["load_factor"], rel=1e-12)
+    # the reported factor is stall-free; 0.01 g above (5 x the bisection width) is not, if capped
+    v = t["kt"] * KNOT_M_S
+    assert level_flight(ac, t["load_factor"] * m, 1830.0, v).rotor.stall_fraction == 0.0
+    if t["load_factor"] < TURN_LOAD_FACTOR:
+        over = (t["load_factor"] + 0.01) * m
+        assert level_flight(ac, over, 1830.0, v).rotor.stall_fraction > 0.0
+    vne = r["tip_mach_speed_kt"]
+    assert vne["cruise"] > (r["cruise"]["vmax_kt"] or 0.0)  # power limits before tip Mach

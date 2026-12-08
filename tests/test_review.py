@@ -16,7 +16,8 @@ def test_review_rev3_numbers():
     assert d["team_scenario"]["m2"]["pax"] == 10
     assert d["fleet"]["calm"]["aircraft"] == 10
     assert d["fleet"]["cross35"]["aircraft"] == 10
-    assert d["fuel_study"]["kit_plus_8kg"]["margin_kg"] == pytest.approx(17.98, abs=0.01)
+    # Rev3.4 swept anhedral tip (Rev3.3 kit case: 17.98 kg); 0.01 kg rounding.
+    assert d["fuel_study"]["kit_plus_8kg"]["margin_kg"] == pytest.approx(18.13, abs=0.01)
     assert d["rev3"]["waterfall"][-1]["mgw_kg"] == pytest.approx(d["mgw_kg"], abs=1e-6)
     assert d["flapping"]["aft_deg"] < 10.0  # inside the proposed flapping stops
     assert d["clearance"]["design"]["gap_stop_m"] > 0.2  # blade on the stop clears the roof

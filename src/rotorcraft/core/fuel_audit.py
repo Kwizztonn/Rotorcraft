@@ -17,7 +17,8 @@ m_dot = a delta sqrt(theta) + b P_inst (two engines, kg/h, kW):
   b = 0.80 sfc0C / (1 - 0.045) [Johnson2012NDARC, §18-7, Fig. 18-1, Tab. 18-3].
 
 Each law re-closes the design; the mission sensitivities (cruise at the
-Rev2 135 KTAS cap, descent relief without the anti-torque share) and checks
+Rev2 135 KTAS cap, descent relief without the anti-torque share, fuel flow
+scaled so the M1 cruise SFC equals GE's part-power value) and checks
 against the published S-92A+ average fuel flow and the GE part-power cruise
 SFC of the CT7 class [Donohie1986ERF] complete the audit.
 """
@@ -28,6 +29,7 @@ from typing import Any
 
 from rotorcraft.common.constants import (
     CRUISE_ALTITUDE_M,
+    CT7_PART_POWER_SFC_KG_KWH,
     INSTALLATION_LOSS,
     KNOT_M_S,
     LECTURE_RTM322_SFC_POINTS,
@@ -41,9 +43,9 @@ from rotorcraft.common.constants import (
 from rotorcraft.core.engine import Powerplant
 from rotorcraft.core.mission import Conditions
 from rotorcraft.core.performance import power_grid
-from rotorcraft.core.sizing import Design, SizedDesign, size_design
+from rotorcraft.core.sizing import SizedDesign, size_design
 
-__all__ = ["fuel_audit", "fuel_laws"]
+__all__ = ["cruise_sfc_kg_kwh", "fuel_audit", "fuel_laws"]
 
 _CHECK_MASSES_KG = (10300.0, 11000.0, 12000.0)
 _CHECK_SPEED_KT = 135.0
@@ -80,9 +82,17 @@ def _summary(s: SizedDesign) -> dict[str, float]:
     }
 
 
-def fuel_audit(design: Design) -> dict[str, Any]:
+def cruise_sfc_kg_kwh(sized: SizedDesign) -> float:
+    """Engine SFC on the M1 V_LRC leg, kg/kWh (installed power referred to the engines)."""
+    leg = next(s for s in sized.m1.segments if s.kind == "LRC")
+    return leg.fuel_flow_kg_h / leg.power_kw * (1.0 - INSTALLATION_LOSS)
+
+
+def fuel_audit(sized: SizedDesign) -> dict[str, Any]:
     """Re-close the design with each fuel law and mission sensitivity."""
+    design = sized.design
     pp = design.powerplant
+    ge_scale = CT7_PART_POWER_SFC_KG_KWH / cruise_sfc_kg_kwh(sized)
     laws = fuel_laws(pp.engine.mcp_kw)
     out: dict[str, Any] = {"laws": {}, "sensitivities": {}, "curves": {}}
     for name, (a, b) in laws.items():
@@ -97,10 +107,12 @@ def fuel_audit(design: Design) -> dict[str, Any]:
             for h in (0.0, RESERVE_ALTITUDE_M, CRUISE_ALTITUDE_M)
         }
     out["curve_powers_kw"] = list(_CURVE_POWERS_KW)
+    out["ge_flow_scale"] = ge_scale
     for name, cond in (
         ("cruise_cap_135", Conditions(cruise_cap_m_s=REV2_CRUISE_CAP_KT * KNOT_M_S)),
         ("descent_relief_k1", Conditions(descent_relief_factor=1.0)),
         ("flow_plus_5pct", Conditions(flow_scale=1.05)),
+        ("flow_ge_part_power", Conditions(flow_scale=ge_scale)),
     ):
         out["sensitivities"][name] = _summary(size_design(design, cond))
     grid = power_grid(design.aircraft, CRUISE_ALTITUDE_M)

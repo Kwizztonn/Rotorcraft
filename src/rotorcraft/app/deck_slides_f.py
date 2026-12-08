@@ -56,10 +56,11 @@ def g01_clearance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         1.0,
         [
             f"Mast tube +{f1(c['mast_kg'])} kg, drag +{f2(c['mast_drag_m2'])} m²: "
-            f"MGW {wf[-1]['mgw_kg'] - wf[-2]['mgw_kg']:+.0f} kg, "
-            f"M2 margin {wf[-1]['m2_ten_margin_kg'] - wf[-2]['m2_ten_margin_kg']:+.0f} kg.",
+            f"MGW {wf[-2]['mgw_kg'] - wf[-3]['mgw_kg']:+.0f} kg, "
+            f"M2 margin {wf[-2]['m2_ten_margin_kg'] - wf[-3]['m2_ten_margin_kg']:+.0f} kg.",
             f"Tail bumper touches at {f1(c['tail_down_deg'])}° ≥ 8° (Prouty); tail rotor at "
             f"{f1(c['tail_rotor_strike_deg'])}°. Rigid gear, oleo stroke not modelled.",
+            "CAD renders still show the Rev3.1 hub (4.05 m); the layout drawings and all numbers use 4.55 m.",
         ],
         size=11.5,
         bold=False,
@@ -75,7 +76,9 @@ def g01_clearance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"At the tail, a bumper under the ventral fin touches first at {f1(c['tail_down_deg'])} degrees nose-up, "
         f"Prouty asks for at least 8; the tail-rotor disc, hub raised to 3.10 m, would touch only at "
         f"{f1(c['tail_rotor_strike_deg'])} degrees. We treat the gear as rigid and do not model the oleo stroke. "
-        "Not yet checked: mast bending and ground resonance with the longer mast.\n"
+        f"Ground resonance: the soft in-plane lag ({d['dynamics']['lag_per_rev']:.2f}/rev) puts the regressive lag "
+        f"mode at {f1(d['dynamics']['regressive_lag_hz'])} Hz, which the gear-on-airframe modes must clear (lag "
+        "dampers, oleo damping); mast bending is not yet checked.\n"
         "TR: Yorum, rotoru gövdeden uzaklaştırmamızdı. Kontrol ettik: eski göbek yüksekliğinde "
         f"{f0(c['flap_stop_deg'])}° stopa inen rijit pala, herhangi bir azimutta kokpit tavanına değiyordu "
         f"({_tr(old['gap_stop_m'], '+.2f')} m); trim çırpmasında motor kaportasını yalnızca "
@@ -85,7 +88,9 @@ def g01_clearance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"ventral fin altındaki çarpma takozu {_tr(c['tail_down_deg'], '.1f')}° burun yukarıda ilk temas ediyor "
         "(Prouty en az 8° öneriyor); göbeği 3,10 m'ye çıkan kuyruk rotoru diski ancak "
         f"{_tr(c['tail_rotor_strike_deg'], '.1f')}°'de değer. İniş takımını rijit kabul ediyoruz, amortisör stroku "
-        "modellenmedi. Henüz kontrol edilmedi: uzun direğin eğilmesi ve yer rezonansı.",
+        "modellenmedi. Yer rezonansı: yumuşak lag ({_tr(d['dynamics']['lag_per_rev'], '.2f')}/dev) geri giden lag "
+        f"modunu {_tr(d['dynamics']['regressive_lag_hz'], '.1f')} Hz'e koyuyor; takım-gövde modları bundan uzak "
+        "olmalı (lag damperleri, amortisör sönümü). Direk eğilmesi henüz kontrol edilmedi.",
     )
 
 
@@ -101,6 +106,8 @@ def g02_point(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     tau = d["oei"]["inertia_kg_m2"] * rpm_to_rad_s(d["drivetrain"]["rotor_rpm"]) ** 2
     tau /= d["hover"]["installed_kw"] * 1000.0
     vmax = "/".join(">190" if c["vmax_kt"] is None else f0(c["vmax_kt"]) for c in (sl, cr))
+    vtip = "/".join(f0(p["tip_mach_speed_kt"][key]) for key in ("sea_level", "cruise"))
+    turn = p["turn_vlrc"]
     s = k.slide(
         "Performance · Point",
         f"At MGW the aircraft climbs {f1(sl['best_climb_m_s'])} m/s, hovers OGE to {_alt(p['hover_ceiling_top_m'])} "
@@ -120,8 +127,9 @@ def g02_point(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             f"{f0(sl['best_climb_kt'])} / {f0(cr['best_climb_kt'])} kt (V_mp) · V_max at MCP {vmax} kt · "
             f"minimum autorotative descent {f1(sl['min_descent_m_s'])} / {f1(cr['min_descent_m_s'])} m/s",
             f"HOGE ceiling: TOP {_alt(p['hover_ceiling_top_m'])}, MCP {_alt(p['hover_ceiling_mcp_m'])} · service "
-            f"ceiling {_alt(p['service_ceiling_m'])} · 1.15 g stall-free to {f0(p['turn_stall_free_kt'])} kt at "
-            f"1,830 m, so V_max is set by the rotor, not the power · rotor time constant 2KE/P = {f1(tau)} s",
+            f"ceiling {_alt(p['service_ceiling_m'])} · tip Mach 0.92 at {vtip} kt (above V_max) · 1.15 g stall-free "
+            f"to {f0(p['turn_stall_free_kt'])} kt; at V_LRC {f0(turn['kt'])} kt limit {turn['load_factor']:.2f} g "
+            f"(bank {f0(turn['bank_deg'])}°) · 2KE/P = {f1(tau)} s",
         ],
         size=11,
         bold=False,
@@ -134,7 +142,9 @@ def g02_point(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"all-engine climb is large, {f1(sl['best_climb_m_s'])} m/s. Out of ground effect the aircraft hovers at "
         f"maximum gross weight up to {_alt(p['hover_ceiling_top_m'])} on take-off power. Power alone would allow "
         f"about {vmax} knots, but in a 30 degree turn at 1,830 m the retreating blade stalls above "
-        f"{f0(p['turn_stall_free_kt'])} knots, so the rotor sets the speed limit. In autorotation the descent "
+        f"{f0(p['turn_stall_free_kt'])} knots, so the rotor sets the speed limit: turns at V_LRC are limited to "
+        f"{turn['load_factor']:.2f} g, a {f0(turn['bank_deg'])} degree bank, or flown below that speed. The advancing "
+        f"tip reaches Prouty's 0.92 Mach limit only at {vtip} knots, above the power limit. In autorotation the descent "
         f"rate is about {f0(sl['min_descent_m_s'])} m/s, which follows from the {f1(d['hover']['disk_loading_kg_m2'])} kg/m² disc loading; the pilot "
         "flares from about 15 m to reach the 0.9 m/s touchdown sink. The rotor time constant of "
         f"{f1(tau)} s lies in the 1.5 to 4 s band of the lecture.\n"
@@ -144,7 +154,10 @@ def g02_point(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"iki motorla tırmanma yüksek: {_tr(sl['best_climb_m_s'], '.1f')} m/s. Yer etkisi dışında azami brüt "
         f"ağırlıkta kalkış gücüyle {_alt(p['hover_ceiling_top_m'])} irtifaya kadar askı yapabiliyor. Güç tek başına "
         f"yaklaşık {vmax} kt'a izin verirdi, ama 1.830 m'de 30° yatışta geri giden pala "
-        f"{f0(p['turn_stall_free_kt'])} kt üstünde stall oluyor; hız sınırını rotor belirliyor. Otorotasyonda "
+        f"{f0(p['turn_stall_free_kt'])} kt üstünde stall oluyor; hız sınırını rotor belirliyor: V_LRC'de dönüşler "
+        f"{_tr(turn['load_factor'], '.2f')} g, yani {f0(turn['bank_deg'])}° yatışla sınırlı ya da daha düşük hızda "
+        f"uçuluyor. İlerleyen uç Prouty'nin 0,92 Mach sınırına ancak {vtip} kt'ta, güç sınırının üstünde varıyor. "
+        "Otorotasyonda "
         f"alçalma hızı yaklaşık {f0(sl['min_descent_m_s'])} m/s; bu {_tr(d['hover']['disk_loading_kg_m2'], '.1f')} kg/m² disk yükünden geliyor, pilot "
         "yaklaşık 15 m'den flare yaparak 0,9 m/s temas hızına iniyor. Rotor zaman sabiti "
         f"{_tr(tau, '.1f')} s, dersteki 1,5-4 s bandında.",

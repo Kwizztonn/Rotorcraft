@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.9.0 — 2026-12-08 (Rev3.4: swept anhedral tip, systems, open items)
+
+### Breaking
+- `RotorDesign.tip` defaults to `DESIGN_TIP` (20° sweep and 20° anhedral from 0.929R); the
+  historical Rev2/Rev3 rotors and their goldens pass `tip=None` (straight tip).
+- `fuel_audit(sized)` takes the `SizedDesign` (was the fuel-law inputs) to re-close the mission
+  at GE's part-power SFC.
+- `blade_study` labels: the adopted tip row is "20° sweep + 20° anhedral (adopted)"; the trade
+  waterfall gains the step "+ 20° sweep, 20° anhedral tip (Rev3.4)".
+- `tests/test_sizing.py::test_golden_rev33_closure` → `test_golden_rev34_closure`.
+- Team deck `deliverables/Team3_Ara_Sunum_Rev3.3.pptx` → `Team3_Ara_Sunum_Rev3.4.pptx` (updated in place).
+
+### Changed
+- Goldens (design change, tolerances unchanged): MGW 9,650.80 → 9,650.40 kg, empty
+  6,336.52 → 6,336.48 kg, M2 margin 25.98 → 26.13 kg, M1 deck mass 9,198.83 → 9,198.64 kg,
+  +1 % fuel flow margin 7.31 → 7.47 kg, 8 kg kit margin 17.98 → 18.13 kg (ADR 0012).
+- Hover induced power × (1 + 0.02)^-1.5 with the anhedral tip [Sikorsky1987RD]; no
+  forward-flight credit. Blade droop of the anhedral tip in `layout.blade_points`.
+
+### Added
+- Airfoils "NACA 0012" and "Thin 8 %" in `blade_design.AIRFOILS`; blade study now 13 cases
+  (NACA 0012 only, thin 8 % tip from 0.95R, 30° sweep, anhedral only).
+- `point_performance.tip_mach_speed_m_s` (V = 0.92 a − ΩR) and the stall-free load factor at
+  V_LRC (review `point.turn_vlrc`, `point.tip_mach_speed_kt`).
+- `dynamics_review` regressive/progressive lag whirl frequencies (ground resonance) [Seddon2011].
+- `fleet.ctm_maintenance_usd_per_fh` (CTM cost model) and review `maintenance_usd_1994_per_fh`.
+- `core/ditching.py` float sizing; review `ditching`; figures `hydraulics`, `ditching`;
+  slides `h01_hydraulics`, `h02_ditching` (`app/deck_slides_g.py`); compliance ditching row.
+- Fuel audit sensitivity `flow_ge_part_power`; fuel slides show the re-closed GE case.
+- ADR 0012.
+
 ## 0.8.0 — 2026-12-08 (point performance, weight benchmark)
 
 ### Added

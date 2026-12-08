@@ -151,7 +151,11 @@ def s27_fleet(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             f"{f0(kg_to_lb(fc['fuel_per_day_kg']))} lb",
         ],
         ["Flight hours per day, all aircraft", f"{f1(fc['flight_hours_per_day'])} h", ""],
-        ["Maintenance hours per flight hour", "open: no verified source", ""],
+        [
+            "Maintenance per flight hour (CTM, 1994 $)",
+            f"${f0(d['maintenance_usd_1994_per_fh'])}/FH; MH/FH open",
+            "",
+        ],
         ["Aircraft empty weight", f"{f0(d['empty_kg'])} kg", f"{f0(kg_to_lb(d['empty_kg']))} lb"],
     ]
     k.table(
@@ -183,10 +187,14 @@ def s27_fleet(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: The RFP asks for mission cost factors instead of dollars. 200 passengers per mission per day need 13 M1 and "
         "20 M2 sorties; each aircraft flies at most 12 h including the 40 min airport turn, which gives 10 aircraft. "
-        "We have no verified source for maintenance man-hours per flight hour, so we leave it open rather than guess.\n"
+        "For maintenance we use the NASA CTM statistical model, which gives cost per flight hour from empty weight and "
+        f"take-off power: about {f0(d['maintenance_usd_1994_per_fh'])} 1994 dollars per flight hour. It is a cost, not "
+        "man-hours; we found no verified man-hour figure and do not convert with a guessed labour rate.\n"
         "TR: RFP dolar yerine görev maliyet faktörleri istiyor. Görev başına günde 200 yolcu için 13 M1 ve 20 M2 uçuşu "
-        "gerekiyor; her uçak 40 dk havalimanı dönüşü dahil en çok 12 saat uçuyor, sonuç 10 uçak. Uçuş saati başına bakım "
-        "adam-saati için doğrulanmış kaynak bulamadık; tahmin yerine açık bırakıyoruz.",
+        "gerekiyor; her uçak 40 dk havalimanı dönüşü dahil en çok 12 saat uçuyor, sonuç 10 uçak. Bakım için NASA CTM "
+        "istatistik modelini kullanıyoruz: boş ağırlık ve kalkış gücünden uçuş saati başına yaklaşık "
+        f"{f0(d['maintenance_usd_1994_per_fh'])} dolar (1994). Bu bir maliyet, adam-saat değil; doğrulanmış adam-saat "
+        "verisi bulamadık, tahmini bir işçilik ücretiyle dönüştürmüyoruz.",
     )
 
 
@@ -261,7 +269,7 @@ def s28_table_xx(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 11},
             ),
             (
-                f"Rev3.3: −18° / 0.68 blade, Ø3.38 m tail, CT7 fuel law, lecture lapse, AFDD masses, hub {MR_HUB_HEIGHT_M} m.",
+                f"Rev3.4: −18° / 0.68 blade, swept anhedral tip, Ø3.38 m tail, CT7 fuel law, lecture lapse, AFDD masses, hub {MR_HUB_HEIGHT_M} m.",
                 {"bold": False, "size": 11},
             ),
         ],
@@ -286,7 +294,7 @@ def s29_scenarios(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "cruise leg",
     )
     rows = [
-        ["Re-closed design", "Rev3.3 (AFDD)", "Rev3 team budget", "35 kt crosswind"],
+        ["Re-closed design", "Rev3.4 (AFDD)", "Rev3 team budget", "35 kt crosswind"],
         ["Empty mass (kg)", f1(b["empty_kg"]), f1(tm["empty_kg"]), f1(cx["empty_kg"])],
         ["MGW (kg)", f1(b["mgw_kg"]), f1(tm["mgw_kg"]), f1(cx["mgw_kg"])],
         [
@@ -384,9 +392,9 @@ def s30_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             f"±{f0(d['mass']['uncertainty_kg'])} kg empty (RSS); team budget +{f0(d['team_scenario']['mgw_kg'] - d['mgw_kg'])} kg MGW",
         ],
         [
-            "Swept tip: normal Mach only, no a.c. shift or C_m",
-            "tip choice",
-            "pitch-link load and torsion unknown; candidate only",
+            "Swept anhedral tip: normal Mach and a flight-test hover credit; no a.c. shift or C_m",
+            "tip loads",
+            "pitch-link load and torsion need SC1095 C_m data",
         ],
         [
             "Fuselage/stabiliser moments not in the flapping trim",
@@ -394,9 +402,9 @@ def s30_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "cruise attitude is an upper bound",
         ],
         [
-            "Soft in-plane lag, no ground-resonance check",
-            "lag dampers",
-            "§2.5 struck; rigid modes only",
+            f"Soft in-plane lag: regressive mode {f1(d['dynamics']['regressive_lag_hz'])} Hz",
+            "lag dampers, gear",
+            "gear-mode frequencies not yet known",
         ],
         [
             "CAT A path prescribed, no engine spool-up",
@@ -414,10 +422,10 @@ def s30_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: Each limitation is tied to the result it can move. None of them changes the layout; the ones that matter "
         "most are the weight regressions and the fuel map, because both move MGW and the M2 reserve, and the section "
-        "pitching moment that a swept tip would need.\n"
+        "pitching moment that the swept tip needs for its loads.\n"
         "TR: Her eksik etkileyebileceği sonuçla eşleştirildi. Hiçbiri yerleşimi değiştirmiyor; en önemlileri ağırlık "
-        "regresyonları ve yakıt haritası, çünkü MGW'yi ve M2 rezervini oynatıyorlar; ve süpürmeli ucun ihtiyaç duyduğu "
-        "kesit yunuslama momenti verisi.",
+        "regresyonları ve yakıt haritası, çünkü MGW'yi ve M2 rezervini oynatıyorlar; ve süpürmeli ucun yükleri için "
+        "gereken kesit yunuslama momenti verisi.",
     )
 
 
@@ -426,8 +434,8 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     lighter = d["rev3"]["waterfall"][3]["mgw_kg"] - d["mgw_kg"]
     s = k.slide(
         "Summary",
-        f"Rev3.3 freezes the sizing at {f0(d['mgw_kg'])} kg with the lecture power lapse; next: swept tip",
-        "Team 3 Rev. 3.3 · github.com/Kwizztonn/Rotorcraft",
+        f"Rev3.4 adds the swept anhedral tip at {f0(d['mgw_kg'])} kg; next: tip loads and OEM engine data",
+        "Team 3 Rev. 3.4 · github.com/Kwizztonn/Rotorcraft",
     )
     stats = [
         (f"{f1(d['mgw_kg'])} kg", "maximum gross weight"),
@@ -461,7 +469,7 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.7,
         1.8,
         [
-            "Swept tip (20° from 0.93R): SC1095 C_m data and pitch-link load before adoption; then 240-244 rpm trade",
+            "Swept anhedral tip: SC1095 C_m data, pitch-link load and tip-cap stress; then 240-244 rpm trade",
             "Component weight statement for the fuselage and drive to replace the AFDD regressions",
             "OEM CT7-8A6 data (hot-day lapse, part-power fuel map) to replace the lecture lapse and NDARC shape",
         ],
@@ -474,17 +482,18 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "measured SC1095 and SC1094 R8 data, and the empty mass comes from the AFDD equations. Rev. 3.2 raises the hub "
         "0.50 m for blade clearance and fixes the blade-weight chord and the H-force work in the profile power. Rev. "
         "3.3 freezes the sizing: the lecture power-lapse law replaces our two hot-day factors, and the tip masses go "
-        "with the struck §2.5 droop requirement. The "
-        f"aircraft is {f0(lighter)} kg lighter than Rev. 3; the open items are the advancing tip past drag divergence at "
-        "V_LRC, the part-power SFC and the regression uncertainty of the weights.\n"
+        "with the struck §2.5 droop requirement. Rev. 3.4 adopts the UH-60A tip, 20 degrees of sweep and 20 degrees "
+        "of anhedral: the tip stays below drag divergence and the hover power drops, which widens the OEI margin. The "
+        f"aircraft is {f0(lighter)} kg lighter than Rev. 3; the open items are the tip loads, the part-power SFC and the "
+        "regression uncertainty of the weights.\n"
         "TR: Konfigürasyon ve rotor çapı geçerli. Rev. 3 -18 derece, 0,68 taper'lı palayı ve 3,38 m kuyruğu getirdi. Rev. "
         "3.1 üç hesabı düzeltti: yakıt yasası CT7'nin MCP debisinden başlıyor, profiller ölçülmüş SC1095 ve SC1094 R8 "
         "verisini kullanıyor, boş kütle AFDD denklemlerinden geliyor. Rev. 3.2 pala açıklığı için göbeği 0,50 m "
         "yükseltiyor; pala ağırlığındaki veteri ve profil gücündeki H-kuvveti işini düzeltiyor. Rev. 3.3 boyutlandırmayı "
         "donduruyor: dersin güç düşüş yasası iki sıcak gün çarpanımızın yerini alıyor, uç kütleleri §2.5 droop şartıyla "
-        "birlikte kalkıyor. Uçak Rev. 3'ten "
-        f"{f0(lighter)} kg hafif; açık noktalar V_LRC'de sürükleme ıraksamasını geçen ilerleyen uç, kısmi güç SFC'si ve "
-        "ağırlıkların regresyon belirsizliği.",
+        "birlikte kalkıyor. Rev. 3.4 UH-60A ucunu, 20 derece süpürme ve 20 derece anhedralı alıyor: uç sürükleme "
+        "ıraksamasının altında kalıyor, hover gücü düşüyor ve OEI payı büyüyor. Uçak Rev. 3'ten "
+        f"{f0(lighter)} kg hafif; açık noktalar uç yükleri, kısmi güç SFC'si ve ağırlıkların regresyon belirsizliği.",
     )
 
 

@@ -16,6 +16,7 @@ from rotorcraft.common.constants import (
     MR_HUB_STATION_M,
     MR_RADIUS_M,
     MR_TAPER_RATIO,
+    MR_TIP_SWEEP_DEG,
     MR_TWIST_DEG,
     REV2_CRUISE_CAP_KT,
     TAIL_ARM_M,
@@ -84,7 +85,7 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     ).sound_speed_m_s
     s = k.slide(
         "Fuel Re-evaluation",
-        f"We cruise at the RFP V_LRC of {kt(sp['vlrc_m_s'])} kt: f = {f2(stall_lrc)}, but the tip passes M_dd",
+        f"We cruise at the RFP V_LRC of {kt(sp['vlrc_m_s'])} kt: f = {f2(stall_lrc)}; the swept tip stays below M_dd",
         "RFP §2.3 and Glossary (V_LRC) · Course notes 8 (Performance) pp. 8-9, 13 · NASA TP-2003-212265",
     )
     k.picture(s, figs["specific_range"], 0.83, 1.9, w=6.75)
@@ -113,7 +114,8 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         4.7,
         1.0,
         [
-            f"Advancing tip Mach at V_LRC {mach:.3f}, above the SC1095 M_dd 0.814 (Bousman). Rev2 cap at 135 KTAS: M2 "
+            f"Advancing tip Mach at V_LRC {mach:.3f}; normal to the {MR_TIP_SWEEP_DEG:.0f}° swept tip "
+            f"{mach * np.cos(np.radians(MR_TIP_SWEEP_DEG)):.3f}, below the SC1095 M_dd 0.814 (Bousman). Rev2 cap at 135 KTAS: M2 "
             f"{cap['margin_kg']:+.1f} kg, block {(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:+.0f} min."
         ],
         size=12,
@@ -126,14 +128,15 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"so it capped cruise at 135 KTAS. The Rev3 blade needs only f = {f2(stall_lrc)} at V_LRC, so we now fly the "
         "RFP speed: Mission 2 is "
         f"{(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:.0f} min shorter and keeps a reserve. The advancing tip "
-        "is past the measured drag-divergence Mach of the SC1095; the wave drag is in the power, and a swept tip is the "
-        "candidate fix. Climb is flown at V_BE, where minimum fuel flow, minimum power and best climb "
+        "of a straight blade would pass the measured drag-divergence Mach of the SC1095; the adopted 20 degree swept tip "
+        "keeps the normal Mach number below it. Climb is flown at V_BE, where minimum fuel flow, minimum power and best climb "
         "coincide.\n"
         "TR: RFP V_LRC'yi V_BR'nin üstünde yakıt verimliliğinin %1 kötüleştiği hız olarak tanımlıyor. Güç eğrimizde bu "
         f"{kt(sp['vlrc_m_s'])} kt. Rev2 bunu uçamıyordu çünkü gerileyen pal statik C_l sınırını aşıyordu; seyir 135 "
         f"KTAS ile sınırlanmıştı. Rev3 palası V_LRC'de yalnız f = {f2(stall_lrc)} istiyor; artık RFP hızını uçuyoruz: "
         f"M2 {(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:.0f} dk kısa ve rezerv korunuyor. İlerleyen uç SC1095'in "
-        "ölçülmüş sürükleme ıraksama Mach'ını geçiyor; dalga sürüklemesi güce dahil, süpürmeli uç aday çözüm. Tırmanış "
+        "ölçülmüş sürükleme ıraksama Mach'ını düz palada geçerdi; seçilen 20 derece süpürmeli uç normal Mach'ı onun "
+        "altında tutuyor. Tırmanış "
         "V_BE'de: minimum debi, minimum güç ve en iyi tırmanma aynı.",
     )
 

@@ -9,7 +9,9 @@ Ch. 3]: for each annulus
 solved by relaxed fixed-point iteration on v_i; the collective is found by
 Brent's method so that the integrated thrust equals the demand.
 F = (2/pi) acos(exp(-N_b (1 - x) / (2 x phi))) [Leishman2006, Ch. 3]
-with the analogous root term.
+with the analogous root term. A tip with anhedral multiplies the induced
+power by its flight-test credit (``TipShape.hover_induced_credit``,
+[Sikorsky1987RD]).
 """
 
 import math
@@ -130,8 +132,13 @@ def _hover_pass(
     dt = q * (u * u + v * v) * (sec.cl * np.cos(phi) - sec.cd * np.sin(phi))
     df = q * (u * u + v * v) * sec.cd * np.cos(phi)
     profile = float(np.dot(mesh.weights, df * u) * design.radius_m / 1000.0)
+    credit = 1.0 if design.tip is None else design.tip.hover_induced_credit
     induced = float(
-        design.hover_induced_factor * np.dot(mesh.weights, dt * v) * design.radius_m / 1000.0
+        credit
+        * design.hover_induced_factor
+        * np.dot(mesh.weights, dt * v)
+        * design.radius_m
+        / 1000.0
     )
     thrust = float(np.dot(mesh.weights, dt) * design.radius_m)
     return thrust, induced, profile, {"load": sec.stall_ratio, "cl": sec.cl, "vi": v, "dt": dt}

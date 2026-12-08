@@ -78,7 +78,7 @@ def fig_fuel_laws(d: Data, path: Path) -> Path:
 
 
 def fig_waterfall(d: Data, path: Path) -> Path:
-    """MGW from Rev2 through Rev3, Rev3.1 and Rev3.2 to the Rev3.3 closure step by step."""
+    """MGW from Rev2 through Rev3, Rev3.1, Rev3.2 and Rev3.3 to the Rev3.4 closure step by step."""
     steps = d["rev3"]["waterfall"]
     labels = [
         "Rev2",
@@ -90,6 +90,7 @@ def fig_waterfall(d: Data, path: Path) -> Path:
         "Bousman\nairfoils",
         "AFDD\nmasses",
         "hub\n+0.50 m",
+        "Rev3.4\ntip",
     ]
     values = [d["rev2_mgw_kg"], *(s["mgw_kg"] for s in steps)]
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
@@ -103,7 +104,7 @@ def fig_waterfall(d: Data, path: Path) -> Path:
     ax.bar(len(values), values[-1], color=NAVY, width=0.6)
     ax.text(len(values), values[-1] + 4, f"{values[-1]:,.1f}", ha="center", fontsize=10, color=NAVY)
     ax.text(0, values[0] + 4, f"{values[0]:,.1f}", ha="center", fontsize=10, color=GREY)
-    ax.set_xticks(range(len(values) + 1), [*labels, "Rev3.3"], fontsize=8.5)
+    ax.set_xticks(range(len(values) + 1), [*labels, "Rev3.4"], fontsize=8)
     ax.set_ylim(min(values) - 120, max(values) + 60)
     ax.set_ylabel("MGW (kg)")
     ax.grid(axis="x", visible=False)

@@ -16,7 +16,8 @@ These areas feed the AFDD body and cowling weight equations
 
 Blade clearance: a rigid blade flapped down by beta about the hinge offset e,
 on a disc tilted forward by the mast tilt, must stay above the body and
-cowling upper surface at every azimuth (CS 29.661 rotor blade clearance
+cowling upper surface at every azimuth; outboard of the tip start the
+anhedral tip droops by (r - r_tip) sin(Gamma) (CS 29.661 rotor blade clearance
 [EASACS29]); the clearance is the minimum vertical gap on a 0.5 deg x 200
 station grid. The mast extension that buys it is a steel tube (mass
 rho pi (D^2 - d^2) L / 4) whose exposed length adds drag area C_d D L
@@ -48,6 +49,8 @@ from rotorcraft.common.constants import (
     MR_HUB_STATION_M,
     MR_MAST_TILT_DEG,
     MR_RADIUS_M,
+    MR_TIP_ANHEDRAL_DEG,
+    MR_TIP_START,
     SECTION_CORNER_RATIO,
     SPONSON_BOX_M,
     STEEL_DENSITY_KG_M3,
@@ -157,13 +160,19 @@ def upper_surface_z_m(x: Array, y: Array) -> Array:
 def blade_points(
     hub_height_m: float, flap_down_deg: float, psi_rad: Array = _PSI
 ) -> tuple[Array, Array, Array]:
-    """Blade (x, y, z), m, at azimuths ``psi_rad`` (column, 0 = aft) x 200 span stations."""
+    """Blade (x, y, z), m, at azimuths ``psi_rad`` (column, 0 = aft) x 200 span stations.
+
+    Includes the droop of the design anhedral tip.
+    """
     tilt, beta = math.radians(MR_MAST_TILT_DEG), math.radians(flap_down_deg)
     r = np.linspace(MR_HINGE_OFFSET_M, MR_RADIUS_M, _SPAN_POINTS)[None, :]
     reach = MR_HINGE_OFFSET_M + (r - MR_HINGE_OFFSET_M) * math.cos(beta)
     aft, y = reach * np.cos(psi_rad), reach * np.sin(psi_rad)
     x = MR_HUB_STATION_M + aft * math.cos(tilt)
-    z = hub_height_m + aft * math.sin(tilt) - (r - MR_HINGE_OFFSET_M) * math.sin(beta)
+    droop = np.clip(r - MR_TIP_START * MR_RADIUS_M, 0.0, None) * math.sin(
+        math.radians(MR_TIP_ANHEDRAL_DEG)
+    )
+    z = hub_height_m + aft * math.sin(tilt) - (r - MR_HINGE_OFFSET_M) * math.sin(beta) - droop
     return x, y, z
 
 

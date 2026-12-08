@@ -2,10 +2,11 @@
 
 Stepwise, as the blade revision task asks: (1) airfoil distribution on the
 Rev3 planform, (2) chord and twist with the adopted airfoil set, (3) tip
-shapes. The thrust-weighted chord c_e = 3 int c x^2 dx = 0.49 m is held fixed,
-so sigma_e and the disk loading are equal across candidates. Conditions:
-SL ISA+15 OGE hover at MGW; 1830 m ISA+15 at 135 and 145 KTAS and at the M1
-V_LRC at its cruise mass [BellVFS2026RFP, §2.3].
+shapes; steps 1-2 fly the adopted tip. The thrust-weighted chord
+c_e = 3 int c x^2 dx = 0.49 m is held fixed, so sigma_e and the disk
+loading are equal across candidates. Conditions: SL ISA+15 OGE hover at
+MGW; 1830 m ISA+15 at 135 and 145 KTAS and at the M1 V_LRC at its cruise
+mass [BellVFS2026RFP, §2.3].
 
 Model capability (reported with the results): the BEMT hover and BET forward
 solvers resolve chord, twist and the static polar (C_l,max(M), wave drag with
@@ -30,20 +31,27 @@ from rotorcraft.common.constants import (
 )
 from rotorcraft.core.aircraft import AircraftModel, level_flight
 from rotorcraft.core.atmosphere import hot_day
-from rotorcraft.core.blade_design import UH60A_TIP, AirfoilLayout, TipShape
+from rotorcraft.core.blade_design import UH60A_LAYOUT, UH60A_TIP, AirfoilLayout, TipShape
 from rotorcraft.core.rotor import RotorDesign, blade_mesh, planform_geometry
 from rotorcraft.core.sizing import SizedDesign
 
 __all__ = ["CAPABILITY", "blade_study"]
 
 CAPABILITY = {
-    "resolved": "chord, twist, airfoil C_l,max(M) and M_dd, normal-Mach effect of sweep",
+    "resolved": (
+        "chord, twist, airfoil C_l,max(M) and M_dd, normal-Mach effect of sweep, "
+        "anhedral hover gain (flight-test credit)"
+    ),
     "not_resolved": (
         "3-D tip relief, shock structure, dynamic stall, a.c. shift and pitch-link load, "
-        "anhedral vortex displacement, BVI noise"
+        "anhedral wake physics, BVI noise"
     ),
 }
 _SC1095 = AirfoilLayout(((0.0, 1.0, "SC1095"),))
+_NACA0012 = AirfoilLayout(((0.0, 1.0, "NACA 0012"),))
+_THIN_TIP = AirfoilLayout(
+    (*UH60A_LAYOUT.segments[:2], (275.0 / 322.0, 0.93, "SC1095"), (0.95, 1.0, "Thin 8 %"))
+)
 _CRITICAL_STATION = 0.9
 _RADIAL = (21, 42, 84)
 _AZIMUTH = (48, 96, 192)
@@ -53,15 +61,18 @@ def _candidates(base: RotorDesign) -> list[tuple[int, str, RotorDesign]]:
     rev2 = replace(base, twist_deg=REV2_TWIST_DEG, taper=REV2_TAPER_RATIO)
     return [
         (1, "Surrogate polar (Rev3)", replace(base, airfoils=None)),
+        (1, "NACA 0012 only", replace(base, airfoils=_NACA0012)),
         (1, "SC1095 only", replace(base, airfoils=_SC1095)),
+        (1, "Thin 8 % tip from 0.95R", replace(base, airfoils=_THIN_TIP)),
         (1, "UH-60A layout (adopted)", base),
         (2, "Rev2 -14° / 0.82", rev2),
         (2, "-16° / 0.75", replace(base, twist_deg=-16.0, taper=0.75)),
         (2, "Rev3 -18° / 0.68 (adopted)", base),
-        (3, "Straight tip (adopted)", base),
+        (3, "Straight tip (Rev3.3)", replace(base, tip=None)),
         (3, "20° sweep from 0.929R (UH-60A)", replace(base, tip=UH60A_TIP)),
         (3, "30° sweep from 0.95R", replace(base, tip=TipShape(0.95, 30.0))),
         (3, "20° anhedral from 0.95R", replace(base, tip=TipShape(0.95, 0.0, 20.0))),
+        (3, "20° sweep + 20° anhedral (adopted)", base),
     ]
 
 

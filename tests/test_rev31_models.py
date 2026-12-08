@@ -11,7 +11,10 @@ from rotorcraft.common.units import KG_PER_LB, M_PER_FT, W_PER_HP
 from rotorcraft.core.aircraft import AircraftModel, level_flight
 from rotorcraft.core.airfoil import Sections, section_polar
 from rotorcraft.core.airframe_weights import afdd_items, afdd_mass_groups
+from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.blade_design import AIRFOILS, UH60A_LAYOUT, AirfoilLayout, TipShape
+from rotorcraft.core.forward import forward_bet
+from rotorcraft.core.hover import hover_bemt
 from rotorcraft.core.layout import (
     body_wetted_area_m2,
     ellipse_perimeter_m,
@@ -70,15 +73,15 @@ def test_team_budget_and_validation():
 
 
 def test_surrogate_polar_reproduces_rev3_hover():
-    # airfoils=None is the Rev3 polar: the Rev3 golden hover power at the Rev3 MGW, to round-off.
-    ac = AircraftModel(RotorDesign(airfoils=None))
+    # airfoils=None is the Rev3 polar (straight tip): the Rev3 golden hover power at the Rev3 MGW.
+    ac = AircraftModel(RotorDesign(airfoils=None, tip=None))
     assert level_flight(ac, 10371.299026662422, 0.0, 0.0).installed_kw == pytest.approx(
         2446.658916730928, rel=1e-12
     )
 
 
 def test_layout_arrays_follow_the_bousman_table():
-    mesh = blade_mesh(RotorDesign(airfoils=UH60A_LAYOUT))
+    mesh = blade_mesh(RotorDesign(airfoils=UH60A_LAYOUT, tip=None))
     x, sec = mesh.x, mesh.sections
     mid = (x > 0.52) & (x < 0.80)
     outer = x > 0.87
@@ -87,7 +90,7 @@ def test_layout_arrays_follow_the_bousman_table():
     assert np.allclose(sec.mdd[outer], AIRFOILS["SC1095"].mdd, atol=1e-12)  # Table 9
     assert np.all(sec.mach_factor == 1.0)
     with pytest.raises(ModelInputError):
-        AirfoilLayout(((0.2, 1.0, "NACA 0012"),))
+        AirfoilLayout(((0.2, 1.0, "NACA 0015"),))
 
 
 def test_swept_tip_uses_the_normal_mach_number():
@@ -109,6 +112,17 @@ def test_swept_tip_uses_the_normal_mach_number():
     )
     with pytest.raises(ModelInputError):
         TipShape(0.4, 20.0)
+
+
+def test_anhedral_tip_credits_hover_induced_power_only():
+    # +2 % thrust at constant power [Sikorsky1987RD] -> induced factor (1.02)^-1.5
+    drooped, flat = RotorDesign(), RotorDesign(tip=TipShape(299.0 / 322.0, 20.0))
+    atm, thrust = hot_day(0.0), 100_000.0
+    a, b = hover_bemt(drooped, atm, thrust), hover_bemt(flat, atm, thrust)
+    assert a.induced_kw / b.induced_kw == pytest.approx(1.02**-1.5, rel=1e-9)  # same trim
+    assert a.profile_kw == pytest.approx(b.profile_kw, rel=1e-9)  # geometry unchanged
+    fwd = [forward_bet(r, hot_day(1830.0), thrust, 70.0, 0.0) for r in (drooped, flat)]
+    assert fwd[0].induced_kw == pytest.approx(fwd[1].induced_kw, rel=1e-12)  # no cruise credit
 
 
 def test_reference_card_units():

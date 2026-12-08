@@ -5,6 +5,11 @@ at the airport. M1 needs ceil(200 / 16) sorties and M2 ceil(200 / n_M2).
 The fleet is the smallest number of aircraft whose daily plans (i M1 and j M2
 sorties with i t_1 + j t_2 <= 12 h) cover all sorties, found by a breadth-
 first search over aircraft count [Team3Rev2].
+
+Maintenance cost per flight hour from the CTM statistical model,
+c_maint = 0.49885 W_E^0.3746 P^0.4635 in 1994 dollars, W_E empty weight in lb
+and P the rated take-off power of all engines in hp [Johnson2012NDARC, §6-1;
+HarrisScully1998]. It is a cost, not man-hours: no verified MH/FH source.
 """
 
 import math
@@ -13,13 +18,17 @@ from itertools import product
 
 from rotorcraft.common.constants import (
     AIRPORT_TURN_S,
+    CTM_MAINTENANCE_COEFF,
+    CTM_MAINTENANCE_EMPTY_EXP,
+    CTM_MAINTENANCE_POWER_EXP,
     DAILY_PAX_PER_MISSION,
     FPSO_IDLE_S,
     OPERATING_DAY_S,
 )
-from rotorcraft.common.exceptions import SizingError
+from rotorcraft.common.exceptions import ModelInputError, SizingError
+from rotorcraft.common.units import kg_to_lb, kw_to_hp
 
-__all__ = ["FleetPlan", "plan_fleet"]
+__all__ = ["FleetPlan", "ctm_maintenance_usd_per_fh", "plan_fleet"]
 
 _MAX_SORTIES_PER_TYPE = 6
 
@@ -77,3 +86,22 @@ def plan_fleet(
             )
         states = nxt
     raise SizingError("no fleet plan covers the daily sorties")
+
+
+def ctm_maintenance_usd_per_fh(empty_kg: float, takeoff_kw: float) -> float:
+    """CTM maintenance cost per flight hour, 1994 US$ [Johnson2012NDARC, §6-1].
+
+    Parameters
+    ----------
+    empty_kg : float
+        Empty mass, kg (converted to lb for the regression).
+    takeoff_kw : float
+        Rated take-off power of all engines, kW (converted to hp).
+    """
+    if empty_kg <= 0.0 or takeoff_kw <= 0.0:
+        raise ModelInputError(f"invalid CTM inputs: {empty_kg} kg, {takeoff_kw} kW")
+    return float(
+        CTM_MAINTENANCE_COEFF
+        * kg_to_lb(empty_kg) ** CTM_MAINTENANCE_EMPTY_EXP
+        * kw_to_hp(takeoff_kw) ** CTM_MAINTENANCE_POWER_EXP
+    )

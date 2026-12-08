@@ -11,6 +11,7 @@ from rotorcraft.app import figures_layout as fl
 from rotorcraft.app import figures_mission as fm
 from rotorcraft.app import figures_rev3 as f3
 from rotorcraft.app import figures_rotor as fr
+from rotorcraft.app import figures_systems as fs
 from rotorcraft.app.plotstyle import setup
 
 __all__ = ["FIGURES", "build_figures"]
@@ -49,6 +50,8 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "airfoil_data": fb.fig_airfoil_data,
     "blade_trace": fb.fig_blade_trace,
     "prouty_inertia": fb.fig_prouty_inertia,
+    "hydraulics": fs.fig_hydraulics,
+    "ditching": fs.fig_ditching,
 }
 
 

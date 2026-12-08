@@ -1,4 +1,4 @@
-"""Mission ledger invariants and the Rev3.3 golden sizing (slow: one ~30 s run)."""
+"""Mission ledger invariants and the Rev3.4 golden sizing (slow: one ~30 s run)."""
 
 import pytest
 
@@ -10,16 +10,17 @@ from rotorcraft.core.sizing import mission_model
 pytestmark = pytest.mark.slow
 
 
-def test_golden_rev33_closure(baseline):
-    # Rev3.3 regression (ADR 0004-0008): AFDD empty mass, CT7 fuel law, SC1095 / SC1094 R8 blade
-    # data, hub +0.50 m, AFDD mean chord, H-force work, lecture power lapse and no tip masses
-    # (Rev3.2: 9 734.70 kg; the lapse and the tip-mass removal take 83.89 kg, ADR 0008).
+def test_golden_rev34_closure(baseline):
+    # Rev3.4 regression (ADR 0004-0012): AFDD empty mass, CT7 fuel law, SC1095 / SC1094 R8 blade
+    # data, hub +0.50 m, AFDD mean chord, H-force work, lecture power lapse, no tip masses and the
+    # 20 deg swept, 20 deg anhedral tip (Rev3.3 straight tip: 9 650.80 kg; the tip takes 0.41 kg
+    # because the sizing is fuel-driven and the anhedral credit is hover-only, ADR 0012).
     # 1e-6 kg: Brent xtol 1e-7 kg on MGW.
-    assert baseline.mgw_kg == pytest.approx(9650.8034237596, abs=1e-6)
-    assert baseline.empty_kg == pytest.approx(6336.5215422849315, abs=1e-6)
+    assert baseline.mgw_kg == pytest.approx(9650.395097975726, abs=1e-6)
+    assert baseline.empty_kg == pytest.approx(6336.47716814177, abs=1e-6)
     assert baseline.m2.pax == 10
-    assert baseline.m2_ten.reserve_margin_kg == pytest.approx(25.977563572434605, abs=1e-5)
-    assert baseline.m1.deck_mass_kg == pytest.approx(9198.833888198324, abs=1e-6)
+    assert baseline.m2_ten.reserve_margin_kg == pytest.approx(26.13448759382058, abs=1e-5)
+    assert baseline.m1.deck_mass_kg == pytest.approx(9198.63727095256, abs=1e-6)
 
 
 def test_m1_margin_is_zero(baseline):
@@ -56,7 +57,8 @@ def test_fuel_flow_sensitivity_sign(baseline):
     tank = baseline.usable_fuel_kg
     worse = baseline.fly(M2_RADIUS_M, 10, Conditions(flow_scale=1.01), tank)
     # +1 % fuel flow costs 18.7 kg of M2 reserve (Rev2 30 Nov summary: 17.04 kg); 0.01 kg rounding.
-    assert worse.reserve_margin_kg == pytest.approx(7.31, abs=0.01)
+    # Rev3.4 base margin 26.13 kg (Rev3.3: 25.98 kg, hence 7.31 kg before the tip change).
+    assert worse.reserve_margin_kg == pytest.approx(7.47, abs=0.01)
 
 
 def test_oei_rating_used(baseline):

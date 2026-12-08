@@ -46,7 +46,7 @@ src/rotorcraft/
            blade_design (airfoil layout, tip shape), blade_study, reference_rotors, rotor_review
   io/      JSON results
   app/     cli, figures (incl. to-scale layout drawings), equations (LaTeX -> OMML), deck on the ITU template
-tests/     physics benchmarks, invariants, Rev3.3 golden values (Rev2 aero goldens kept)
+tests/     physics benchmarks, invariants, Rev3.4 golden values (Rev2 aero goldens kept)
 assets/    renders, team-deck layout images and book figures (cited on the slides)
 templates/ ITU course template (13.333 x 7.5 in, theme font Calibri)
 docs/      references.bib, adr/, assumptions.md
@@ -81,4 +81,4 @@ lecture power lapse, drops the tip masses and leaves the §2.5 rotor-dynamics ta
 fan plot) out of scope (ADR 0008). A cross-check against Johnson Ch. 8, Leishman Ch. 5 and
 Prouty Ch. 10 passes; the tail-rotor hub moved up to 3.10 m and a tail bumper gives an 8.3°
 tail-down angle with rigid gear (ADR 0009, 0010). The performance chapters (Seddon Ch. 7,
-Johnson Ch. 7, Prouty Ch. 2-3, Leishman Ch. 5-6) agree with the model (`docs/assumptions.md` §9); point performance and a fleet empty-mass check follow Lecture 8 and the Systems lecture (ADR 0011). The Rev2 aerodynamics are still checked by golden tests.
+Johnson Ch. 7, Prouty Ch. 2-3, Leishman Ch. 5-6) agree with the model (`docs/assumptions.md` §9); point performance and a fleet empty-mass check follow Lecture 8 and the Systems lecture (ADR 0011). Rev3.4 adopts a 20° swept, 20° anhedral tip, adds the hydraulics and ditching slides, and closes the round-9 open items as far as sources allow (ADR 0012). The Rev2 aerodynamics are still checked by golden tests.

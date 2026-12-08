@@ -239,7 +239,13 @@ def oei_review(sized: SizedDesign) -> dict[str, Any]:
 
 
 def dynamics_review(sized: SizedDesign) -> dict[str, float]:
-    """Rigid flap/lag frequencies, Lock number and blade mass data."""
+    """Rigid flap/lag frequencies, Lock number and blade mass data.
+
+    The lag mode seen by the airframe is split into a progressive (nu_zeta + 1)
+    and a regressive |nu_zeta - 1| Omega whirl [Seddon2011, §4.4.6]; with
+    nu_zeta < 1 the regressive one can meet the airframe-on-gear modes (ground
+    resonance), so lag dampers and gear damping are required.
+    """
     r = sized.design.aircraft.rotor
     e = MR_HINGE_OFFSET_M / r.radius_m
     blade = blade_model(r)
@@ -256,6 +262,8 @@ def dynamics_review(sized: SizedDesign) -> dict[str, float]:
             blade.hinge_inertia_kg_m2,
         ),
         "rotor_hz": r.rpm / 60.0,
+        "regressive_lag_hz": abs(modes.lag_per_rev - 1.0) * r.rpm / 60.0,
+        "progressive_lag_hz": (modes.lag_per_rev + 1.0) * r.rpm / 60.0,
         "blade_mass_kg": blade_mass_kg(r),
         "polar_inertia_kg_m2": r.blades * blade.axis_inertia_kg_m2,
     }
