@@ -22,6 +22,7 @@ from rotorcraft.common.constants import (
     TAIL_ARM_M,
     TAIL_HUB_HEIGHT_M,
     TAIL_LATERAL_OFFSET_M,
+    WHEEL_RADIUS_M,
 )
 from rotorcraft.core.layout import principal_dimensions
 
@@ -31,7 +32,6 @@ _X = np.array([s[0] for s in FUSELAGE_STATIONS_M])
 _HW = np.array([s[1] for s in FUSELAGE_STATIONS_M])
 _ZB = np.array([s[2] for s in FUSELAGE_STATIONS_M])
 _ZT = np.array([s[3] for s in FUSELAGE_STATIONS_M])
-_WHEEL_R = 0.30
 _BODY = "#EEF2F6"
 
 
@@ -49,7 +49,7 @@ def _dim(
 def _side(ax: Axes, dims: dict[str, float]) -> None:
     ax.fill(np.r_[_X, _X[::-1]], np.r_[_ZB, _ZT[::-1]], color=_BODY, ec=NAVY, lw=1.2)
     for x in (MAIN_GEAR_X_M - dims["wheelbase_m"], MAIN_GEAR_X_M):
-        ax.add_patch(Circle((x, _WHEEL_R), _WHEEL_R, fc="#3A4A5A", ec=NAVY))
+        ax.add_patch(Circle((x, WHEEL_RADIUS_M), WHEEL_RADIUS_M, fc="#3A4A5A", ec=NAVY))
     r, hub = 0.5 * dims["main_rotor_diameter_m"], dims["hub_height_m"]
     ax.plot([MR_HUB_STATION_M - r, MR_HUB_STATION_M + r], [hub, hub], color=NAVY, lw=2.2)
     ax.plot([MR_HUB_STATION_M] * 2, [_ZT.max(), hub], color=NAVY, lw=2)
@@ -95,7 +95,11 @@ def _front(ax: Axes, dims: dict[str, float]) -> None:
                 (min(s * y_in, s * y_out), z0), y_out - y_in, z1 - z0, fc="#E3E9EF", ec=NAVY, lw=0.9
             )
         )
-        ax.add_patch(Circle((s * 0.5 * dims["track_m"], _WHEEL_R), _WHEEL_R, fc="#3A4A5A", ec=NAVY))
+        ax.add_patch(
+            Circle(
+                (s * 0.5 * dims["track_m"], WHEEL_RADIUS_M), WHEEL_RADIUS_M, fc="#3A4A5A", ec=NAVY
+            )
+        )
     r, hub = 0.5 * dims["main_rotor_diameter_m"], dims["hub_height_m"]
     ax.plot([-r, r], [hub, hub], color=NAVY, lw=2.2)
     ax.plot([0, 0], [zt, hub], color=NAVY, lw=2)

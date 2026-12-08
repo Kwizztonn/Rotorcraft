@@ -31,7 +31,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | 1 min TOP per take-off/landing; 15 min at 10 % MCP on the FPSO | RFP §2.3 | |
 | Reserve: 50 km at V_BR + 30 min at V_BE | RFP §2.3 | |
 | TOP = 1.10 MCP, OEI 30 s = 1.37 MCP, installation loss 4.5 % | RFP §6 (DDN) | overrides the lecture TOP ≈ MCP/0.86 |
-| D-value ≤ 20.88 m; deck mass ≤ 12,000 kg; OEI touchdown ≤ 0.91 m/s | RFP §2.2, §2.4 | D-value 20.09 m; 20.80 m study costs MGW (ADR 0016) |
+| D-value ≤ 20.88 m; deck mass ≤ 12,000 kg; OEI touchdown ≤ 0.91 m/s | RFP §2.2, §2.4 | D-value 20.10 m (tail rotor 0.45 m to port, ADR 0017); 20.80 m study costs MGW (ADR 0016) |
 | V_LRC at 99 % of the best specific range | RFP §3 | |
 | Fleet: 200 pax/day, 12 h day, 40 min airport turn | RFP §2.4 | 10 aircraft |
 
@@ -82,6 +82,8 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Tip gap to main rotor ≥ 0.30 m; tail arm 10.20 m | Team | |
 | Hub z 3.10 m; bumper at x 17.30 m, z 1.33 m: first contact 8.3° ≥ 8°, disc 8.9° | Source | Prouty1990 Ch. 10 flare angle (ADR 0010) |
 | Rigid gear: oleo stroke and tyre deflection not modelled | Team | stated on the clearance slide (ADR 0010) |
+| Rotor plane 0.45 m to port: 0.10 m clear of the boom; stabiliser 0.16 m outside the disc | Team | geometric check `tail_rotor_gaps_m` (ADR 0017) |
+| Tricycle gear kept; taildragger mains 16° ahead of the fwd CG would tilt the cabin 6.7° | Source, UNVERIFIED | Raymer2018 §11.2 from memory (ADR 0017) |
 
 ## 6. Weights and balance
 

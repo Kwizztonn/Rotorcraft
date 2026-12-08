@@ -12,7 +12,8 @@ three.js kit: no build step, no network.
 | `sunumatik/presets/rotorcraft_scenes` | Five short scenes: lift, cyclic, torque, autorotation, tiltrotor |
 | `sunumatik/presets/core`, `moon_advanced/vendor` | Shared kit modules and three.js (MIT) |
 | `sunumatik/scripts/validate-rotorcraft.mjs` | Kit validator (`node scripts/validate-rotorcraft.mjs` from `viz/sunumatik`); `scripts/three-resolver.mjs` maps `three` to the vendored build |
-| `render/` | `render.html` + `render_blocks.js`: Team 3 tool that renders kit blocks on a transparent background into `assets/renders/kit_*.png` for the deck |
+| `team3/team3_model.mjs` | Team 3 model built from `output/team3_geometry.json` (layout constants, blade stations from the review): exterior, labelled cutaway (`kesit`) and one blade (`pala`) |
+| `render/` | `render.html` + `render_blocks.js`: Team 3 tool that renders kit blocks and the Team 3 model on a transparent background into `assets/renders/{kit,team3}_*.png` for the deck |
 
 ## Use
 
@@ -20,7 +21,11 @@ Open a page through any static server from `viz/sunumatik`, for example
 `python -m http.server` and `http://localhost:8000/presets/rotorcraft_blocks/`.
 URL parameters are listed in each folder's README (Turkish).
 
-Regenerate the deck renders (Playwright + Chromium):
+Regenerate the deck renders (Playwright + Chromium); the Team 3 renders need the geometry file:
+
+```bash
+python -m rotorcraft.app.cli geometry
+```
 
 ```bash
 node viz/render/render_blocks.js
@@ -28,7 +33,9 @@ node viz/render/render_blocks.js
 
 ## Limits
 
-The kit is a **light-twin class** model (main rotor Ø 11.0 m, skids, 3,000 kg teaching
+`team3_*` renders are Team 3 geometry: superellipse sections through the body stations,
+boxes and cylinders for installed equipment, NACA 00xx lofts for the blades (SC1095 thickness,
+no camber). They show layout and proportions, not surface detail. The kit is a **light-twin class** model (main rotor Ø 11.0 m, skids, 3,000 kg teaching
 point; sources and assumptions in `rotorcraft_blocks/README.md`). The deck uses its renders
 only to illustrate system architecture (cockpit, engines, MGB, swashplate). They are not
 Team 3 geometry: our aircraft has a 16.40 m rotor, retractable tricycle gear and 9,650 kg MGW.

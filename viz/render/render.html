@@ -1,6 +1,8 @@
 <!doctype html><html><head><meta charset="utf-8">
 <script type="importmap">{ "imports": { "three": "../sunumatik/presets/moon_advanced/vendor/three.module.min.js" } }</script>
-<style>html,body{margin:0;background:transparent}#k{position:relative;width:100vw;height:100vh}#k canvas{display:block;width:100%;height:100%}</style></head>
+<style>html,body{margin:0;background:transparent}#k{position:relative;width:100vw;height:100vh}#k canvas{display:block;width:100%;height:100%}
+.et{position:absolute;font:600 17px/1.15 Arial,sans-serif;color:#1f3a5f;background:rgba(255,255,255,.92);border:1.5px solid #1f3a5f;border-radius:5px;padding:4px 8px;white-space:nowrap;transform:translate(-50%,-50%)}
+svg.ok{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}</style></head>
 <body><div id="k"></div><script type="module">
 import { studyoKur, THREE } from '../sunumatik/presets/rotorcraft_blocks/heli-studyo.mjs';
 import { blokKur, helikopterKur, heliMalzemeleri, rotorGuncelle } from '../sunumatik/presets/rotorcraft_blocks/heli-parcalar.mjs';
@@ -8,10 +10,16 @@ const q = new URLSearchParams(location.search);
 const S = studyoKur(document.getElementById('k'), { fov: +(q.get('fov') || 30), ust: () => 10, alt: () => 10, sol: () => 10, sag: () => 10, yorunge: false });
 S.renderer.setClearColor(0x000000, 0);
 S.zemin.visible = false;
-const M = heliMalzemeleri();
 const id = q.get('blok') || 'heli';
 const acik = q.get('acik') === '1';
-const obj = id === 'heli' ? helikopterKur({ M, kaportaAcik: acik }) : blokKur(id, { M, kaportaAcik: acik, milKaportasi: 'kesik' });
+let obj, etiketler = [];
+if (q.get('model') === 'team3') {  // Team 3 geometry, injected by render_blocks.js as window.__geo
+  const T = await import('../team3/team3_model.mjs');
+  ({ grup: obj, etiketler } = id === 'pala' ? T.palaKur(window.__geo) : T.team3Kur(window.__geo, { kesit: id === 'kesit' }));
+} else {
+  const M = heliMalzemeleri();
+  obj = id === 'heli' ? helikopterKur({ M, kaportaAcik: acik }) : blokKur(id, { M, kaportaAcik: acik, milKaportasi: 'kesik' });
+}
 for (const h of (q.get('gizle') || '').split(',').filter(Boolean)) obj.traverse(o => { if (o.name === h) o.visible = false; });
 S.scene.add(obj);
 if (id === 'heli' || id === 'rotor-basligi') rotorGuncelle(obj, { psi: 0.6, kolektif: 8, boyuna: 3, yanal: 1 });
@@ -33,7 +41,19 @@ S.isikYerlestir(kutu, kutu.min.z);
 S.ciz();
 const names = []; obj.traverse(o => { if (o.name && names.length < 80) names.push(o.name); });
 const W = innerWidth, H = innerHeight;
-const sp = pts.map(v => v.clone().project(S.camera)).map(v => [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]);
+const ekran = (v) => { const a = v.clone().project(S.camera); return [(a.x + 1) / 2 * W, (1 - a.y) / 2 * H]; };
+const sp = [];  // clip to the projected mesh vertices (box corners leave wide margins)
+obj.traverse(o => { if (!o.isMesh || !o.visible) return; const P = o.geometry.attributes.position;
+  for (let i = 0; i < P.count; i += 5) sp.push(ekran(new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld))); });
+const kap = document.getElementById('k'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+svg.setAttribute('class', 'ok'); kap.appendChild(svg);
+for (const e of etiketler) {
+  const a = new THREE.Vector3(...e.p).project(S.camera), ax = (a.x + 1) / 2 * W, ay = (1 - a.y) / 2 * H;
+  const bx = ax + e.d[0], by = ay + e.d[1];
+  svg.insertAdjacentHTML('beforeend', `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#1f3a5f" stroke-width="1.6"/><circle cx="${ax}" cy="${ay}" r="4" fill="#1f3a5f"/>`);
+  const d = document.createElement('div'); d.className = 'et'; d.textContent = e.ad; d.style.left = `${bx}px`; d.style.top = `${by}px`; kap.appendChild(d);
+  const r = d.getBoundingClientRect(); sp.push([r.left, r.top], [r.right, r.bottom]);
+}
 const x0 = Math.max(0, Math.min(...sp.map(a => a[0])) - 12), y0 = Math.max(0, Math.min(...sp.map(a => a[1])) - 12);
 const x1 = Math.min(W, Math.max(...sp.map(a => a[0])) + 12), y1 = Math.min(H, Math.max(...sp.map(a => a[1])) + 12);
 window.__clip = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };

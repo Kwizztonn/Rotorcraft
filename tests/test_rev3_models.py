@@ -90,8 +90,9 @@ def test_landing_profile_rejects_rfp_sink():
 
 
 def test_d_value_matches_team_geometry():
-    # Team summary: 3.38 m tail gives D = 20.093 m and a 0.310 m tip gap.
-    assert d_value_m(8.20, 1.69) == pytest.approx(20.0926, abs=1e-4)
+    # Team summary gave D = 20.093 m with the tail rotor 0.25 m to port; ADR 0017 moves it to
+    # 0.45 m: 8.20 + hypot(10.20 + 1.69, 0.45) = 20.0985 m by hand. 0.1 mm: 4-digit hand value.
+    assert d_value_m(8.20, 1.69) == pytest.approx(20.0985, abs=1e-4)
     assert tip_gap_m(8.20, 1.69) == pytest.approx(0.31, abs=1e-12)
 
 

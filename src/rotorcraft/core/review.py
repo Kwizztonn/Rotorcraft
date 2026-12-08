@@ -24,13 +24,19 @@ from rotorcraft.common.constants import (
     M1_PAX,
     M1_RADIUS_M,
     M2_RADIUS_M,
+    MAIN_GEAR_X_M,
+    MAX_STATIC_PITCH_DEG,
     MIN_TIP_GAP_M,
     PAX_MASS_KG,
     RESERVE_ALTITUDE_M,
     REV2_CRUISE_CAP_KT,
     REV2_MGW_KG,
+    TAIL_BUMPER_X_M,
+    TAIL_BUMPER_Z_M,
     TAIL_RPM,
+    TAILDRAGGER_MAIN_ANGLE_DEG,
     TOP_TO_MCP,
+    WHEELBASE_M,
 )
 from rotorcraft.core.aircraft import d_value_m, level_flight, tip_gap_m
 from rotorcraft.core.atmosphere import hot_day
@@ -40,7 +46,13 @@ from rotorcraft.core.ditching import size_floats
 from rotorcraft.core.envelope import envelope_review, power_curve
 from rotorcraft.core.fleet import ctm_maintenance_usd_per_fh, plan_fleet
 from rotorcraft.core.fuel_audit import fuel_audit
-from rotorcraft.core.layout import principal_dimensions
+from rotorcraft.core.gear_options import taildragger, tricycle
+from rotorcraft.core.layout import (
+    fin_area_m2,
+    principal_dimensions,
+    stabiliser_planform_m,
+    tail_rotor_gaps_m,
+)
 from rotorcraft.core.mass import cg_envelope
 from rotorcraft.core.mass_review import mass_review
 from rotorcraft.core.mission import Conditions, MissionResult
@@ -277,6 +289,17 @@ def _trades(sized: SizedDesign) -> dict[str, Any]:
     return out
 
 
+def _gear_options(cg_band_m: tuple[float, float], z_cg_m: float) -> dict[str, Any]:
+    """Tricycle gear against a taildragger with the tail wheel at the bumper (ADR 0017)."""
+    tail = (TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M)
+    return {
+        "tricycle": tricycle(cg_band_m, MAIN_GEAR_X_M - WHEELBASE_M, MAIN_GEAR_X_M)._asdict(),
+        "taildragger": taildragger(
+            cg_band_m, z_cg_m, tail, TAILDRAGGER_MAIN_ANGLE_DEG, MAX_STATIC_PITCH_DEG
+        )._asdict(),
+    }
+
+
 def run_review(design: Design = Design()) -> dict[str, Any]:
     """Compute the full review data set for a design (about 1-2 min)."""
     sized = size_design(design)
@@ -349,6 +372,12 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "power_curve": power_curve(sized),
         "envelope": envelope_review(sized),
         "dimensions": principal_dimensions(),
+        "tail_geometry": {
+            "fin_area_m2": fin_area_m2(),
+            "stabiliser_chord_span_m": stabiliser_planform_m(),
+            **tail_rotor_gaps_m()._asdict(),
+        },
+        "gear_options": _gear_options((x_band[0], x_band[1]), cg["m1"][0]["z_m"]),
         "fleet": fleets,
         "ditching": size_floats(sized.mgw_kg, cg["m1"][0]["x_min_m"])._asdict(),
         "maintenance_usd_1994_per_fh": ctm_maintenance_usd_per_fh(

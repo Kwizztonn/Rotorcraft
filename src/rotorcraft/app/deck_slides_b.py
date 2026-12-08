@@ -20,6 +20,7 @@ from rotorcraft.common.constants import (
     MR_TWIST_DEG,
     REV2_CRUISE_CAP_KT,
     TAIL_ARM_M,
+    TAIL_LATERAL_OFFSET_M,
     TAIL_RPM,
 )
 from rotorcraft.common.units import M_PER_FT, kg_to_lb, kgh_to_lbh, kw_to_hp, rpm_to_rad_s
@@ -476,8 +477,8 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             (
                 f"NDARC regression: Ø{y['ndarc_diameter_m']:.3f} m for W/A = {wa:.2f} lb/ft². Tip speed "
-                f"{f1(rpm_to_rad_s(TAIL_RPM) * 1.69)} m/s at {f0(TAIL_RPM)} rpm, 4 blades, 0.25 m left of the "
-                f"centre line, {f2(TAIL_ARM_M)} m aft of the mast.",
+                f"{f1(rpm_to_rad_s(TAIL_RPM) * 1.69)} m/s at {f0(TAIL_RPM)} rpm, 4 blades, "
+                f"{f2(TAIL_LATERAL_OFFSET_M)} m left of the centre line (clears the boom side), {f2(TAIL_ARM_M)} m aft of the mast.",
                 {"bold": False, "size": 11.5},
             ),
             (

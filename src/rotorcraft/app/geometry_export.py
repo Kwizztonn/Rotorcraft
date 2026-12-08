@@ -1,0 +1,174 @@
+"""Team 3 geometry for the three.js renders, written as one JSON file (SI units: m, deg).
+
+Every number comes from ``common.constants`` and the review results (blade
+chords and hover collective), so the renders in ``assets/renders/team3_*.png``
+show the same aircraft as the drawings and the weight model. Coordinates:
+x aft from the nose, y to starboard, z up from the ground line.
+"""
+
+import math
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from rotorcraft.common.constants import (
+    BAGGAGE_BAY_M,
+    CABIN_FLOOR_Z_M,
+    CABIN_HEIGHT_M,
+    CABIN_WIDTH_M,
+    CABIN_X_M,
+    COWLING_BOX_M,
+    CREW_STATION_X_M,
+    CREW_STATION_Z_M,
+    ENGINE_DIAMETER_M,
+    ENGINE_X_M,
+    ENGINE_Y_M,
+    ENGINE_Z_M,
+    FIN_OUTLINE_M,
+    FUEL_TANK_BOX_M,
+    FUSELAGE_STATIONS_M,
+    HORIZONTAL_TAIL_LE_X_M,
+    HORIZONTAL_TAIL_Z_M,
+    INSTRUMENT_PANEL_X_M,
+    MAIN_GEAR_TRACK_M,
+    MAIN_GEAR_X_M,
+    MGB_BOX_M,
+    MR_BLADES,
+    MR_HINGE_OFFSET_M,
+    MR_HUB_HEIGHT_M,
+    MR_HUB_STATION_M,
+    MR_MAST_TILT_DEG,
+    MR_RADIUS_M,
+    MR_ROOT_CUT,
+    MR_TAPER_RATIO,
+    MR_TAPER_START,
+    MR_TIP_ANHEDRAL_DEG,
+    MR_TIP_START,
+    MR_TIP_SWEEP_DEG,
+    MR_TWIST_DEG,
+    NOSE_FLOAT_X_M,
+    PILOT_SEAT_Y_M,
+    SEAT_COLUMN_Y_M,
+    SEAT_DEPTH_M,
+    SEAT_ROW_X_M,
+    SEAT_WIDTH_M,
+    SECTION_CORNER_RATIO,
+    SPONSON_BOX_M,
+    TAIL_ARM_M,
+    TAIL_BLADES,
+    TAIL_BUMPER_X_M,
+    TAIL_BUMPER_Z_M,
+    TAIL_CHORD_M,
+    TAIL_DIAMETER_M,
+    TAIL_HUB_HEIGHT_M,
+    TAIL_LATERAL_OFFSET_M,
+    VENTRAL_FIN_OUTLINE_M,
+    WHEEL_RADIUS_M,
+    WHEELBASE_M,
+)
+from rotorcraft.core.layout import stabiliser_planform_m
+from rotorcraft.io.results import write_json
+
+__all__ = ["blade_stations", "geometry_dict", "superellipse_exponent", "write_geometry"]
+
+_TWIST_REFERENCE = 0.75  # r/R where the blade pitch equals the hover collective
+_SC1095_THICKNESS = 0.095  # t/c of the SC1095 section [Bousman2003, Table 3]
+_STATIONS = (0.30, 0.45, 0.60, 0.70, 0.80, 0.88, 0.95, 0.975, 1.0)
+
+
+def superellipse_exponent(corner_ratio: float = SECTION_CORNER_RATIO) -> float:
+    """Exponent n of |y|^n + |z|^n = 1 through the 45 deg point of a rounded square.
+
+    The rounded square (corner radius k) reaches 1 - k (1 - 1/sqrt 2) along the
+    diagonal; the superellipse reaches 2^(-1/n) there.
+    """
+    diagonal = 1.0 - corner_ratio * (1.0 - 1.0 / math.sqrt(2.0))
+    return math.log(2.0) / -math.log(diagonal)
+
+
+def blade_stations(root_chord_m: float, collective_deg: float) -> list[dict[str, float]]:
+    """Blade loft stations: r (m), chord (m), pitch (deg), aft sweep offset and droop (m)."""
+    rows = []
+    for x in sorted({MR_ROOT_CUT, *_STATIONS, MR_TIP_START}):
+        taper = np.clip((x - MR_TAPER_START) / (1.0 - MR_TAPER_START), 0.0, 1.0)
+        outboard = max(0.0, x - MR_TIP_START) * MR_RADIUS_M
+        rows.append(
+            {
+                "r": x * MR_RADIUS_M,
+                "chord": root_chord_m * (1.0 - (1.0 - MR_TAPER_RATIO) * float(taper)),
+                "pitch_deg": collective_deg + MR_TWIST_DEG * (x - _TWIST_REFERENCE),
+                "sweep_m": outboard * math.tan(math.radians(MR_TIP_SWEEP_DEG)),
+                "droop_m": outboard * math.sin(math.radians(MR_TIP_ANHEDRAL_DEG)),
+            }
+        )
+    return rows
+
+
+def geometry_dict(data: dict[str, Any]) -> dict[str, Any]:
+    """Collect the layout and rotor geometry for the renderer."""
+    chord, span = stabiliser_planform_m()
+    hover = data["hover"]
+    return {
+        "fuselage": [
+            dict(zip(("x", "hw", "zb", "zt"), s, strict=True)) for s in FUSELAGE_STATIONS_M
+        ],
+        "section_exponent": superellipse_exponent(),
+        "sponson": SPONSON_BOX_M,
+        "cowling": COWLING_BOX_M,
+        "baggage": BAGGAGE_BAY_M,
+        "fuel_tank": FUEL_TANK_BOX_M,
+        "nose_float_x": NOSE_FLOAT_X_M,
+        "cabin": {
+            "x": CABIN_X_M,
+            "floor_z": CABIN_FLOOR_Z_M,
+            "height": CABIN_HEIGHT_M,
+            "width": CABIN_WIDTH_M,
+        },
+        "seats": {
+            "rows": SEAT_ROW_X_M,
+            "columns": SEAT_COLUMN_Y_M,
+            "width": SEAT_WIDTH_M,
+            "depth": SEAT_DEPTH_M,
+        },
+        "crew": {"x": CREW_STATION_X_M, "y": PILOT_SEAT_Y_M, "z": CREW_STATION_Z_M},
+        "panel_x": INSTRUMENT_PANEL_X_M,
+        "engine": {"x": ENGINE_X_M, "y": ENGINE_Y_M, "z": ENGINE_Z_M, "d": ENGINE_DIAMETER_M},
+        "mgb": MGB_BOX_M,
+        "main_rotor": {
+            "blades": MR_BLADES,
+            "hub": [MR_HUB_STATION_M, MR_HUB_HEIGHT_M],
+            "tilt_deg": MR_MAST_TILT_DEG,
+            "radius": MR_RADIUS_M,
+            "hinge_offset": MR_HINGE_OFFSET_M,
+            "thickness": _SC1095_THICKNESS,
+            "stations": blade_stations(hover["root_chord_m"], hover["collective_deg"]),
+        },
+        "tail_rotor": {
+            "hub": [MR_HUB_STATION_M + TAIL_ARM_M, -TAIL_LATERAL_OFFSET_M, TAIL_HUB_HEIGHT_M],
+            "radius": 0.5 * TAIL_DIAMETER_M,
+            "blades": TAIL_BLADES,
+            "chord": TAIL_CHORD_M,
+        },
+        "fin": FIN_OUTLINE_M,
+        "ventral_fin": VENTRAL_FIN_OUTLINE_M,
+        "stabiliser": {
+            "x": HORIZONTAL_TAIL_LE_X_M,
+            "z": HORIZONTAL_TAIL_Z_M,
+            "chord": chord,
+            "span": span,
+        },
+        "gear": {
+            "nose_x": MAIN_GEAR_X_M - WHEELBASE_M,
+            "main_x": MAIN_GEAR_X_M,
+            "track": MAIN_GEAR_TRACK_M,
+            "wheel_r": WHEEL_RADIUS_M,
+        },
+        "bumper": [TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M],
+    }
+
+
+def write_geometry(data: dict[str, Any], path: Path) -> Path:
+    """Write :func:`geometry_dict` to ``path`` and return it."""
+    write_json(geometry_dict(data), path)
+    return path

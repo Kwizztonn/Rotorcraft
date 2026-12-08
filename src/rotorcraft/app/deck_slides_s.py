@@ -94,13 +94,13 @@ def s1_systems(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ),
         ],
     )
-    _render(k, s, assets, "kit_helicopter", 8.45, 2.1, 4.4)
+    k.picture(s, assets / "renders" / "team3_exterior.png", 8.45, 2.1, w=4.4)
     k.notes(
         s,
         "EN: Six groups make up the systems. The avionics and furnishing masses are fixed values; the table shows the AFDD "
-        "range so the reader sees which numbers are least certain. Render: illustration from the Sunumatik kit.\n"
+        "range so the reader sees which numbers are least certain. Render: Team 3 geometry; cutaway on the next slide.\n"
         "TR: Sistemler altı gruptan oluşur. Aviyonik ve döşeme sabit değerdir; tablo AFDD aralığını gösterir, böylece en "
-        "belirsiz sayılar görünür. Görsel Sunumatik kitinden temsili bir çizimdir.",
+        "belirsiz sayılar görünür. Görsel Team 3 geometrisinden; kesit bir sonraki slaytta.",
     )
 
 

@@ -460,7 +460,7 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             label,
             color=ORANGE if i == 4 else TEAL if i == 5 else NAVY,
         )
-    k.picture(s, assets / "render_plan.jpg", 9.95, 2.0, w=2.6)
+    k.picture(s, assets / "renders" / "team3_exterior.png", 9.65, 2.0, w=3.1)
     k.text(s, 0.83, 4.65, 11.7, 0.35, ["Next two weeks"], size=14, color=GREY)
     k.bullets(
         s,

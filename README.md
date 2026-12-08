@@ -9,8 +9,9 @@ produced by this package.
 
 ```bash
 pip install -e ".[dev]"
-python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + deck + team deck
-pytest                                # 106 tests, ~6 min (pytest -m "not slow": fast subset)
+python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + geometry + deck + team deck
+node viz/render/render_blocks.js      # optional: re-render assets/renders (team3_* read the geometry)
+pytest                                # 118 tests, ~8 min (pytest -m "not slow": fast subset)
 ```
 
 Outputs go to `output/` (git-ignored): `review.json`, `figures/*.png`,
@@ -29,7 +30,7 @@ fallback; `pandoc` must be on the PATH to build it.
 | Engines | 2 × CT7-8A6, −4.5 % installation, lecture power lapse (0.930 at SL ISA+15); installed MCP 3,083 kW, TOP 3,391 kW, OEI 30 s 2,112 kW |
 | Fuel law | CT7 family MCP fuel flow (GE, 0.452 lb/shp-h) with the NDARC RPTEM part-load shape, referred form |
 | M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +26.0 kg; cruise at V_LRC 155.9 kt |
-| D-value / FPSO mass | 20.09 m / 9,199 kg and 8,849 kg |
+| D-value / FPSO mass | 20.10 m / 9,199 kg and 8,849 kg |
 
 Every value and assumption, with its source and status, is listed in `docs/assumptions.md`.
 

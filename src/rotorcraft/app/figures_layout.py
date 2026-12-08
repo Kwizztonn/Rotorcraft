@@ -23,14 +23,24 @@ from rotorcraft.common.constants import (
     CABIN_X_M,
     COWLING_BOX_M,
     CREW_STATION_X_M,
+    ENGINE_DIAMETER_M,
+    ENGINE_X_M,
+    ENGINE_Y_M,
+    ENGINE_Z_M,
+    FIN_OUTLINE_M,
     FUEL_TANK_BOX_M,
     FUSELAGE_STATIONS_M,
+    HORIZONTAL_TAIL_LE_X_M,
+    HORIZONTAL_TAIL_Z_M,
+    INSTRUMENT_PANEL_X_M,
     MAIN_GEAR_TRACK_M,
     MAIN_GEAR_X_M,
+    MGB_BOX_M,
     MR_HUB_HEIGHT_M,
     MR_HUB_STATION_M,
     MR_MAST_TILT_DEG,
     MR_RADIUS_M,
+    PILOT_SEAT_Y_M,
     SEAT_COLUMN_Y_M,
     SEAT_DEPTH_M,
     SEAT_ROW_X_M,
@@ -43,16 +53,14 @@ from rotorcraft.common.constants import (
     TAIL_DIAMETER_M,
     TAIL_HUB_HEIGHT_M,
     TAIL_LATERAL_OFFSET_M,
+    VENTRAL_FIN_OUTLINE_M,
+    WHEEL_RADIUS_M,
     WHEELBASE_M,
 )
-from rotorcraft.core.layout import tail_down_angle_deg
+from rotorcraft.core.layout import stabiliser_planform_m, tail_down_angle_deg
 
 __all__ = ["fig_cabin_section", "fig_layout"]
 
-_WHEEL_R = 0.30
-_ENGINE_X, _ENGINE_Y, _ENGINE_Z, _ENGINE_L, _ENGINE_D = (6.75, 7.95), 0.62, 3.47, 1.2, 0.40
-_MGB = (6.35, 7.30, 3.20, 3.80)
-_PANEL_X, _PILOT_Y = 1.30, 0.55
 _WARM, _TANK = "#F3D9BF", "#F6E7C9"
 _X = np.array([s[0] for s in FUSELAGE_STATIONS_M])
 _HW = np.array([s[1] for s in FUSELAGE_STATIONS_M])
@@ -88,12 +96,13 @@ def _outline_side(ax: Axes) -> None:
             lw=1.0,
         )
     )
-    fin = [(15.9, 2.80), (16.35, 4.35), (17.15, 4.35), (17.45, 2.65)]
-    ax.add_patch(Polygon(fin, closed=True, fc="#E3E9EF", ec=NAVY, lw=1.0))
-    ax.add_patch(Rectangle((15.0, 2.62), 1.2, 0.10, fc=NAVY, ec=NAVY))  # stabiliser (edge)
+    for outline in (FIN_OUTLINE_M, VENTRAL_FIN_OUTLINE_M):
+        ax.add_patch(Polygon(outline, closed=True, fc="#E3E9EF", ec=NAVY, lw=1.0))
+    chord = stabiliser_planform_m()[0]
+    ax.add_patch(
+        Rectangle((HORIZONTAL_TAIL_LE_X_M, HORIZONTAL_TAIL_Z_M), chord, 0.10, fc=NAVY, ec=NAVY)
+    )  # stabiliser (edge)
     hx, hz = TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M
-    ventral = [(16.70, 2.47), (17.40, 2.58), (hx + 0.06, hz + 0.06), (hx - 0.14, hz + 0.06)]
-    ax.add_patch(Polygon(ventral, closed=True, fc="#E3E9EF", ec=NAVY, lw=1.0))
     ax.add_patch(Rectangle((hx - 0.20, hz), 0.30, 0.06, fc=NAVY, ec=NAVY))  # bumper shoe
 
 
@@ -122,7 +131,7 @@ def _interior_side(ax: Axes) -> None:
         Rectangle((3.42, floor + 0.02), 1.45, 1.62, fill=False, ec=ORANGE, lw=1.0, ls="--")
     )
     # cockpit: panel, pilot seat, windshield
-    ax.add_patch(Rectangle((_PANEL_X - 0.10, 1.35), 0.12, 0.62, fc=NAVY, ec="none"))
+    ax.add_patch(Rectangle((INSTRUMENT_PANEL_X_M - 0.10, 1.35), 0.12, 0.62, fc=NAVY, ec="none"))
     ax.add_patch(Rectangle((CREW_STATION_X_M - 0.25, 1.40), 0.46, 0.08, fc=TEAL, ec="none"))
     ax.add_patch(Rectangle((CREW_STATION_X_M + 0.15, 1.40), 0.08, 0.65, fc=TEAL, ec="none"))
     ax.plot([0.55, 1.75], [2.00, 2.95], color=LIGHT, lw=2.2)
@@ -134,15 +143,20 @@ def _interior_side(ax: Axes) -> None:
     )
     ax.add_patch(
         Rectangle(
-            (_MGB[0], _MGB[2]), _MGB[1] - _MGB[0], _MGB[3] - _MGB[2], fc="#C9D6E2", ec=NAVY, lw=0.8
+            (MGB_BOX_M[0], MGB_BOX_M[2]),
+            MGB_BOX_M[1] - MGB_BOX_M[0],
+            MGB_BOX_M[3] - MGB_BOX_M[2],
+            fc="#C9D6E2",
+            ec=NAVY,
+            lw=0.8,
         )
     )
-    ex0, ex1 = _ENGINE_X
+    ex0, ex1 = ENGINE_X_M
     ax.add_patch(
         FancyBboxPatch(
-            (ex0, _ENGINE_Z - _ENGINE_D / 2),
+            (ex0, ENGINE_Z_M - ENGINE_DIAMETER_M / 2),
             ex1 - ex0,
-            _ENGINE_D,
+            ENGINE_DIAMETER_M,
             "round,pad=0,rounding_size=0.15",
             fc="#9DB4C8",
             ec=NAVY,
@@ -153,8 +167,8 @@ def _interior_side(ax: Axes) -> None:
 
 def _gear_side(ax: Axes) -> None:
     for x in (MAIN_GEAR_X_M - WHEELBASE_M, MAIN_GEAR_X_M):
-        ax.plot([x, x], [_WHEEL_R, 0.75], color=NAVY, lw=2)
-        ax.add_patch(Circle((x, _WHEEL_R), _WHEEL_R, fc="#3A4A5A", ec=NAVY))
+        ax.plot([x, x], [WHEEL_RADIUS_M, 0.75], color=NAVY, lw=2)
+        ax.add_patch(Circle((x, WHEEL_RADIUS_M), WHEEL_RADIUS_M, fc="#3A4A5A", ec=NAVY))
 
 
 def _labels_side(ax: Axes, d_value: float, radius: float) -> None:
@@ -226,11 +240,11 @@ def _plan(ax: Axes, tail_radius: float) -> None:
             )
         for s in (1, -1):  # push-out window per row
             ax.plot([xr - 0.2, xr + 0.2], [s * 1.36, s * 1.36], color=ORANGE, lw=2)
-    for yc in (-_PILOT_Y, _PILOT_Y):
+    for yc in (-PILOT_SEAT_Y_M, PILOT_SEAT_Y_M):
         ax.add_patch(
             Rectangle((CREW_STATION_X_M - 0.25, yc - 0.24), 0.50, 0.48, fc=TEAL, ec="white")
         )
-    ax.add_patch(Rectangle((_PANEL_X - 0.10, -1.0), 0.12, 2.0, fc=NAVY, ec="none"))
+    ax.add_patch(Rectangle((INSTRUMENT_PANEL_X_M - 0.10, -1.0), 0.12, 2.0, fc=NAVY, ec="none"))
     bx0, bx1, bhw, _, _ = BAGGAGE_BAY_M
     ax.add_patch(Rectangle((bx0, -bhw), bx1 - bx0, 2 * bhw, fc=_WARM, ec=ORANGE))
     tx0, tx1, ty0, ty1, _, _ = FUEL_TANK_BOX_M
@@ -248,9 +262,9 @@ def _plan(ax: Axes, tail_radius: float) -> None:
         )
         ax.add_patch(
             Rectangle(
-                (_ENGINE_X[0], s * _ENGINE_Y - _ENGINE_D / 2),
-                _ENGINE_L,
-                _ENGINE_D,
+                (ENGINE_X_M[0], s * ENGINE_Y_M - ENGINE_DIAMETER_M / 2),
+                ENGINE_X_M[1] - ENGINE_X_M[0],
+                ENGINE_DIAMETER_M,
                 fill=False,
                 ec=NAVY,
                 lw=0.9,
@@ -261,7 +275,10 @@ def _plan(ax: Axes, tail_radius: float) -> None:
     ax.plot(
         [tail_x - tail_radius, tail_x + tail_radius], [-TAIL_LATERAL_OFFSET_M] * 2, color=GREY, lw=2
     )
-    ax.add_patch(Rectangle((15.0, -1.6), 1.2, 3.2, fc="#E3E9EF", ec=NAVY, lw=0.8))  # stabiliser
+    chord, span = stabiliser_planform_m()
+    ax.add_patch(
+        Rectangle((HORIZONTAL_TAIL_LE_X_M, -span / 2), chord, span, fc="#E3E9EF", ec=NAVY, lw=0.8)
+    )  # stabiliser
     ax.text(4.15, -1.62, "doors both sides", fontsize=8, color=ORANGE, ha="center", va="top")
 
 
@@ -345,8 +362,14 @@ def fig_cabin_section(data: dict[str, Any], path: Path) -> Path:
         ax.add_patch(
             Rectangle((y_in if s > 0 else -y_out, z0), y_out - y_in, z1 - z0, fc="#E3E9EF", ec=NAVY)
         )
-        ax.add_patch(Circle((s * MAIN_GEAR_TRACK_M / 2, _WHEEL_R), _WHEEL_R, fc="#3A4A5A", ec=NAVY))
-        ax.add_patch(Circle((s * _ENGINE_Y, _ENGINE_Z), _ENGINE_D / 2, fc="#9DB4C8", ec=NAVY))
+        ax.add_patch(
+            Circle(
+                (s * MAIN_GEAR_TRACK_M / 2, WHEEL_RADIUS_M), WHEEL_RADIUS_M, fc="#3A4A5A", ec=NAVY
+            )
+        )
+        ax.add_patch(
+            Circle((s * ENGINE_Y_M, ENGINE_Z_M), ENGINE_DIAMETER_M / 2, fc="#9DB4C8", ec=NAVY)
+        )
     ax.add_patch(
         FancyBboxPatch(
             (-0.95, 3.20), 1.9, 0.65, "round,pad=0,rounding_size=0.25", fill=False, ec=NAVY

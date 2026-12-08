@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.13.0 — 2026-12-08 (Team 3 3D model, tail fixes, tail-wheel study, final table)
+
+### Breaking
+- `TAIL_LATERAL_OFFSET_M` 0.25 → 0.45 m: the tail-rotor plane sat inside the boom; D-value
+  20.093 → 20.099 m, no mass change (ADR 0017).
+- Private drawing geometry in `app/figures_layout.py` and `app/figures_dimensions.py` (`_WHEEL_R`,
+  `_ENGINE_*`, `_MGB`, `_PANEL_X`, `_PILOT_Y`, the fin and stabiliser literals) moves to
+  `common.constants` (`WHEEL_RADIUS_M`, `ENGINE_*_M`, `MGB_BOX_M`, `INSTRUMENT_PANEL_X_M`,
+  `PILOT_SEAT_Y_M`, `FIN_OUTLINE_M`, `VENTRAL_FIN_OUTLINE_M`, `HORIZONTAL_TAIL_LE_X_M`,
+  `HORIZONTAL_TAIL_Z_M`).
+- Stabiliser redrawn from S = 3.0 m², AR 4 (0.87 × 3.46 m at x 14.40 m, was 1.2 × 3.2 m crossing the
+  tail disc); fin outline redrawn to the 3.2 m² weight-model area (was 1.9 m²).
+
+### Added
+- `core.layout`: `polygon_area_m2`, `fin_area_m2`, `stabiliser_planform_m`, `tail_rotor_gaps_m`.
+- `core.gear_options` (tricycle vs taildragger statics) and `review.json` keys `gear_options`,
+  `tail_geometry`; ADR 0017.
+- `app/geometry_export.py` and CLI step `geometry` (`output/team3_geometry.json`); three.js model
+  `viz/team3/team3_model.mjs`; renders `team3_exterior`, `team3_cutaway`, `team3_blade`.
+- Slides `z01_model`, `z02_cutaway`, `z03_tail_wheel`, `z04_final_table` (deck 79 → 83 slides).
+
+### Changed
+- Systems overview and summary slides show the Team 3 render instead of the kit / old CAD image.
+
 ## 0.12.0 — 2026-12-08 (D-value study, cabin aisle, team fuel slide from data)
 
 ### Breaking

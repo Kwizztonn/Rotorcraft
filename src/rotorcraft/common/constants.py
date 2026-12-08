@@ -178,7 +178,7 @@ TAIL_HUB_HEIGHT_M = 3.10  # Rev3.3 (was 2.68): disc strikes after the bumper (AD
 MIN_TAIL_DOWN_ANGLE_DEG = 8.0  # flare pitch, main gear and tail down [Prouty1990, Ch. 10]
 TAIL_BUMPER_X_M = 17.30  # tail bumper at the ventral-fin heel, x from the nose
 TAIL_BUMPER_Z_M = 1.33  # bumper heel above the ground line: first contact at 8.3 deg
-TAIL_LATERAL_OFFSET_M = 0.25
+TAIL_LATERAL_OFFSET_M = 0.45  # rotor plane to port of the centreline; was 0.25 (inside the boom)
 TAIL_BLADES = 4
 TAIL_RPM = 1200.0
 TAIL_CHORD_M = 0.26
@@ -252,9 +252,29 @@ HORIZONTAL_TAIL_AREA_M2 = 3.0  # team sizing, AR 4
 HORIZONTAL_TAIL_ASPECT = 4.0
 VERTICAL_TAIL_AREA_M2 = 3.2  # tail rotor mounted on the fin, AR 1.5
 VERTICAL_TAIL_ASPECT = 1.5
+# Tail surfaces as drawn (x, z), m. The stabiliser chord and span follow from its area and
+# aspect ratio; it sits ahead of the tail-rotor disc. The upper fin plus the ventral fin make up
+# VERTICAL_TAIL_AREA_M2 (3.21 m^2 drawn); the ventral heel carries the tail bumper.
+HORIZONTAL_TAIL_LE_X_M = 14.40
+HORIZONTAL_TAIL_Z_M = 2.62
+FIN_OUTLINE_M = ((15.90, 2.80), (16.40, 4.70), (17.50, 4.70), (17.50, 2.645))
+VENTRAL_FIN_OUTLINE_M = ((16.70, 2.47), (17.40, 2.58), (17.36, 1.39), (17.16, 1.39))
+# Installed equipment envelopes (team layout), m
+ENGINE_X_M = (6.75, 7.95)  # each engine, fore and aft face
+ENGINE_Y_M = 0.62  # engine axes at +-y
+ENGINE_Z_M = 3.47
+ENGINE_DIAMETER_M = 0.40
+MGB_BOX_M = (6.35, 7.30, 3.20, 3.80)  # main gearbox x0, x1, z0, z1
+INSTRUMENT_PANEL_X_M = 1.30
+PILOT_SEAT_Y_M = 0.55  # pilot and copilot seats at +-y
+WHEEL_RADIUS_M = 0.30
 TANK_DESIGN_CAPACITY_L = 2430.0  # 2 x 1215 L, Rev3 tank (fuel-system weight input)
 FUEL_TANK_COUNT = 2
 LANDING_GEAR_COUNT = 3  # tricycle
+# Tail-wheel (taildragger) alternative, ADR 0017: mains ahead of the forward CG by the angle
+# from the vertical at the CG; Raymer gives 16-25 deg for tail-draggers [Raymer2018] (UNVERIFIED)
+TAILDRAGGER_MAIN_ANGLE_DEG = 16.0
+MAX_STATIC_PITCH_DEG = 3.0  # nose-up ground attitude accepted for boarding (team assumption)
 # --- AFDD weight-model inputs [Johnson2012NDARC, §19] -----------------------
 LIMIT_MANOEUVRE_LOAD_FACTOR = 3.5  # CS 29.337(a) [EASACS29]
 ULTIMATE_FACTOR_OF_SAFETY = 1.5  # CS 29.303 [EASACS29]

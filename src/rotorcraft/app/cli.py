@@ -1,9 +1,10 @@
-"""Command-line entry: ``python -m rotorcraft.app.cli {review,figures,deck,team,all}``.
+"""Command-line entry: ``python -m rotorcraft.app.cli {review,figures,geometry,deck,team,all}``.
 
 ``review`` runs the calculations (about four minutes) and writes
 ``output/review.json``; ``figures`` and ``deck`` rebuild the PNG figures and
 the PowerPoint deck from that file; ``team`` re-frames that deck on the team
-template (``templates/team_base.pptx``).
+template (``templates/team_base.pptx``); ``geometry`` writes
+``output/team3_geometry.json`` for ``node viz/render/render_blocks.js``.
 """
 
 import argparse
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from rotorcraft.app.deck import ORDER, build_deck
 from rotorcraft.app.figures import build_figures
+from rotorcraft.app.geometry_export import write_geometry
 from rotorcraft.app.team_deck import build_team_deck
 from rotorcraft.core.review import run_review
 from rotorcraft.io.results import read_json, write_json
@@ -25,7 +27,7 @@ LOG = logging.getLogger("rotorcraft")
 def main(argv: list[str] | None = None) -> None:
     """Parse arguments and run the requested steps."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=("review", "figures", "deck", "team", "all"))
+    parser.add_argument("step", choices=("review", "figures", "geometry", "deck", "team", "all"))
     parser.add_argument("--out", type=Path, default=_ROOT / "output", help="output folder")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -35,6 +37,8 @@ def main(argv: list[str] | None = None) -> None:
         LOG.info("Running the review calculations (about four minutes)")
         write_json(run_review(), results)
     data = read_json(results)
+    if args.step in ("geometry", "all"):
+        LOG.info("Geometry written to %s", write_geometry(data, args.out / "team3_geometry.json"))
     figures = (
         build_figures(data, args.out / "figures") if args.step in ("figures", "deck", "all") else {}
     )

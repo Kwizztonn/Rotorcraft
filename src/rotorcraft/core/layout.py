@@ -23,6 +23,12 @@ station grid. The mast extension that buys it is a steel tube (mass
 rho pi (D^2 - d^2) L / 4) whose exposed length adds drag area C_d D L
 [Hoerner1965].
 
+Tail surfaces: the stabiliser chord and span are c = sqrt(S / AR) and
+b = sqrt(S AR); polygon areas use the shoelace formula. The tail-rotor plane
+must clear the boom side wherever the body section overlaps the disc, and the
+stabiliser must stay outside the disc where it crosses the rotor plane
+(geometric interference checks, no source needed).
+
 Tail-down angle: the nose-up pitch about the main-wheel contact at which the
 first aft point (a fuselage section bottom or the tail bumper) touches the
 ground, min over points of atan(z / (x - x_gear)); Prouty suggests at least
@@ -43,7 +49,12 @@ from rotorcraft.common.constants import (
     CABIN_WIDTH_M,
     CABIN_X_M,
     COWLING_BOX_M,
+    FIN_OUTLINE_M,
     FUSELAGE_STATIONS_M,
+    HORIZONTAL_TAIL_AREA_M2,
+    HORIZONTAL_TAIL_ASPECT,
+    HORIZONTAL_TAIL_LE_X_M,
+    HORIZONTAL_TAIL_Z_M,
     MAIN_GEAR_TRACK_M,
     MAIN_GEAR_X_M,
     MAST_DRAG_COEFFICIENT,
@@ -66,24 +77,31 @@ from rotorcraft.common.constants import (
     TAIL_BUMPER_Z_M,
     TAIL_DIAMETER_M,
     TAIL_HUB_HEIGHT_M,
+    TAIL_LATERAL_OFFSET_M,
+    VENTRAL_FIN_OUTLINE_M,
     WHEELBASE_M,
 )
 from rotorcraft.common.exceptions import ModelInputError
 
 __all__ = [
     "Clearance",
+    "TailGaps",
     "blade_clearance",
     "blade_points",
     "body_length_m",
     "body_wetted_area_m2",
     "cowling_wetted_area_m2",
     "ellipse_perimeter_m",
+    "fin_area_m2",
     "mast_extension_drag_m2",
     "mast_extension_kg",
+    "polygon_area_m2",
     "principal_dimensions",
     "section_perimeter_m",
     "sponson_wetted_area_m2",
+    "stabiliser_planform_m",
     "tail_down_angle_deg",
+    "tail_rotor_gaps_m",
     "tail_rotor_strike_angle_deg",
     "upper_surface_z_m",
 ]
@@ -100,6 +118,13 @@ class Clearance(NamedTuple):
     gap_m: float
     x_m: float
     y_m: float
+
+
+class TailGaps(NamedTuple):
+    """Tail-rotor gaps, m: lateral to the boom side, radial from the stabiliser to the disc edge."""
+
+    boom_m: float
+    stabiliser_m: float
 
 
 def ellipse_perimeter_m(a: float, b: float) -> float:
@@ -260,3 +285,44 @@ def principal_dimensions() -> dict[str, float]:
         "seat_row_width_m": 2.0 * max(abs(y) for y in SEAT_COLUMN_Y_M) + SEAT_WIDTH_M,
         "tail_arm_m": TAIL_ARM_M,
     }
+
+
+def polygon_area_m2(points: Sequence[tuple[float, float]]) -> float:
+    """Area of a simple polygon, shoelace formula, m^2."""
+    if len(points) < 3:
+        raise ModelInputError(f"a polygon needs three points, got {len(points)}")
+    closed = [*points, points[0]]
+    return 0.5 * abs(sum(x0 * z1 - x1 * z0 for (x0, z0), (x1, z1) in pairwise(closed)))
+
+
+def fin_area_m2() -> float:
+    """Drawn vertical-tail area: upper fin plus ventral fin, m^2."""
+    return polygon_area_m2(FIN_OUTLINE_M) + polygon_area_m2(VENTRAL_FIN_OUTLINE_M)
+
+
+def stabiliser_planform_m() -> tuple[float, float]:
+    """Horizontal stabiliser chord sqrt(S / AR) and span sqrt(S AR), m."""
+    area, aspect = HORIZONTAL_TAIL_AREA_M2, HORIZONTAL_TAIL_ASPECT
+    return math.sqrt(area / aspect), math.sqrt(area * aspect)
+
+
+def tail_rotor_gaps_m(offset_m: float = TAIL_LATERAL_OFFSET_M) -> TailGaps:
+    """Gaps of the tail-rotor plane (``offset_m`` to port) to the boom and the stabiliser, m.
+
+    Boom: offset minus the largest body half-width over the x stations whose
+    section height overlaps the disc. Stabiliser: distance from the hub to the
+    nearest stabiliser point in the rotor plane, less the disc radius
+    (infinite when the stabiliser does not reach the plane).
+    """
+    xh, zh, rad = MR_HUB_STATION_M + TAIL_ARM_M, TAIL_HUB_HEIGHT_M, 0.5 * TAIL_DIAMETER_M
+    st = np.asarray(FUSELAGE_STATIONS_M)
+    x = np.linspace(max(xh - rad, st[0, 0]), min(xh + rad, st[-1, 0]), 400)
+    half = np.sqrt(np.clip(rad**2 - (x - xh) ** 2, 0.0, None))
+    zb, zt = np.interp(x, st[:, 0], st[:, 2]), np.interp(x, st[:, 0], st[:, 3])
+    overlap = (zb < zh + half) & (zt > zh - half)
+    boom = offset_m - float(np.max(np.interp(x, st[:, 0], st[:, 1])[overlap], initial=0.0))
+    chord, span = stabiliser_planform_m()
+    if 0.5 * span < offset_m:
+        return TailGaps(boom, math.inf)
+    nearest = min(max(xh, HORIZONTAL_TAIL_LE_X_M), HORIZONTAL_TAIL_LE_X_M + chord)
+    return TailGaps(boom, math.hypot(xh - nearest, zh - HORIZONTAL_TAIL_Z_M) - rad)

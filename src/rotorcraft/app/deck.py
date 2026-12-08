@@ -14,6 +14,7 @@ from rotorcraft.app import deck_slides_g as h
 from rotorcraft.app import deck_slides_l as ln
 from rotorcraft.app import deck_slides_p as pf
 from rotorcraft.app import deck_slides_s as sy
+from rotorcraft.app import deck_slides_z as z
 from rotorcraft.app.deck_content import equation_registry
 from rotorcraft.app.deck_kit import DeckKit
 from rotorcraft.app.deck_slides_flow import dividers
@@ -32,6 +33,7 @@ ORDER = (
     a.s04_configuration,
     ln.l02_helicopters,
     pf.p01_dimensions,
+    z.z01_model,
     _D[2],
     a.s07_closure,
     ln.l03_waterfall,
@@ -54,6 +56,7 @@ ORDER = (
     b.s21_cg_flapping,
     n.f08_mast,
     g.g01_clearance,
+    z.z03_tail_wheel,
     _D[5],
     ln.l07_powerplant,
     n.f09_engines,
@@ -67,6 +70,7 @@ ORDER = (
     c.s26_cabin,
     n.f10_layout,
     sy.s1_systems,
+    z.z02_cutaway,
     sy.s2_cockpit,
     sy.s3_controls_power,
     sy.s4_installation,
@@ -78,6 +82,7 @@ ORDER = (
     c.s28_table_xx,
     c.s29_scenarios,
     c.s30_limits,
+    z.z04_final_table,
     c.s31_summary,
     _D[0],
     a.s03_compliance,

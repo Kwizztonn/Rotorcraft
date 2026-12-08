@@ -55,10 +55,12 @@ def p01_dimensions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: The geometry is frozen at Rev3.4: every dimension here comes from one function in the core, and the "
         "drawing uses the same constants, so the slide, the drawing and the weight model agree. The D-value adds the "
-        "0.25 m lateral offset of the tail rotor to the length along x.\n"
+        "0.45 m lateral offset of the tail rotor to the length along x; Rev3.5 moved it out from 0.25 m, which put "
+        "the rotor plane inside the tail boom.\n"
         "TR: Geometri Rev3.4'te donduruldu: buradaki her boyut çekirdekteki tek bir fonksiyondan geliyor ve çizim "
         "aynı sabitleri kullanıyor; slayt, çizim ve ağırlık modeli tutarlı. D-değeri x boyunca uzunluğa kuyruk "
-        "rotorunun 0,25 m yanal kaçıklığını ekliyor.",
+        "rotorunun 0,45 m yanal kaçıklığını ekliyor; Rev3.5 bunu 0,25 m'den çıkardı, çünkü rotor düzlemi "
+        "kuyruk konisinin içinde kalıyordu.",
     )
 
 

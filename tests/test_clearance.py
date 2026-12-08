@@ -22,16 +22,21 @@ from rotorcraft.common.constants import (
     TAIL_BUMPER_Z_M,
     TAIL_DIAMETER_M,
     TAIL_HUB_HEIGHT_M,
+    VERTICAL_TAIL_AREA_M2,
 )
 from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.aircraft import AircraftModel, d_value_m
 from rotorcraft.core.airframe_weights import afdd_items
 from rotorcraft.core.layout import (
     blade_clearance,
+    fin_area_m2,
     mast_extension_drag_m2,
     mast_extension_kg,
+    polygon_area_m2,
     principal_dimensions,
+    stabiliser_planform_m,
     tail_down_angle_deg,
+    tail_rotor_gaps_m,
     tail_rotor_strike_angle_deg,
 )
 from rotorcraft.core.sizing import Design, airframe_inputs
@@ -116,8 +121,8 @@ def test_principal_dimensions_by_hand_and_against_d_value() -> None:
     # 6.85 + 10.20 + 1.69 - (6.85 - 8.20) = 20.09 m; same arithmetic, round-off only.
     assert dims["length_rotors_turning_m"] == pytest.approx(20.09, abs=1e-9)
     d_value = d_value_m(MR_RADIUS_M, 0.5 * TAIL_DIAMETER_M)
-    # D adds the 0.25 m lateral tail offset: hypot(11.89, 0.25) - 11.89 = 2.6 mm, so 5 mm bound.
-    assert 0.0 <= d_value - dims["length_rotors_turning_m"] < 5e-3
+    # D adds the 0.45 m lateral tail offset: hypot(11.89, 0.45) - 11.89 = 8.5 mm, so 10 mm bound.
+    assert 0.0 <= d_value - dims["length_rotors_turning_m"] < 1e-2
     assert dims["fuselage_length_m"] == pytest.approx(TAIL_BUMPER_X_M)  # bumper at the last section
     assert dims["sponson_span_m"] > dims["track_m"]  # main wheels stow inside the sponsons
 
@@ -128,3 +133,25 @@ def test_cabin_aisle_meets_cs29_815() -> None:
     assert dims["aisle_width_m"] == pytest.approx(0.52, abs=1e-12)
     assert dims["aisle_width_m"] >= MIN_AISLE_WIDTH_M  # CS 29.815, 11-19 seats
     assert dims["seat_row_width_m"] < CABIN_WIDTH_M  # four seats fit inside the cabin wall
+
+
+def test_polygon_area_of_a_unit_square_and_a_triangle() -> None:
+    assert polygon_area_m2([(0, 0), (1, 0), (1, 1), (0, 1)]) == pytest.approx(1.0)  # exact sum
+    assert polygon_area_m2([(0, 0), (2, 0), (0, 3)]) == pytest.approx(3.0)
+    with pytest.raises(ModelInputError):
+        polygon_area_m2([(0, 0), (1, 1)])
+
+
+def test_drawn_tail_surfaces_match_the_weight_model_areas() -> None:
+    # 1 %: the fin outline is rounded to 1 cm, which moves its area by ~0.02 m^2
+    assert fin_area_m2() == pytest.approx(VERTICAL_TAIL_AREA_M2, rel=0.01)
+    chord, span = stabiliser_planform_m()
+    assert chord * span == pytest.approx(3.0)  # S = 3.0 m^2 by construction
+    assert span / chord == pytest.approx(4.0)  # AR 4
+
+
+def test_tail_rotor_plane_clears_the_boom_and_the_stabiliser() -> None:
+    gaps = tail_rotor_gaps_m()
+    assert gaps.boom_m > 0.05  # 5 cm minimum, conservative: half-widths at the section top
+    assert gaps.stabiliser_m > 0.05
+    assert tail_rotor_gaps_m(0.25).boom_m < 0.0  # the Rev2 0.25 m offset sat inside the boom
