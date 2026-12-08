@@ -9,6 +9,7 @@ from rotorcraft.common.constants import (
     CT7_PART_POWER_SFC_KG_KWH,
     GEAR_MASS_FRACTION,
     INSTALLATION_LOSS,
+    MIN_AISLE_WIDTH_M,
     MR_BLADES,
     MR_HUB_HEIGHT_M,
     MR_HUB_STATION_M,
@@ -18,6 +19,7 @@ from rotorcraft.common.constants import (
     REV31_HUB_HEIGHT_M,
     REV31_MGW_KG,
     S92A_AVERAGE_FUEL_FLOW_KG_H,
+    SEAT_WIDTH_M,
 )
 
 __all__ = [
@@ -645,13 +647,19 @@ def f10_layout(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "DDN 4-5 · Layout",
         "Fuel sits under the floor and the engines above the cabin, so the CG stays near the mast",
-        "Section drawn to scale from rotorcraft.common.constants · RFP §2.4 (OGP kits, ditching) · Honeywell "
+        "Section drawn to scale from rotorcraft.common.constants · RFP §2.4 (OGP kits, ditching) · CS 29.815 · Honeywell "
         "RDR-7000 · Survitec 18R liferaft",
     )
     k.picture(s, figs["cabin_section"], 0.83, 1.85, h=4.55)
+    dm = d["dimensions"]
     rows = [
         ["Item", "Concept"],
-        ["Cabin section", "four 44 cm seats + 48 cm aisle = 2.24 m of 2.55 m; 0.31 m at the walls"],
+        [
+            "Cabin section",
+            f"four {100 * SEAT_WIDTH_M:.0f} cm seats, {100 * dm['aisle_width_m']:.0f} cm aisle "
+            f"(CS 29.815: ≥ {100 * MIN_AISLE_WIDTH_M:.0f} cm) = {dm['seat_row_width_m']:.2f} m of "
+            f"{dm['cabin_width_m']:.2f} m",
+        ],
         ["Baggage bay", "aft of cabin, x = 8.52 m, 1.47 m³, 16 × 13.6 kg"],
         [
             "Fuel",

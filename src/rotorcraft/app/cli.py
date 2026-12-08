@@ -54,6 +54,8 @@ def main(argv: list[str] | None = None) -> None:
             _ROOT / "templates" / "team_base.pptx",
             args.out / "Team3_Ara_Sunum_Rev3.4.pptx",
             team_after=names.index("h02_ditching") + 1,  # team systems slides follow ours
+            data=read_json(args.out / "review.json"),
+            cabin_figure=args.out / "figures" / "cabin_section.png",
         )
         LOG.info("Team deck written to %s", team)
 

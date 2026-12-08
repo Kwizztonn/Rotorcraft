@@ -56,6 +56,8 @@ from rotorcraft.common.constants import (
     MR_RADIUS_M,
     MR_TIP_ANHEDRAL_DEG,
     MR_TIP_START,
+    SEAT_COLUMN_Y_M,
+    SEAT_WIDTH_M,
     SECTION_CORNER_RATIO,
     SPONSON_BOX_M,
     STEEL_DENSITY_KG_M3,
@@ -254,5 +256,7 @@ def principal_dimensions() -> dict[str, float]:
         "cabin_length_m": CABIN_X_M[1] - CABIN_X_M[0],
         "cabin_width_m": CABIN_WIDTH_M,
         "cabin_height_m": CABIN_HEIGHT_M,
+        "aisle_width_m": 2.0 * min(abs(y) for y in SEAT_COLUMN_Y_M) - SEAT_WIDTH_M,
+        "seat_row_width_m": 2.0 * max(abs(y) for y in SEAT_COLUMN_Y_M) + SEAT_WIDTH_M,
         "tail_arm_m": TAIL_ARM_M,
     }

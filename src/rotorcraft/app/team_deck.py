@@ -11,6 +11,7 @@ import copy
 from collections.abc import Sequence
 from io import BytesIO
 from pathlib import Path
+from typing import Any
 
 from lxml import etree
 from pptx import Presentation
@@ -117,21 +118,99 @@ def _convert(team: object, src: object) -> object:
     return dst
 
 
+def _set(frame: object, text: str) -> None:
+    """Replace the text of a one-run text frame, keeping the run format."""
+    frame.paragraphs[0].runs[0].text = text  # type: ignore[attr-defined]
+
+
+def _fpso(data: dict[str, Any], mission: str) -> dict[str, Any]:
+    return next(p for p in data["cg"][mission] if p["phase"] == "FPSO landing")
+
+
+def _pair(data: dict[str, Any], key: str, fmt: str) -> tuple[str, str]:
+    return f"{data['m1'][key]:{fmt}} kg", f"{data['m2'][key]:{fmt}} kg"
+
+
+def _replace_picture(slide: object, picture: Path) -> None:
+    """Swap the slide's only picture for ``picture`` in the same box."""
+    pics = [sh for sh in slide.shapes if sh.shape_type == 13]  # type: ignore[attr-defined]
+    if len(pics) != 1:
+        raise ValueError(f"team fuel slide: expected one picture, found {len(pics)}")
+    old = pics[0]
+    box = old.left, old.top, old.width, old.height
+    old._element.getparent().remove(old._element)
+    slide.shapes.add_picture(str(picture), *box)  # type: ignore[attr-defined]
+
+
+def _refresh_fuel(slide: object, data: dict[str, Any]) -> None:
+    """Fill the team fuel-and-CG slide from ``review.json`` so it never lags the baseline."""
+    m1, m2 = _fpso(data, "m1"), _fpso(data, "m2")
+    cells = {
+        "Usable fuel loaded": (
+            f"{data['m1']['fuel_kg']:,.1f} kg",
+            f"{data['m2']['fuel_kg']:,.1f} kg",
+        ),
+        "FPSO contact mass": (
+            f"{data['m1']['deck_kg']:,.0f} kg",
+            f"{data['m2']['deck_kg']:,.0f} kg",
+        ),
+        "x CG at FPSO contact": (
+            f"{m1['x_min_m']:.3f} m",
+            f"{m2['x_min_m']:.3f}–{m2['x_max_m']:.3f} m",
+        ),
+        "Max. lateral CG at FPSO contact": (
+            f"{1e3 * m1['y_max_m']:.0f} mm",
+            f"{1e3 * m2['y_max_m']:.0f} mm",
+        ),
+        "Spare fuel after reserves": _pair(data, "margin_kg", ".1f"),
+    }
+    shapes = list(slide.shapes)  # type: ignore[attr-defined]
+    table = next(sh.table for sh in shapes if sh.has_table)
+    filled = 0
+    for row in table.rows:
+        values = cells.get(row.cells[0].text)
+        if values is not None:
+            _set(row.cells[1].text_frame, values[0])
+            _set(row.cells[2].text_frame, values[1])
+            filled += 1
+    if filled != len(cells):
+        raise ValueError(f"team fuel slide: filled {filled} of {len(cells)} rows")
+    for sh in shapes:
+        text = sh.text_frame.text if sh.has_text_frame else ""
+        if text.startswith("Two underfloor tanks provide"):
+            usable = f"{data['tank_kg']:,.1f} kg"
+            _set(sh.text_frame, f"Two underfloor tanks provide {usable} of usable capacity")
+        elif text.startswith("2 × "):
+            rest = text.split(" L", 1)[1]  # " at <density> kg/L. Tank centre ..."
+            _set(sh.text_frame, f"2 × {data['tank_l'] / 2:,.0f} L{rest}")
+
+
 def _number(team: object, labels: Sequence[str]) -> None:
     for slide, label in zip(list(team.slides)[1:], labels, strict=True):  # type: ignore[attr-defined]
         _text(slide, 12.0, 7.13, 0.65, label, 9, "Times New Roman")
 
 
 def build_team_deck(
-    review: Path, base: Path, out: Path, team_after: int, team_slides: Sequence[int] = (2, 3, 4, 5)
+    review: Path,
+    base: Path,
+    out: Path,
+    team_after: int,
+    data: dict[str, Any],
+    cabin_figure: Path,
+    team_slides: Sequence[int] = (2, 3, 4, 5),
+    fuel_slide: int = 4,
 ) -> Path:
     """Write the team deck: base title, review slides 2..n, team slides after ``team_after``.
 
     ``team_after`` is the 1-based review slide after which the team-only slides
-    ``team_slides`` (1-based in the base deck) are placed.
+    ``team_slides`` (1-based in the base deck) are placed; the base slide
+    ``fuel_slide`` is refilled from the review data ``data`` and its cabin
+    section picture is replaced by ``cabin_figure``.
     """
     team, ours = Presentation(str(base)), Presentation(str(review))
     n_base = len(team.slides)
+    _refresh_fuel(team.slides[fuel_slide - 1], data)
+    _replace_picture(team.slides[fuel_slide - 1], cabin_figure)
     converted = [_convert(team, s) for s in list(ours.slides)[1:]]
     ids = list(team.slides._sldIdLst)
     base_ids, new_ids = ids[:n_base], ids[n_base:]

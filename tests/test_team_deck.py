@@ -28,11 +28,31 @@ def _review(path: Path, picture: Path, n: int) -> None:
     prs.save(str(path))
 
 
+def _cg(x0: float, x1: float, y: float) -> dict:
+    return {"phase": "FPSO landing", "x_min_m": x0, "x_max_m": x1, "y_max_m": y}
+
+
+DATA = {
+    "m1": {"fuel_kg": 1282.92, "deck_kg": 9198.6, "margin_kg": 0.0},
+    "m2": {"fuel_kg": 1976.52, "deck_kg": 8849.3, "margin_kg": 26.13},
+    "cg": {"m1": [_cg(6.5406, 6.5406, 0.0555)], "m2": [_cg(6.5577, 6.7013, 0.1060)]},
+    "tank_kg": 1976.52,
+    "tank_l": 2425.7,
+}
+
+
 def test_team_deck_reframes_review_slides(tmp_path: Path) -> None:
     picture = next((ROOT / "assets").rglob("*.png"))
     review, out = tmp_path / "review.pptx", tmp_path / "team.pptx"
     _review(review, picture, 4)
-    build_team_deck(review, ROOT / "templates" / "team_base.pptx", out, team_after=3)
+    build_team_deck(
+        review,
+        ROOT / "templates" / "team_base.pptx",
+        out,
+        team_after=3,
+        data=DATA,
+        cabin_figure=picture,
+    )
     deck = Presentation(str(out))
     assert len(deck.slides) == 1 + 3 + 4  # base title, three review slides, four team slides
     first = deck.slides[1]
@@ -54,3 +74,14 @@ def test_team_deck_reframes_review_slides(tmp_path: Path) -> None:
         if sh.has_text_frame and abs(Emu(sh.left).inches - 12.0) < 1e-3
     ]
     assert labels == ["02", "03", "03a", "03b", "03c", "03d", "04"]
+    fuel = deck.slides[5]  # base slide 4 sits third among the team slides
+    table = next(sh.table for sh in fuel.shapes if sh.has_table)
+    rows = {r.cells[0].text: (r.cells[1].text, r.cells[2].text) for r in table.rows}
+    assert rows["Usable fuel loaded"] == ("1,282.9 kg", "1,976.5 kg")
+    assert rows["x CG at FPSO contact"] == ("6.541 m", "6.558–6.701 m")
+    assert rows["Max. lateral CG at FPSO contact"] == ("56 mm", "106 mm")
+    texts = [sh.text_frame.text for sh in fuel.shapes if sh.has_text_frame]
+    assert "Two underfloor tanks provide 1,976.5 kg of usable capacity" in texts
+    assert any(t.startswith("2 × 1,213 L at 0.81482 kg/L.") for t in texts)
+    pics = [sh for sh in fuel.shapes if sh.shape_type == 13]
+    assert len(pics) == 1 and pics[0].image.blob == picture.read_bytes()  # cabin figure swapped

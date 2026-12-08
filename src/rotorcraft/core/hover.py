@@ -21,6 +21,7 @@ from functools import lru_cache
 import numpy as np
 from scipy.optimize import brentq
 
+from rotorcraft.common.exceptions import ConvergenceError
 from rotorcraft.common.types import FloatArray
 from rotorcraft.core.airfoil import section_polar
 from rotorcraft.core.atmosphere import Atmosphere
@@ -161,13 +162,25 @@ def hover_bemt(design: RotorDesign, atmos: Atmosphere, thrust_n: float) -> Rotor
     -------
     RotorState
         Solution with collective found by Brent's method on [4°, 27°].
+
+    Raises
+    ------
+    ConvergenceError
+        When the thrust demand is not bracketed by the collective range, i.e. the
+        rotor cannot hover at this thrust and air density.
     """
-    theta = brentq(
-        lambda th: _hover_pass(design, atmos, th)[0] - thrust_n,
-        math.radians(_COLLECTIVE_BRACKET_DEG[0]),
-        math.radians(_COLLECTIVE_BRACKET_DEG[1]),
-        xtol=1e-8,
-    )
+    try:
+        theta = brentq(
+            lambda th: _hover_pass(design, atmos, th)[0] - thrust_n,
+            math.radians(_COLLECTIVE_BRACKET_DEG[0]),
+            math.radians(_COLLECTIVE_BRACKET_DEG[1]),
+            xtol=1e-8,
+        )
+    except ValueError as err:
+        raise ConvergenceError(
+            f"hover thrust {thrust_n:.0f} N not reached within collective "
+            f"{_COLLECTIVE_BRACKET_DEG} deg at density {atmos.density_kg_m3:.3f} kg/m^3"
+        ) from err
     thrust, induced, profile, fld = _hover_pass(design, atmos, theta)
     mesh = blade_mesh(design)
     load, dt = fld["load"], fld["dt"]

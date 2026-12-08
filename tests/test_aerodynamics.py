@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from rotorcraft.common.constants import KNOT_M_S, REV31_HUB_HEIGHT_M
+from rotorcraft.common.exceptions import ConvergenceError
 from rotorcraft.core.aircraft import AircraftModel, TailRotor, level_flight
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.closed_form import hover_cp, hover_fm
@@ -104,3 +105,9 @@ def test_bet_profile_power_includes_the_h_force_work():
         expected = shape(speed / rotor.tip_speed_m_s) / shape(1.0 / rotor.tip_speed_m_s)
         # cos(cone) and the inflow term of the dynamic pressure: below 0.5 %.
         assert fast.profile_kw / slow.profile_kw == pytest.approx(expected, rel=5e-3)
+
+
+def test_hover_beyond_rotor_thrust_raises_convergence_error() -> None:
+    # The design rotor peaks near 25 t of thrust at sea level (collective sweep); 40 t is out.
+    with pytest.raises(ConvergenceError, match="not reached"):
+        hover_bemt(RotorDesign(), hot_day(0.0), 40_000.0 * 9.80665)

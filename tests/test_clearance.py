@@ -6,9 +6,11 @@ import numpy as np
 import pytest
 
 from rotorcraft.common.constants import (
+    CABIN_WIDTH_M,
     COWLING_BOX_M,
     FLAPPING_STOP_DEG,
     MAIN_GEAR_X_M,
+    MIN_AISLE_WIDTH_M,
     MIN_TAIL_DOWN_ANGLE_DEG,
     MR_HUB_HEIGHT_M,
     MR_HUB_STATION_M,
@@ -118,3 +120,11 @@ def test_principal_dimensions_by_hand_and_against_d_value() -> None:
     assert 0.0 <= d_value - dims["length_rotors_turning_m"] < 5e-3
     assert dims["fuselage_length_m"] == pytest.approx(TAIL_BUMPER_X_M)  # bumper at the last section
     assert dims["sponson_span_m"] > dims["track_m"]  # main wheels stow inside the sponsons
+
+
+def test_cabin_aisle_meets_cs29_815() -> None:
+    dims = principal_dimensions()
+    # 2 x 0.48 - 0.44 = 0.52 m by hand; exact decimal inputs, round-off only.
+    assert dims["aisle_width_m"] == pytest.approx(0.52, abs=1e-12)
+    assert dims["aisle_width_m"] >= MIN_AISLE_WIDTH_M  # CS 29.815, 11-19 seats
+    assert dims["seat_row_width_m"] < CABIN_WIDTH_M  # four seats fit inside the cabin wall

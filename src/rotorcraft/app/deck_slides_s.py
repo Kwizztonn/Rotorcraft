@@ -140,7 +140,7 @@ def s2_cockpit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         0.7,
         [
             (
-                f"Mass: {f0(avio['mass_kg'])} kg with electrical and APU (AFDD range up to {f0(avio['range_kg'][1])} kg)",
+                f"Mass: {f0(avio['mass_kg'])} kg incl. electrical and an unused APU allowance (AFDD range up to {f0(avio['range_kg'][1])} kg)",
                 {"bold": False, "size": 13, "color": GREY},
             )
         ],
@@ -159,7 +159,7 @@ def s3_controls_power(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Systems · Controls and Power",
         "Two hydraulic systems move the swashplate; two generators feed separate buses",
-        "Johnson (2013) §1.1 Fig. 1.3 (swashplate), §2.2 (θ = θ0 + θ1c cos ψ + θ1s sin ψ) · Team 3 architecture (design choice)",
+        "Johnson (2013) §1.1 Fig. 1.3 (swashplate), §2.2 (θ = θ0 + θ1c cos ψ + θ1s sin ψ) · Team 3 electrical load table (28 V DC) · Team 3 architecture (design choice)",
     )
     _render(k, s, assets, "kit_rotor_head", 0.83, 1.95, 4.6)
     k.text(
@@ -176,16 +176,16 @@ def s3_controls_power(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ),
         ],
     )
-    gen = [("Gen 1\nMGB pad", 1.95), ("Gen 2\nMGB pad", 4.35)]
+    gen = [("Starter-gen 1\n28 V, 300 A", 1.95), ("Starter-gen 2\n28 V, 300 A", 4.35)]
     for label, y in gen:
         k.box(s, 6.0, y, 1.6, 0.8, label, size=13)
         k.arrow(s, 7.6, y + 0.4, 8.2, y + 0.4)
-    k.box(s, 8.2, 1.95, 1.7, 0.8, "AC bus 1\nTRU → DC 1", size=13)
-    k.box(s, 8.2, 4.35, 1.7, 0.8, "AC bus 2\nTRU → DC 2", size=13)
+    k.box(s, 8.2, 1.95, 1.7, 0.8, "DC bus 1", size=13)
+    k.box(s, 8.2, 4.35, 1.7, 0.8, "DC bus 2", size=13)
     k.box(s, 8.2, 3.15, 1.7, 0.8, "Essential bus\nbattery", fill=ORANGE, color=WHITE, size=13)
     k.arrow(s, 9.05, 2.75, 9.05, 3.15)
     k.arrow(s, 9.05, 4.35, 9.05, 3.95)
-    k.box(s, 10.5, 3.15, 1.9, 0.8, "APU\nground start, backup", fill=TINT, size=13)
+    k.box(s, 10.5, 3.15, 1.9, 0.8, "External power\nground start", fill=TINT, size=13)
     k.arrow(s, 10.5, 3.55, 9.9, 3.55)
     k.text(
         s,
@@ -196,7 +196,7 @@ def s3_controls_power(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             ("Why two of everything", {"size": 14, "color": TEAL}),
             (
-                "Each hydraulic system and each generator alone keeps the aircraft controllable; flight-critical loads sit on the essential bus.",
+                "Each hydraulic system and each generator alone keeps the aircraft controllable. One 28 V × 300 A generator (8.4 kW) carries the 5.33 kW one-source peak of the team load table.",
                 {"bold": False, "size": 14},
             ),
         ],

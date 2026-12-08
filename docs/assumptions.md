@@ -31,7 +31,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | 1 min TOP per take-off/landing; 15 min at 10 % MCP on the FPSO | RFP §2.3 | |
 | Reserve: 50 km at V_BR + 30 min at V_BE | RFP §2.3 | |
 | TOP = 1.10 MCP, OEI 30 s = 1.37 MCP, installation loss 4.5 % | RFP §6 (DDN) | overrides the lecture TOP ≈ MCP/0.86 |
-| D-value ≤ 20.88 m; deck mass ≤ 12,000 kg; OEI touchdown ≤ 0.91 m/s | RFP §2.2, §2.4 | D-value 20.09 m |
+| D-value ≤ 20.88 m; deck mass ≤ 12,000 kg; OEI touchdown ≤ 0.91 m/s | RFP §2.2, §2.4 | D-value 20.09 m; 20.80 m study costs MGW (ADR 0016) |
 | V_LRC at 99 % of the best specific range | RFP §3 | |
 | Fleet: 200 pax/day, 12 h day, 40 min airport turn | RFP §2.4 | 10 aircraft |
 
@@ -94,6 +94,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Plumbing K0 150 lb (pressure refuelling) | Team | offshore |
 | Fuel tank design capacity 2,430 L | Team | needs 2,426 L |
 | Body, cabin and seat stations | Team | CG band 6.515–6.710 m |
+| Seat 0.44 × 0.46 m, 0.89 m pitch, aisle ≥ 0.51 m | Team; CS 29.815 [EASACS29] | aisle 0.52 m, 4 seats 2.32 m of 2.55 m (ADR 0016) |
 | Empty/MGW 0.66 vs fleet | Web (manufacturer) | H175 O&G 4,701/7,800 kg = 0.60; S-92A 0.57–0.60 (7,104 kg base empty on 12,564 kg GW-kit MTOW; 7,212 kg offshore on 12,020 kg); heavier than the fleet |
 | Materials: AFDD technology factor 1 | Source [Johnson2012NDARC, §19] | fleet-average (metal, early composite) structure, no composite credit; Systems lecture asks for proven technology [UUM527E-Systems] |
 | Blade 78.7 kg vs UH-60A ≈ 96 kg | UNVERIFIED (NASA report, 1990) | 17 % lighter per area; Lock number 9.2 and KE/P checks pass |

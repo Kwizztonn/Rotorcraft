@@ -163,7 +163,7 @@ def p05_wat(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             (f"{f0(mgw['top_m'])} m", "OGE ceiling, TOP, MGW"),
             (f"{f0(mgw['mcp_m'])} m", "OGE ceiling, MCP, MGW"),
-            (f"{f0(wat[11000.0]['top_m'])} m", "TOP at 11,000 kg (growth)"),
+            (f"{f0(wat[12000.0]['top_m'])} m", "TOP at 12,000 kg (FPSO deck limit)"),
         ],
         [
             f"Every 1,000 kg costs about {f0(wat[8500.0]['top_m'] - wat[9500.0]['top_m'])} m of TOP hover ceiling."

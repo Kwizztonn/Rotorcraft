@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.12.0 — 2026-12-08 (D-value study, cabin aisle, team fuel slide from data)
+
+### Breaking
+- `SEAT_COLUMN_Y_M` (−0.93, −0.47, 0.47, 0.93) → (−0.94, −0.48, 0.48, 0.94): aisle 0.50 → 0.52 m
+  to meet CS 29.815 (ADR 0016). New constants `SEAT_WIDTH_M`, `SEAT_DEPTH_M`, `MIN_AISLE_WIDTH_M`
+  replace the private `_SEAT_W`, `_SEAT_D` in `app/figures_layout.py`.
+- `hover_bemt` raises `ConvergenceError` (was SciPy's `ValueError`) when the thrust demand is
+  outside the collective range.
+- `build_team_deck` takes the review data (`data`) and the cabin figure (`cabin_figure`) and
+  refills the team fuel-and-CG slide (table, headline, tank volume, cross-section picture).
+
+### Added
+- `principal_dimensions` gains `aisle_width_m` and `seat_row_width_m`; tests for the aisle rule,
+  the hover error and the team fuel slide.
+- ADR 0016: D = 20.09 m kept after a 20.80/20.88 m study (larger rotor costs 112-196 kg MGW).
+
+### Changed
+- WAT hover ceiling runs to the 12,000 kg FPSO deck limit.
+- Controls-and-power slide follows the team's 28 V DC starter-generator architecture (was AC
+  generators, TRUs and an APU, which contradicted the team's electrical slide).
+- Team fuel slide: usable fuel 1,976.9 → 1,976.5 kg and M1 fuel 1,283.3 → 1,282.9 kg (stale
+  since Rev3.4); all its values now come from `review.json`.
+
 ## 0.11.0 — 2026-12-08 (lean main slides, performance envelope, team deck format)
 
 ### Breaking

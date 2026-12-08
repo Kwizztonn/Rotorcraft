@@ -15,6 +15,7 @@
   hover solution [Leishman2006, §3.2].
 """
 
+import math
 from typing import Any
 
 import numpy as np
@@ -28,7 +29,7 @@ from rotorcraft.common.constants import (
     KNOT_M_S,
     PAX_MASS_KG,
 )
-from rotorcraft.common.exceptions import ModelInputError
+from rotorcraft.common.exceptions import ConvergenceError, ModelInputError
 from rotorcraft.core.aircraft import level_flight
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.closed_form import forward_power_components
@@ -95,7 +96,11 @@ def hover_ceiling_vs_mass(sized: SizedDesign, masses_kg: list[float]) -> list[di
 
             def margin(h: float, m: float = m, rating: str = rating) -> float:
                 available: float = getattr(pp.ratings(h), rating)
-                return available - level_flight(ac, m, h, 0.0).installed_kw
+                try:
+                    required = level_flight(ac, m, h, 0.0).installed_kw
+                except ConvergenceError:
+                    return -math.inf  # the rotor cannot produce this thrust here: no hover
+                return available - required
 
             row[key] = ceiling_m(margin)
         rows.append(row)
@@ -187,7 +192,7 @@ def envelope_review(sized: SizedDesign) -> dict[str, Any]:
     """Envelope data set for the review: radius-payload, WAT, V-h and hover span loading."""
     return {
         "radius_payload": radius_payload(sized, list(range(0, 17, 2))),
-        "wat": hover_ceiling_vs_mass(sized, [*np.arange(7500.0, 11001.0, 500.0), sized.mgw_kg]),
+        "wat": hover_ceiling_vs_mass(sized, [*np.arange(7500.0, 12001.0, 500.0), sized.mgw_kg]),
         "speed_altitude": speed_altitude_envelope(sized, list(np.arange(0.0, 4501.0, 500.0))),
         "span_loading": hover_span_loading(sized),
     }

@@ -21,8 +21,8 @@ format, so slides could not be moved between the two decks.
   `speed_altitude_envelope` (power, tip-Mach and blade-stall limits), `hover_span_loading`
   and `power_curve` (moved from `review._power_curve`, with the equivalent lift-to-drag ratio
   [Leishman2006, §5.6]). Six performance slides (`app/deck_slides_p.py`) state only claims
-  computed from these results. WAT stops at 11,000 kg because the hover collective bracket
-  fails above it; this is the useful range anyway (MGW 9,650 kg).
+  computed from these results. WAT stopped at 11,000 kg because the hover collective bracket
+  failed above it; ADR 0016 extends it to the 12,000 kg deck limit.
 - **Principal dimensions** (`core/layout.principal_dimensions`) come from the layout constants;
   the overall length is checked against the D value in a test.
 - **Team deck in the review format** (`app/team_deck.py`): the team's four systems slides are

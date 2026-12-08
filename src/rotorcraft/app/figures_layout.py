@@ -32,7 +32,9 @@ from rotorcraft.common.constants import (
     MR_MAST_TILT_DEG,
     MR_RADIUS_M,
     SEAT_COLUMN_Y_M,
+    SEAT_DEPTH_M,
     SEAT_ROW_X_M,
+    SEAT_WIDTH_M,
     SECTION_CORNER_RATIO,
     SPONSON_BOX_M,
     TAIL_ARM_M,
@@ -47,7 +49,6 @@ from rotorcraft.core.layout import tail_down_angle_deg
 
 __all__ = ["fig_cabin_section", "fig_layout"]
 
-_SEAT_W, _SEAT_D = 0.44, 0.46
 _WHEEL_R = 0.30
 _ENGINE_X, _ENGINE_Y, _ENGINE_Z, _ENGINE_L, _ENGINE_D = (6.75, 7.95), 0.62, 3.47, 1.2, 0.40
 _MGB = (6.35, 7.30, 3.20, 3.80)
@@ -114,7 +115,7 @@ def _interior_side(ax: Axes) -> None:
     floor, ceil = CABIN_FLOOR_Z_M, CABIN_FLOOR_Z_M + CABIN_HEIGHT_M
     ax.add_patch(Rectangle((x0, floor), x1 - x0, ceil - floor, fc="white", ec=TEAL, lw=1.0))
     for xr in SEAT_ROW_X_M:  # seat pan and back
-        ax.add_patch(Rectangle((xr - 0.23, floor + 0.40), _SEAT_D, 0.08, fc=TEAL, ec="none"))
+        ax.add_patch(Rectangle((xr - 0.23, floor + 0.40), SEAT_DEPTH_M, 0.08, fc=TEAL, ec="none"))
         ax.add_patch(Rectangle((xr + 0.16, floor + 0.40), 0.08, 0.62, fc=TEAL, ec="none"))
         ax.add_patch(Rectangle((xr + 0.12, floor + 1.02), 0.16, 0.24, fc="white", ec=TEAL, lw=0.8))
     ax.add_patch(
@@ -215,9 +216,9 @@ def _plan(ax: Axes, tail_radius: float) -> None:
         for yc in SEAT_COLUMN_Y_M:
             ax.add_patch(
                 Rectangle(
-                    (xr - _SEAT_D / 2, yc - _SEAT_W / 2),
-                    _SEAT_D,
-                    _SEAT_W,
+                    (xr - SEAT_DEPTH_M / 2, yc - SEAT_WIDTH_M / 2),
+                    SEAT_DEPTH_M,
+                    SEAT_WIDTH_M,
                     fc=TEAL,
                     ec="white",
                     lw=0.6,
@@ -318,12 +319,16 @@ def fig_cabin_section(data: dict[str, Any], path: Path) -> Path:
     ax.add_patch(Rectangle((-w / 2, floor), w, CABIN_HEIGHT_M, fc="white", ec=TEAL))
     for yc in SEAT_COLUMN_Y_M:
         ax.add_patch(
-            Rectangle((yc - _SEAT_W / 2, floor + 0.40), _SEAT_W, 0.62, fc="#D6E8EA", ec=TEAL)
+            Rectangle(
+                (yc - SEAT_WIDTH_M / 2, floor + 0.40), SEAT_WIDTH_M, 0.62, fc="#D6E8EA", ec=TEAL
+            )
         )
         ax.add_patch(Rectangle((yc - 0.09, floor + 1.02), 0.18, 0.24, fc="white", ec=TEAL, lw=0.8))
     arrow = {"arrowstyle": "<->", "color": GREY}
-    ax.annotate("", (-0.24, floor + 0.25), (0.24, floor + 0.25), arrowprops=arrow)
-    ax.text(0, floor + 0.32, "aisle\n0.48 m", ha="center", va="bottom", fontsize=8, color=GREY)
+    half = min(abs(y) for y in SEAT_COLUMN_Y_M) - SEAT_WIDTH_M / 2  # aisle half-width
+    ax.annotate("", (-half, floor + 0.25), (half, floor + 0.25), arrowprops=arrow)
+    label = f"aisle\n{2 * half:.2f} m"
+    ax.text(0, floor + 0.32, label, ha="center", va="bottom", fontsize=8, color=GREY)
     _, _, ty0, ty1, tz0, tz1 = FUEL_TANK_BOX_M
     for s in (1, -1):
         ax.add_patch(

@@ -199,7 +199,11 @@ TAIL_INCREMENT_KG = 35.0  # vs the 3.10 m reference: +25 kg at 3.30 m, linear in
 CREW_STATION_X_M = 2.10
 CREW_STATION_Z_M = 1.82
 SEAT_ROW_X_M = (3.80, 4.69, 5.58, 6.47)
-SEAT_COLUMN_Y_M = (-0.93, -0.47, 0.47, 0.93)
+# Seat pairs 0.46 m apart; inner columns at +-0.48 m leave a 0.52 m aisle between 0.44 m seats.
+SEAT_COLUMN_Y_M = (-0.94, -0.48, 0.48, 0.94)
+SEAT_WIDTH_M = 0.44  # 17.3 in, crashworthy offshore seat envelope (team)
+SEAT_DEPTH_M = 0.46
+MIN_AISLE_WIDTH_M = 0.51  # 20 in at >= 25 in above the floor, 11-19 seats [EASACS29, CS 29.815]
 SEAT_Z_M = 1.84
 BAGGAGE_X_M = 8.52
 BAGGAGE_Z_M = 1.55
