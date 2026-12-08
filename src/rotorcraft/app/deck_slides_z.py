@@ -4,6 +4,7 @@ Renders come from ``viz/render/render_blocks.js`` (team3_* jobs) fed by
 ``app/geometry_export.py``; numbers come from ``output/review.json``.
 """
 
+import math
 from pathlib import Path
 from typing import Any
 
@@ -133,12 +134,16 @@ def z03_tail_wheel(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     load_up = tail["front_share"][0] / (1.0 - tri["front_share"][1]) - 1.0
     shift = MAIN_GEAR_X_M - tail["x_front_m"]
     sponson = (SPONSON_BOX_M[0] - shift, SPONSON_BOX_M[1] - shift)
+    xm, xt = tail["x_front_m"], tail["x_rear_m"]
+    cg_fwd, cg_aft = (xt - k * (xt - xm) for k in tail["front_share"])
+    z_cg = (cg_fwd - xm) / math.tan(math.radians(TAILDRAGGER_MAIN_ANGLE_DEG))
+    aft_deg = math.degrees(math.atan((cg_aft - xm) / z_cg))  # aft-CG angle, level attitude
     s = k.slide(
         "Landing Gear · Tail wheel",
         "A wheel in place of the bumper changes little; a tail-wheel layout tilts the cabin "
         f"{f1(tail['pitch_deg'])}° nose-up",
-        f"Statics (lever rule) · Raymer (2018) §11.2, {f0(TAILDRAGGER_MAIN_ANGLE_DEG)}-25° main-gear angle "
-        "(UNVERIFIED for rotorcraft) · ADR 0017",
+        f"Statics (lever rule) · Raymer (2018) Ch. 11, {f0(TAILDRAGGER_MAIN_ANGLE_DEG)}-25° main-gear angle "
+        "(fixed-wing rule) · ADR 0017",
     )
     rows = [
         ["", "Tricycle + bumper (Rev3.4)", "(a) Tail wheel at the bumper", "(b) Taildragger"],
@@ -201,7 +206,8 @@ def z03_tail_wheel(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"is the S-61N and UH-60 layout. The mains must sit {f0(TAILDRAGGER_MAIN_ANGLE_DEG)} degrees ahead of the "
         f"forward CG, so they move {f1(shift)} m forward, out of the sponsons, and carry almost all the weight. With "
         f"the high tail boom the aircraft would sit {f1(tail['pitch_deg'])} degrees nose-up unless the tail strut grows "
-        f"by {f2(tail['extension_m'])} m. The weight "
+        f"by {f2(tail['extension_m'])} m. Raymer asks for 16 to 25 degrees at both CG limits: the aft CG sits at "
+        f"{f1(aft_deg)} degrees level but {f1(aft_deg + tail['pitch_deg'])} degrees in the three-point attitude. The weight "
         "model cannot separate the options: the AFDD gear mass scales with MGW and the gear count is three in all "
         "cases.\n"
         "TR: a seçeneği geometriyi korur: ventral kuyruk topuğundaki takoz pabucunun yerine küçük, serbest dönen bir "
@@ -209,7 +215,9 @@ def z03_tail_wheel(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"sağlar. b seçeneği S-61N ve UH-60 düzenidir. Ana tekerler ön ağırlık merkezinin {f0(TAILDRAGGER_MAIN_ANGLE_DEG)} "
         f"derece önünde olmalı; {f1(shift).replace('.', ',')} m öne, sponsonların dışına çıkar ve neredeyse tüm "
         f"ağırlığı taşır. Yüksek kuyruk konisi yüzünden kuyruk dikmesi {f2(tail['extension_m']).replace('.', ',')} m "
-        f"uzamazsa helikopter {f1(tail['pitch_deg']).replace('.', ',')} derece burun yukarı oturur. Ağırlık modeli iki seçeneği "
+        f"uzamazsa helikopter {f1(tail['pitch_deg']).replace('.', ',')} derece burun yukarı oturur. Raymer her iki ağırlık "
+        f"merkezi sınırı için 16-25 derece ister: arka ağırlık merkezi düz duruşta {f1(aft_deg).replace('.', ',')} "
+        f"derece, üç nokta duruşunda {f1(aft_deg + tail['pitch_deg']).replace('.', ',')} derecedir. Ağırlık modeli iki seçeneği "
         "ayıramaz: AFDD iniş takımı kütlesi MGW ile ölçeklenir ve her durumda üç takım vardır.",
     )
 

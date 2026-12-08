@@ -11,7 +11,7 @@ produced by this package.
 pip install -e ".[dev]"
 python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + geometry + deck + team deck
 node viz/render/render_blocks.js      # optional: re-render assets/renders (team3_* read the geometry)
-pytest                                # 118 tests, ~8 min (pytest -m "not slow": fast subset)
+pytest                                # 120 tests, ~8 min (pytest -m "not slow": fast subset)
 ```
 
 Outputs go to `output/` (git-ignored): `review.json`, `figures/*.png`,

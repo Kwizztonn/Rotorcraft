@@ -83,7 +83,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Hub z 3.10 m; bumper at x 17.30 m, z 1.33 m: first contact 8.3° ≥ 8°, disc 8.9° | Source | Prouty1990 Ch. 10 flare angle (ADR 0010) |
 | Rigid gear: oleo stroke and tyre deflection not modelled | Team | stated on the clearance slide (ADR 0010) |
 | Rotor plane 0.45 m to port: 0.10 m clear of the boom; stabiliser 0.16 m outside the disc | Team | geometric check `tail_rotor_gaps_m` (ADR 0017) |
-| Tricycle gear kept; taildragger mains 16° ahead of the fwd CG would tilt the cabin 6.7° | Source, UNVERIFIED | Raymer2018 §11.2 from memory (ADR 0017) |
+| Tricycle gear kept; taildragger mains 16° ahead of the fwd CG would tilt the cabin 6.7° | Source | Raymer2018 Ch. 11, range confirmed in secondary sources, section UNVERIFIED (ADR 0017) |
 
 ## 6. Weights and balance
 

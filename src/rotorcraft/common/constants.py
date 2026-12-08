@@ -246,7 +246,9 @@ NOSE_FLOAT_X_M = (0.90, 2.60)  # x0, x1 of each nose float
 SPONSON_FLOAT_X_M = (6.10, 9.30)  # x0, x1 of each sponson float (sponson length)
 SPONSON_BOX_M = (6.10, 9.30, 1.40, 1.95, 0.62, 1.40)  # x0, x1, y_in, y_out, z0, z1 (each side)
 COWLING_BOX_M = (5.70, 9.40, 0.95, 3.20, 3.85)  # x0, x1, half-width, z_roof, z_top
-BAGGAGE_BAY_M = (7.85, 9.20, 0.85, 1.10, 1.74)  # x0, x1, half-width, z0, z1 (1.47 m^3)
+# x0, x1, half-width, z0, z1 (1.49 m^3); sized to fit inside the tapering tail-cone section,
+# centroid within 5 cm of BAGGAGE_X_M / BAGGAGE_Z_M
+BAGGAGE_BAY_M = (7.85, 9.10, 0.85, 1.24, 1.94)
 FUEL_TANK_BOX_M = (5.85, 7.75, 0.07, 1.22, 0.75, 1.30)  # x0, x1, y_in, y_out, z0, z1 (each side)
 HORIZONTAL_TAIL_AREA_M2 = 3.0  # team sizing, AR 4
 HORIZONTAL_TAIL_ASPECT = 4.0
@@ -272,7 +274,7 @@ TANK_DESIGN_CAPACITY_L = 2430.0  # 2 x 1215 L, Rev3 tank (fuel-system weight inp
 FUEL_TANK_COUNT = 2
 LANDING_GEAR_COUNT = 3  # tricycle
 # Tail-wheel (taildragger) alternative, ADR 0017: mains ahead of the forward CG by the angle
-# from the vertical at the CG; Raymer gives 16-25 deg for tail-draggers [Raymer2018] (UNVERIFIED)
+# from the vertical; Raymer: fwd and aft CG 16-25 deg behind the mains [Raymer2018, Ch. 11]
 TAILDRAGGER_MAIN_ANGLE_DEG = 16.0
 MAX_STATIC_PITCH_DEG = 3.0  # nose-up ground attitude accepted for boarding (team assumption)
 # --- AFDD weight-model inputs [Johnson2012NDARC, §19] -----------------------

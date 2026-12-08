@@ -162,13 +162,16 @@ function sistemler(G, M, kesit) {
     g.add(cubuk([E.x[1], s * E.y, E.z], [E.x[1] + 0.45, s * (E.y + 0.35), E.z + 0.12], 0.14, M.sicak, 'egzoz'));
   }
   const [mx0, mx1, mz0, mz1] = G.mgb;
-  g.add(kutu(mx0, mx1, -0.5, 0.5, mz0, mz1, C.aktarma, 'mgb'));
+  g.add(kutu(mx0, mx1, -0.45, 0.45, mz0, mz1, C.aktarma, 'mgb'));
   const R = G.main_rotor, tl = R.tilt_deg * Math.PI / 180;
   const hub = [R.hub[0], 0, R.hub[1]], ax = [-Math.sin(tl), 0, Math.cos(tl)];
   g.add(cubuk([hub[0] - 0.9 * ax[0], 0, hub[2] - 0.9 * ax[2]], hub, 0.12, M.metal, 'mil'));
   for (const s of [-1, 1]) g.add(cubuk([E.x[0], s * E.y, E.z], [mx1 - 0.2, s * 0.3, E.z], 0.06, C.aktarma, 'motor-mili'));
   const T = G.tail_rotor.hub;
-  g.add(cubuk([mx1, 0, 3.28], [T[0] - 0.2, 0, T[2]], 0.05, C.aktarma, 'kuyruk-mili'));
+  // tail shaft runs inside the boom top, then up the fin to the tail gearbox
+  const zTop = (x) => { const F = G.fuselage, i = F.findIndex((s) => s.x >= x); return F[i - 1].zt + (F[i].zt - F[i - 1].zt) * (x - F[i - 1].x) / (F[i].x - F[i - 1].x); };
+  const finX = G.fin[0][0], yol = [[mx1, 3.28], [G.cowling[1] - 0.1, zTop(G.cowling[1] - 0.1) - 0.1], [finX, zTop(finX) - 0.08], [T[0] - 0.2, T[2]]];
+  for (let i = 1; i < yol.length; i++) g.add(cubuk([yol[i - 1][0], 0, yol[i - 1][1]], [yol[i][0], 0, yol[i][1]], 0.05, C.aktarma, 'kuyruk-mili'));
   g.add(kutu(T[0] - 0.2, T[0] + 0.12, T[1] + 0.1, 0.06, T[2] - 0.14, T[2] + 0.14, C.aktarma, 'kuyruk-sanzimani'));
   return g;
 }
@@ -199,7 +202,7 @@ export function team3Kur(G, { kesit = false } = {}) {
   const [sx0, sx1, yi, yo, sz0, sz1] = G.sponson;
   for (const s of kesit ? [1] : [-1, 1]) {
     const sp = mesh(loftDelikli(yuvarlakKutu({ x0: sx0, x1: sx1, w: (yo - yi) / 2 + 0.04, zb: sz0, zt: sz1 }), { dx: 0.08, kapak: { bas: true, son: true } }), boya, 'sponson');
-    sp.position.y = s * (yi + yo) / 2; grup.add(sp);
+    sp.position.y = s * ((yi + yo) / 2 - 0.04); grup.add(sp);   // 4 cm into the skin, outer face on yo
   }
   grup.add(dikey(G.fin, 0.18, boya, 'dikey-kuyruk'), dikey(G.ventral_fin, 0.10, boya, 'ventral'));
   grup.add(stabilizer(G, boya), inisTakimi(G, M.metalKoyu, M.conta), anaRotor(G, M, { palasiz: kesit }), kuyrukRotor(G, M));  // cutaway: blades off
@@ -213,7 +216,7 @@ export function team3Kur(G, { kesit = false } = {}) {
     { ad: '2 × CT7-8A6 turboshaft', p: [(E.x[0] + E.x[1]) / 2, -E.y, E.z], d: [60, -120] },
     { ad: 'Main gearbox and mast', p: [G.mgb[0], 0, G.mgb[3]], d: [-120, -110] },
     { ad: 'Baggage bay 1.47 m³', p: [(G.baggage[0] + G.baggage[1]) / 2, -G.baggage[2], G.baggage[4]], d: [70, 110] },
-    { ad: 'Tail drive shaft', p: [12.0, 0, 3.05], d: [0, -90] },
+    { ad: 'Tail drive shaft', p: [12.0, 0, 2.9], d: [0, -90] },
     { ad: 'Tail rotor, 4 blades', p: [T[0], T[1], T[2] + 1.2], d: [60, -60] },
     { ad: 'Retractable tricycle gear', p: [G.gear.main_x, -G.gear.track / 2, G.gear.wheel_r], d: [140, 70] },
   ] : [];

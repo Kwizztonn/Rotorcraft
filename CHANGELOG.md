@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.13.1 — 2026-12-08 (model checked against the design values)
+
+### Breaking
+- `BAGGAGE_BAY_M` (7.85, 9.20, 0.85, 1.10, 1.74) → (7.85, 9.10, 0.85, 1.24, 1.94): the aft floor
+  corners sat 15 cm below the tapering tail-cone skin; same 1.47 m³ requirement (box 1.49 m³).
+
+### Added
+- `viz/team3/check_model.mjs`: builds the three.js model in Node and compares its mesh dimensions,
+  rotor radii, D-value, gear, tail-rotor gaps and housed systems with `output/review.json`;
+  slow test `test_three_js_model_matches_the_design_values`, test `test_baggage_bay_fits_inside_the_tail_cone`.
+
+### Fixed
+- Render model: sponsons drawn 8 cm too wide (span 3.98 → 3.90 m); tail drive shaft floated 0.2 m
+  above the boom (now inside the boom top, then up the fin); MGB block narrowed inside the cowling.
+- Raymer tail-dragger rule: range 16-25° confirmed in secondary sources and applied at both CG
+  limits (aft CG 21.0° level, 27.7° in the three-point attitude); cited as Ch. 11, section UNVERIFIED.
+
 ## 0.13.0 — 2026-12-08 (Team 3 3D model, tail fixes, tail-wheel study, final table)
 
 ### Breaking

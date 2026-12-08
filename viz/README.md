@@ -31,11 +31,19 @@ python -m rotorcraft.app.cli geometry
 node viz/render/render_blocks.js
 ```
 
+Check the model against `output/review.json` (dimensions, rotor radii, D-value, gear, tail-rotor
+gaps, systems inside the skin; exits 1 on a miss, also run by the slow pytest suite):
+
+```bash
+node viz/team3/check_model.mjs
+```
+
 ## Limits
 
 `team3_*` renders are Team 3 geometry: superellipse sections through the body stations,
 boxes and cylinders for installed equipment, NACA 00xx lofts for the blades (SC1095 thickness,
-no camber). They show layout and proportions, not surface detail. The kit is a **light-twin class** model (main rotor Ø 11.0 m, skids, 3,000 kg teaching
+no camber). They show layout and proportions, not surface detail; `check_model.mjs` measures
+the meshes against the design values. The kit is a **light-twin class** model (main rotor Ø 11.0 m, skids, 3,000 kg teaching
 point; sources and assumptions in `rotorcraft_blocks/README.md`). The deck uses its renders
 only to illustrate system architecture (cockpit, engines, MGB, swashplate). They are not
 Team 3 geometry: our aircraft has a 16.40 m rotor, retractable tricycle gear and 9,650 kg MGW.
