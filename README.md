@@ -45,9 +45,11 @@ src/rotorcraft/
            layout (wetted areas), airframe_weights (AFDD build-up), mass_review,
            blade_design (airfoil layout, tip shape), blade_study, reference_rotors, rotor_review
   io/      JSON results
-  app/     cli, figures (incl. to-scale layout drawings), equations (LaTeX -> OMML), deck on the ITU template
+  app/     cli, data charts (Plotly + Kaleido, deck palette), schematics (Matplotlib, incl. to-scale
+           layout drawings), equations (LaTeX -> OMML), deck on the ITU template (7 sections + backup)
 tests/     physics benchmarks, invariants, Rev3.4 golden values (Rev2 aero goldens kept)
 assets/    renders, team-deck layout images and book figures (cited on the slides)
+viz/       Sunumatik three.js rotorcraft kit (Drive copy) and the headless block renders (viz/README.md)
 templates/ ITU course template (13.333 x 7.5 in, theme font Calibri)
 docs/      references.bib, adr/, assumptions.md
 ```

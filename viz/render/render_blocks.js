@@ -2,6 +2,7 @@
 //
 // Usage (from the repository root, Playwright with Chromium installed):
 //   node viz/render/render_blocks.js            -> writes assets/renders/kit_*.png
+//   node viz/render/render_blocks.js kit_mgb    -> only the named renders
 //
 // Files are served to the page through page.route (no HTTP server). The kit is a
 // light-twin class model (rotor 11.0 m, skids); the renders illustrate systems
@@ -14,7 +15,7 @@ const VIZ = path.resolve(__dirname, '..');
 const OUT = path.resolve(VIZ, '..', 'assets', 'renders');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const JOBS = {
-  kit_cockpit: 'blok=kokpit&gizle=koltuklar&hedef=2.55,0,1.35&yon=-1,0.25,0.55&mesafe=2.3&fov=38',
+  kit_cockpit: 'blok=kokpit&gizle=koltuklar&hedef=2.45,0,1.25&yon=-1,0.18,0.45&mesafe=3.6&fov=38',
   kit_cabin: 'blok=kokpit&yon=-1,0.45,0.7',
   kit_engines: 'blok=kaporta-motor&acik=1&yon=0.8,-1,0.7',
   kit_mgb: 'blok=mgb&yon=0.9,-1,0.5',
@@ -32,7 +33,8 @@ const JOBS = {
     return route.fulfill({ status: 200, body: fs.readFileSync(file), contentType: TYPES[path.extname(file)] || 'application/octet-stream' });
   });
   page.on('pageerror', (e) => { throw e; });
-  for (const [name, query] of Object.entries(JOBS)) {
+  const only = process.argv.slice(2);
+  for (const [name, query] of Object.entries(JOBS).filter(([n]) => !only.length || only.includes(n))) {
     await page.goto(`http://kit.local/render/render.html?${query}`);
     await page.waitForFunction(() => window.__ok, null, { timeout: 90000 });
     await page.waitForTimeout(500);

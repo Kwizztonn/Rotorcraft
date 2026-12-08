@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.10.0 — 2026-12-08 (charts in Plotly, Sunumatik kit, presenter deck)
+
+### Breaking
+- Data charts move to Plotly: `app/figures_mission.py`, `app/figures_rotor.py` and
+  `app/figures_rev3.py` are removed, `figures_blade.fig_airfoil_data` and
+  `fig_prouty_inertia` move to `app/charts_blade.py`; the registry keys in `figures.FIGURES`
+  are unchanged (ADR 0013).
+- `deck.ORDER` is reorganised into seven sections and a backup part; the deck has 66 slides
+  (ADR 0014).
+
+### Added
+- `app/charts.py` (deck palette, `new`, `line`, `save`, `ref_h`, `ref_v`, `note`, `star`) and
+  `app/charts_{mission,rotor,ops,rev3,blade}.py`; dependencies `plotly==7.2.0`, `kaleido==1.5.2`.
+- `viz/sunumatik/` (Drive Sunumatik three.js rotorcraft kit, unchanged copy) and
+  `viz/render/` (headless block renders into `assets/renders/kit_*.png`).
+- `app/deck_slides_flow.py` (agenda, section dividers) and `app/deck_slides_s.py` (systems
+  overview, cockpit and avionics, controls and electrical power, powerplant installation).
+
+### Changed
+- `plotstyle.py` imports the palette from `charts.py` and styles the schematics only.
+- The CG chart x range is 6.50-6.90 m; the old chart clipped the M1 take-off point.
+- `cli` silences Kaleido's browser log lines.
+
 ## 0.9.0 — 2026-12-08 (Rev3.4: swept anhedral tip, systems, open items)
 
 ### Breaking
