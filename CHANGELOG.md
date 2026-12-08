@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.0 — 2026-12-08 (point performance, weight benchmark)
+
+### Added
+- `core/point_performance.py`: climb rate, autorotative descent, V_max, HOGE and service
+  ceilings, 1.15 g stall-free speed at MGW, ISA+15 (ADR 0011); constants
+  `SERVICE_CEILING_CLIMB_M_S`, `CEILING_SEARCH_TOP_M`, `CEILING_TOLERANCE_M`,
+  `TURN_LOAD_FACTOR`.
+- Review key `point`, figure `point`, slide `g02_point` ("Performance · Point") after OEI.
+- Weight slide: empty/MGW against H175 and S-92A.
+
+### Changed
+- `docs/assumptions.md` §9 point-performance rows use the module values; role-table coverage note.
+  Sizing and goldens unchanged.
+
 ## 0.7.2 — 2026-12-08 (tail bumper, performance book check)
 
 ### Changed

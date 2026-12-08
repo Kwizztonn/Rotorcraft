@@ -10,6 +10,7 @@ from rotorcraft.app.plotstyle import GREY, LIGHT, NAVY, ORANGE, RED, TEAL, save
 from rotorcraft.common.constants import (
     CAT_A_NR_FLOOR,
     DECK_MASS_LIMIT_KG,
+    OEI_SINK_LIMIT_M_S,
     TAIL_DIAMETER_M,
     TAIL_WIND_EFFECTIVENESS,
 )
@@ -295,5 +296,41 @@ def fig_landing(d: Data, path: Path) -> Path:
     a3.set_ylabel("Height (m)", color=GREY)
     a3.grid(False)
     a3.spines["right"].set_visible(True)
+    fig.tight_layout()
+    return save(fig, path)
+
+
+def fig_point(d: Data, path: Path) -> Path:
+    """Climb rate at MCP and autorotative descent rate against airspeed, MGW (ISA+15)."""
+    p = d["point"]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11.0, 3.9))
+    for key, label, color in (("sea_level", "sea level", NAVY), ("cruise", "1,830 m", ORANGE)):
+        c = p[key]
+        kt = np.array(c["speeds_kt"])
+        left.plot(kt, c["climb_m_s"], color=color, label=f"{label}, MCP {c['mcp_kw']:,.0f} kW")
+        left.plot(c["best_climb_kt"], c["best_climb_m_s"], "o", color=color)
+        right.plot(kt, c["autorotation_m_s"], color=color, label=label)
+        right.plot(c["min_descent_kt"], c["min_descent_m_s"], "o", color=color)
+        if c["vmax_kt"] is not None:
+            left.plot(c["vmax_kt"], 0.0, "v", color=color, ms=8)
+    left.axhline(0.0, color=GREY, lw=0.8)
+    left.axvline(p["turn_stall_free_kt"], color=RED, lw=1.0, ls="--")
+    left.text(
+        p["turn_stall_free_kt"] - 2,
+        1.0,
+        "1.15 g stall-free\nlimit, 1,830 m",
+        color=RED,
+        fontsize=9,
+        ha="right",
+    )
+    left.set_xlabel("Airspeed (kt)")
+    left.set_ylabel("Rate of climb (m/s)")
+    left.legend(loc="upper right", fontsize=9)
+    right.axhline(OEI_SINK_LIMIT_M_S, color=TEAL, lw=1.0, ls=":")
+    right.text(25, 1.4, "touchdown sink 3 ft/s: flare needed", color=TEAL, fontsize=9)
+    right.set_xlabel("Airspeed (kt)")
+    right.set_ylabel("Autorotative rate of descent (m/s)")
+    right.set_ylim(0.0, None)
+    right.legend(loc="upper center", fontsize=9)
     fig.tight_layout()
     return save(fig, path)

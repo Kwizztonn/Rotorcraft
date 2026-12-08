@@ -92,6 +92,9 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Plumbing K0 150 lb (pressure refuelling) | Team | offshore |
 | Fuel tank design capacity 2,430 L | Team | needs 2,426 L |
 | Body, cabin and seat stations | Team | CG band 6.515–6.710 m |
+| Empty/MGW 0.66 vs fleet | Web (manufacturer) | H175 O&G 4,701/7,800 kg = 0.60; S-92A 0.57–0.60 (7,104 kg base empty on 12,564 kg GW-kit MTOW; 7,212 kg offshore on 12,020 kg); heavier than the fleet |
+| Materials: AFDD technology factor 1 | Source [Johnson2012NDARC, §19] | fleet-average (metal, early composite) structure, no composite credit; Systems lecture asks for proven technology [UUM527E-Systems] |
+| Blade 78.7 kg vs UH-60A ≈ 96 kg | UNVERIFIED (NASA report, 1990) | 17 % lighter per area; Lock number 9.2 and KE/P checks pass |
 | Drive train (NDARC) 1,023.8 kg = 10.6 % MGW | Source [Johnson2012NDARC, §19-7] | lecture transmission formula 974.7 kg: not underestimated |
 
 ## 7. OEI and safety
@@ -108,6 +111,8 @@ modes and the fan plot are not part of the sizing. Ground resonance and mast ben
 checked.
 
 ## 9. Lecture cross-checks
+
+Role-table coverage (course roles and Design Brief): concept and cost, rotor sizing and power, layout and CG, engine/transmission/fuel, point and mission performance with OEI and autorotation, GA and interfaces, and systems (landing gear in our deck; fuel, hydraulics, flotation and avionics on the team deck slides 44-47). Stability is kept at trim and CG level, not dynamic modes.
 
 | Check | Lecture | Rev. 3.3 | Result |
 |---|---|---|---|
@@ -153,15 +158,16 @@ SL ISA+15 (ρ 1.1644); power curve at the cruise mid-mass 9,455 kg, 1,830 m ISA+
 | Forward climb ΔP/W at V_mp | [Johnson2013, eq. 5.19]; climb efficiency 91 % [Prouty1990, Ch. 3] | factor 1.12 (efficiency 0.89); mission climb 14.2 m/s at 915 m, MCP | pass |
 | Descent relief W V_d | same energy relation, climb and descent alike [Johnson2013, §7.2.3] | same factor 1.12 | consistent |
 | Vertical climb ΔP ≈ T V_c/2 at low rates | [Johnson2013, eq. 4.28; Leishman2006, Ch. 5] | not used in the mission | — |
-| Max rate of climb, MGW, MCP | ΔP/W at V_mp | 16.7 m/s SL, 11.6 m/s at 1,830 m (ISA+15) | engines sized by OEI: large AEO excess |
-| HOGE ceiling, MGW ISA+15 | P_av = P_hover [Johnson2013, §7.2.5] | 2,930 m TOP, 2,330 m MCP | indicative (lapse law fitted below 2 km) |
-| Service ceiling, MGW ISA+15 | ROC 100 ft/min [Johnson2013, §7.2.5] | about 6,000 m (power only) | lapse extrapolated; not a design claim |
+| Max rate of climb, MGW, MCP | ΔP/W at V_mp (`point_performance`) | 16.7 m/s at 80 kt SL, 11.6 m/s at 85 kt at 1,830 m (ISA+15) | engines sized by OEI: large AEO excess |
+| HOGE ceiling, MGW ISA+15 | P_av = P_hover [Johnson2013, §7.2.5] | 2,930 m TOP, 2,320 m MCP | indicative (lapse law fitted below 2 km) |
+| Service ceiling, MGW ISA+15 | ROC 0.3 m/s [UUM527E-8] | above the 6,000 m search top (5,990 m at 100 ft/min) | lapse extrapolated; not a design claim |
 | Forward autorotation R/D | V_d = P_level/W at V_mp [Johnson2013, §7.2.3; Prouty1990, Ch. 3] | 12.5–13.3 m/s (2,450–2,600 ft/min) | high, as DL 45.7 kg/m² implies |
+| V_max, MGW, MCP (power limit) | P_req = P_MCP | 184 kt SL, 178 kt at 1,830 m | above V_NE-type limits; torque, drag divergence not applied |
 | Vertical autorotation R/D | ≈ 1.97 v_h [Prouty1990, Ch. 2] | 27 m/s (v_h 13.9 m/s) | reference only |
 | Lowest tip speed | ≈ 207 m/s (680 ft/s) [Leishman2006, §6.4.2] | 213 m/s | pass |
 | Solidity | 0.06–0.12 [Leishman2006, §6.4.3] | 0.097 geometric, 0.114 thrust-weighted | pass |
 | Mean lift coefficient 6 C_T/σ | 0.4–0.7 [Leishman2006, §6.4.3] | 0.46 (σ_e), 0.54 (σ_geo), MGW hover | pass |
-| No stall at 1.15 g (30° bank), MGW | civil minimum [Leishman2006, §6.4.3] | stall-free to 145 kt at 1,830 m ISA+15 (150 kt at 9,455 kg), all speeds to 168 kt at SL; 4–6 % of the disc past c_l,max at V_LRC 156 kt | open: turns at V_LRC need ≤ 145 kt or a bank limit |
+| No stall at 1.15 g (30° bank), MGW | civil minimum [Leishman2006, §6.4.3] | stall-free to 145 kt (144 kt on the 2 kt grid of `point_performance`) at 1,830 m ISA+15 (150 kt at 9,455 kg), all speeds to 168 kt at SL; 4–6 % of the disc past c_l,max at V_LRC 156 kt | open: turns at V_LRC need ≤ 145 kt or a bank limit |
 
 ## 10. Sensitivities (re-sized each time; base MGW 9,650.8 kg)
 

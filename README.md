@@ -41,7 +41,7 @@ src/rotorcraft/
   core/    atmosphere, airfoil, rotor, hover (BEMT), forward (BET trim), aircraft (power balance),
            engine, performance (power grid, V_BE/V_BR/V_LRC), mission, sizing, mass/CG,
            weights (AFDD/NDARC, lecture regression), yaw, oei, dynamics (flapping trim), fleet,
-           closed_form, fuel_audit, rotor_sweep, selection, trade_studies, review,
+           closed_form, fuel_audit, point_performance (climb, ceilings, V_max, autorotation), rotor_sweep, selection, trade_studies, review,
            layout (wetted areas), airframe_weights (AFDD build-up), mass_review,
            blade_design (airfoil layout, tip shape), blade_study, reference_rotors, rotor_review
   io/      JSON results
@@ -81,4 +81,4 @@ lecture power lapse, drops the tip masses and leaves the §2.5 rotor-dynamics ta
 fan plot) out of scope (ADR 0008). A cross-check against Johnson Ch. 8, Leishman Ch. 5 and
 Prouty Ch. 10 passes; the tail-rotor hub moved up to 3.10 m and a tail bumper gives an 8.3°
 tail-down angle with rigid gear (ADR 0009, 0010). The performance chapters (Seddon Ch. 7,
-Johnson Ch. 7, Prouty Ch. 2-3, Leishman Ch. 5-6) agree with the model (`docs/assumptions.md` §9). The Rev2 aerodynamics are still checked by golden tests.
+Johnson Ch. 7, Prouty Ch. 2-3, Leishman Ch. 5-6) agree with the model (`docs/assumptions.md` §9); point performance and a fleet empty-mass check follow Lecture 8 and the Systems lecture (ADR 0011). The Rev2 aerodynamics are still checked by golden tests.

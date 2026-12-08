@@ -54,6 +54,7 @@ ORDER = (
     b.s22_powerplant,
     n.f09_engines,
     c.s23_oei,
+    g.g02_point,
     c.s26_cabin,
     n.f10_layout,
     n.f13_gear_systems,

@@ -1,12 +1,13 @@
-"""Blade-fuselage clearance slide: Rev3.2 hub raise and the mast extension (ADR 0007)."""
+"""Clearance slide (hub raise, tail bumper; ADR 0007, 0010) and the point-performance slide."""
 
 from pathlib import Path
 from typing import Any
 
 from rotorcraft.app.deck_content import f0, f1, f2
 from rotorcraft.app.deck_kit import DeckKit
+from rotorcraft.common.units import rpm_to_rad_s
 
-__all__ = ["g01_clearance"]
+__all__ = ["g01_clearance", "g02_point"]
 
 Data = dict[str, Any]
 Figs = dict[str, Path]
@@ -85,4 +86,66 @@ def g01_clearance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "(Prouty en az 8° öneriyor); göbeği 3,10 m'ye çıkan kuyruk rotoru diski ancak "
         f"{_tr(c['tail_rotor_strike_deg'], '.1f')}°'de değer. İniş takımını rijit kabul ediyoruz, amortisör stroku "
         "modellenmedi. Henüz kontrol edilmedi: uzun direğin eğilmesi ve yer rezonansı.",
+    )
+
+
+def _alt(value: float | None) -> str:
+    """Ceiling text: metres, or above the 6 km search top."""
+    return "> 6,000 m" if value is None else f"{value:,.0f} m"
+
+
+def g02_point(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
+    """Point performance at MGW: climb, ceilings, V_max and autorotation (role: Performance)."""
+    p = d["point"]
+    sl, cr = p["sea_level"], p["cruise"]
+    tau = d["oei"]["inertia_kg_m2"] * rpm_to_rad_s(d["drivetrain"]["rotor_rpm"]) ** 2
+    tau /= d["hover"]["installed_kw"] * 1000.0
+    vmax = "/".join(">190" if c["vmax_kt"] is None else f0(c["vmax_kt"]) for c in (sl, cr))
+    s = k.slide(
+        "Performance · Point",
+        f"At MGW the aircraft climbs {f1(sl['best_climb_m_s'])} m/s, hovers OGE to {_alt(p['hover_ceiling_top_m'])} "
+        f"and autorotates at {f1(sl['min_descent_m_s'])} m/s",
+        "UUM 527E Lecture 8 (V_c ≈ ΔP/W; autorotation C_P = 0; service ceiling 0.3 m/s) · Johnson 2013 §7.2 · "
+        "Prouty 1990 Ch. 3 · Leishman 2006 §6.4.3 · rotorcraft.core.point_performance · ISA+15",
+    )
+    k.picture(s, figs["point"], 0.83, 1.75, w=11.7)
+    k.text(
+        s,
+        0.83,
+        5.95,
+        11.7,
+        0.9,
+        [
+            f"Sea level / 1,830 m: best climb {f1(sl['best_climb_m_s'])} / {f1(cr['best_climb_m_s'])} m/s at "
+            f"{f0(sl['best_climb_kt'])} / {f0(cr['best_climb_kt'])} kt (V_mp) · V_max at MCP {vmax} kt · "
+            f"minimum autorotative descent {f1(sl['min_descent_m_s'])} / {f1(cr['min_descent_m_s'])} m/s",
+            f"HOGE ceiling: TOP {_alt(p['hover_ceiling_top_m'])}, MCP {_alt(p['hover_ceiling_mcp_m'])} · service "
+            f"ceiling {_alt(p['service_ceiling_m'])} · 1.15 g stall-free to {f0(p['turn_stall_free_kt'])} kt at "
+            f"1,830 m, so V_max is set by the rotor, not the power · rotor time constant 2KE/P = {f1(tau)} s",
+        ],
+        size=11,
+        bold=False,
+    )
+    k.notes(
+        s,
+        "EN: The Performance role asks for point performance and autorotation; these use the trimmed power curve "
+        "with the lecture energy method. The best climb and the lowest autorotative descent both sit at the "
+        f"minimum-power speed, {f0(sl['best_climb_kt'])} kt at sea level. The engines are sized by the OEI case, so "
+        f"all-engine climb is large, {f1(sl['best_climb_m_s'])} m/s. Out of ground effect the aircraft hovers at "
+        f"maximum gross weight up to {_alt(p['hover_ceiling_top_m'])} on take-off power. Power alone would allow "
+        f"about {vmax} knots, but in a 30 degree turn at 1,830 m the retreating blade stalls above "
+        f"{f0(p['turn_stall_free_kt'])} knots, so the rotor sets the speed limit. In autorotation the descent "
+        f"rate is about {f0(sl['min_descent_m_s'])} m/s, which follows from the {f1(d['hover']['disk_loading_kg_m2'])} kg/m² disc loading; the pilot "
+        "flares from about 15 m to reach the 0.9 m/s touchdown sink. The rotor time constant of "
+        f"{f1(tau)} s lies in the 1.5 to 4 s band of the lecture.\n"
+        "TR: Performans rolü nokta performansı ve otorotasyonu istiyor; bunlar trim edilmiş güç eğrisi ve dersteki "
+        "enerji yöntemiyle hesaplandı. En iyi tırmanma ve en düşük otorotasyon alçalma hızı ikisi de en düşük güç "
+        f"hızında, deniz seviyesinde {f0(sl['best_climb_kt'])} kt. Motorlar OEI durumuna göre boyutlandığı için "
+        f"iki motorla tırmanma yüksek: {_tr(sl['best_climb_m_s'], '.1f')} m/s. Yer etkisi dışında azami brüt "
+        f"ağırlıkta kalkış gücüyle {_alt(p['hover_ceiling_top_m'])} irtifaya kadar askı yapabiliyor. Güç tek başına "
+        f"yaklaşık {vmax} kt'a izin verirdi, ama 1.830 m'de 30° yatışta geri giden pala "
+        f"{f0(p['turn_stall_free_kt'])} kt üstünde stall oluyor; hız sınırını rotor belirliyor. Otorotasyonda "
+        f"alçalma hızı yaklaşık {f0(sl['min_descent_m_s'])} m/s; bu {_tr(d['hover']['disk_loading_kg_m2'], '.1f')} kg/m² disk yükünden geliyor, pilot "
+        "yaklaşık 15 m'den flare yaparak 0,9 m/s temas hızına iniyor. Rotor zaman sabiti "
+        f"{_tr(tau, '.1f')} s, dersteki 1,5-4 s bandında.",
     )

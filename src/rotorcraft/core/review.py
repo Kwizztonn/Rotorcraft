@@ -43,6 +43,7 @@ from rotorcraft.core.oei import (
     net_shaft_kw,
 )
 from rotorcraft.core.performance import GRID_SPEEDS_M_S, SpeedSchedule, power_grid
+from rotorcraft.core.point_performance import point_performance_review
 from rotorcraft.core.reference_rotors import PROUTY_CARDS
 from rotorcraft.core.rotor import blade_mesh, planform_geometry
 from rotorcraft.core.rotor_review import (
@@ -370,6 +371,7 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "clearance": clearance_review(sized, demand),
         "yaw": yaw_review(sized, low_mass),
         "oei": oei,
+        "point": point_performance_review(sized),
         "dynamics": dynamics_review(sized),
         "trades": _trades(sized),
         "power_curve": _power_curve(sized),

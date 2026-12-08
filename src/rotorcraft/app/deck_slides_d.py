@@ -692,7 +692,7 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"With AFDD masses our fuselage ({f1(fus_pct)} %) and drive ({f1(fr['ndarc_drive']['pct_mgw'])} %) "
         "sit near real helicopters",
         "NASA CR-3580 Tab. 2.11 (Mi-8, UH-60A group weights) · Johnson, NDARC Theory §19 · chart: team progress "
-        "deck (F18, Rev2 inputs); numbers on the right: Rev3.3",
+        "deck (F18, Rev2 inputs); numbers on the right: Rev3.3 · empty/MTOW: Airbus H175, Lockheed Martin S-92 data",
     )
     k.picture(s, assets / "group_weights_cr3580.png", 0.83, 1.9, w=7.0)
     k.text(
@@ -715,8 +715,9 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ),
             ("Reading", {"size": 13, "color": GREY}),
             (
-                "Both corrections move toward the real aircraft; the empty-mass ratio is "
-                f"{d['empty_kg'] / d['mgw_kg']:.2f} with the OGP kit and allowance inside.",
+                f"Empty/MGW is {d['empty_kg'] / d['mgw_kg']:.2f} with the OGP kit and allowance inside; H175 "
+                "0.60 and S-92A 0.57-0.60. We are heavier than the fleet, not lighter: AFDD uses fleet-average "
+                "(metal and early composite) structure, no material credit.",
                 {"bold": False, "size": 12},
             ),
         ],
@@ -726,10 +727,18 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: Real group weights exist for the Mi-8 and UH-60A in NASA CR-3580. The chart is the team's earlier comparison "
         "with the Rev2 budget. With the AFDD build-up our fuselage share falls into the 13-14 % band of the real aircraft "
-        "and our drive share rises toward their 8-9 %; both moves point the same way as the real data.\n"
+        "and our drive share rises toward their 8-9 %; both moves point the same way as the real data. Is the empty "
+        "mass realistic? H175 oil-and-gas empty mass is 4,701 kg on 7,800 kg MTOW (0.60) and S-92A is 0.57-0.60, so "
+        "our ratio is above both. AFDD is a fleet regression with technology factor 1, i.e. today's materials mix with "
+        "no composite credit; the lecture asks for proven technology, so we keep it. The only lighter item is the "
+        "blade, about 17 % below UH-60A per unit area (UNVERIFIED source).\n"
         "TR: Mi-8 ve UH-60A için gerçek grup ağırlıkları NASA CR-3580'de var. Grafik takımın Rev2 bütçesiyle yaptığı "
         "karşılaştırma. AFDD ile gövde payımız gerçek uçakların %13-14 bandına iniyor, aktarma payı onların %8-9'una "
-        "doğru çıkıyor; iki değişiklik de gerçek veriyle aynı yönde.",
+        "doğru çıkıyor; iki değişiklik de gerçek veriyle aynı yönde. Boş ağırlık gerçekçi mi? H175 petrol-gaz boş "
+        "ağırlığı 7.800 kg MTOW'da 4.701 kg (0,60), S-92A 0,57-0,60; oranımız ikisinden de yüksek. AFDD teknoloji "
+        "faktörü 1 olan bir filo regresyonu, yani bugünkü malzeme karışımı, kompozit indirimi yok; ders kanıtlanmış "
+        "teknoloji istediği için böyle bırakıyoruz. Tek hafif kalem pal: birim alan başına UH-60A'dan yaklaşık %17 "
+        "hafif (kaynak DOĞRULANMADI).",
     )
 
 
