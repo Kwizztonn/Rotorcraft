@@ -1,9 +1,9 @@
-"""Blade revision figures: tip families, airfoil data and layout, azimuth trace, reference inertia.
+"""Blade revision schematics: tip families and the azimuth trace of the blade.
 
 The tip outlines are unscaled schematics of the families described in the
 sources (UH-60A swept tip [Bousman2003, Table 3]; ONERA PF2 [Guillet1984];
 BERP-type and double-swept are shapes in the style of those families, not
-their real geometry). Airfoil data are the Bousman means used by the solver.
+their real geometry).
 """
 
 import math
@@ -13,13 +13,12 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
-from matplotlib.patches import Polygon, Rectangle
+from matplotlib.patches import Polygon
 
-from rotorcraft.app.plotstyle import GREY, LIGHT, NAVY, ORANGE, RED, TEAL, save
-from rotorcraft.common.constants import POLAR_CLMAX, POLAR_CLMAX_MACH, POLAR_DRAG_DIVERGENCE_MACH
-from rotorcraft.core.blade_design import AIRFOILS, UH60A_LAYOUT
+from rotorcraft.app.plotstyle import GREY, NAVY, ORANGE, RED, TEAL, save
+from rotorcraft.core.blade_design import AIRFOILS
 
-__all__ = ["fig_airfoil_data", "fig_blade_trace", "fig_prouty_inertia", "fig_tip_shapes"]
+__all__ = ["fig_blade_trace", "fig_tip_shapes"]
 
 _C = 1.0  # chord of the drawing (inboard of the tip)
 _TIPS: tuple[tuple[str, list[tuple[float, float]]], ...] = (
@@ -86,53 +85,6 @@ def fig_tip_shapes(d: dict[str, Any], path: Path) -> Path:
     return save(fig, path)
 
 
-def fig_airfoil_data(d: dict[str, Any], path: Path) -> Path:
-    """C_l,max(M) and M_dd of SC1095 / SC1094 R8 and the adopted radial layout."""
-    fig, (ax, bar) = plt.subplots(2, 1, figsize=(6.4, 4.2), gridspec_kw={"height_ratios": [3.2, 1]})
-    mach = np.linspace(0.0, 0.85, 120)
-    base = np.interp(mach, POLAR_CLMAX_MACH, POLAR_CLMAX)
-    for spec, color, side in ((AIRFOILS["SC1095"], NAVY, 1), (AIRFOILS["SC1094 R8"], TEAL, -1)):
-        ax.plot(mach, base + spec.clmax_04 - 1.19, color=color, label=f"{spec.name} C_l,max")
-        ax.axvline(spec.mdd, color=color, ls="--", lw=1.1)
-        ax.text(
-            spec.mdd + side * 0.008,
-            1.42,
-            f"M_dd {spec.mdd:.3f}",
-            rotation=90,
-            color=color,
-            fontsize=8.5,
-            ha="left" if side > 0 else "right",
-            va="top",
-        )
-    ax.axvline(POLAR_DRAG_DIVERGENCE_MACH, color=RED, ls=":", lw=1.1)
-    ax.text(
-        POLAR_DRAG_DIVERGENCE_MACH + 0.006,
-        1.42,
-        "Rev3 surrogate 0.85",
-        rotation=90,
-        color=RED,
-        fontsize=8.5,
-        va="top",
-    )
-    ax.set_xlabel("Normal Mach number M_n")
-    ax.set_ylabel("Static C_l,max")
-    ax.set_xlim(0.0, 0.9)
-    ax.legend(loc="lower left", fontsize=9)
-    for x0, x1, name in UH60A_LAYOUT.segments:
-        color = NAVY if name == "SC1095" else TEAL
-        bar.add_patch(Rectangle((x0, 0), x1 - x0, 1, fc=color, ec="white"))
-        bar.text((x0 + x1) / 2, 0.5, name, color="white", ha="center", va="center", fontsize=8.5)
-    bar.add_patch(Rectangle((0.0, 0), 0.2, 1, fc=LIGHT, ec="white"))
-    bar.text(0.1, 0.5, "root cut", ha="center", va="center", fontsize=8.5, color=NAVY)
-    bar.set_xlim(0, 1)
-    bar.set_ylim(0, 1)
-    bar.set_yticks([])
-    bar.set_xlabel("r/R (UH-60A layout, Bousman Table 3)")
-    bar.grid(False)
-    fig.tight_layout()
-    return save(fig, path)
-
-
 def fig_blade_trace(d: dict[str, Any], path: Path) -> Path:
     """Local Mach, angle of attack and stall ratio around the azimuth at 0.9R, V_LRC."""
     tr = d["blade_study"]["trace"]
@@ -153,25 +105,4 @@ def fig_blade_trace(d: dict[str, Any], path: Path) -> Path:
     axes[2].set_xlabel(f"Azimuth ψ (deg), r/R = {tr['station']:.2f}, V_LRC, M1 cruise mass")
     axes[2].set_xticks(range(0, 361, 45))
     fig.tight_layout(h_pad=0.3)
-    return save(fig, path)
-
-
-def fig_prouty_inertia(d: dict[str, Any], path: Path) -> Path:
-    """Inertia ratio J / (m R^2) of production rotors (A109, 0.0345, off scale) and Team 3."""
-    cards = sorted((c for c in d["prouty_cards"] if c["ratio"] < 0.03), key=lambda c: c["ratio"])
-    dy = d["dynamics"]
-    r = d["hover"]["tip_speed_m_s"] / (d["drivetrain"]["rotor_rpm"] * math.pi / 30.0)
-    team = [("Team 3", dy["polar_inertia_kg_m2"] / (d["mgw_kg"] * r * r), ORANGE)]
-    names = [c["name"] for c in cards] + [t[0] for t in team]
-    values = [c["ratio"] for c in cards] + [t[1] for t in team]
-    colors = [NAVY] * len(cards) + [t[2] for t in team]
-    fig, ax = plt.subplots(figsize=(4.6, 4.2))
-    ax.barh(range(len(values)), values, color=colors)
-    ax.set_yticks(range(len(values)), names, fontsize=9)
-    ax.set_xlabel("J / (m_MTO R²)")
-    ax.grid(axis="y", visible=False)
-    for i, v in enumerate(values):
-        ax.text(v + 0.0004, i, f"{v:.4f}", va="center", fontsize=8, color=GREY)
-    ax.set_xlim(0.0, 1.2 * max(values))
-    fig.tight_layout()
     return save(fig, path)

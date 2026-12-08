@@ -1,6 +1,15 @@
 # Third-party notices
 
-No third-party source code is copied into this repository.
+Third-party source code copied into this repository:
+
+- `viz/sunumatik/presets/moon_advanced/vendor/`: three.js (`three.module.min.js`,
+  `three.core.min.js`, `controls/OrbitControls.js`), https://github.com/mrdoob/three.js,
+  MIT licence (copy in that folder). Copied unchanged from the team's Sunumatik kit.
+
+Team material:
+
+- `viz/sunumatik/`: rotorcraft part of the team's own Sunumatik presentation kit
+  (Google Drive, copied unchanged on 2026-12-08); no licence file, all rights with its author.
 
 - `templates/itu_template.pptx`: Istanbul Technical University course slide
   template (master and layouts), taken from the team's 30 Nov deck.
@@ -8,4 +17,4 @@ No third-party source code is copied into this repository.
   team-annotated copies of Leishman (2006) Fig. 6.3, NDARC Theory Fig. 11-1 and
   course notes 1 p. 27 — used for course review with citation; not for redistribution.
 - Tools used at run time, not vendored: pandoc (GPL-2.0-or-later, external
-  executable), NumPy, SciPy, Matplotlib, python-pptx, lxml (BSD/MIT-style licences).
+  executable), NumPy, SciPy, Matplotlib, Plotly (MIT), Kaleido (MIT), python-pptx, lxml (BSD/MIT-style licences).

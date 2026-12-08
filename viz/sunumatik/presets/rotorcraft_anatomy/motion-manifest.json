@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "preset": "rotorcraft_anatomy",
+  "motions": [
+    {
+      "id": "egik-tabla-kinematigi",
+      "type": "parameter-sweep",
+      "truthLevel": "analytic",
+      "purpose": "Kolektif ve çevrimsel kaydırıcıların eğik tablayı gerçekten kaldırıp eğdiğini, dönen tablanın hatve çubuklarıyla dört pala kavramasına hatve verdiğini yakın planda göstermek; θ(ψ) grafiğindeki dört nokta kitin döndürdüğü hatveden okunur.",
+      "loop": true,
+      "durationMs": 6234,
+      "pauseControl": "'Rotoru durdur / döndür' birincil düğmesi veya boşluk tuşu; kaydırıcılar rotor dururken de geometriyi günceller.",
+      "reducedMotion": "prefers-reduced-motion altında rotor dönmez; kaydırıcılar tabla ve pala hatvesini anında günceller.",
+      "exportState": "?t=<sn> rotor azimutunu dondurur (1/40 ağır çekim); ?kip=kolektif|cevrimsel&t0=&t1c=&t1s= kumandayı belirler; ?export=1 paneli gizler.",
+      "accessibility": "Sekmeler role=tab ve ← → ile; üç kaydırıcı klavyeyle; pala 1 azimutu, hatvesi, tabla eğimi ve hatve çubuğu boyu panelde metin olarak; grafik role=img ve başlıklı.",
+      "limitations": "Pala çırpması, sürükleme hareketi, elastik burulma, 90° faz gecikmesi ve servo dinamiği çözülmez; başlık geometrisi sınıf-tipik modeldir.",
+      "model": "θ(ψ) = θ0 + θ1c·cos ψ + θ1s·sin ψ (rotor-akis.hatve); kit girdisi cevrimselKit ile hatve çubuğu fazına (LUG_FAZ) çevrilir; eğik tabla eğimi atan((kol/rotil yarıçapı)·tan θ1) (heli-parcalar.egikTablaPozu)."
+    }
+  ]
+}

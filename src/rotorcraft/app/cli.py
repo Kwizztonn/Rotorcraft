@@ -27,6 +27,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--out", type=Path, default=_ROOT / "output", help="output folder")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logging.getLogger("choreographer").setLevel(logging.WARNING)  # Kaleido browser chatter
     results = args.out / "review.json"
     if args.step in ("review", "all"):
         LOG.info("Running the review calculations (about four minutes)")

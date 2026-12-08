@@ -12,6 +12,8 @@ dependencies = [
     "scipy==1.18.1",
     "matplotlib==3.11.2",
     "python-pptx==1.0.2",
+    "plotly==7.2.0",
+    "kaleido==1.5.2",
     "lxml==6.1.3",
 ]
 
@@ -68,7 +70,7 @@ python_version = "3.12"
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["scipy.*", "pptx.*", "lxml.*", "matplotlib.*"]
+module = ["scipy.*", "pptx.*", "lxml.*", "matplotlib.*", "plotly.*", "kaleido.*"]
 ignore_missing_imports = true
 
 [tool.importlinter]

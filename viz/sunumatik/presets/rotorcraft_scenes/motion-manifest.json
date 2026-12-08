@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "preset": "rotorcraft_scenes",
+  "motions": [
+    {
+      "id": "sahne-kamerasi",
+      "type": "state-transition",
+      "truthLevel": "illustrative",
+      "purpose": "Beş sahnelik hikâyede (kaldırma, çevrimsel, tork dengesi, otorotasyon, tiltrotor geçişi) her sahnenin tek kahraman öğesine 10 saniyelik ölçülü kamera yaklaşması.",
+      "loop": false,
+      "durationMs": 10000,
+      "pauseControl": "'Durdur / Sürdür' düğmesi veya boşluk tuşu; sahne geçişi yalnız kullanıcıyla ('Sonraki sahne', ← →, liste).",
+      "reducedMotion": "prefers-reduced-motion altında kamera doğrudan son karede, rotor ve akış durur.",
+      "exportState": "?sahne=<id|0..4>&t=<sn> kamera, rotor, akış ve nacelle açısını aynı kareye dondurur; ?export=1 paneli gizler.",
+      "accessibility": "Sahne listesi gerçek düğmeler (aria-current=step), ← → ile gezinme; her sahnenin sayısı, maddeleri ve alt yazısı metin.",
+      "limitations": "Kamera hareketi anlatım içindir; fiziksel bilgi taşımaz."
+    },
+    {
+      "id": "akim-tupu-ve-otorotasyon",
+      "type": "simulation",
+      "truthLevel": "numerical",
+      "purpose": "Sahne 1'de hover akım tüpü (diskte v_h, uzak izde 2 v_h, R/√2 büzülme), sahne 4'te otorotasyonda diskten yukarı net akış.",
+      "loop": true,
+      "durationMs": 8000,
+      "pauseControl": "'Durdur' düğmesi veya boşluk tuşu.",
+      "reducedMotion": "Akış durur; halkalar ve bölgeler durağan kalır.",
+      "exportState": "?sahne=kaldirma|otorotasyon&t=<sn>.",
+      "accessibility": "Sayılar panel ve alt yazıda; etiketler halkaları ve bölgeleri adlandırır.",
+      "limitations": "rotorcraft_dynamics ile aynı yaklaşım; otorotasyon bölge sınırları nitel.",
+      "model": "rotor-akis.akisAlani (momentum teorisi + girdap silindiri + süreklilik); V_d = P/W.",
+      "solver": "RK2 orta nokta, sabit adım, iz başına en çok 700 adım."
+    },
+    {
+      "id": "tiltrotor-gecisi",
+      "type": "state-transition",
+      "truthLevel": "illustrative",
+      "purpose": "Tiltrotor nacelle'inin 90°'den 0°'ye dönüşü ve itki yönünün nacelle ekseniyle dönmesi.",
+      "loop": false,
+      "durationMs": 9500,
+      "pauseControl": "'Durdur' düğmesi veya boşluk tuşu.",
+      "reducedMotion": "Nacelle son konumda (0°) gösterilir.",
+      "exportState": "?sahne=tiltrotor&t=<sn> (t = 1,5 s'de 90°, t = 9,5 s'de 0°).",
+      "accessibility": "Nacelle açısı panelde büyük sayı olarak canlı yazılır.",
+      "limitations": "Geçiş koridoru, kaldırma paylaşımı ve stall sınırları modellenmedi; tiltrotor geometrisi sınıf-tipik modeldir."
+    }
+  ]
+}

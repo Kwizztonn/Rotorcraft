@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "preset": "rotorcraft_blocks",
+  "motions": [
+    {
+      "id": "blok-doner-tabla",
+      "type": "focus",
+      "truthLevel": "illustrative",
+      "purpose": "Kütüphanedeki tek bloğu stüdyoda büyük ve yavaş dönen bir tablada göstermek; bloğun her yanı ve iç ayrıntısı (açık kaporta, kesik mil kaportası) okunur.",
+      "loop": true,
+      "durationMs": 39270,
+      "pauseControl": "?t=<sn> tablayı o açıda dondurur; fareyle sürükleme kamerayı döndürür; ← → blok değiştirir.",
+      "reducedMotion": "prefers-reduced-motion altında tabla dönmez, blok sabit 3/4 açıda durur.",
+      "exportState": "?kip=bloklar&blok=<id>&t=<sn> belirli açıda sabit kare; ?export=1 paneli gizler.",
+      "accessibility": "Blok seçimi yerel <select> ile; her bloğun görevi, ölçüleri ve kaynağı metin olarak panelde; renk tek bilgi kanalı değildir.",
+      "limitations": "Geometri sınıf-tipik bir öğretim modelidir; belirli bir helikopterin üretim çizimi değildir."
+    },
+    {
+      "id": "montaj-koreografisi",
+      "type": "state-transition",
+      "truthLevel": "illustrative",
+      "purpose": "On bloğun gerçek takılış yönünden sırayla yerine oturması: gövde, iniş takımı, kokpit, MGB, motorlar (kaporta kapakları açık gelir, sonra kapanır), rotor başlığı, palalar, kuyruk konisi, stabilizörler, kuyruk rotoru. Sonunda rotor 2,5 s'de görüntü hızına çıkar.",
+      "loop": false,
+      "durationMs": 8800,
+      "pauseControl": "Montaj zamanı kaydırıcısı her an sürüklenebilir (poz zamanın saf işlevidir); 'Montajı oynat' baştan başlatır; boşluk tuşu rotoru açar/kapar.",
+      "reducedMotion": "prefers-reduced-motion altında montaj son hâliyle açılır ve rotor dönmez; kaydırıcıyla adım adım izlenebilir.",
+      "exportState": "?kip=birlestir&t=<sn> koreografinin o anını kare kare aynı verir; ?donus=1 rotoru açar; ?kol= ?boy= ?yan= kumandayı ayarlar.",
+      "accessibility": "Adım listesi (tamamlanan / etkin / bekleyen) ve 'kalan N' yazısı metinle; altyazı aria-live ile duyurulur.",
+      "limitations": "Takılış yolları açıklayıcıdır; gerçek bakım el kitabındaki montaj adımları ve bağlantı elemanları gösterilmez."
+    },
+    {
+      "id": "rotor-kinematigi",
+      "type": "parameter-sweep",
+      "truthLevel": "analytic",
+      "model": "Pala hatvesi θ(ψ) = θ0 + θ1c·cos ψ + θ1s·sin ψ (rotorcraft-model.swashplateState); eğik tabla eğimi = atan((kol/çubuk yarıçapı)·tan θ1); kuyruk rotoru açısı = ψ · R_ana/R_kuyruk (eşit uç hızı).",
+      "purpose": "Kolektif ve çevrimsel kaydırıcıların eğik tablayı gerçekten kaldırıp eğdiğini, hatve çubuklarının palalara hatve verdiğini ve kuyruk rotorunun dişli oranıyla bağlı döndüğünü göstermek.",
+      "loop": true,
+      "durationMs": 2182,
+      "pauseControl": "'Rotoru döndür / durdur' düğmesi veya boşluk tuşu; kaydırıcılar dönüş dururken de geometriyi günceller.",
+      "reducedMotion": "Rotor yalnız kullanıcı açarsa döner; kaydırıcı tepkisi anlıktır.",
+      "exportState": "?donus=1&t=<sn> azimutu belirler; ekranda 1/14 ağır çekim (385 dev/dk → 27,5 dev/dk) ve bu oran altyazıda yazılıdır.",
+      "accessibility": "Pala hatvesi aralığı, eğik tabla eğimi, ana ve kuyruk rotoru devri panelde sayı olarak okunur.",
+      "limitations": "Pala çırpması, sürükleme hareketi ve elastik burulma çözülmez; ön konlama sabit 2,5°. Kuyruk rotoru devir oranı TCDS'de yoktur, eşit uç hızı VARSAYIMIDIR."
+    },
+    {
+      "id": "patlatma",
+      "type": "state-transition",
+      "truthLevel": "illustrative",
+      "purpose": "Helikopteri on iki parçaya (10 blok + 2 motor) açmak: her parça bağlandığı parçadan çıkar (rotor sütunu mil boyunca yukarı, kuyruk rotoru kendi mili boyunca yana, motorlar kaportadan dışa); tam açılışta kutular çakışmaz.",
+      "loop": false,
+      "durationMs": 4000,
+      "pauseControl": "Patlatma kaydırıcısı her an sürüklenebilir; poz k'nın saf işlevidir, toplama tam tersidir.",
+      "reducedMotion": "prefers-reduced-motion ve ?t= altında kaydırıcı değeri anında uygulanır, koreografi kapalıdır.",
+      "exportState": "?kip=patlat&k=0..1&t=<sn> sabit patlatma düzeyi; ?export=1 paneli gizler.",
+      "accessibility": "Etiketler gövdenin üstüne değil iki yan oluğa yerleşir, numaralı balon ve kılavuz çizgiyle parçaya bağlanır; ikinci satır sınıf-tipik ölçüdür.",
+      "limitations": "Çakışma denetimi eksen hizalı kutularladır; içi boş parçalar (kaporta) çözücü için dolu kutudur. Kütle ölçülmediği için gösterilmez."
+    }
+  ]
+}

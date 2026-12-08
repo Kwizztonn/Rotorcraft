@@ -1,0 +1,34 @@
+# viz — Sunumatik rotorcraft kit (3D)
+
+Copy of the rotorcraft part of the team's **Sunumatik** presentation kit (Google Drive,
+`Sunumatik/sunumatik-main`, copied 2026-12-08 without changes). It is a browser
+three.js kit: no build step, no network.
+
+| Folder | What it shows |
+|---|---|
+| `sunumatik/presets/rotorcraft_blocks` | Light-twin helicopter built from 10 blocks (fuselage, gear, cockpit, cowling + 2 turboshafts, MGB, rotor head with swashplate, blades, tail cone, stabilisers, tail rotor): block, assembly and exploded views |
+| `sunumatik/presets/rotorcraft_anatomy` | Rotor head close-up: collective and cyclic, θ(ψ) = θ₀ + θ₁c cos ψ + θ₁s sin ψ |
+| `sunumatik/presets/rotorcraft_dynamics` | Hover, forward flight, autorotation and ground effect flow fields (momentum theory) |
+| `sunumatik/presets/rotorcraft_scenes` | Five short scenes: lift, cyclic, torque, autorotation, tiltrotor |
+| `sunumatik/presets/core`, `moon_advanced/vendor` | Shared kit modules and three.js (MIT) |
+| `sunumatik/scripts/validate-rotorcraft.mjs` | Kit validator; needs `scripts/three-resolver.mjs` from the full Sunumatik repository, which is not copied |
+| `render/` | `render.html` + `render_blocks.js`: Team 3 tool that renders kit blocks on a transparent background into `assets/renders/kit_*.png` for the deck |
+
+## Use
+
+Open a page through any static server from `viz/sunumatik`, for example
+`python -m http.server` and `http://localhost:8000/presets/rotorcraft_blocks/`.
+URL parameters are listed in each folder's README (Turkish).
+
+Regenerate the deck renders (Playwright + Chromium):
+
+```bash
+node viz/render/render_blocks.js
+```
+
+## Limits
+
+The kit is a **light-twin class** model (main rotor Ø 11.0 m, skids, 3,000 kg teaching
+point; sources and assumptions in `rotorcraft_blocks/README.md`). The deck uses its renders
+only to illustrate system architecture (cockpit, engines, MGB, swashplate). They are not
+Team 3 geometry: our aircraft has a 16.40 m rotor, retractable tricycle gear and 9,650 kg MGW.

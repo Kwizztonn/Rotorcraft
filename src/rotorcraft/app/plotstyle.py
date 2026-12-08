@@ -1,4 +1,4 @@
-"""Matplotlib style shared by every review figure (ITU deck palette)."""
+"""Matplotlib style of the schematic figures (palette shared with the Plotly charts)."""
 
 from pathlib import Path
 
@@ -7,14 +7,9 @@ import matplotlib as mpl
 mpl.use("Agg")
 import matplotlib.pyplot as plt
 
-__all__ = ["GREY", "LIGHT", "NAVY", "ORANGE", "RED", "TEAL", "save", "setup"]
+from rotorcraft.app.charts import GREY, LIGHT, NAVY, ORANGE, RED, TEAL
 
-NAVY = "#07294E"
-TEAL = "#1C7C8C"
-ORANGE = "#D9822B"
-GREY = "#52677C"
-RED = "#B03A2E"
-LIGHT = "#9DB4C8"
+__all__ = ["GREY", "LIGHT", "NAVY", "ORANGE", "RED", "TEAL", "save", "setup"]
 
 
 def setup() -> None:
