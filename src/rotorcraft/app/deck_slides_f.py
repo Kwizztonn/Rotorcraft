@@ -57,7 +57,8 @@ def g01_clearance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             f"Mast tube +{f1(c['mast_kg'])} kg, drag +{f2(c['mast_drag_m2'])} m²: "
             f"MGW {wf[-1]['mgw_kg'] - wf[-2]['mgw_kg']:+.0f} kg, "
             f"M2 margin {wf[-1]['m2_ten_margin_kg'] - wf[-2]['m2_ten_margin_kg']:+.0f} kg.",
-            f"Tail-rotor hub 3.00 m: tail-down angle {f1(c['tail_down_deg'])}° ≥ 8° (Prouty).",
+            f"Tail bumper touches at {f1(c['tail_down_deg'])}° ≥ 8° (Prouty); tail rotor at "
+            f"{f1(c['tail_rotor_strike_deg'])}°. Rigid gear, oleo stroke not modelled.",
         ],
         size=11.5,
         bold=False,
@@ -70,14 +71,18 @@ def g01_clearance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"{f0(100 * old['gap_demand_m'])} cm. Raising the hub {f2(c['mast_extension_m'])} m leaves "
         f"{f2(new['gap_stop_m'])} m at the stop. The mast tube adds {f0(c['mast_kg'])} kg and "
         f"{f2(c['mast_drag_m2'])} square metres of drag; the higher hub also changes the flapping trim. "
-        f"The tail-rotor hub also went up to 3.00 m, so the tail clears a {f1(c['tail_down_deg'])} degree flare; "
-        "Prouty asks for at least 8. Not yet checked: mast bending and ground resonance with the longer mast.\n"
+        f"At the tail, a bumper under the ventral fin touches first at {f1(c['tail_down_deg'])} degrees nose-up, "
+        f"Prouty asks for at least 8; the tail-rotor disc, hub raised to 3.10 m, would touch only at "
+        f"{f1(c['tail_rotor_strike_deg'])} degrees. We treat the gear as rigid and do not model the oleo stroke. "
+        "Not yet checked: mast bending and ground resonance with the longer mast.\n"
         "TR: Yorum, rotoru gövdeden uzaklaştırmamızdı. Kontrol ettik: eski göbek yüksekliğinde "
         f"{f0(c['flap_stop_deg'])}° stopa inen rijit pala, herhangi bir azimutta kokpit tavanına değiyordu "
         f"({_tr(old['gap_stop_m'], '+.2f')} m); trim çırpmasında motor kaportasını yalnızca "
         f"{f0(100 * old['gap_demand_m'])} cm ile geçiyordu. Göbeği {_tr(c['mast_extension_m'], '.2f')} m yükseltince "
         f"stopta {_tr(new['gap_stop_m'], '.2f')} m açıklık kalıyor. Direk borusu {f0(c['mast_kg'])} kg ve "
-        f"{_tr(c['mast_drag_m2'], '.2f')} m² sürükleme ekliyor; yüksek göbek çırpma trimini de değiştiriyor. Kuyruk "
-        f"rotoru göbeği de 3,00 m'ye çıktı; kuyruk {_tr(c['tail_down_deg'], '.1f')}° flare açısında yere değmiyor "
-        "(Prouty en az 8° öneriyor). Henüz kontrol edilmedi: uzun direğin eğilmesi ve yer rezonansı.",
+        f"{_tr(c['mast_drag_m2'], '.2f')} m² sürükleme ekliyor; yüksek göbek çırpma trimini de değiştiriyor. Kuyrukta "
+        f"ventral fin altındaki çarpma takozu {_tr(c['tail_down_deg'], '.1f')}° burun yukarıda ilk temas ediyor "
+        "(Prouty en az 8° öneriyor); göbeği 3,10 m'ye çıkan kuyruk rotoru diski ancak "
+        f"{_tr(c['tail_rotor_strike_deg'], '.1f')}°'de değer. İniş takımını rijit kabul ediyoruz, amortisör stroku "
+        "modellenmedi. Henüz kontrol edilmedi: uzun direğin eğilmesi ve yer rezonansı.",
     )

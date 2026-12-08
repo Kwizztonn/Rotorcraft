@@ -1,6 +1,6 @@
 # ADR 0009: Book cross-check of the frozen sizing; raise the tail-rotor hub
 
-Date: 2026-12-07 · Status: accepted
+Date: 2026-12-07 · Status: accepted; tail height superseded by ADR 0010 (hub 3.10 m, bumper)
 
 ## Context
 The Rev3.3 sizing (ADR 0008) was checked against the design chapters the

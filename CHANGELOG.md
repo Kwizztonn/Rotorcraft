@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.2 — 2026-12-08 (tail bumper, performance book check)
+
+### Changed
+- Tail-rotor hub z 3.00 → 3.10 m; tail bumper at the ventral-fin heel (`TAIL_BUMPER_X_M`,
+  `TAIL_BUMPER_Z_M`) is the first contact at 8.3°; the tail-rotor disc touches at 8.9°
+  (ADR 0010). `layout.tail_down_angle_deg` now takes the body stations and the bumper.
+  Sizing and goldens unchanged.
+
+### Added
+- `layout.tail_rotor_strike_angle_deg` (lower tangent to the disc); review
+  `clearance.tail_rotor_strike_deg`; bumper on the layout figure; rigid-gear statement on the
+  clearance slide.
+- Performance cross-check table in `docs/assumptions.md` §9 (Seddon Ch. 7, Johnson Ch. 7,
+  Prouty Ch. 2-3, Leishman Ch. 5-6); ADR 0010.
+
 ## 0.7.1 — 2026-12-07 (Rev3.3 layout, book cross-check)
 
 ### Changed

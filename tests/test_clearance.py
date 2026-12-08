@@ -2,6 +2,7 @@
 
 import math
 
+import numpy as np
 import pytest
 
 from rotorcraft.common.constants import (
@@ -14,6 +15,8 @@ from rotorcraft.common.constants import (
     MR_MAST_TILT_DEG,
     REV31_HUB_HEIGHT_M,
     TAIL_ARM_M,
+    TAIL_BUMPER_X_M,
+    TAIL_BUMPER_Z_M,
     TAIL_DIAMETER_M,
     TAIL_HUB_HEIGHT_M,
 )
@@ -25,6 +28,7 @@ from rotorcraft.core.layout import (
     mast_extension_drag_m2,
     mast_extension_kg,
     tail_down_angle_deg,
+    tail_rotor_strike_angle_deg,
 )
 from rotorcraft.core.sizing import Design, airframe_inputs
 
@@ -79,15 +83,25 @@ def test_mast_extension_enters_the_drive_group_and_is_validated():
         mast_extension_kg(-0.1)
 
 
-def test_tail_rotor_tip_sets_the_tail_down_angle_by_hand():
-    # The lowest tail-rotor tip is the first aft point to touch (Rev3.4 layout).
+def test_bumper_sets_the_tail_down_angle_by_hand():
+    hand = math.degrees(math.atan2(TAIL_BUMPER_Z_M, TAIL_BUMPER_X_M - MAIN_GEAR_X_M))
+    assert tail_down_angle_deg() == pytest.approx(hand, rel=1e-12)  # bumper is the first contact
+    assert tail_down_angle_deg() >= MIN_TAIL_DOWN_ANGLE_DEG  # Prouty flare guidance
+
+
+def test_tail_rotor_strike_angle_matches_a_sampled_disc():
+    # Brute force over the disc rim: the minimum pitch angle of any rim point.
     r_tr = TAIL_DIAMETER_M / 2.0
-    run = MR_HUB_STATION_M + TAIL_ARM_M - MAIN_GEAR_X_M
-    hand = math.degrees(math.atan2(TAIL_HUB_HEIGHT_M - r_tr, run))
-    assert tail_down_angle_deg(r_tr) == pytest.approx(hand, rel=1e-12)  # same formula
-    assert tail_down_angle_deg(r_tr) >= MIN_TAIL_DOWN_ANGLE_DEG  # Prouty flare guidance
+    xc, zc = MR_HUB_STATION_M + TAIL_ARM_M - MAIN_GEAR_X_M, TAIL_HUB_HEIGHT_M
+    th = np.linspace(0.0, 2.0 * np.pi, 200_001)
+    rim = np.degrees(np.arctan2(zc + r_tr * np.sin(th), xc + r_tr * np.cos(th)))
+    # Grid step 3.1e-5 rad gives an angle error below 1e-6 deg near the tangent.
+    assert tail_rotor_strike_angle_deg(r_tr) == pytest.approx(rim.min(), abs=1e-6)
+    assert tail_rotor_strike_angle_deg(r_tr) > tail_down_angle_deg()  # bumper protects the rotor
 
 
-def test_tail_down_angle_rejects_a_non_positive_radius():
+def test_tail_rotor_strike_rejects_a_radius_outside_the_hub_height():
     with pytest.raises(ModelInputError):
-        tail_down_angle_deg(0.0)
+        tail_rotor_strike_angle_deg(0.0)
+    with pytest.raises(ModelInputError):
+        tail_rotor_strike_angle_deg(TAIL_HUB_HEIGHT_M)

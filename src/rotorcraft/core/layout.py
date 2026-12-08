@@ -23,9 +23,10 @@ rho pi (D^2 - d^2) L / 4) whose exposed length adds drag area C_d D L
 [Hoerner1965].
 
 Tail-down angle: the nose-up pitch about the main-wheel contact at which the
-first aft point (a fuselage section bottom or the tail-rotor lowest tip)
-touches the ground, min over points of atan(z / (x - x_gear)); Prouty
-suggests at least 8 deg for the landing flare [Prouty1990, Ch. 10].
+first aft point (a fuselage section bottom or the tail bumper) touches the
+ground, min over points of atan(z / (x - x_gear)); Prouty suggests at least
+8 deg for the landing flare [Prouty1990, Ch. 10]. The tail-rotor disc must
+touch only at a larger pitch, so the bumper protects it.
 """
 
 import math
@@ -51,6 +52,8 @@ from rotorcraft.common.constants import (
     SPONSON_BOX_M,
     STEEL_DENSITY_KG_M3,
     TAIL_ARM_M,
+    TAIL_BUMPER_X_M,
+    TAIL_BUMPER_Z_M,
     TAIL_HUB_HEIGHT_M,
 )
 from rotorcraft.common.exceptions import ModelInputError
@@ -68,6 +71,7 @@ __all__ = [
     "section_perimeter_m",
     "sponson_wetted_area_m2",
     "tail_down_angle_deg",
+    "tail_rotor_strike_angle_deg",
     "upper_surface_z_m",
 ]
 
@@ -186,14 +190,24 @@ def mast_extension_drag_m2(length_m: float) -> float:
     return MAST_DRAG_COEFFICIENT * MAST_OUTER_DIAMETER_M * length_m
 
 
-def tail_down_angle_deg(tail_radius_m: float) -> float:
-    """Nose-up pitch about the main wheels at which the tail touches, deg [Prouty1990, Ch. 10].
+def tail_down_angle_deg() -> float:
+    """Nose-up pitch about the main wheels at which the bumper or body first touches, deg.
 
-    Gear stroke is ignored (unconservative by about the static deflection).
+    Rigid gear: the oleo stroke is not modelled [Prouty1990, Ch. 10].
     """
-    if tail_radius_m <= 0.0:
-        raise ModelInputError(f"tail radius must be positive, got {tail_radius_m}")
-    tail_x, tail_z = MR_HUB_STATION_M + TAIL_ARM_M, TAIL_HUB_HEIGHT_M - tail_radius_m
     points = [(x, z) for x, _, z, _ in FUSELAGE_STATIONS_M if x > MAIN_GEAR_X_M]
-    points.append((tail_x, tail_z))
+    points.append((TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M))
     return min(math.degrees(math.atan2(z, x - MAIN_GEAR_X_M)) for x, z in points)
+
+
+def tail_rotor_strike_angle_deg(tail_radius_m: float) -> float:
+    """Nose-up pitch about the main wheels at which the tail-rotor disc touches, deg.
+
+    The disc (centre c, radius r, in the x-z plane) first touches along the
+    lower tangent from the wheel contact: atan2(z_c, x_c - x_g) - asin(r / d).
+    """
+    dx, dz = MR_HUB_STATION_M + TAIL_ARM_M - MAIN_GEAR_X_M, TAIL_HUB_HEIGHT_M
+    dist = math.hypot(dx, dz)
+    if not 0.0 < tail_radius_m < dz:
+        raise ModelInputError(f"tail radius must lie in (0, {dz}) m, got {tail_radius_m}")
+    return math.degrees(math.atan2(dz, dx) - math.asin(tail_radius_m / dist))

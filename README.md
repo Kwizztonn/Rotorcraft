@@ -79,5 +79,6 @@ measured airfoil data (ADR 0004-0006); Rev3.2 raises the hub 0.50 m for blade cl
 and fixes the blade mean chord and the H-force (ADR 0007); Rev3.3 freezes the sizing with the
 lecture power lapse, drops the tip masses and leaves the §2.5 rotor-dynamics task (droop,
 fan plot) out of scope (ADR 0008). A cross-check against Johnson Ch. 8, Leishman Ch. 5 and
-Prouty Ch. 10 passes; only the tail-rotor hub moved up to 3.00 m for an 8° tail-down angle
-(ADR 0009, `docs/assumptions.md` §9). The Rev2 aerodynamics are still checked by golden tests.
+Prouty Ch. 10 passes; the tail-rotor hub moved up to 3.10 m and a tail bumper gives an 8.3°
+tail-down angle with rigid gear (ADR 0009, 0010). The performance chapters (Seddon Ch. 7,
+Johnson Ch. 7, Prouty Ch. 2-3, Leishman Ch. 5-6) agree with the model (`docs/assumptions.md` §9). The Rev2 aerodynamics are still checked by golden tests.

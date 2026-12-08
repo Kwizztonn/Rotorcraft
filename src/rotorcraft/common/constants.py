@@ -158,10 +158,10 @@ REV2_TAIL_DIAMETER_M = 3.30
 REV2_TAIL_INCREMENT_KG = 25.0
 REV2_MGW_KG = 10374.58  # Rev2 closure, old altitude-independent fuel law [Team3Rev2]
 REV31_MGW_KG = 9419.87  # Rev3.1 closure as presented (c2668db), before the Rev3.2 model fixes
-TAIL_HUB_HEIGHT_M = 3.00  # Rev3.4 (Rev3.3 2.68): tail-rotor tip clears an 8 deg tail-down flare
-MIN_TAIL_DOWN_ANGLE_DEG = (
-    8.0  # flare pitch with main gear and tail on the ground [Prouty1990, Ch. 10]
-)
+TAIL_HUB_HEIGHT_M = 3.10  # Rev3.3 (was 2.68): disc strikes after the bumper (ADR 0010)
+MIN_TAIL_DOWN_ANGLE_DEG = 8.0  # flare pitch, main gear and tail down [Prouty1990, Ch. 10]
+TAIL_BUMPER_X_M = 17.30  # tail bumper at the ventral-fin heel, x from the nose
+TAIL_BUMPER_Z_M = 1.33  # bumper heel above the ground line: first contact at 8.3 deg
 TAIL_LATERAL_OFFSET_M = 0.25
 TAIL_BLADES = 4
 TAIL_RPM = 1200.0

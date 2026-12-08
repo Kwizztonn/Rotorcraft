@@ -78,7 +78,8 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Ø3.38 m, 4 blades, 1,200 rpm, c 0.26 m | Team | Ø from the yaw sweep (ADR 0003) |
 | FM 0.70 at R 1.55 m; fin effectiveness 0.75 | Team | |
 | Tip gap to main rotor ≥ 0.30 m; tail arm 10.20 m | Team | |
-| Hub z 3.00 m: tail-down angle 8.4° ≥ 8° | Source | Prouty1990 Ch. 10 flare angle (ADR 0009) |
+| Hub z 3.10 m; bumper at x 17.30 m, z 1.33 m: first contact 8.3° ≥ 8°, disc 8.9° | Source | Prouty1990 Ch. 10 flare angle (ADR 0010) |
+| Rigid gear: oleo stroke and tyre deflection not modelled | Team | stated on the clearance slide (ADR 0010) |
 
 ## 6. Weights and balance
 
@@ -133,8 +134,34 @@ Book cross-checks (ADR 0009). Values from `output/review.json`; KE = ½ I Ω²
 | Blade aspect ratio outboard of hinge | ≥ 12 [Prouty1990, Ch. 10] | (8.2 − 0.38) / 0.52 = 15.0 | pass |
 | Twist | −8° to −14° typical in 1990 [Prouty1990, Ch. 10] | −18° | outside; kept: modern UH-60A-type layout, Rev3 twist sweep |
 | Tail-rotor diameter trend | D_TR/D_MR = 1/(7.15 − 0.27 DL) [Prouty1990, Fig. 10.8, UNVERIFIED] | 0.206 vs 0.217 | 5 % small; yaw sweep sizes it |
-| Tail-down (flare) angle | ≥ 8° [Prouty1990, Ch. 10] | 8.4° (was 6.4°) | fixed, ADR 0009 |
+| Tail-down (flare) angle | ≥ 8° [Prouty1990, Ch. 10] | bumper 8.3°, tail-rotor disc 8.9° (was 6.4°), rigid gear | fixed, ADR 0009/0010 |
 | Tail-rotor power share | 3–5 % cruise, up to 20 % at the envelope edge [Leishman2006, §5.4.7] | 10.4 % in hover | pass |
+
+Performance cross-check (ADR 0010). Independent closed-form recomputation; hover at MGW,
+SL ISA+15 (ρ 1.1644); power curve at the cruise mid-mass 9,455 kg, 1,830 m ISA+15.
+
+| Check | Book | Rev. 3.3 | Result |
+|---|---|---|---|
+| Ideal hover power T^1.5/√(2ρA) | [Leishman2006, Ch. 2] | 1,377.9 kW, same as the model | pass |
+| Hover κ_eff = P_i / P_ideal | ≈ 1.15 [Seddon2011, Ch. 7; Leishman2006] | 1.107 (BEMT with tip loss × 1.055) | 4 % optimistic vs generic κ; OEI hover is the only sensitive margin |
+| Figure of merit | 0.7–0.8 good rotors [Leishman2006, Ch. 2] | 0.72 (0.70 with κ 1.15) | pass |
+| Overall efficiency P_MR / P_installed in hover | 0.84–0.87 [Johnson2013, §7.1.1] | 0.861 | pass |
+| Tail power share in hover | 10–15 % [Seddon2011, Ch. 7] | 10.4 % | pass, low edge |
+| Tail power share in cruise | 3–5 % [Leishman2006, §5.4.7] | 8.8 % at V_mp, 9.3 % at 120 kt | above: conservative |
+| Level-flight power P_i + P_0 (1 + 4.65 μ²) + ½ ρ f V³ | [Seddon2011, eq. 7.9] with κ 1.16, C_D0 0.0095, f 3.4 m² | model 6–7 % above the closed form at 40–160 kt (BEMT profile drag higher) | consistent, conservative |
+| V_mp, V_BR (tangent), V_LRC (99 % SR) | [Johnson2013, §7.2; Leishman2006, Ch. 5] | 86 / 144 / 155 kt from an independent sweep vs model 87.5 / 142.5 / 155.9 kt | pass |
+| Forward climb ΔP/W at V_mp | [Johnson2013, eq. 5.19]; climb efficiency 91 % [Prouty1990, Ch. 3] | factor 1.12 (efficiency 0.89); mission climb 14.2 m/s at 915 m, MCP | pass |
+| Descent relief W V_d | same energy relation, climb and descent alike [Johnson2013, §7.2.3] | same factor 1.12 | consistent |
+| Vertical climb ΔP ≈ T V_c/2 at low rates | [Johnson2013, eq. 4.28; Leishman2006, Ch. 5] | not used in the mission | — |
+| Max rate of climb, MGW, MCP | ΔP/W at V_mp | 16.7 m/s SL, 11.6 m/s at 1,830 m (ISA+15) | engines sized by OEI: large AEO excess |
+| HOGE ceiling, MGW ISA+15 | P_av = P_hover [Johnson2013, §7.2.5] | 2,930 m TOP, 2,330 m MCP | indicative (lapse law fitted below 2 km) |
+| Service ceiling, MGW ISA+15 | ROC 100 ft/min [Johnson2013, §7.2.5] | about 6,000 m (power only) | lapse extrapolated; not a design claim |
+| Forward autorotation R/D | V_d = P_level/W at V_mp [Johnson2013, §7.2.3; Prouty1990, Ch. 3] | 12.5–13.3 m/s (2,450–2,600 ft/min) | high, as DL 45.7 kg/m² implies |
+| Vertical autorotation R/D | ≈ 1.97 v_h [Prouty1990, Ch. 2] | 27 m/s (v_h 13.9 m/s) | reference only |
+| Lowest tip speed | ≈ 207 m/s (680 ft/s) [Leishman2006, §6.4.2] | 213 m/s | pass |
+| Solidity | 0.06–0.12 [Leishman2006, §6.4.3] | 0.097 geometric, 0.114 thrust-weighted | pass |
+| Mean lift coefficient 6 C_T/σ | 0.4–0.7 [Leishman2006, §6.4.3] | 0.46 (σ_e), 0.54 (σ_geo), MGW hover | pass |
+| No stall at 1.15 g (30° bank), MGW | civil minimum [Leishman2006, §6.4.3] | stall-free to 145 kt at 1,830 m ISA+15 (150 kt at 9,455 kg), all speeds to 168 kt at SL; 4–6 % of the disc past c_l,max at V_LRC 156 kt | open: turns at V_LRC need ≤ 145 kt or a bank limit |
 
 ## 10. Sensitivities (re-sized each time; base MGW 9,650.8 kg)
 
@@ -154,7 +181,13 @@ M1 FPSO mass is not: five of the seven changes make it negative.
 
 ## 11. Open items
 
-- OEI hover margin +14.5 kW is within the model uncertainty (section 10).
+- OEI hover margin +14.5 kW is within the model uncertainty (section 10); the generic book
+  κ = 1.15 instead of the BEMT κ_eff 1.107 would make it negative.
+- At 1,830 m ISA+15 a 30° bank (1.15 g) at V_LRC stalls 4–6 % of the disc (BEMT trim);
+  stall-free to 145 kt at MGW. Turns at cruise altitude need a speed or bank limit, or more
+  solidity.
+- Gear is rigid: the tail-bumper margins (0.3° above 8°, 0.6° to the tail-rotor disc) need
+  the real oleo stroke.
 - Tip Mach at V_LRC is past the Bousman M_dd; a swept tip is the next step.
 - CT7-8A6 SFC is a T700 proxy; the model's cruise SFC (0.294 kg/kWh) is 11 % below GE's
   part-power value for the class (0.328 kg/kWh) [Donohie1986ERF], so the fuel may be optimistic.

@@ -36,11 +36,14 @@ from rotorcraft.common.constants import (
     SECTION_CORNER_RATIO,
     SPONSON_BOX_M,
     TAIL_ARM_M,
+    TAIL_BUMPER_X_M,
+    TAIL_BUMPER_Z_M,
     TAIL_DIAMETER_M,
     TAIL_HUB_HEIGHT_M,
     TAIL_LATERAL_OFFSET_M,
     WHEELBASE_M,
 )
+from rotorcraft.core.layout import tail_down_angle_deg
 
 __all__ = ["fig_cabin_section", "fig_layout"]
 
@@ -87,6 +90,10 @@ def _outline_side(ax: Axes) -> None:
     fin = [(15.9, 2.80), (16.35, 4.35), (17.15, 4.35), (17.45, 2.65)]
     ax.add_patch(Polygon(fin, closed=True, fc="#E3E9EF", ec=NAVY, lw=1.0))
     ax.add_patch(Rectangle((15.0, 2.62), 1.2, 0.10, fc=NAVY, ec=NAVY))  # stabiliser (edge)
+    hx, hz = TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M
+    ventral = [(16.70, 2.47), (17.40, 2.58), (hx + 0.06, hz + 0.06), (hx - 0.14, hz + 0.06)]
+    ax.add_patch(Polygon(ventral, closed=True, fc="#E3E9EF", ec=NAVY, lw=1.0))
+    ax.add_patch(Rectangle((hx - 0.20, hz), 0.30, 0.06, fc=NAVY, ec=NAVY))  # bumper shoe
 
 
 def _rotors_side(ax: Axes, radius: float, tail_radius: float) -> None:
@@ -158,6 +165,11 @@ def _labels_side(ax: Axes, d_value: float, radius: float) -> None:
         ("baggage bay 1.47 m³, side door", (8.9, 1.5), (11.0, 1.35)),
         ("2 crash-resistant tanks under the floor", (6.2, 0.95), (2.6, -0.25)),
         ("sponsons: retracted main gear and floats", (8.8, 0.9), (10.4, 0.35)),
+        (
+            f"tail bumper: first contact at {tail_down_angle_deg():.1f}° nose-up",
+            (TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M),
+            (12.6, 0.85),
+        ),
     ):
         ax.annotate(text, xy, at, fontsize=8, color=NAVY, arrowprops=arrow, va="center")
     ax.text(4.15, CABIN_FLOOR_Z_M + 0.12, "door", ha="center", fontsize=7, color=ORANGE)
