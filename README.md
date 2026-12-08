@@ -9,12 +9,12 @@ produced by this package.
 
 ```bash
 pip install -e ".[dev]"
-python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + deck
-pytest                                # 88 tests, ~5 min (pytest -m "not slow": fast subset)
+python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + deck + team deck
+pytest                                # 106 tests, ~6 min (pytest -m "not slow": fast subset)
 ```
 
 Outputs go to `output/` (git-ignored): `review.json`, `figures/*.png`,
-`Team3_Design_Review_Rev3.pptx`. A copy of the current deck is kept in
+`Team3_Design_Review_Rev3.pptx`, `Team3_Ara_Sunum_Rev3.4.pptx` (team deck). Copies of the current decks are kept in
 `deliverables/`. The deck uses native Office Math (OMML) equations with a PNG
 fallback; `pandoc` must be on the PATH to build it.
 
@@ -41,12 +41,14 @@ src/rotorcraft/
   core/    atmosphere, airfoil, rotor, hover (BEMT), forward (BET trim), aircraft (power balance),
            engine, performance (power grid, V_BE/V_BR/V_LRC), mission, sizing, mass/CG,
            weights (AFDD/NDARC, lecture regression), yaw, oei, dynamics (flapping trim), fleet,
-           closed_form, fuel_audit, point_performance (climb, ceilings, V_max, autorotation), rotor_sweep, selection, trade_studies, review,
-           layout (wetted areas), airframe_weights (AFDD build-up), mass_review,
+           closed_form, fuel_audit, point_performance (climb, ceilings, V_max, autorotation),
+           envelope (radius-payload, WAT, V-h, power curve, span loading), rotor_sweep, selection, trade_studies, review,
+           layout (wetted areas, principal dimensions), airframe_weights (AFDD build-up), mass_review,
            blade_design (airfoil layout, tip shape), blade_study, reference_rotors, rotor_review
   io/      JSON results
   app/     cli, data charts (Plotly + Kaleido, deck palette), schematics (Matplotlib, incl. to-scale
-           layout drawings), equations (LaTeX -> OMML), deck on the ITU template (7 sections + backup)
+           layout drawings), equations (LaTeX -> OMML), deck on the ITU template (7 sections + backup),
+           team deck re-framed in the review format (team_deck)
 tests/     physics benchmarks, invariants, Rev3.4 golden values (Rev2 aero goldens kept)
 assets/    renders, team-deck layout images and book figures (cited on the slides)
 viz/       Sunumatik three.js rotorcraft kit (Drive copy) and the headless block renders (viz/README.md)

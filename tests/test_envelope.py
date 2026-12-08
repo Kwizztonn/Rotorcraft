@@ -1,0 +1,74 @@
+"""Performance envelope: radius-payload, WAT ceilings, V-h limits, power split, span loading."""
+
+import numpy as np
+import pytest
+
+from rotorcraft.common.constants import (
+    CRUISE_ALTITUDE_M,
+    G_M_S2,
+    KNOT_M_S,
+    M1_RADIUS_M,
+    M2_RADIUS_M,
+)
+from rotorcraft.core.envelope import (
+    hover_ceiling_vs_mass,
+    hover_span_loading,
+    power_curve,
+    radius_payload,
+    speed_altitude_envelope,
+)
+from rotorcraft.core.rotor import blade_mesh
+from rotorcraft.core.sizing import SizedDesign
+
+pytestmark = pytest.mark.slow
+
+
+def test_radius_payload_passes_through_sizing_missions(baseline: SizedDesign) -> None:
+    rows = radius_payload(baseline, [0, 10, 16])
+    # M1 sizes the aircraft: 16 pax at MGW with zero reserve margin flies exactly the RFP radius.
+    # 1 km: Brent tolerance is 10 m and the sizing loop closes MGW to 0.01 kg.
+    assert rows[2]["radius_km"] == pytest.approx(M1_RADIUS_M / 1e3, abs=1.0)
+    assert rows[1]["radius_km"] >= M2_RADIUS_M / 1e3  # M2 (10 pax) closes with tank margin
+    radii = [r["radius_km"] for r in rows]
+    assert radii == sorted(radii, reverse=True)  # more payload, less radius
+    for r in rows:  # take-off never exceeds MGW (1e-6 kg: float round-off of the mass sum)
+        assert r["takeoff_kg"] <= baseline.mgw_kg + 1e-6
+
+
+def test_hover_ceiling_falls_with_mass_and_top_above_mcp(baseline: SizedDesign) -> None:
+    rows = hover_ceiling_vs_mass(baseline, [8000.0, baseline.mgw_kg, 10500.0])
+    top = [r["top_m"] for r in rows]
+    mcp = [r["mcp_m"] for r in rows]
+    assert top == sorted(top, reverse=True)
+    assert mcp == sorted(mcp, reverse=True)
+    assert all(t > c for t, c in zip(top, mcp, strict=True))  # TOP > MCP power at every mass
+
+
+def test_speed_limits_fall_with_altitude(baseline: SizedDesign) -> None:
+    rows = speed_altitude_envelope(baseline, [0.0, 3000.0])
+    for key in ("vmax_power_kt", "tip_mach_kt", "stall_kt"):
+        assert rows[1][key] < rows[0][key]
+    # Power V_max below the tip-Mach limit at sea level: the design is power-limited.
+    assert rows[0]["vmax_power_kt"] < rows[0]["tip_mach_kt"]
+
+
+def test_span_loading_integrates_to_rotor_thrust(baseline: SizedDesign) -> None:
+    out = hover_span_loading(baseline)
+    mesh = blade_mesh(baseline.design.aircraft.rotor)
+    radius = baseline.design.aircraft.rotor.radius_m
+    thrust = radius * float(np.dot(mesh.weights, out["thrust_n_per_m"]))
+    # Same quadrature the BEMT uses for the total; 1e-9: round-off of a 42-point sum.
+    np.testing.assert_allclose(thrust, out["rotor_thrust_n"], rtol=1e-9)
+    assert max(out["load"]) < 1.0  # no stalled station in hover at MGW
+
+
+def test_power_curve_lift_drag_definition_and_split(baseline: SizedDesign) -> None:
+    rows = [r for r in power_curve(baseline)["rows"] if r["h"] == CRUISE_ALTITUDE_M]
+    assert rows[0]["parasite"] == 0.0 and rows[0]["lift_drag_e"] == 0.0  # hover: no V, no D
+    induced = [r["induced"] for r in rows if r["kt"] >= 40]
+    assert induced == sorted(induced, reverse=True)  # momentum: v_i ~ 1/V in forward flight
+    r = rows[-1]
+    main = r["induced"] + r["profile"] + r["parasite"]
+    # L/D_e = m g V / P_main by definition [Leishman2006, §5.6]; same arithmetic, round-off only.
+    expected = baseline.mgw_kg * G_M_S2 * r["kt"] * KNOT_M_S / (1e3 * main)
+    assert r["lift_drag_e"] == pytest.approx(expected, rel=1e-12)

@@ -1,16 +1,18 @@
-"""Command-line entry: ``python -m rotorcraft.app.cli {review,figures,deck,all}``.
+"""Command-line entry: ``python -m rotorcraft.app.cli {review,figures,deck,team,all}``.
 
 ``review`` runs the calculations (about four minutes) and writes
 ``output/review.json``; ``figures`` and ``deck`` rebuild the PNG figures and
-the PowerPoint deck from that file.
+the PowerPoint deck from that file; ``team`` re-frames that deck on the team
+template (``templates/team_base.pptx``).
 """
 
 import argparse
 import logging
 from pathlib import Path
 
-from rotorcraft.app.deck import build_deck
+from rotorcraft.app.deck import ORDER, build_deck
 from rotorcraft.app.figures import build_figures
+from rotorcraft.app.team_deck import build_team_deck
 from rotorcraft.core.review import run_review
 from rotorcraft.io.results import read_json, write_json
 
@@ -23,7 +25,7 @@ LOG = logging.getLogger("rotorcraft")
 def main(argv: list[str] | None = None) -> None:
     """Parse arguments and run the requested steps."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=("review", "figures", "deck", "all"))
+    parser.add_argument("step", choices=("review", "figures", "deck", "team", "all"))
     parser.add_argument("--out", type=Path, default=_ROOT / "output", help="output folder")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -45,6 +47,15 @@ def main(argv: list[str] | None = None) -> None:
             args.out / "Team3_Design_Review_Rev3.pptx",
         )
         LOG.info("Deck written to %s", deck)
+    if args.step in ("team", "all"):
+        names = [f.__name__ for f in ORDER]
+        team = build_team_deck(
+            args.out / "Team3_Design_Review_Rev3.pptx",
+            _ROOT / "templates" / "team_base.pptx",
+            args.out / "Team3_Ara_Sunum_Rev3.4.pptx",
+            team_after=names.index("h02_ditching") + 1,  # team systems slides follow ours
+        )
+        LOG.info("Team deck written to %s", team)
 
 
 if __name__ == "__main__":

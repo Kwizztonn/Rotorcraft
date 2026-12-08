@@ -220,7 +220,6 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
             ]
         )
     k.table(s, 7.75, 1.95, [2.35, 0.85, 0.75, 0.75], srows, size=10.5, row_h=0.31)
-    k.equations(s, 7.75, 3.6, ["burn", "ff"], size=12)
     k.text(
         s,
         7.75,

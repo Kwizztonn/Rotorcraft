@@ -11,10 +11,12 @@ from typing import Any
 from rotorcraft.app import charts_blade as cb
 from rotorcraft.app import charts_mission as cm
 from rotorcraft.app import charts_ops as co
+from rotorcraft.app import charts_perf as cp
 from rotorcraft.app import charts_rev3 as c3
 from rotorcraft.app import charts_rotor as cr
 from rotorcraft.app import figures_blade as fb
 from rotorcraft.app import figures_clearance as fc
+from rotorcraft.app import figures_dimensions as fd
 from rotorcraft.app import figures_exploded as fx
 from rotorcraft.app import figures_layout as fl
 from rotorcraft.app import figures_systems as fs
@@ -23,7 +25,6 @@ from rotorcraft.app.plotstyle import setup
 __all__ = ["FIGURES", "build_figures"]
 
 FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
-    "benchmark": cm.fig_benchmark,
     "closure": cm.fig_closure,
     "mission": cm.fig_mission,
     "propulsion": cm.fig_propulsion,
@@ -34,6 +35,12 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "radius": cr.fig_radius,
     "hover": cr.fig_hover,
     "power_curve": cr.fig_power_curve,
+    "radius_payload": cp.fig_radius_payload,
+    "wat": cp.fig_wat,
+    "speed_altitude": cp.fig_speed_altitude,
+    "lift_drag": cp.fig_lift_drag,
+    "span_loading": cp.fig_span_loading,
+    "dimensions": fd.fig_dimensions,
     "stall": cr.fig_stall,
     "yaw_wind": cr.fig_yaw_wind,
     "yaw_polar": cr.fig_yaw_polar,

@@ -11,7 +11,7 @@ three.js kit: no build step, no network.
 | `sunumatik/presets/rotorcraft_dynamics` | Hover, forward flight, autorotation and ground effect flow fields (momentum theory) |
 | `sunumatik/presets/rotorcraft_scenes` | Five short scenes: lift, cyclic, torque, autorotation, tiltrotor |
 | `sunumatik/presets/core`, `moon_advanced/vendor` | Shared kit modules and three.js (MIT) |
-| `sunumatik/scripts/validate-rotorcraft.mjs` | Kit validator; needs `scripts/three-resolver.mjs` from the full Sunumatik repository, which is not copied |
+| `sunumatik/scripts/validate-rotorcraft.mjs` | Kit validator (`node scripts/validate-rotorcraft.mjs` from `viz/sunumatik`); `scripts/three-resolver.mjs` maps `three` to the vendored build |
 | `render/` | `render.html` + `render_blocks.js`: Team 3 tool that renders kit blocks on a transparent background into `assets/renders/kit_*.png` for the deck |
 
 ## Use

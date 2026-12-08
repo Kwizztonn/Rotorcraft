@@ -1,6 +1,6 @@
 # ADR 0014: Presenter deck with sections, dividers, systems slides and a backup part
 
-Date: 2026-12-08 · Status: accepted
+Date: 2026-12-08 · Status: accepted, amended by ADR 0015
 
 ## Context
 The team found the deck dense (53 slides, about 100-320 words each, many tables at 10-11 pt)
@@ -16,7 +16,7 @@ slide for flight controls, electrical, avionics and fuel.
 - **Section dividers** state the question, a one-sentence answer and three numbers read from
   `review.json`, so each section opens with its conclusion.
 - **Backup section after the summary** holds the inputs and checks the main slides rely on:
-  benchmarks, method and conditions, AFDD inputs, CG table, propulsion weight, fuel model and
+  method and conditions, AFDD inputs, CG table, propulsion weight, fuel model and
   ledger audit, literature slides, blade inputs and comparison, forward-flight trim, tip sources,
   blade trace, reference rotors, references. No slide is deleted; page references follow the
   new order through `pg()`.
@@ -30,5 +30,5 @@ slide for flight controls, electrical, avionics and fuel.
 - The main content slides keep their existing layout and font sizes; slides that still carry
   10-11 pt tables (compliance matrix, mass closure, AFDD group table, rotor sweep, powerplant
   ratings) are the next candidates for splitting.
-- The swashplate pitch equation on the controls slide cites Leishman (2006) without a verified
-  section number (UNVERIFIED).
+- The swashplate pitch equation on the controls slide cites Johnson (2013) §1.1 and §2.2
+  (ADR 0015).

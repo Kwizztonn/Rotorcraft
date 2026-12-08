@@ -35,10 +35,12 @@ from rotorcraft.common.constants import (
 from rotorcraft.core.aircraft import d_value_m, level_flight, tip_gap_m
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.blade_study import blade_study
-from rotorcraft.core.closed_form import forward_power_components, hover_cp
+from rotorcraft.core.closed_form import hover_cp
 from rotorcraft.core.ditching import size_floats
+from rotorcraft.core.envelope import envelope_review, power_curve
 from rotorcraft.core.fleet import ctm_maintenance_usd_per_fh, plan_fleet
 from rotorcraft.core.fuel_audit import fuel_audit
+from rotorcraft.core.layout import principal_dimensions
 from rotorcraft.core.mass import cg_envelope
 from rotorcraft.core.mass_review import mass_review
 from rotorcraft.core.mission import Conditions, MissionResult
@@ -275,39 +277,6 @@ def _trades(sized: SizedDesign) -> dict[str, Any]:
     return out
 
 
-def _power_curve(sized: SizedDesign) -> dict[str, Any]:
-    ac = sized.design.aircraft
-    hover = level_flight(ac, sized.mgw_kg, 0.0, 0.0)
-    speeds = np.arange(0.0, 160.0, 5.0) * KNOT_M_S
-    notes = forward_power_components(
-        hover.thrust_n,
-        hot_day(0.0).density_kg_m3,
-        ac.rotor.disk_area_m2,
-        ac.rotor.tip_speed_m_s,
-        ac.rotor.equivalent_solidity,
-        3.4,
-        speeds,
-    )
-    rows = []
-    for h in (0.0, CRUISE_ALTITUDE_M):
-        for kt in range(0, 160, 5):
-            s = level_flight(ac, sized.mgw_kg, h, kt * KNOT_M_S)
-            rows.append(
-                {
-                    "h": h,
-                    "kt": kt,
-                    "installed": s.installed_kw,
-                    "induced": s.induced_kw,
-                    "profile": s.profile_kw,
-                    "parasite": s.parasite_kw,
-                    "tail": s.tail_kw,
-                    "stall": s.rotor.stall_ratio_max,
-                    "pitch_deg": s.pitch_deg,
-                }
-            )
-    return {"rows": rows, "notes": {k: v.tolist() for k, v in notes.items()}}
-
-
 def run_review(design: Design = Design()) -> dict[str, Any]:
     """Compute the full review data set for a design (about 1-2 min)."""
     sized = size_design(design)
@@ -377,7 +346,9 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "point": point_performance_review(sized),
         "dynamics": dynamics_review(sized),
         "trades": _trades(sized),
-        "power_curve": _power_curve(sized),
+        "power_curve": power_curve(sized),
+        "envelope": envelope_review(sized),
+        "dimensions": principal_dimensions(),
         "fleet": fleets,
         "ditching": size_floats(sized.mgw_kg, cg["m1"][0]["x_min_m"])._asdict(),
         "maintenance_usd_1994_per_fh": ctm_maintenance_usd_per_fh(

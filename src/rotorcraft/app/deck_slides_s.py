@@ -10,6 +10,7 @@ from typing import Any
 
 from rotorcraft.app.deck_content import f0, f1, pg
 from rotorcraft.app.deck_kit import GREY, ORANGE, TEAL, TINT, WHITE, DeckKit
+from rotorcraft.common.constants import CT7_8A6_DRY_MASS_KG
 
 __all__ = ["s1_systems", "s2_cockpit", "s3_controls_power", "s4_installation"]
 
@@ -158,7 +159,7 @@ def s3_controls_power(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Systems · Controls and Power",
         "Two hydraulic systems move the swashplate; two generators feed separate buses",
-        "Leishman (2006), blade pitch with cyclic (section UNVERIFIED) · Team 3 architecture (design choice)",
+        "Johnson (2013) §1.1 Fig. 1.3 (swashplate), §2.2 (θ = θ0 + θ1c cos ψ + θ1s sin ψ) · Team 3 architecture (design choice)",
     )
     _render(k, s, assets, "kit_rotor_head", 0.83, 1.95, 4.6)
     k.text(
@@ -224,7 +225,7 @@ def s4_installation(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     stats = (
         (f"{f0(eng['mass_kg'])} kg", "two engines and installation"),
         (f"{f0(drive['mass_kg'])} kg", "gearboxes, shafts and rotor brake"),
-        (f"{f1(dt['mast_torque_top_nm'] / 1000)} kN·m", "mast torque at take-off power"),
+        (f"{f1(CT7_8A6_DRY_MASS_KG)} kg", "dry mass of one CT7-8A6"),
     )
     for i, (value, label) in enumerate(stats):
         k.stat(s, 9.3, 1.95 + 1.3 * i, value, label)

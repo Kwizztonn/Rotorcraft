@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.11.0 — 2026-12-08 (lean main slides, performance envelope, team deck format)
+
+### Breaking
+- `review._power_curve` moves to `core.envelope.power_curve`; its rows gain `lift_drag_e`.
+- `app/benchmarks.py`, `charts_mission.fig_benchmark` and slide `s05_benchmarks` are removed
+  (the helicopter screen carries the same numbers); the figure key `benchmark` is gone.
+- `GRID_MASS_MIN_KG` 7,000 → 6,500 kg so the power grid covers the 0-pax radius-payload point.
+- `deck.ORDER`: eight lean main slides replace their dense originals, which move to the backup
+  part; the deck has 79 slides (ADR 0015).
+
+### Added
+- `core/envelope.py`: radius-payload, WAT hover ceiling vs mass, speed-altitude envelope,
+  hover span loading, power curve with equivalent L/D; `review.json` gains `envelope`,
+  `power_curve` and `dimensions`.
+- `core/layout.principal_dimensions` (overall length checked against the D value).
+- `app/charts_perf.py`, `app/figures_dimensions.py`, `app/deck_slides_l.py` (lean slides),
+  `app/deck_slides_p.py` (dimensions, span loading, L/D, radius-payload, WAT, V-h).
+- `app/team_deck.py` and `cli team`: the team's systems slides in the review format
+  (`templates/team_base.pptx`, output `Team3_Ara_Sunum_Rev3.4.pptx`).
+- `viz/sunumatik/scripts/three-resolver.mjs` so the kit validator runs (226 checks pass).
+- Tests: `tests/test_envelope.py` (slow), `tests/test_team_deck.py`, principal dimensions.
+
+### Fixed
+- Tail slide claimed Ø3.38 m has the largest wind margin; Ø3.40 m has more (+0.93 vs
+  +0.78 kN) but sits on the 0.30 m tip-gap rule. Title and notes now say so.
+- Powerplant slide source cited a non-existent TCDS number; it cites EASA IM.E.010.
+- Controls slide cites Johnson (2013) §1.1, §2.2 instead of an UNVERIFIED Leishman section.
+
 ## 0.10.0 — 2026-12-08 (charts in Plotly, Sunumatik kit, presenter deck)
 
 ### Breaking

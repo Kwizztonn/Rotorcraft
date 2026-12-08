@@ -55,7 +55,7 @@ SECTIONS: tuple[Section, ...] = (
         "What does the RFP ask for, and which layout answers it?",
         "A conventional twin with one main and one tail rotor fits the 20.88 m envelope and has the strongest offshore precedent.",
         "s02_response",
-        "f01_helicopters",
+        "p01_dimensions",
         lambda d: [
             (f"{d['turning_d_value_m']:.2f} m", "D-value (RFP limit 20.88 m)"),
             ("16 pax", "M1, 193 km to the FPSO"),
@@ -82,7 +82,7 @@ SECTIONS: tuple[Section, ...] = (
         "Which rotor and blade carry 9.65 t at the lowest power without stalling?",
         "Six blades on a 16.40 m rotor keep the advancing tip below drag divergence and the retreating blade below stall at V_LRC.",
         "s14_rotor",
-        "s18_stall",
+        "p03_lift_drag",
         lambda d: [
             ("Ø16.40 m", "6 blades, 213 m/s tip speed"),
             (f"{f0(d['hover']['installed_kw'])} kW", "installed hover power, OGE"),
@@ -102,11 +102,11 @@ SECTIONS: tuple[Section, ...] = (
         ],
     ),
     Section(
-        "Powerplant and one engine inoperative",
-        "Which engine, and is the aircraft safe when one fails at the deck?",
+        "Powerplant, OEI and performance",
+        "Which engine, is the aircraft safe when one fails at the deck, and how far and high can it fly?",
         "Two CT7-8A6 engines give a one-engine margin at the FPSO; the Category A landing keeps rotor speed at 100 %.",
-        "s22_powerplant",
-        "g02_point",
+        "l07_powerplant",
+        "p06_speed_altitude",
         lambda d: [
             ("2 × CT7-8A6", f"{f0(_ct7(d)['mcp_kw'])} kW MCP each"),
             (f"{f0(_ct7(d)['hover_oei_mass_kg'])} kg", "one-engine hover mass (30 s)"),
@@ -145,7 +145,7 @@ BACKUP = Section(
     "Backup",
     "Inputs, checks and literature behind the main slides",
     "Each number on a main slide traces back to an input, a sweep or a source here.",
-    "s05_benchmarks",
+    "s03_compliance",
     "s32_references",
     lambda d: [],
 )

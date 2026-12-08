@@ -90,7 +90,7 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "Numerical weight check",
             "Every group with an AFDD equation recomputed from the design; fixed groups checked against NDARC ranges",
             f"Team budget {f0(d['mass']['team_sum_kg'] - d['mass']['group_sum_kg'])} kg heavy; {f2(d['empty_kg'])} + {f2(d['payload_m1_kg'])} + {f2(d['m1']['fuel_kg'])} = {f2(d['mgw_kg'])} kg",
-            pg(d, "s08_weights"),
+            pg(d, "l04_weights"),
         ],
         [
             "Re-evaluate the fuel calculation",
@@ -148,7 +148,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "≤ 20.88 m",
             f"{f2(d['turning_d_value_m'])} m, tip gap {f2(d['tip_gap_m'])} m",
             "Met",
-            pg(d, "s05_benchmarks", "s20_tail"),
+            pg(d, "l02_helicopters", "l06_tail"),
         ],
         [
             "Mass on FPSO deck (§2.2)",
@@ -183,7 +183,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "margin ≥ 0",
             f"min over 0-35 kt {min(yc[0]) / 1000:+.2f} / {min(yc[1]) / 1000:+.2f} kN (MGW / min GW)",
             "Met",
-            pg(d, "s19_yaw", "s20_tail"),
+            pg(d, "s19_yaw", "l06_tail"),
         ],
         [
             "Cyclic / flapping authority, CG range (§2.4)",
@@ -204,7 +204,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "describe",
             f"floats {f1(d['ditching']['total_m3'])} m³, roof floats against inversion",
             "Met (notional)",
-            pg(d, "h01_hydraulics", "h02_ditching"),
+            pg(d, "l08_hydraulics", "h02_ditching"),
         ],
         [
             "Graduate rotor task: 1-s droop, fan plot (§2.5)",
@@ -314,38 +314,6 @@ def s04_configuration(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "'one gearbox'; the correct statement is one main gearbox plus an intermediate and a tail gearbox.\n"
         "TR: Puanlar ekip kararı, sıralama olarak okunmalı. Geçen incelemede 'one gearbox' ifadesi işaretlenmişti; doğrusu "
         "bir ana dişli kutusu artı ara ve kuyruk dişli kutusu, toplam üç kutu.",
-    )
-
-
-def s05_benchmarks(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Benchmarks and the first geometry."""
-    s = k.slide(
-        "Configuration",
-        "Five offshore references bound the main rotor below about 17.3 m",
-        "EASA TCDS and OEM data: AW189, EC175B, Bell 525, EC225, S-92A · D-value as published",
-    )
-    k.picture(s, figs["benchmark"], 0.83, 1.95, w=6.9)
-    panel(
-        k,
-        s,
-        8.1,
-        1.95,
-        4.4,
-        ["dvalue", "kd", "dl"],
-        [
-            "ℓ_TR main-tail hub distance 10.20 m",
-            "R_TR tail radius, y_TR offset 0.25 m",
-            "DL disk loading; refs 42.9-54.1 kg/m²",
-        ],
-        f"Team 3 sits on the heavy side of the trend: D = {f2(d['turning_d_value_m'])} m with a "
-        f"{f2(20.88 - d['turning_d_value_m'])} m margin, DL = {f1(d['hover']['disk_loading_kg_m2'])} kg/m².",
-    )
-    k.notes(
-        s,
-        "EN: Across the five references the rotating length is 1.21 times the main rotor diameter, so the deck limit "
-        "caps the diameter near 17.3 m. Our D-value uses the real stations instead of the ratio.\n"
-        "TR: Beş emsalde dönen boy ana rotor çapının 1,21 katı; güverte sınırı çapı ~17,3 m'de kesiyor. Kendi D-value "
-        "değerimiz oran yerine gerçek istasyonlardan hesaplandı.",
     )
 
 

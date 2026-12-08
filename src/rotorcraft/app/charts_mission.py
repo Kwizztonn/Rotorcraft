@@ -6,7 +6,6 @@ from typing import Any
 import numpy as np
 import plotly.graph_objects as go
 
-from rotorcraft.app.benchmarks import BENCHMARKS
 from rotorcraft.app.charts import (
     GREY,
     LIGHT,
@@ -20,14 +19,12 @@ from rotorcraft.app.charts import (
     ref_h,
     ref_v,
     save,
-    star,
 )
-from rotorcraft.common.constants import D_VALUE_LIMIT_M, MR_HUB_STATION_M
+from rotorcraft.common.constants import MR_HUB_STATION_M
 from rotorcraft.common.units import m_s_to_kt
 from rotorcraft.core.engine import Powerplant, power_lapse
 
 __all__ = [
-    "fig_benchmark",
     "fig_cg",
     "fig_closure",
     "fig_fuel_scenarios",
@@ -38,33 +35,6 @@ __all__ = [
 ]
 
 Data = dict[str, Any]
-
-
-def fig_benchmark(d: Data, path: Path) -> Path:
-    """Rotors-turning length against main rotor diameter."""
-    fig = new()
-    dia = np.array([b.main_d_m for b in BENCHMARKS])
-    dval = np.array([b.d_value_m for b in BENCHMARKS])
-    k_d = float(np.mean(dval / dia))
-    xs = np.linspace(14.0, 17.6, 10)
-    fig.add_trace(line(xs, k_d * xs, f"mean k_D = {k_d:.3f}", GREY, width=1.5, dash="dash"))
-    fig.add_trace(
-        go.Scatter(
-            x=dia,
-            y=dval,
-            mode="markers+text",
-            name="offshore references",
-            text=[b.name for b in BENCHMARKS],
-            textposition="bottom right",
-            textfont={"color": GREY, "size": 13},
-            marker={"size": 11, "color": NAVY},
-        )
-    )
-    star(fig, 16.40, d["turning_d_value_m"])
-    ref_h(fig, D_VALUE_LIMIT_M, f"RFP D-value limit {D_VALUE_LIMIT_M:.2f} m", dash="solid")
-    fig.update_xaxes(title_text="Main rotor diameter (m)")
-    fig.update_yaxes(title_text="Rotors-turning length D (m)", range=[17.0, 21.5])
-    return save(fig, path, 6.6, 3.9)
 
 
 def fig_closure(d: Data, path: Path) -> Path:

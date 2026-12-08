@@ -273,7 +273,7 @@ AFDD_FURNISHING_RANGE_LB = (600.0 + 50.0 + 200.0, 1000.0 + 250.0 + 400.0)
 # furnishings & equipment + environmental control + internal load & handling
 
 # --- Power grid used for mission sizing (Rev2) ----------------------------
-GRID_MASS_MIN_KG = 7000.0
+GRID_MASS_MIN_KG = 6500.0  # below empty + crew + reserve (radius-payload, 0 pax)
 GRID_MASS_MAX_KG = 12000.0
 GRID_MASS_STEP_KG = 250.0
 GRID_SPEED_MIN_KT = 60.0

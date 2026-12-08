@@ -39,13 +39,18 @@ import numpy as np
 import numpy.typing as npt
 
 from rotorcraft.common.constants import (
+    CABIN_HEIGHT_M,
+    CABIN_WIDTH_M,
+    CABIN_X_M,
     COWLING_BOX_M,
     FUSELAGE_STATIONS_M,
+    MAIN_GEAR_TRACK_M,
     MAIN_GEAR_X_M,
     MAST_DRAG_COEFFICIENT,
     MAST_OUTER_DIAMETER_M,
     MAST_WALL_M,
     MR_HINGE_OFFSET_M,
+    MR_HUB_HEIGHT_M,
     MR_HUB_STATION_M,
     MR_MAST_TILT_DEG,
     MR_RADIUS_M,
@@ -57,7 +62,9 @@ from rotorcraft.common.constants import (
     TAIL_ARM_M,
     TAIL_BUMPER_X_M,
     TAIL_BUMPER_Z_M,
+    TAIL_DIAMETER_M,
     TAIL_HUB_HEIGHT_M,
+    WHEELBASE_M,
 )
 from rotorcraft.common.exceptions import ModelInputError
 
@@ -71,6 +78,7 @@ __all__ = [
     "ellipse_perimeter_m",
     "mast_extension_drag_m2",
     "mast_extension_kg",
+    "principal_dimensions",
     "section_perimeter_m",
     "sponson_wetted_area_m2",
     "tail_down_angle_deg",
@@ -220,3 +228,31 @@ def tail_rotor_strike_angle_deg(tail_radius_m: float) -> float:
     if not 0.0 < tail_radius_m < dz:
         raise ModelInputError(f"tail radius must lie in (0, {dz}) m, got {tail_radius_m}")
     return math.degrees(math.atan2(dz, dx) - math.asin(tail_radius_m / dist))
+
+
+def principal_dimensions() -> dict[str, float]:
+    """Principal external and cabin dimensions of the layout, m (rigid, untilted discs).
+
+    Overall length with rotors turning runs from the main-disc leading edge
+    (x_hub - R) to the tail-disc trailing edge (x_hub + l_tail + R_tail); the
+    overall width is the main-rotor diameter. Heights are above the ground line
+    at the static attitude [Team3 layout, constants].
+    """
+    fore = MR_HUB_STATION_M - MR_RADIUS_M
+    aft = MR_HUB_STATION_M + TAIL_ARM_M + 0.5 * TAIL_DIAMETER_M
+    return {
+        "length_rotors_turning_m": aft - min(fore, FUSELAGE_STATIONS_M[0][0]),
+        "fuselage_length_m": body_length_m(),
+        "main_rotor_diameter_m": 2.0 * MR_RADIUS_M,
+        "tail_rotor_diameter_m": TAIL_DIAMETER_M,
+        "fuselage_width_m": 2.0 * max(st[1] for st in FUSELAGE_STATIONS_M),
+        "sponson_span_m": 2.0 * SPONSON_BOX_M[3],
+        "hub_height_m": MR_HUB_HEIGHT_M,
+        "tail_rotor_top_m": TAIL_HUB_HEIGHT_M + 0.5 * TAIL_DIAMETER_M,
+        "wheelbase_m": WHEELBASE_M,
+        "track_m": MAIN_GEAR_TRACK_M,
+        "cabin_length_m": CABIN_X_M[1] - CABIN_X_M[0],
+        "cabin_width_m": CABIN_WIDTH_M,
+        "cabin_height_m": CABIN_HEIGHT_M,
+        "tail_arm_m": TAIL_ARM_M,
+    }

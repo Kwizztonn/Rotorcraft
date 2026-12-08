@@ -43,7 +43,7 @@ def s12_fuel_model(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.picture(s, figs["psfc"], 0.83, 1.9, w=5.75)
     k.picture(s, figs["fuel_scenarios"], 6.85, 1.9, w=5.75)
-    k.equations(s, 0.83, 5.55, ["ff", "sfc"], size=14)
+    k.equations(s, 0.83, 5.55, ["sfc"], size=14)
     k.equations(s, 5.6, 5.55, ["sens"], size=14)
     k.text(
         s,
@@ -448,7 +448,7 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     short_tr = f"{', '.join(short).replace('.', ',')} yetmiyor" if short else "tüm adaylar pozitif"
     s = k.slide(
         "DDN 3 · Tail Rotor",
-        f"Ø3.38 m is kept: the largest wind margin of the candidates; {short_en}",
+        f"Ø3.38 m is kept: positive wind margin with tip gap above the 0.30 m rule; {short_en}",
         "Johnson, NDARC Theory release 1.6, §11-2, Fig. 11-1 · Leishman (2006) Ch. 6 · rotorcraft.core.trade_studies",
     )
     k.picture(s, figs["yaw_candidates"], 0.83, 1.9, w=5.6)
@@ -482,7 +482,7 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ),
             (
                 f"Kept from Rev3 (gap {f2(tails[3.38]['gap_m'])} m ≥ 0.30 m): the AFDD tail-rotor mass grows only "
-                "with R_TR^0.09, so the larger tail costs about 0.2 % mass for the largest margin.",
+                "with R_TR^0.09; Ø3.40 m adds margin but sits exactly on the 0.30 m gap rule.",
                 {"bold": False, "size": 11.5},
             ),
         ],
@@ -492,11 +492,11 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "EN: Capacity scales with the cube of the tail radius at fixed rpm, chord and blade count, so 3.38 m adds "
         f"{100 * ((3.38 / 3.30) ** 3 - 1):.1f} % thrust for a 0.04 m longer D-value. The chart shows the worst-heading "
         f"margin over wind for the candidates: at the Rev3.3 MGW {short_en}, and the 3.38 m "
-        "tail keeps the largest margin at almost no mass cost in the AFDD equation.\n"
+        f"tail keeps a {(0.75 * tails[3.38]['capacity_n'] - worst) / 1000:.2f} kN margin and a gap above 0.30 m at almost no mass cost in the AFDD equation.\n"
         "TR: Sabit devir, kord ve pal sayısında kapasite yarıçapın küpüyle ölçekleniyor; 3,38 m "
         f"%{100 * ((3.38 / 3.30) ** 3 - 1):.1f} itki ekliyor, D-value 0,04 m uzuyor. Grafik adaylar için en kötü yön "
         f"payını rüzgâra göre gösteriyor: Rev3.3 MGW'sinde {short_tr}; 3,38 m kuyruk AFDD "
-        "denkleminde neredeyse kütle maliyeti olmadan en büyük payı veriyor.",
+        "denkleminde neredeyse kütle maliyeti olmadan pozitif pay ve 0,30 m üstü aralık veriyor.",
     )
 
 
