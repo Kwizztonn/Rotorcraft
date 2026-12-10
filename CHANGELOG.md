@@ -7,6 +7,8 @@
   CLAUDE.md imports it.
 
 ### Added
+- Hookify rules in `.claude/` from Kwizztonn/Agents (`70f0dda`): warnings for CLAUDE.md edits, skipped tests and
+  `pragma: no cover`, silent failures, force-push/merge without approval.
 - `scripts/check_critical_coverage.py`, `scripts/check_test_ratio.py` (verbatim from Kwizztonn/Agents).
 - Coverage settings: branch coverage over common, core and io; floor 97.8% (measured); proposed critical
   `legacy_targets` (98% per function, report-only); test-ratio roots. `.gitattributes` (LF for Python) and
