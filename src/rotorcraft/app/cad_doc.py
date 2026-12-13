@@ -1,9 +1,9 @@
-"""CAD hand-over document: dimensions, coordinates and mass pictures as DOCX plus CSV files.
+"""CAD hand-over document: drawings, dimensions and coordinates as DOCX plus CSV files.
 
-Lengths are converted from SI metres to millimetres only here, at the output
-boundary (``common.units.m_to_mm``). Every number comes from ``geometry_dict``
-(the same data the renders use) and ``review.json``, so the document stays in
-step with the weight model when the design changes.
+Only geometry: every length is written in whole millimetres with no thousands
+separator (``figures_cad.mm``), converted from SI metres only here, at the output
+boundary. Every number comes from ``geometry_dict`` (the same data the renders
+use) and ``review.json``, so the document follows the design when it changes.
 """
 
 import csv
@@ -13,19 +13,20 @@ from typing import Any
 
 from docx import Document
 from docx.document import Document as DocumentType
+from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm, Pt
 
-from rotorcraft.app import figures_cad, figures_mass_cad
-from rotorcraft.app.cad_mass import zone_masses
+from rotorcraft.app import figures_cad
+from rotorcraft.app.figures_cad import mm as _mm
+from rotorcraft.app.figures_cad_cabin import fig_cad_cabin
 from rotorcraft.app.geometry_export import geometry_dict
 from rotorcraft.common.constants import (
     CABIN_DOOR_M,
-    MASS_ZONES_M,
+    SEAT_BACK_HEIGHT_M,
+    SEAT_CUSHION_HEIGHT_M,
     SECTION_CORNER_RATIO,
-    STRUCTURE_FRAMES_M,
 )
-from rotorcraft.common.units import m_to_mm
 
 __all__ = ["build_cad_doc"]
 
@@ -34,16 +35,27 @@ _FIGURES: tuple[Callable[[dict[str, Any], Path], Path], ...] = (
     figures_cad.fig_cad_side,
     figures_cad.fig_cad_plan,
     figures_cad.fig_cad_body_plan,
+    fig_cad_cabin,
     figures_cad.fig_cad_tail,
     figures_cad.fig_cad_blade,
-    figures_mass_cad.fig_mass_allocation,
-    figures_mass_cad.fig_structure,
-    figures_mass_cad.fig_mass_zones,
+)
+_STATION_HEAD = ("x (mm)", "W (mm)", "z_b (mm)", "z_t (mm)", "corner r (mm)")
+_BOX_HEAD = ("Part", "x0 (mm)", "x1 (mm)", "y (mm)", "z0 (mm)", "z1 (mm)")
+_BLADE_HEAD = ("r/R (-)", "r (mm)", "chord (mm)", "pitch (deg)", "aft sweep (mm)", "droop (mm)")
+_OUTLINE_HEAD = ("Surface", "Vertex", "x (mm)", "z (mm)")
+_READING = (
+    ("6850", "6850 mm = 685 cm = 6.85 m (six thousand eight hundred fifty millimetres)"),
+    ("17300", "17300 mm = 17.3 m: no thousands separator is ever used"),
+    ("520", "520 mm = 52 cm = 0.52 m"),
+    ("±480", "480 mm to each side of the centreline: y = +480 (starboard) and y = −480 (port)"),
+    ("4.5°", "angles are in degrees; a point is the decimal mark (4.5 = four and a half)"),
+    ("0.930 (r/R)", "a ratio with no unit, here 93.0 % of the rotor radius"),
 )
 
 
-def _mm(length_m: float) -> str:
-    return f"{m_to_mm(length_m):,.0f}"
+def _u(length_m: float) -> str:
+    """Length for running text: whole millimetres with the unit, '6850 mm'."""
+    return f"{_mm(length_m)} mm"
 
 
 def _table(doc: DocumentType, header: Sequence[str], rows: _Rows) -> None:
@@ -68,6 +80,15 @@ def _figure(doc: DocumentType, path: Path, caption: str, width_cm: float = 16.5)
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cap.runs[0].font.size = Pt(9)
     cap.runs[0].italic = True
+
+
+def _page(doc: DocumentType, landscape: bool) -> None:
+    """Start a new page section, landscape for the wide drawings."""
+    sec = doc.add_section(WD_SECTION.NEW_PAGE)
+    short, long = sorted((sec.page_width, sec.page_height))
+    sec.orientation = WD_ORIENT.LANDSCAPE if landscape else WD_ORIENT.PORTRAIT
+    sec.page_width, sec.page_height = (long, short) if landscape else (short, long)
+    sec.left_margin = sec.right_margin = Cm(2.0)
 
 
 def _write_csv(path: Path, header: Sequence[str], rows: _Rows) -> Path:
@@ -180,24 +201,26 @@ def _outline_rows(geo: dict[str, Any]) -> list[list[str]]:
     return rows
 
 
-def _intro(doc: DocumentType, data: dict[str, Any]) -> None:
+def _intro(doc: DocumentType) -> None:
     doc.add_heading("Team 3 offshore helicopter: CAD dimensions", 0)
     doc.add_paragraph(
-        f"Rev3.4 design, MGW {data['mgw_kg']:,.0f} kg. This document gives every dimension needed "
-        "to model the aircraft in CAD, with the mass and structure pictures that go with it. "
-        "The same numbers drive the weight model and the 3D renders; the CSV files next to this "
-        "document hold the coordinate tables for import, and the full-resolution PNG drawings sit "
-        "in the same folder for zooming in."
+        "Rev3.4 design. This document holds only what is needed to draw the aircraft in CAD: "
+        "the datum, every dimension and coordinate, and dimensioned drawings. The CSV files next "
+        "to it hold the same tables for import, and the full-resolution PNG drawings sit in the "
+        "same folder for zooming in."
     )
-    doc.add_heading("1  Datum and conventions", 1)
+    doc.add_heading("1  Datum, units and how to read the numbers", 1)
     for text in (
         "Origin at the nose tip on the static ground line (aircraft on its wheels, level).",
-        "x positive aft, y positive to starboard (right), z positive up. All lengths in mm, "
-        "angles in degrees.",
-        "The aircraft is symmetric about y = 0 except the tail rotor, which sits to port.",
-        "Concept geometry: model to the values given; fillets and fairings are free where not stated.",
+        "x positive aft, y positive to starboard (right), z positive up.",
+        "Every length is in millimetres (mm), written as a whole number with no thousands "
+        "separator. Angles are in degrees. Table headers repeat the unit in brackets.",
+        "The aircraft is symmetric about y = 0 except the tail rotor, which sits to port (y < 0).",
+        "Concept geometry: model to the values given; fillets and fairings are free where not "
+        "stated.",
     ):
         doc.add_paragraph(text, style="List Bullet")
+    _table(doc, ["Written", "Means"], _READING)
 
 
 def _principal(doc: DocumentType, data: dict[str, Any], out: Path) -> None:
@@ -216,11 +239,14 @@ def _principal(doc: DocumentType, data: dict[str, Any], out: Path) -> None:
         "track_m": "Main gear track",
         "tail_arm_m": "Main to tail rotor hub",
     }
-    _table(doc, ["Dimension", "mm"], [[label, _mm(dims[key])] for key, label in names.items()])
-    _figure(
-        doc, out / "cad_side.png", "Figure 1. Side view with ordinate dimensions from the datum."
+    _table(
+        doc, ["Dimension", "Value (mm)"], [[label, _mm(dims[key])] for key, label in names.items()]
     )
-    _figure(doc, out / "cad_plan.png", "Figure 2. Plan and front views.")
+    _page(doc, landscape=True)
+    _figure(doc, out / "cad_side.png", "Figure 1. Side view, ordinates in mm from the datum.", 24.0)
+    _page(doc, landscape=True)
+    _figure(doc, out / "cad_plan.png", "Figure 2. Plan and front views, in mm.", 24.0)
+    _page(doc, landscape=False)
 
 
 def _fuselage(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
@@ -231,7 +257,7 @@ def _fuselage(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
         f"{SECTION_CORNER_RATIO:.2f} × min(W/2, (z_t − z_b)/2). Between stations interpolate "
         "linearly. The cowling, sponsons and floats are separate bodies (equipment table below)."
     )
-    _table(doc, ["x", "W", "z_b", "z_t", "corner r"], _station_rows(geo))
+    _table(doc, _STATION_HEAD, _station_rows(geo))
     _figure(
         doc,
         out / "cad_body_plan.png",
@@ -239,132 +265,146 @@ def _fuselage(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
         8.0,
     )
     doc.add_heading("Equipment envelopes and fixed parts", 2)
-    _table(doc, ["Part", "x0", "x1", "y", "z0", "z1"], _box_rows(geo))
-    seats, crew = geo["seats"], geo["crew"]
+    _table(doc, _BOX_HEAD, _box_rows(geo))
     doc.add_paragraph(
-        f"Passenger seats: rows at x = {', '.join(_mm(x) for x in seats['rows'])}; columns at "
-        f"y = {', '.join(_mm(y) for y in seats['columns'])}; seat {_mm(seats['width'])} wide, "
-        f"{_mm(seats['depth'])} deep. Pilot and copilot at x = {_mm(crew['x'])}, "
-        f"y = ±{_mm(crew['y'])}, z = {_mm(crew['z'])}; instrument panel at x = {_mm(geo['panel_x'])}."
+        "y: '±a to ±b' is a part on each side between |y| = a and |y| = b. The engine row gives "
+        "the cylinder axis; its x0 and x1 are the front and rear faces."
     )
+
+
+def _cabin(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
+    cab, seats, crew = geo["cabin"], geo["seats"], geo["crew"]
+    floor, rows, cols = cab["floor_z"], seats["rows"], seats["columns"]
+    inner = min(abs(y) for y in cols) - 0.5 * seats["width"]
+    doc.add_heading("4  Cabin interior", 1)
+    doc.add_paragraph(
+        "Sixteen passenger seats in four rows of four, facing forward, with a central aisle; "
+        "two crew seats side by side in the cockpit (Figure 4, next page). Seat x and y are the "
+        "centre of the seat "
+        "footprint; the backrest is at the aft edge. Heights are given from the cabin floor and, "
+        "in brackets, as z from the datum."
+    )
+    items = [
+        [
+            "Cabin inside length",
+            f"{_mm(cab['x'][1] - cab['x'][0])}",
+            f"x {_mm(cab['x'][0])} to {_mm(cab['x'][1])}",
+        ],
+        ["Cabin inside width", f"{_mm(cab['width'])}", f"y ±{_mm(0.5 * cab['width'])}"],
+        [
+            "Cabin inside height",
+            f"{_mm(cab['height'])}",
+            f"floor z {_mm(floor)}, ceiling z {_mm(floor + cab['height'])}",
+        ],
+        [
+            "Sliding door, each side",
+            f"{_mm(CABIN_DOOR_M[1] - CABIN_DOOR_M[0])} wide, {_mm(CABIN_DOOR_M[2])} high",
+            f"x {_mm(CABIN_DOOR_M[0])} to {_mm(CABIN_DOOR_M[1])}, from the floor",
+        ],
+        ["Passenger seat rows", "4", "x " + ", ".join(_mm(x) for x in rows)],
+        ["Seat pitch", _mm(rows[1] - rows[0]), "row to row"],
+        ["Seat columns", "4", "y " + ", ".join(_mm(y) for y in cols)],
+        [
+            "Seat footprint",
+            f"{_mm(seats['width'])} wide × {_mm(seats['depth'])} deep",
+            "every passenger and crew seat",
+        ],
+        [
+            "Seat cushion top",
+            f"floor + {_mm(SEAT_CUSHION_HEIGHT_M)}",
+            f"z {_mm(floor + SEAT_CUSHION_HEIGHT_M)}",
+        ],
+        [
+            "Headrest top",
+            f"floor + {_mm(SEAT_BACK_HEIGHT_M)}",
+            f"z {_mm(floor + SEAT_BACK_HEIGHT_M)}",
+        ],
+        ["Aisle (clear)", _mm(2 * inner), f"y −{_mm(inner)} to +{_mm(inner)}"],
+        [
+            "Crew seats",
+            "2",
+            f"x {_mm(crew['x'])}, y ±{_mm(crew['y'])}, seat reference z {_mm(crew['z'])}",
+        ],
+        ["Instrument panel", "-", f"x {_mm(geo['panel_x'])}"],
+    ]
+    _table(doc, ["Item", "Size (mm)", "Position (mm)"], items)
+    _page(doc, landscape=True)
+    _figure(
+        doc,
+        out / "cad_cabin.png",
+        "Figure 4. Cabin interior: plan and section at a seat row, in mm.",
+        25.0,
+    )
+    _page(doc, landscape=False)
 
 
 def _gear_and_rotors(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
     g, mr, tr, st = geo["gear"], geo["main_rotor"], geo["tail_rotor"], geo["stabiliser"]
-    doc.add_heading("4  Landing gear and tail bumper", 1)
+    doc.add_heading("5  Landing gear and tail bumper", 1)
     doc.add_paragraph(
-        f"Tricycle gear. Nose wheel at x = {_mm(g['nose_x'])}, main wheels at x = {_mm(g['main_x'])}, "
-        f"track {_mm(g['track'])}, wheel radius {_mm(g['wheel_r'])} (wheel axle at z = "
-        f"{_mm(g['wheel_r'])}). Tail bumper heel at x = {_mm(geo['bumper'][0])}, z = {_mm(geo['bumper'][1])}."
+        f"Tricycle gear. Nose wheel at x = {_u(g['nose_x'])}, main wheels at x = {_u(g['main_x'])}, "
+        f"track {_u(g['track'])}, wheel radius {_u(g['wheel_r'])} (wheel axle at z = "
+        f"{_u(g['wheel_r'])}). Tail bumper heel at x = {_u(geo['bumper'][0])}, z = {_u(geo['bumper'][1])}."
     )
-    doc.add_heading("5  Main rotor", 1)
+    doc.add_heading("6  Main rotor", 1)
     doc.add_paragraph(
-        f"{mr['blades']} blades, radius {_mm(mr['radius'])}. Hub centre at x = {_mm(mr['hub'][0])}, "
-        f"z = {_mm(mr['hub'][1])}; shaft tilted {mr['tilt_deg']:.1f}° forward. Flap/lag hinge offset "
-        f"{_mm(mr['hinge_offset'])}. Section SC1095, t/c {100 * mr['thickness']:.1f} %. Pitch axis at "
+        f"{mr['blades']} blades, radius {_u(mr['radius'])}. Hub centre at x = {_u(mr['hub'][0])}, "
+        f"z = {_u(mr['hub'][1])}; shaft tilted {mr['tilt_deg']:.1f}° forward. Flap/lag hinge offset "
+        f"{_u(mr['hinge_offset'])}. Section SC1095, t/c {100 * mr['thickness']:.1f} %. Pitch axis at "
         "25 % chord; pitch shown at the hover collective (blade in the plane of the hub); sweep is "
         "the aft offset of the quarter-chord line, droop the downward tip offset."
     )
-    _table(doc, ["r/R", "r", "chord", "pitch (°)", "aft sweep", "droop"], _blade_rows(geo))
-    _figure(doc, out / "cad_blade.png", "Figure 4. Blade planform, pitch axis and tip.")
-    doc.add_heading("6  Tail rotor and empennage", 1)
+    _table(doc, _BLADE_HEAD, _blade_rows(geo))
+    _figure(doc, out / "cad_blade.png", "Figure 5. Blade planform, pitch axis and tip.")
+    doc.add_heading("7  Tail rotor and empennage", 1)
     doc.add_paragraph(
-        f"Tail rotor: {tr['blades']} blades, diameter {_mm(2 * tr['radius'])}, chord {_mm(tr['chord'])}; "
-        f"hub at x = {_mm(tr['hub'][0])}, y = {_mm(tr['hub'][1])} (port), z = {_mm(tr['hub'][2])}. "
-        f"Stabiliser: leading edge x = {_mm(st['x'])}, z = {_mm(st['z'])}, chord {_mm(st['chord'])}, "
-        f"span {_mm(st['span'])} (rectangular, symmetric). Fin and ventral fin outlines below "
+        f"Tail rotor: {tr['blades']} blades, diameter {_u(2 * tr['radius'])}, chord {_u(tr['chord'])}; "
+        f"hub at x = {_u(tr['hub'][0])}, y = {_u(tr['hub'][1])} (port), z = {_u(tr['hub'][2])}. "
+        f"Stabiliser: leading edge x = {_u(st['x'])}, z = {_u(st['z'])}, chord {_u(st['chord'])}, "
+        f"span {_u(st['span'])} (rectangular, symmetric). Fin and ventral fin outlines below "
         "(vertices in order, plane y = 0)."
     )
-    _table(doc, ["Surface", "Vertex", "x", "z"], _outline_rows(geo))
-    _figure(doc, out / "cad_tail.png", "Figure 5. Tail surfaces with vertex coordinates.")
+    _table(doc, _OUTLINE_HEAD, _outline_rows(geo))
+    _figure(doc, out / "cad_tail.png", "Figure 6. Tail surfaces with vertex coordinates.")
 
 
 def _renders(doc: DocumentType, renders: Path) -> None:
-    doc.add_heading("7  Reference renders", 1)
+    doc.add_heading("8  Reference renders", 1)
     for i, (name, caption) in enumerate(
         (
             ("team3_exterior", "exterior"),
             ("team3_cutaway", "cutaway with systems"),
             ("team3_blade", "blade and tip"),
         ),
-        start=6,
+        start=7,
     ):
-        _figure(doc, renders / f"{name}.png", f"Figure {i}. 3D render, {caption}.", 14.0)
-
-
-def _mass_pages(doc: DocumentType, data: dict[str, Any], out: Path) -> None:
-    doc.add_heading("8  Mass allocation", 1)
-    cats = figures_mass_cad.mgw_categories(data)
-    total = sum(kg for *_, kg in cats)
-    _figure(doc, out / "mass_allocation.png", "Figure 9. M1 take-off mass by subsystem.")
-    _table(
-        doc,
-        ["Subsystem", "kg", "%"],
-        [[label, f"{kg:,.1f}", f"{100 * kg / total:.1f}"] for label, _, kg in cats],
-    )
-    doc.add_heading("9  Structural concept", 1)
-    doc.add_paragraph(
-        "Frames sit where a concentrated load enters the shell. This is a layout concept for the "
-        "CAD model; member sizes are not computed."
-    )
-    _figure(doc, out / "structure.png", "Figure 10. Concept primary structure.")
-    _table(
-        doc,
-        ["Frame", "x", "Load introduced"],
-        [[f"F{i}", _mm(x), what] for i, (x, what) in enumerate(STRUCTURE_FRAMES_M, 1)],
-    )
-    items = data["mass"]["items"]
-    parts = (
-        ("Body shell and frames", "body"),
-        ("Crashworthiness allowance", "body_crash"),
-        ("Horizontal stabiliser", "horizontal_tail"),
-        ("Fin", "vertical_tail"),
-        ("Engine cowling", "cowling"),
-    )
-    _table(doc, ["Structural item", "kg"], [[n, f"{items[k]:,.1f}"] for n, k in parts])
-    doc.add_heading("10  Mass by zone", 1)
-    zones, cg_zone, cg_model = zone_masses(data)
-    _figure(
-        doc, out / "mass_zones.png", "Figure 11. The aircraft cut into zones with their masses."
-    )
-    rows = [
-        [
-            z.name,
-            f"{_mm(z.x_range_m[0])}-{_mm(z.x_range_m[1])}"
-            if z.name != zones[-1].name
-            else "above the cabin",
-            f"{z.empty_kg:,.0f}",
-            f"{z.useful_kg:,.0f}",
-        ]
-        for z in zones
-    ]
-    _table(doc, ["Zone", "x range", "Empty kg", "Useful load kg"], rows)
-    doc.add_paragraph(
-        f"The body shell mass is spread over the zones by skin area, so the zone picture puts the "
-        f"aircraft CG at x = {_mm(cg_zone)} mm against {_mm(cg_model)} mm in the weight model; the "
-        "difference comes only from that spread. Zone boundaries: "
-        + ", ".join(f"{n} {_mm(a)}-{_mm(b)}" for n, a, b in MASS_ZONES_M)
-        + "."
-    )
+        _figure(
+            doc,
+            renders / f"{name}.png",
+            f"Figure {i}. 3D render, {caption} (labels in m, for orientation only).",
+            14.0,
+        )
 
 
 def _csv_files(geo: dict[str, Any], out: Path) -> list[Path]:
     return [
         _write_csv(
             out / "fuselage_stations_mm.csv",
-            ["x", "W", "z_b", "z_t", "corner_r"],
+            ["x_mm", "W_mm", "z_b_mm", "z_t_mm", "corner_r_mm"],
             _station_rows(geo),
         ),
         _write_csv(
             out / "blade_stations_mm.csv",
-            ["r_R", "r", "chord", "pitch_deg", "aft_sweep", "droop"],
+            ["r_R", "r_mm", "chord_mm", "pitch_deg", "aft_sweep_mm", "droop_mm"],
             _blade_rows(geo),
         ),
         _write_csv(
-            out / "tail_outlines_mm.csv", ["surface", "vertex", "x", "z"], _outline_rows(geo)
+            out / "tail_outlines_mm.csv", ["surface", "vertex", "x_mm", "z_mm"], _outline_rows(geo)
         ),
         _write_csv(
-            out / "equipment_boxes_mm.csv", ["part", "x0", "x1", "y", "z0", "z1"], _box_rows(geo)
+            out / "equipment_boxes_mm.csv",
+            ["part", "x0_mm", "x1_mm", "y_mm", "z0_mm", "z1_mm"],
+            _box_rows(geo),
         ),
     ]
 
@@ -381,12 +421,12 @@ def build_cad_doc(data: dict[str, Any], renders: Path, out: Path) -> Path:
     doc.styles["Normal"].font.size = Pt(11)
     for section in doc.sections:
         section.left_margin = section.right_margin = Cm(2.0)
-    _intro(doc, data)
+    _intro(doc)
     _principal(doc, data, out)
     _fuselage(doc, geo, out)
+    _cabin(doc, geo, out)
     _gear_and_rotors(doc, geo, out)
     _renders(doc, renders)
-    _mass_pages(doc, data, out)
     path = out / "Team3_CAD_Dimensions.docx"
     doc.save(str(path))
     return path

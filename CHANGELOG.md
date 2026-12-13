@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.15.0 — 2026-12-13 (CAD document geometry only, mass pages in the deck)
+
+### Breaking
+- CAD CSV headers carry the unit (`x_mm`, `chord_mm`, ...); all CAD numbers are whole millimetres
+  with no thousands separator (was `6,850`, read as 6.85 in Turkish).
+- `Team3_CAD_Dimensions.docx` drops the mass allocation, structure and zone pages; they are deck
+  slides now (`app/deck_slides_m.py`: `m01_mass_allocation`, `m02_mass_zones`, `m03_structure`).
+
+### Added
+- Cabin interior drawing and table (`app/figures_cad_cabin.py`): seats, pitch, aisle, doors, crew
+  seats, panel, baggage bay, cushion and headrest heights (`SEAT_CUSHION_HEIGHT_M`, `SEAT_BACK_HEIGHT_M`).
+- "How to read the numbers" table; wide drawings on landscape pages; every drawing labelled in mm
+  with a units line (`figures_cad.mm`, `mm_axes`, `unit_note`).
+
 ## 0.14.0 — 2026-12-13 (CAD hand-over document, mass pages)
 
 ### Breaking

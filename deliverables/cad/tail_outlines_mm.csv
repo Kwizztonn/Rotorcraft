@@ -1,9 +1,9 @@
-surface,vertex,x,z
-fin,1,"15,900","2,800"
-fin,2,"16,400","4,700"
-fin,3,"17,500","4,700"
-fin,4,"17,500","2,645"
-ventral fin,1,"16,700","2,470"
-ventral fin,2,"17,400","2,580"
-ventral fin,3,"17,360","1,390"
-ventral fin,4,"17,160","1,390"
+surface,vertex,x_mm,z_mm
+fin,1,15900,2800
+fin,2,16400,4700
+fin,3,17500,4700
+fin,4,17500,2645
+ventral fin,1,16700,2470
+ventral fin,2,17400,2580
+ventral fin,3,17360,1390
+ventral fin,4,17160,1390

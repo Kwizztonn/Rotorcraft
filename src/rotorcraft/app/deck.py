@@ -12,6 +12,7 @@ from rotorcraft.app import deck_slides_f as g
 from rotorcraft.app import deck_slides_flow as flow
 from rotorcraft.app import deck_slides_g as h
 from rotorcraft.app import deck_slides_l as ln
+from rotorcraft.app import deck_slides_m as m
 from rotorcraft.app import deck_slides_p as pf
 from rotorcraft.app import deck_slides_s as sy
 from rotorcraft.app import deck_slides_z as z
@@ -39,6 +40,8 @@ ORDER = (
     ln.l03_waterfall,
     ln.l04_weights,
     n.f11_group_weights,
+    m.m01_mass_allocation,
+    m.m02_mass_zones,
     a.s11_mission,
     n.f02_fuel_laws,
     b.s13_cruise,
@@ -71,6 +74,7 @@ ORDER = (
     n.f10_layout,
     sy.s1_systems,
     z.z02_cutaway,
+    m.m03_structure,
     sy.s2_cockpit,
     sy.s3_controls_power,
     sy.s4_installation,

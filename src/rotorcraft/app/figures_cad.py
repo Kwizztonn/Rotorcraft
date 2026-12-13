@@ -1,8 +1,9 @@
-"""Dimensioned drawings for the CAD hand-over document (SI units: m).
+"""Dimensioned drawings for the CAD hand-over document (geometry in m, labels in mm).
 
-Ordinate dimensions from the datum: x aft from the nose, y to starboard, z up
-from the static ground line. Values are the ``common.constants`` layout used by
-the weight model and the renders.
+Geometry stays in SI metres; every label and axis is written in whole millimetres
+with no thousands separator (``mm``), the CAD unit. Ordinate dimensions from the
+datum: x aft from the nose, y to starboard, z up from the static ground line.
+Values are the ``common.constants`` layout used by the weight model and the renders.
 """
 
 import math
@@ -12,7 +13,9 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle
+from matplotlib.ticker import FuncFormatter
 
 from rotorcraft.app.figures_layout import gear_side, outline_side, rotors_side
 from rotorcraft.app.geometry_export import blade_stations
@@ -54,9 +57,27 @@ from rotorcraft.common.constants import (
     WHEEL_RADIUS_M,
     WHEELBASE_M,
 )
+from rotorcraft.common.units import m_to_mm
 from rotorcraft.core.layout import stabiliser_planform_m
 
-__all__ = ["fig_cad_blade", "fig_cad_body_plan", "fig_cad_plan", "fig_cad_side", "fig_cad_tail"]
+__all__ = [
+    "UNITS_NOTE",
+    "fig_cad_blade",
+    "fig_cad_body_plan",
+    "fig_cad_plan",
+    "fig_cad_side",
+    "fig_cad_tail",
+    "mm",
+    "mm_axes",
+    "unit_note",
+    "x_ordinates",
+    "z_ordinates",
+]
+
+UNITS_NOTE = (
+    "All dimensions in millimetres (mm) from the datum, no thousands separator: "
+    "6850 = 6850 mm = 6.85 m. Angles in degrees."
+)
 
 _ST = np.asarray(FUSELAGE_STATIONS_M)
 _TR_X = MR_HUB_STATION_M + TAIL_ARM_M
@@ -65,6 +86,23 @@ _WHEEL_W = 0.20  # tyre width, drawing only (same as the render model)
 # label offset (dx, dz) per fin and ventral vertex, m
 _FIN_OFFSETS = ((-0.12, 0.15), (-0.08, 0.12), (0.08, 0.12), (0.14, 0.05))
 _VENTRAL_OFFSETS = ((-0.12, -0.08), (0.14, -0.06), (0.14, -0.1), (-0.12, 0.12))
+
+
+def mm(length_m: float) -> str:
+    """Length in m as whole millimetres, no thousands separator (6.85 -> '6850')."""
+    return f"{m_to_mm(length_m):.0f}"
+
+
+def mm_axes(ax: Axes) -> None:
+    """Show axis ticks of a metre-scaled plot in millimetres."""
+    fmt = FuncFormatter(lambda v, _: mm(v))
+    ax.xaxis.set_major_formatter(fmt)
+    ax.yaxis.set_major_formatter(fmt)
+
+
+def unit_note(fig: Figure) -> None:
+    """Units line at the bottom left of a drawing."""
+    fig.text(0.01, 0.005, UNITS_NOTE, fontsize=9, color=GREY, ha="left", va="bottom")
 
 
 def _spread(values: list[float], gap: float) -> list[float]:
@@ -77,7 +115,7 @@ def _spread(values: list[float], gap: float) -> list[float]:
     return out
 
 
-def _x_ordinates(ax: Axes, marks: list[tuple[float, float, str]], base: float) -> None:
+def x_ordinates(ax: Axes, marks: list[tuple[float, float, str]], base: float) -> None:
     """Leader from each feature (x, z) down to ``base`` with the x value and a name."""
     spots = _spread([m[0] for m in marks], 0.36)
     for (x, z, name), xt in zip(marks, spots, strict=True):
@@ -85,7 +123,7 @@ def _x_ordinates(ax: Axes, marks: list[tuple[float, float, str]], base: float) -
         ax.text(
             xt,
             base - 0.1,
-            f"{x:.2f}  {name}",
+            f"{mm(x)}  {name}",
             rotation=90,
             ha="center",
             va="top",
@@ -94,7 +132,7 @@ def _x_ordinates(ax: Axes, marks: list[tuple[float, float, str]], base: float) -
         )
 
 
-def _z_ordinates(
+def z_ordinates(
     ax: Axes, marks: list[tuple[float, float, str]], x_text: float, left: bool, gap: float = 0.24
 ) -> None:
     """Leader from each feature (x, z) sideways to ``x_text`` with the z value and a name."""
@@ -102,7 +140,7 @@ def _z_ordinates(
     step = -0.3 if left else 0.3
     for (x, z, name), zt in zip(marks, spots, strict=True):
         ax.plot([x_text, x_text - step, x], [zt, z, z], **_LEAD)
-        label = f"{name}  {z:.2f}" if left else f"{z:.2f}  {name}"
+        label = f"{name}  {mm(z)}" if left else f"{mm(z)}  {name}"
         ax.text(
             x_text + (-0.08 if left else 0.08),
             zt,
@@ -141,7 +179,7 @@ def fig_cad_side(data: dict[str, Any], path: Path) -> Path:
     rotors_side(ax, MR_RADIUS_M, 0.5 * TAIL_DIAMETER_M)
     _boxes_side(ax)
     nose = MAIN_GEAR_X_M - WHEELBASE_M
-    _x_ordinates(
+    x_ordinates(
         ax,
         [
             (0.0, 1.5, "nose"),
@@ -162,7 +200,7 @@ def fig_cad_side(data: dict[str, Any], path: Path) -> Path:
         ],
         base=-0.35,
     )
-    _z_ordinates(
+    z_ordinates(
         ax,
         [
             (0.0, 0.0, "ground"),
@@ -176,7 +214,7 @@ def fig_cad_side(data: dict[str, Any], path: Path) -> Path:
         x_text=-1.6,
         left=True,
     )
-    _z_ordinates(
+    z_ordinates(
         ax,
         [
             (TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M, "bumper heel"),
@@ -192,6 +230,7 @@ def fig_cad_side(data: dict[str, Any], path: Path) -> Path:
     ax.set_ylim(-3.4, 5.6)
     ax.set_aspect("equal")
     ax.axis("off")
+    unit_note(fig)
     return save(fig, path)
 
 
@@ -233,7 +272,7 @@ def fig_cad_plan(data: dict[str, Any], path: Path) -> Path:
         color=ORANGE,
         lw=2.5,
     )
-    _z_ordinates(
+    z_ordinates(
         top,
         [
             (3.0, 1.40, "body half-width"),
@@ -251,7 +290,7 @@ def fig_cad_plan(data: dict[str, Any], path: Path) -> Path:
     top.text(
         19.08,
         -TAIL_LATERAL_OFFSET_M,
-        f"{-TAIL_LATERAL_OFFSET_M:.2f}  TR plane (port)",
+        f"{mm(-TAIL_LATERAL_OFFSET_M)}  TR plane (port)",
         va="center",
         fontsize=8.5,
         color=NAVY,
@@ -259,7 +298,7 @@ def fig_cad_plan(data: dict[str, Any], path: Path) -> Path:
     top.set_xlim(-0.5, 23.0)
     top.set_aspect("equal")
     top.axis("off")
-    top.set_title("Plan (y to starboard is +)", loc="left", color=GREY)
+    top.set_title("Plan, y ordinates in mm (y to starboard is +)", loc="left", color=GREY)
     a, zb, zt = 1.40, 0.62, 3.20
     rc = SECTION_CORNER_RATIO * min(a, 0.5 * (zt - zb))
     front.add_patch(
@@ -293,11 +332,12 @@ def fig_cad_plan(data: dict[str, Any], path: Path) -> Path:
     front.set_aspect("equal")
     front.axis("off")
     front.set_title(
-        f"Front: body {2 * a:.2f} × {zt - zb:.2f} m, corner r {rc:.3f} m",
+        f"Front: body {mm(2 * a)} × {mm(zt - zb)} mm, corner r {mm(rc)} mm",
         loc="left",
         color=GREY,
         fontsize=10,
     )
+    unit_note(fig)
     return save(fig, path)
 
 
@@ -318,13 +358,15 @@ def fig_cad_body_plan(data: dict[str, Any], path: Path) -> Path:
     for i, (x, a, zb, zt) in enumerate(FUSELAGE_STATIONS_M):
         y, z = _half_section(a, zb, zt)
         ax.plot(
-            y, z, color=cmap(i / (len(FUSELAGE_STATIONS_M) - 1)), lw=1.6, label=f"x = {x:.2f} m"
+            y, z, color=cmap(i / (len(FUSELAGE_STATIONS_M) - 1)), lw=1.6, label=f"x = {mm(x)} mm"
         )
     ax.axvline(0, color=GREY, lw=0.8)
     ax.axhline(0, color=GREY, lw=0.8)
     ax.set_aspect("equal")
-    ax.set_xlabel("y, half-width (m)")
-    ax.set_ylabel("z above ground line (m)")
+    ax.set_xlabel("y, half-width (mm)")
+    ax.set_ylabel("z above ground line (mm)")
+    mm_axes(ax)
+    unit_note(fig)
     ax.legend(loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=9)
     return save(fig, path)
 
@@ -350,7 +392,7 @@ def fig_cad_tail(data: dict[str, Any], path: Path) -> Path:
             ax.text(
                 x + dx,
                 z + dz,
-                f"({x:.2f}, {z:.2f})",
+                f"({mm(x)}, {mm(z)})",
                 fontsize=8.5,
                 color=NAVY,
                 ha="right" if dx < 0 else "left",
@@ -361,7 +403,8 @@ def fig_cad_tail(data: dict[str, Any], path: Path) -> Path:
     ax.text(
         HORIZONTAL_TAIL_LE_X_M - 0.1,
         HORIZONTAL_TAIL_Z_M + 0.05,
-        f"stabiliser LE ({HORIZONTAL_TAIL_LE_X_M:.2f}, {HORIZONTAL_TAIL_Z_M:.2f}), c {chord:.3f}",
+        f"stabiliser LE ({mm(HORIZONTAL_TAIL_LE_X_M)}, {mm(HORIZONTAL_TAIL_Z_M)}), "
+        f"chord {mm(chord)}",
         fontsize=8.5,
         color=NAVY,
         va="center",
@@ -373,8 +416,8 @@ def fig_cad_tail(data: dict[str, Any], path: Path) -> Path:
     ax.text(
         _TR_X + 0.1,
         TAIL_HUB_HEIGHT_M - 0.25,
-        f"TR hub ({_TR_X:.2f}, y {-TAIL_LATERAL_OFFSET_M:.2f}, {TAIL_HUB_HEIGHT_M:.2f})"
-        f"\nØ {TAIL_DIAMETER_M:.2f}",
+        f"TR hub ({mm(_TR_X)}, y {mm(-TAIL_LATERAL_OFFSET_M)}, {mm(TAIL_HUB_HEIGHT_M)})"
+        f"\nØ {mm(TAIL_DIAMETER_M)}",
         fontsize=8.5,
         color=NAVY,
     )
@@ -382,7 +425,7 @@ def fig_cad_tail(data: dict[str, Any], path: Path) -> Path:
     ax.text(
         TAIL_BUMPER_X_M - 0.3,
         TAIL_BUMPER_Z_M - 0.2,
-        f"bumper heel ({TAIL_BUMPER_X_M:.2f}, {TAIL_BUMPER_Z_M:.2f})",
+        f"bumper heel ({mm(TAIL_BUMPER_X_M)}, {mm(TAIL_BUMPER_Z_M)})",
         fontsize=8.5,
         color=NAVY,
         ha="right",
@@ -390,8 +433,11 @@ def fig_cad_tail(data: dict[str, Any], path: Path) -> Path:
     ax.set_xlim(9.0, 19.2)
     ax.set_ylim(0.9, 5.2)
     ax.set_aspect("equal")
-    ax.set_xlabel("x from the nose (m)")
-    ax.set_ylabel("z above ground line (m)")
+    ax.set_xlabel("x from the nose (mm)")
+    ax.set_ylabel("z above ground line (mm)")
+    ax.set_title("Vertex labels: (x, z) in mm", loc="left", color=GREY, fontsize=10)
+    mm_axes(ax)
+    unit_note(fig)
     return save(fig, path)
 
 
@@ -415,13 +461,13 @@ def fig_cad_blade(data: dict[str, Any], path: Path) -> Path:
         rr = x * MR_RADIUS_M
         pl.axvline(rr, **_LEAD)
         pl.text(
-            rr, 0.32, f"{name}\nr = {rr:.3f} m", ha="center", va="bottom", fontsize=8.5, color=NAVY
+            rr, 0.32, f"{name}\nr = {mm(rr)} mm", ha="center", va="bottom", fontsize=8.5, color=NAVY
         )
     for row in [*(q for q in rows[1::2] if q["r"] < MR_TIP_START * MR_RADIUS_M), rows[-1]]:
         pl.text(
             row["r"],
             -row["sweep_m"] - 0.85 * row["chord"],
-            f"c {row['chord']:.3f}",
+            f"chord {mm(row['chord'])}",
             ha="center",
             va="top",
             fontsize=8,
@@ -429,12 +475,19 @@ def fig_cad_blade(data: dict[str, Any], path: Path) -> Path:
         )
     pl.set_ylim(-1.25, 0.75)
     pl.set_aspect("equal")
-    pl.set_ylabel("chordwise (m)\nLE up")
+    pl.set_ylabel("chordwise (mm)\nLE up")
+    mm_axes(pl)
     pl.legend(loc="lower left", fontsize=9)
     ref = np.interp(0.75 * MR_RADIUS_M, r, [row["pitch_deg"] for row in rows])
     tw.plot(r, [row["pitch_deg"] - ref for row in rows], color=NAVY, label="twist re 0.75R (deg)")
-    tw.plot(r, [-100 * row["droop_m"] for row in rows], color=TEAL, label="tip droop (cm, down −)")
+    tw.set_ylabel("twist (deg)")
     tw.axhline(0, color=GREY, lw=0.6)
-    tw.set_xlabel("r from the rotor axis (m)")
+    droop = tw.twinx()
+    droop.plot(r, [-m_to_mm(row["droop_m"]) for row in rows], color=TEAL, label="tip droop")
+    droop.set_ylabel("tip droop (mm, down −)", color=TEAL)
+    tw.set_xlabel("r from the rotor axis (mm)")
+    tw.xaxis.set_major_formatter(FuncFormatter(lambda v, _: mm(v)))
     tw.legend(loc="lower left", fontsize=9)
+    droop.legend(loc="lower center", fontsize=9)
+    unit_note(fig)
     return save(fig, path)

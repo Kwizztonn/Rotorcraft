@@ -10,7 +10,10 @@ one CG point, so it gives no mass per zone.
 
 ## Decision
 - `app/cad_doc.py` builds `output/cad/Team3_CAD_Dimensions.docx` (python-docx) plus CSV
-  coordinate tables in mm, all from `geometry_dict` and `review.json`, through
+  coordinate tables in mm. The document holds geometry only; every length is a whole number of
+  millimetres with no thousands separator, because the reader is Turkish and "6,850" reads as 6.85.
+  The mass allocation, zone and structure pictures are deck slides (`app/deck_slides_m.py`). The document is built from `geometry_dict` and
+  `review.json` through
   `python -m rotorcraft.app.cli cad` (also in `all`). Metres become millimetres only at this
   output boundary (`common.units.m_to_mm`).
 - Mass by zone (`core/zones.py`, `app/cad_mass.py`): the body shell (body + crashworthiness,

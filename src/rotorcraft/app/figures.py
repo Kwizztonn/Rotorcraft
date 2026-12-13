@@ -19,6 +19,7 @@ from rotorcraft.app import figures_clearance as fc
 from rotorcraft.app import figures_dimensions as fd
 from rotorcraft.app import figures_exploded as fx
 from rotorcraft.app import figures_layout as fl
+from rotorcraft.app import figures_mass_cad as fm
 from rotorcraft.app import figures_systems as fs
 from rotorcraft.app.plotstyle import setup
 
@@ -65,6 +66,9 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "prouty_inertia": cb.fig_prouty_inertia,
     "hydraulics": fs.fig_hydraulics,
     "ditching": fs.fig_ditching,
+    "mass_allocation": fm.fig_mass_allocation,
+    "mass_zones": fm.fig_mass_zones,
+    "structure": fm.fig_structure,
 }
 
 

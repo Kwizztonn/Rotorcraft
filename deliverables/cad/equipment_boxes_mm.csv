@@ -1,10 +1,10 @@
-part,x0,x1,y,z0,z1
-Sponson (each side),"6,100","9,300","±1,400 to ±1,950",620,"1,400"
-Engine/MGB cowling,"5,700","9,400",±950,"3,200","3,850"
-Cabin (inside),"3,300","7,700","±1,275","1,330","3,110"
-Cabin door (each side),"3,420","4,870",skin,"1,330","2,950"
-Baggage bay,"7,850","9,100",±850,"1,240","1,940"
-Fuel tank (each side),"5,850","7,750","±70 to ±1,220",750,"1,300"
-"Engine (each, Ø 400)","6,750","7,950",axis ±620,"3,270","3,670"
-Main gearbox,"6,350","7,300",centred,"3,200","3,800"
-"Nose float (stowed, each side)",900,"2,600",nose fairing,-,-
+part,x0_mm,x1_mm,y_mm,z0_mm,z1_mm
+Sponson (each side),6100,9300,±1400 to ±1950,620,1400
+Engine/MGB cowling,5700,9400,±950,3200,3850
+Cabin (inside),3300,7700,±1275,1330,3110
+Cabin door (each side),3420,4870,skin,1330,2950
+Baggage bay,7850,9100,±850,1240,1940
+Fuel tank (each side),5850,7750,±70 to ±1220,750,1300
+"Engine (each, Ø 400)",6750,7950,axis ±620,3270,3670
+Main gearbox,6350,7300,centred,3200,3800
+"Nose float (stowed, each side)",900,2600,nose fairing,-,-

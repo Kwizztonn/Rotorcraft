@@ -61,7 +61,11 @@ def test_cad_document_builds(tmp_path: Path) -> None:
     path = build_cad_doc(read_json(REVIEW), ROOT / "assets" / "renders", tmp_path)
     doc = Document(str(path))
     text = "\n".join(p.text for p in doc.paragraphs)
-    assert "Datum and conventions" in text
-    assert len(doc.tables) >= 8
-    assert len(doc.inline_shapes) == 11
+    assert "Datum, units and how to read the numbers" in text
+    assert "Cabin interior" in text
+    assert "Mass" not in text  # geometry only; the mass pages live in the deck
+    assert len(doc.tables) == 7
+    assert len(doc.inline_shapes) == 9  # six drawings and three renders
+    cells = [c.text for t in doc.tables for row in t.rows for c in row.cells]
+    assert not any("," in c and c.replace(",", "").isdigit() for c in cells)  # no 6,850 style
     assert (tmp_path / "fuselage_stations_mm.csv").read_text().count("\n") == 11  # header + 10

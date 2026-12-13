@@ -105,10 +105,10 @@ def _donut(ax: Axes, cats: list[tuple[str, str, float]]) -> None:
         [f"{label}: {kg:,.0f} kg ({100 * kg / total:.1f} %)" for label, _, kg in cats],
         loc="center left",
         bbox_to_anchor=(1.0, 0.5),
-        fontsize=10,
+        fontsize=12.5,
         frameon=False,
     )
-    ax.text(0, 0.08, f"{total:,.0f} kg", ha="center", fontsize=15, color=NAVY, weight="bold")
+    ax.text(0, 0.08, f"{total:,.0f} kg", ha="center", fontsize=20, color=NAVY, weight="bold")
     ax.text(0, -0.14, "M1 take-off", ha="center", fontsize=10, color=GREY)
     ax.set_aspect("equal")
 
@@ -169,16 +169,16 @@ def _coloured_side(ax: Axes, data: dict[str, Any]) -> None:
 
 def fig_mass_allocation(data: dict[str, Any], path: Path) -> Path:
     """Donut of the M1 take-off mass by subsystem and the side view coloured to match."""
-    fig, (pie, side) = plt.subplots(2, 1, figsize=(12.0, 9.6))
+    fig, (pie, side) = plt.subplots(1, 2, figsize=(16.0, 6.4))
     _donut(pie, mgw_categories(data))
-    pie.set_position((0.02, 0.47, 0.45, 0.52))
-    side.set_position((0.0, 0.0, 1.0, 0.46))
+    pie.set_position((0.0, 0.06, 0.27, 0.88))
+    side.set_position((0.5, 0.02, 0.5, 0.9))
     _coloured_side(side, data)
     side.set_title(
         "Same colours on the side view; dots: weight-model group CG",
         loc="left",
         color=GREY,
-        fontsize=10,
+        fontsize=12,
     )
     return save(fig, path)
 

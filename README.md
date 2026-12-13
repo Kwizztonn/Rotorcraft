@@ -10,7 +10,7 @@ produced by this package.
 ```bash
 pip install -e ".[dev]"
 python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + geometry + CAD doc + decks
-python -m rotorcraft.app.cli cad      # CAD dimensions DOCX + CSV + drawings -> output/cad (copy: deliverables/cad)
+python -m rotorcraft.app.cli cad      # CAD drawings DOCX (mm, geometry only) + CSV -> output/cad (copy: deliverables/cad)
 node viz/render/render_blocks.js      # optional: re-render assets/renders (team3_* read the geometry)
 pytest                                # 127 tests, ~8 min (pytest -m "not slow": fast subset)
 ```

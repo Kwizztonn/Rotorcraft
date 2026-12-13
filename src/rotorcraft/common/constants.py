@@ -205,6 +205,8 @@ SEAT_WIDTH_M = 0.44  # 17.3 in, crashworthy offshore seat envelope (team)
 SEAT_DEPTH_M = 0.46
 MIN_AISLE_WIDTH_M = 0.51  # 20 in at >= 25 in above the floor, 11-19 seats [EASACS29, CS 29.815]
 SEAT_Z_M = 1.84
+SEAT_CUSHION_HEIGHT_M = 0.40  # cushion top above the cabin floor (drawing concept)
+SEAT_BACK_HEIGHT_M = 1.26  # headrest top above the cabin floor (drawing concept)
 BAGGAGE_X_M = 8.52
 BAGGAGE_Z_M = 1.55
 BAGGAGE_Y_ARM_M = 0.40
