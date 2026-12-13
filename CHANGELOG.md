@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.14.0 — 2026-12-13 (CAD hand-over document, mass pages)
+
+### Breaking
+- `app.figures_layout`: `_outline_side`, `_rotors_side`, `_gear_side` are now public
+  `outline_side`, `rotors_side`, `gear_side` (reused by the CAD figures).
+
+### Added
+- `python -m rotorcraft.app.cli cad` (also in `all`): `output/cad/Team3_CAD_Dimensions.docx` with
+  datum, principal dimensions, fuselage stations, equipment boxes, gear, main and tail rotor, tail
+  outlines, renders, mass allocation, structural concept and mass by zone; CSV tables in mm
+  (`app/cad_doc.py`, `app/figures_cad.py`, `app/figures_mass_cad.py`, `app/cad_mass.py`).
+- `core/zones.py`: skin area per zone, point-mass and lever-rule splits (ADR 0018).
+- Constants `CABIN_DOOR_M`, `MASS_ZONES_M`, `STRUCTURE_FRAMES_M`; `common.units.m_to_mm`.
+- Tests `tests/test_zones.py` (area, mass and moment conservation, document build).
+
 ## 0.13.1 — 2026-12-08 (model checked against the design values)
 
 ### Breaking

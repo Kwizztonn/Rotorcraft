@@ -267,6 +267,28 @@ ENGINE_Y_M = 0.62  # engine axes at +-y
 ENGINE_Z_M = 3.47
 ENGINE_DIAMETER_M = 0.40
 MGB_BOX_M = (6.35, 7.30, 3.20, 3.80)  # main gearbox x0, x1, z0, z1
+CABIN_DOOR_M = (3.42, 4.87, 1.62)  # sliding cabin door each side: x0, x1, clear height (concept)
+# Airframe zones for the mass picture (name, x0, x1), m from the nose (team choice)
+MASS_ZONES_M = (
+    ("Nose and cockpit", 0.0, 3.30),
+    ("Passenger cabin", 3.30, 7.70),
+    ("Aft body and baggage", 7.70, 9.70),
+    ("Tail boom", 9.70, 15.90),
+    ("Fin and tail rotor", 15.90, 18.80),
+)
+# Concept frames where a concentrated load enters the shell (x, load), m; not sized
+STRUCTURE_FRAMES_M = (
+    (1.95, "nose gear trunnion"),
+    (3.30, "cockpit / cabin bulkhead"),
+    (6.35, "MGB forward mount, main lift frame"),
+    (7.30, "MGB aft mount, main lift frame"),
+    (7.70, "cabin aft bulkhead"),
+    (8.15, "main gear trunnion"),
+    (9.70, "tail-boom attachment frame"),
+    (14.62, "stabiliser spar"),
+    (15.90, "fin front spar"),
+    (17.05, "tail gearbox frame"),
+)
 INSTRUMENT_PANEL_X_M = 1.30
 PILOT_SEAT_Y_M = 0.55  # pilot and copilot seats at +-y
 WHEEL_RADIUS_M = 0.30

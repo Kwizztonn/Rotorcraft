@@ -10,6 +10,7 @@ from rotorcraft.common import units
     [
         (units.kg_to_lb, 0.45359237, 1.0),  # exact by definition
         (units.m_to_ft, 0.3048, 1.0),  # exact by definition
+        (units.m_to_mm, 0.001, 1.0),  # SI prefix milli, exact (NIST SP 811, Table 5)
         (units.m_s_to_kt, 1852.0 / 3600.0, 1.0),  # exact
         (units.km_to_nm, 1.852, 1.0),  # exact
         (units.kw_to_hp, 0.745699872, 1.0),  # NIST: 1 hp = 745.6999 W

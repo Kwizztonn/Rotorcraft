@@ -17,6 +17,7 @@ from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle
 from rotorcraft.app.plotstyle import GREY, LIGHT, NAVY, ORANGE, TEAL, save
 from rotorcraft.common.constants import (
     BAGGAGE_BAY_M,
+    CABIN_DOOR_M,
     CABIN_FLOOR_Z_M,
     CABIN_HEIGHT_M,
     CABIN_WIDTH_M,
@@ -59,7 +60,7 @@ from rotorcraft.common.constants import (
 )
 from rotorcraft.core.layout import stabiliser_planform_m, tail_down_angle_deg
 
-__all__ = ["fig_cabin_section", "fig_layout"]
+__all__ = ["fig_cabin_section", "fig_layout", "gear_side", "outline_side", "rotors_side"]
 
 _WARM, _TANK = "#F3D9BF", "#F6E7C9"
 _X = np.array([s[0] for s in FUSELAGE_STATIONS_M])
@@ -68,7 +69,8 @@ _ZB = np.array([s[2] for s in FUSELAGE_STATIONS_M])
 _ZT = np.array([s[3] for s in FUSELAGE_STATIONS_M])
 
 
-def _outline_side(ax: Axes) -> None:
+def outline_side(ax: Axes) -> None:
+    """Side view of the body, sponson, cowling, fins, stabiliser edge and bumper."""
     xs = np.linspace(_X[0], _X[-1], 200)
     top, bottom = np.interp(xs, _X, _ZT), np.interp(xs, _X, _ZB)
     ax.fill(np.r_[xs, xs[::-1]], np.r_[top, bottom[::-1]], color="#EEF2F6", ec=NAVY, lw=1.3)
@@ -106,7 +108,8 @@ def _outline_side(ax: Axes) -> None:
     ax.add_patch(Rectangle((hx - 0.20, hz), 0.30, 0.06, fc=NAVY, ec=NAVY))  # bumper shoe
 
 
-def _rotors_side(ax: Axes, radius: float, tail_radius: float) -> None:
+def rotors_side(ax: Axes, radius: float, tail_radius: float) -> None:
+    """Side view of the mast, tilted main-rotor disc edge and tail-rotor disc."""
     tilt = math.radians(MR_MAST_TILT_DEG)
     hub = (MR_HUB_STATION_M, MR_HUB_HEIGHT_M)
     base = (hub[0] + 0.55 * math.sin(tilt), COWLING_BOX_M[4] - 0.05)
@@ -128,7 +131,15 @@ def _interior_side(ax: Axes) -> None:
         ax.add_patch(Rectangle((xr + 0.16, floor + 0.40), 0.08, 0.62, fc=TEAL, ec="none"))
         ax.add_patch(Rectangle((xr + 0.12, floor + 1.02), 0.16, 0.24, fc="white", ec=TEAL, lw=0.8))
     ax.add_patch(
-        Rectangle((3.42, floor + 0.02), 1.45, 1.62, fill=False, ec=ORANGE, lw=1.0, ls="--")
+        Rectangle(
+            (CABIN_DOOR_M[0], floor + 0.02),
+            CABIN_DOOR_M[1] - CABIN_DOOR_M[0],
+            CABIN_DOOR_M[2],
+            fill=False,
+            ec=ORANGE,
+            lw=1.0,
+            ls="--",
+        )
     )
     # cockpit: panel, pilot seat, windshield
     ax.add_patch(Rectangle((INSTRUMENT_PANEL_X_M - 0.10, 1.35), 0.12, 0.62, fc=NAVY, ec="none"))
@@ -165,7 +176,8 @@ def _interior_side(ax: Axes) -> None:
     )
 
 
-def _gear_side(ax: Axes) -> None:
+def gear_side(ax: Axes) -> None:
+    """Side view of the nose and main wheels with their struts."""
     for x in (MAIN_GEAR_X_M - WHEELBASE_M, MAIN_GEAR_X_M):
         ax.plot([x, x], [WHEEL_RADIUS_M, 0.75], color=NAVY, lw=2)
         ax.add_patch(Circle((x, WHEEL_RADIUS_M), WHEEL_RADIUS_M, fc="#3A4A5A", ec=NAVY))
@@ -288,10 +300,10 @@ def fig_layout(data: dict[str, Any], path: Path) -> Path:
     fig, (side, plan) = plt.subplots(
         2, 1, figsize=(12.0, 6.4), gridspec_kw={"height_ratios": [6.65, 5.2]}
     )
-    _outline_side(side)
+    outline_side(side)
     _interior_side(side)
-    _gear_side(side)
-    _rotors_side(side, radius, tail_radius)
+    gear_side(side)
+    rotors_side(side, radius, tail_radius)
     _labels_side(side, data["turning_d_value_m"], radius)
     _plan(plan, tail_radius)
     for ax, (lo, hi) in ((side, (-1.5, 5.15)), (plan, (-2.6, 2.6))):

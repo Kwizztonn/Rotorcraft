@@ -62,6 +62,7 @@ ban-relative-imports = "all"
 "tests/**" = ["D", "ANN", "PLR2004"]
 # Slide prose, speaker notes and LaTeX strings are long literals by nature.
 "src/rotorcraft/app/deck_slides_*.py" = ["E501"]
+"src/rotorcraft/app/cad_doc.py" = ["E501"]  # document prose
 "src/rotorcraft/app/deck_content.py" = ["E501"]
 
 [tool.mypy]

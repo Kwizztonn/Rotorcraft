@@ -23,6 +23,7 @@ __all__ = [
     "m2_to_ft2",
     "m_s_to_kt",
     "m_to_ft",
+    "m_to_mm",
     "n_to_lbf",
     "rpm_to_rad_s",
     "sfc_lb_hp_h_to_kg_kw_h",
@@ -46,6 +47,11 @@ def kg_to_lb(mass_kg: float) -> float:
 def m_to_ft(length_m: float) -> float:
     """Convert metres to feet."""
     return length_m / M_PER_FT
+
+
+def m_to_mm(length_m: float) -> float:
+    """Convert metres to millimetres (SI prefix milli = 1e-3, exact)."""
+    return length_m * 1000.0
 
 
 def km_to_nm(length_km: float) -> float:
