@@ -102,6 +102,7 @@ __all__ = [
     "mast_extension_kg",
     "polygon_area_m2",
     "principal_dimensions",
+    "section_area_m2",
     "section_perimeter_m",
     "sponson_wetted_area_m2",
     "stabiliser_planform_m",
@@ -147,6 +148,17 @@ def section_perimeter_m(a: float, b: float, corner_ratio: float = SECTION_CORNER
     if a < 0.0 or b < 0.0 or not 0.0 <= corner_ratio <= 1.0:
         raise ModelInputError(f"invalid section: a={a}, b={b}, k={corner_ratio}")
     return 4.0 * (a + b) - (8.0 - 2.0 * math.pi) * corner_ratio * min(a, b)
+
+
+def section_area_m2(a: float, b: float, corner_ratio: float = SECTION_CORNER_RATIO) -> float:
+    """Area of a rounded rectangle with semi-axes a, b and corner radius k min(a, b), m^2.
+
+    A = 4 a b - (4 - pi) r^2: the rectangle less four corner squares plus four quarter circles.
+    """
+    if a < 0.0 or b < 0.0 or not 0.0 <= corner_ratio <= 1.0:
+        raise ModelInputError(f"invalid section: a={a}, b={b}, k={corner_ratio}")
+    r = corner_ratio * min(a, b)
+    return 4.0 * a * b - (4.0 - math.pi) * r * r
 
 
 def body_wetted_area_m2(stations: Sequence[Station] = FUSELAGE_STATIONS_M) -> float:

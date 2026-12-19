@@ -17,12 +17,14 @@ from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm, Pt
 
-from rotorcraft.app import figures_cad
+from rotorcraft.app import cad_tables, figures_cad
 from rotorcraft.app.figures_cad import mm as _mm
 from rotorcraft.app.figures_cad_cabin import fig_cad_cabin
+from rotorcraft.app.figures_cad_sponson import fig_cad_sponson
 from rotorcraft.app.geometry_export import geometry_dict
 from rotorcraft.common.constants import (
     CABIN_DOOR_M,
+    MAIN_GEAR_TRUNNION_Z_M,
     SEAT_BACK_HEIGHT_M,
     SEAT_CUSHION_HEIGHT_M,
     SECTION_CORNER_RATIO,
@@ -36,6 +38,7 @@ _FIGURES: tuple[Callable[[dict[str, Any], Path], Path], ...] = (
     figures_cad.fig_cad_plan,
     figures_cad.fig_cad_body_plan,
     fig_cad_cabin,
+    fig_cad_sponson,
     figures_cad.fig_cad_tail,
     figures_cad.fig_cad_blade,
 )
@@ -99,112 +102,10 @@ def _write_csv(path: Path, header: Sequence[str], rows: _Rows) -> Path:
     return path
 
 
-def _station_rows(geo: dict[str, Any]) -> list[list[str]]:
-    rows = []
-    for s in geo["fuselage"]:
-        a, b = s["hw"], 0.5 * (s["zt"] - s["zb"])
-        rows.append(
-            [
-                _mm(s["x"]),
-                _mm(2 * a),
-                _mm(s["zb"]),
-                _mm(s["zt"]),
-                _mm(SECTION_CORNER_RATIO * min(a, b)),
-            ]
-        )
-    return rows
-
-
-def _box_rows(geo: dict[str, Any]) -> list[list[str]]:
-    """Equipment envelopes: name, x0, x1, y range, z0, z1 (mm)."""
-    sx0, sx1, syi, syo, sz0, sz1 = geo["sponson"]
-    cx0, cx1, chw, czr, czt = geo["cowling"]
-    bx0, bx1, bhw, bz0, bz1 = geo["baggage"]
-    tx0, tx1, tyi, tyo, tz0, tz1 = geo["fuel_tank"]
-    mx0, mx1, mz0, mz1 = geo["mgb"]
-    e, cab = geo["engine"], geo["cabin"]
-    er = 0.5 * e["d"]
-    return [
-        [
-            "Sponson (each side)",
-            _mm(sx0),
-            _mm(sx1),
-            f"±{_mm(syi)} to ±{_mm(syo)}",
-            _mm(sz0),
-            _mm(sz1),
-        ],
-        ["Engine/MGB cowling", _mm(cx0), _mm(cx1), f"±{_mm(chw)}", _mm(czr), _mm(czt)],
-        [
-            "Cabin (inside)",
-            _mm(cab["x"][0]),
-            _mm(cab["x"][1]),
-            f"±{_mm(0.5 * cab['width'])}",
-            _mm(cab["floor_z"]),
-            _mm(cab["floor_z"] + cab["height"]),
-        ],
-        [
-            "Cabin door (each side)",
-            _mm(CABIN_DOOR_M[0]),
-            _mm(CABIN_DOOR_M[1]),
-            "skin",
-            _mm(cab["floor_z"]),
-            _mm(cab["floor_z"] + CABIN_DOOR_M[2]),
-        ],
-        ["Baggage bay", _mm(bx0), _mm(bx1), f"±{_mm(bhw)}", _mm(bz0), _mm(bz1)],
-        [
-            "Fuel tank (each side)",
-            _mm(tx0),
-            _mm(tx1),
-            f"±{_mm(tyi)} to ±{_mm(tyo)}",
-            _mm(tz0),
-            _mm(tz1),
-        ],
-        [
-            "Engine (each, Ø " + _mm(e["d"]) + ")",
-            _mm(e["x"][0]),
-            _mm(e["x"][1]),
-            f"axis ±{_mm(e['y'])}",
-            _mm(e["z"] - er),
-            _mm(e["z"] + er),
-        ],
-        ["Main gearbox", _mm(mx0), _mm(mx1), "centred", _mm(mz0), _mm(mz1)],
-        [
-            "Nose float (stowed, each side)",
-            _mm(geo["nose_float_x"][0]),
-            _mm(geo["nose_float_x"][1]),
-            "nose fairing",
-            "-",
-            "-",
-        ],
-    ]
-
-
-def _blade_rows(geo: dict[str, Any]) -> list[list[str]]:
-    return [
-        [
-            f"{s['r'] / geo['main_rotor']['radius']:.3f}",
-            _mm(s["r"]),
-            _mm(s["chord"]),
-            f"{s['pitch_deg']:.2f}",
-            _mm(s["sweep_m"]),
-            _mm(s["droop_m"]),
-        ]
-        for s in geo["main_rotor"]["stations"]
-    ]
-
-
-def _outline_rows(geo: dict[str, Any]) -> list[list[str]]:
-    rows = [["fin", str(i), _mm(x), _mm(z)] for i, (x, z) in enumerate(geo["fin"], 1)]
-    rows += [
-        ["ventral fin", str(i), _mm(x), _mm(z)] for i, (x, z) in enumerate(geo["ventral_fin"], 1)
-    ]
-    return rows
-
-
 def _intro(doc: DocumentType) -> None:
     doc.add_heading("Team 3 offshore helicopter: CAD dimensions", 0)
     doc.add_paragraph(
-        "Rev3.4 design. This document holds only what is needed to draw the aircraft in CAD: "
+        "Rev3.8 design. This document holds only what is needed to draw the aircraft in CAD: "
         "the datum, every dimension and coordinate, and dimensioned drawings. The CSV files next "
         "to it hold the same tables for import, and the full-resolution PNG drawings sit in the "
         "same folder for zooming in."
@@ -257,7 +158,7 @@ def _fuselage(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
         f"{SECTION_CORNER_RATIO:.2f} × min(W/2, (z_t − z_b)/2). Between stations interpolate "
         "linearly. The cowling, sponsons and floats are separate bodies (equipment table below)."
     )
-    _table(doc, _STATION_HEAD, _station_rows(geo))
+    _table(doc, _STATION_HEAD, cad_tables.station_rows(geo))
     _figure(
         doc,
         out / "cad_body_plan.png",
@@ -265,7 +166,7 @@ def _fuselage(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
         8.0,
     )
     doc.add_heading("Equipment envelopes and fixed parts", 2)
-    _table(doc, _BOX_HEAD, _box_rows(geo))
+    _table(doc, _BOX_HEAD, cad_tables.box_rows(geo))
     doc.add_paragraph(
         "y: '±a to ±b' is a part on each side between |y| = a and |y| = b. The engine row gives "
         "the cylinder axis; its x0 and x1 are the front and rear faces."
@@ -338,14 +239,48 @@ def _cabin(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
     _page(doc, landscape=False)
 
 
-def _gear_and_rotors(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
-    g, mr, tr, st = geo["gear"], geo["main_rotor"], geo["tail_rotor"], geo["stabiliser"]
-    doc.add_heading("5  Landing gear and tail bumper", 1)
+def _gear_sponsons(doc: DocumentType, geo: dict[str, Any], data: dict[str, Any], out: Path) -> None:
+    g, pack, dit = geo["gear"], data["packaging"], data["ditching"]
+    doc.add_heading("5  Landing gear, sponsons, fuel cells and floats", 1)
     doc.add_paragraph(
-        f"Tricycle gear. Nose wheel at x = {_u(g['nose_x'])}, main wheels at x = {_u(g['main_x'])}, "
-        f"track {_u(g['track'])}, wheel radius {_u(g['wheel_r'])} (wheel axle at z = "
-        f"{_u(g['wheel_r'])}). Tail bumper heel at x = {_u(geo['bumper'][0])}, z = {_u(geo['bumper'][1])}."
+        f"Retractable tricycle gear. Nose wheel at x = {_u(g['nose_x'])}, main wheels at "
+        f"x = {_u(g['main_x'])}, track {_u(g['track'])}, wheel radius {_u(g['wheel_r'])} (axle at "
+        f"z = {_u(g['wheel_r'])}). Each main leg pivots at the trunnion z = "
+        f"{_u(MAIN_GEAR_TRUNNION_Z_M)} and retracts aft into the sponson. Tail bumper heel at "
+        f"x = {_u(geo['bumper'][0])}, z = {_u(geo['bumper'][1])}. The fuel sits in one crash-"
+        "resistant cell per sponson, ahead of the stowed wheel (Figure 5)."
     )
+    _table(doc, ["Part", "x (mm)", "y (mm)", "z (mm)"], cad_tables.sponson_rows(geo, data))
+    doc.add_paragraph(
+        f"Usable cell volume {pack['fuel_cell_usable_l'] / 2:.0f} L per side "
+        f"({pack['fuel_cell_usable_l']:.0f} L total; the missions need {data['tank_l']:.0f} L)."
+    )
+    doc.add_heading("Emergency floats (deployed)", 2)
+    _table(doc, ["Float", "x (mm)", "Ø (mm)", "Volume (m³)"], cad_tables.float_rows(data))
+    doc.add_paragraph(
+        f"Total {dit['total_m3']:.1f} m³, sized for MGW plus 25 % reserve buoyancy. Model each "
+        "float as a cylinder with hemispherical ends packed in the nose fairing or the sponson "
+        "bottom; the deployed attachment line is not fixed yet."
+    )
+    _page(doc, landscape=True)
+    _figure(
+        doc, out / "cad_sponson.png", "Figure 5. Sponson: fuel cell and main wheel, in mm.", 25.0
+    )
+    _page(doc, landscape=False)
+
+
+def _checks(doc: DocumentType, data: dict[str, Any]) -> None:
+    doc.add_heading("8  Fit and clearance checks", 1)
+    doc.add_paragraph(
+        "What the CAD model must keep. Each row compares the space needed with the space the "
+        f"layout gives. Belly upsweep of the aft-body fairing: "
+        f"{data['packaging']['belly_upsweep_deg']:.1f}° (at most 20° to avoid separation)."
+    )
+    _table(doc, ["Check", "Need", "Have", "Unit", "Fits"], cad_tables.check_rows(data))
+
+
+def _rotors(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
+    mr, tr, st = geo["main_rotor"], geo["tail_rotor"], geo["stabiliser"]
     doc.add_heading("6  Main rotor", 1)
     doc.add_paragraph(
         f"{mr['blades']} blades, radius {_u(mr['radius'])}. Hub centre at x = {_u(mr['hub'][0])}, "
@@ -354,8 +289,8 @@ def _gear_and_rotors(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
         "25 % chord; pitch shown at the hover collective (blade in the plane of the hub); sweep is "
         "the aft offset of the quarter-chord line, droop the downward tip offset."
     )
-    _table(doc, _BLADE_HEAD, _blade_rows(geo))
-    _figure(doc, out / "cad_blade.png", "Figure 5. Blade planform, pitch axis and tip.")
+    _table(doc, _BLADE_HEAD, cad_tables.blade_rows(geo))
+    _figure(doc, out / "cad_blade.png", "Figure 6. Blade planform, pitch axis and tip.")
     doc.add_heading("7  Tail rotor and empennage", 1)
     doc.add_paragraph(
         f"Tail rotor: {tr['blades']} blades, diameter {_u(2 * tr['radius'])}, chord {_u(tr['chord'])}; "
@@ -364,19 +299,19 @@ def _gear_and_rotors(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
         f"span {_u(st['span'])} (rectangular, symmetric). Fin and ventral fin outlines below "
         "(vertices in order, plane y = 0)."
     )
-    _table(doc, _OUTLINE_HEAD, _outline_rows(geo))
-    _figure(doc, out / "cad_tail.png", "Figure 6. Tail surfaces with vertex coordinates.")
+    _table(doc, _OUTLINE_HEAD, cad_tables.outline_rows(geo))
+    _figure(doc, out / "cad_tail.png", "Figure 7. Tail surfaces with vertex coordinates.")
 
 
 def _renders(doc: DocumentType, renders: Path) -> None:
-    doc.add_heading("8  Reference renders", 1)
+    doc.add_heading("9  Reference renders", 1)
     for i, (name, caption) in enumerate(
         (
             ("team3_exterior", "exterior"),
             ("team3_cutaway", "cutaway with systems"),
             ("team3_blade", "blade and tip"),
         ),
-        start=7,
+        start=8,
     ):
         _figure(
             doc,
@@ -391,20 +326,22 @@ def _csv_files(geo: dict[str, Any], out: Path) -> list[Path]:
         _write_csv(
             out / "fuselage_stations_mm.csv",
             ["x_mm", "W_mm", "z_b_mm", "z_t_mm", "corner_r_mm"],
-            _station_rows(geo),
+            cad_tables.station_rows(geo),
         ),
         _write_csv(
             out / "blade_stations_mm.csv",
             ["r_R", "r_mm", "chord_mm", "pitch_deg", "aft_sweep_mm", "droop_mm"],
-            _blade_rows(geo),
+            cad_tables.blade_rows(geo),
         ),
         _write_csv(
-            out / "tail_outlines_mm.csv", ["surface", "vertex", "x_mm", "z_mm"], _outline_rows(geo)
+            out / "tail_outlines_mm.csv",
+            ["surface", "vertex", "x_mm", "z_mm"],
+            cad_tables.outline_rows(geo),
         ),
         _write_csv(
             out / "equipment_boxes_mm.csv",
             ["part", "x0_mm", "x1_mm", "y_mm", "z0_mm", "z1_mm"],
-            _box_rows(geo),
+            cad_tables.box_rows(geo),
         ),
     ]
 
@@ -425,7 +362,9 @@ def build_cad_doc(data: dict[str, Any], renders: Path, out: Path) -> Path:
     _principal(doc, data, out)
     _fuselage(doc, geo, out)
     _cabin(doc, geo, out)
-    _gear_and_rotors(doc, geo, out)
+    _gear_sponsons(doc, geo, data, out)
+    _rotors(doc, geo, out)
+    _checks(doc, data)
     _renders(doc, renders)
     path = out / "Team3_CAD_Dimensions.docx"
     doc.save(str(path))

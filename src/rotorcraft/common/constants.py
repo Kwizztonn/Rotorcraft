@@ -12,7 +12,9 @@ The Rev2 assumptions reproduce the 25 Nov 2026 calculation package; changing
 one changes the baseline that the golden-regression tests protect.
 """
 
-from rotorcraft.common.units import W_PER_HP, sfc_lb_hp_h_to_kg_kw_h
+import math
+
+from rotorcraft.common.units import KG_PER_LB, W_PER_HP, ft2_to_m2, sfc_lb_hp_h_to_kg_kw_h
 
 __all__: list[str] = []  # module of constants; import names explicitly
 
@@ -153,8 +155,7 @@ POLAR_WAVE_DRAG_EXPONENT = 1.35
 REVERSE_FLOW_DRAG_COEFF = 0.04
 
 # --- Airframe and tail rotor (Rev2) ---------------------------------------
-DRAG_AREA_FORWARD_M2 = 3.4  # flat-plate area, team assumption
-DRAG_AREA_REARWARD_M2 = 4.1
+REARWARD_DRAG_RATIO = 4.1 / 3.4  # rearward / forward flat-plate area, Rev2 team areas
 SIDE_AREA_M2 = 9.0
 YAW_MOMENT_VOLUME_M3 = 9.0 * 1.8 + 4.0  # side area x arm + fin term
 SIDE_FORCE_HEIGHT_M = 1.8
@@ -345,10 +346,26 @@ GRID_MASS_MIN_KG = 6500.0  # below empty + crew + reserve (radius-payload, 0 pax
 GRID_MASS_MAX_KG = 12000.0
 GRID_MASS_STEP_KG = 250.0
 GRID_SPEED_MIN_KT = 60.0
-GRID_SPEED_MAX_KT = 170.0  # V_LRC of the CT7 law can pass 155 kt (Rev3.1)
+GRID_SPEED_MAX_KT = 195.0  # V_LRC of the CT7 law can pass 155 kt (Rev3.1)
 GRID_SPEED_STEP_KT = 2.5
 VBE_SEARCH_KT = (65.0, 110.0)
 VBR_SEARCH_MIN_KT = 90.0
 VBR_RESERVE_CAP_KT = 145.0
 REV2_CRUISE_CAP_KT = 135.0  # Rev2 stall cap; Rev3 flies V_LRC (blade clears stall there)
 SEGMENT_ITERATIONS = 5
+
+# --- Parasite drag build-up f = sum(C_D S) [Prouty1990, Ch. 4; Johnson2013, eq. 8.20], ADR 0020
+FUSELAGE_DRAG_COEFF = 0.080  # on frontal area; Bell UH-1 at l/d 5 [Prouty1990, Fig. 4.17]
+COOLING_LEAKAGE_FRACTION = 0.15  # of fuselage drag; 10-20 % in preliminary design [Prouty1990]
+SPONSON_DRAG_COEFF = 0.18  # frontal area; nacelle touching the body, y/D 0 [Prouty1990, Fig. 4.19]
+# Hub and shaft f = k sqrt(W_MTO), k = 0.074 ft^2/sqrt(lb) for single main rotors
+# [Johnson2013, §8.6, after Keys and Rosenstein 1978]; k converted to m^2/sqrt(kg).
+HUB_DRAG_K_M2_PER_SQRT_KG = ft2_to_m2(0.074) / math.sqrt(KG_PER_LB)
+HUB_DRAG_DESIGN_MASS_KG = 9600.0  # closed MGW, rounded; test_sizing keeps it within 1 %
+TAIL_ROTOR_HUB_DRAG_M2 = ft2_to_m2(0.7)  # 20 000 lb example helicopter [Prouty1990, Ch. 4]
+STABILISER_DYNAMIC_PRESSURE_RATIO = 0.75  # 0.5-0.8 behind the fuselage wake [Prouty1990, Ch. 4]
+HORIZONTAL_TAIL_DRAG_COEFF = 0.019  # profile + induced + junction, example helicopter [Prouty1990]
+VERTICAL_TAIL_DRAG_COEFF = 0.010  # profile, example helicopter [Prouty1990, Ch. 4]
+ROTOR_FUSELAGE_INTERFERENCE_DCD = 0.018  # on frontal area, alpha 0 [Prouty1990, Fig. 4.25]
+EXHAUST_AND_MISC_DRAG_M2 = ft2_to_m2(0.5 + 0.5)  # exhaust + antennas, steps, gaps [Prouty1990]
+DRAG_GROWTH_FACTOR = 1.20  # "at least another 20 %" on the build-up total [Prouty1990, Ch. 4]

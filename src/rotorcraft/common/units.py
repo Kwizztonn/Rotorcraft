@@ -14,6 +14,7 @@ __all__ = [
     "M_S_PER_KT",
     "N_PER_LBF",
     "W_PER_HP",
+    "ft2_to_m2",
     "kg_m2_to_slug_ft2",
     "kg_to_lb",
     "kgh_to_lbh",
@@ -77,6 +78,11 @@ def n_to_lbf(force_n: float) -> float:
 def m2_to_ft2(area_m2: float) -> float:
     """Convert square metres to square feet."""
     return area_m2 / M_PER_FT**2
+
+
+def ft2_to_m2(area_ft2: float) -> float:
+    """Convert square feet to square metres."""
+    return area_ft2 * M_PER_FT**2
 
 
 def litre_to_us_gal(volume_l: float) -> float:

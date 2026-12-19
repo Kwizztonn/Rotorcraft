@@ -49,7 +49,7 @@ __all__ = [
     "tip_mach_speed_m_s",
 ]
 
-_CURVE_KT = np.arange(20.0, 195.0, 5.0)  # forward flight only: the energy method fails in VRS
+_CURVE_KT = np.arange(20.0, 215.0, 5.0)  # forward flight only: the energy method fails in VRS
 _SERVICE_KT = np.arange(50.0, 111.0, 10.0)  # minimum-power band searched at each altitude
 _TURN_KT = np.arange(120.0, 172.0, 2.0)
 _LOAD_FACTOR_TOLERANCE = 0.002

@@ -88,7 +88,7 @@ def fig_fuel_laws(d: Data, path: Path) -> Path:
 
 
 def fig_waterfall(d: Data, path: Path) -> Path:
-    """MGW from Rev2 through Rev3, Rev3.1, Rev3.2 and Rev3.3 to the Rev3.4 closure step by step."""
+    """MGW from Rev2 through Rev3, Rev3.1, Rev3.2 and Rev3.3 to the Rev3.8 closure step by step."""
     steps = d["rev3"]["waterfall"]
     labels = [
         "Rev2",
@@ -101,7 +101,7 @@ def fig_waterfall(d: Data, path: Path) -> Path:
         "AFDD<br>masses",
         "hub<br>+0.50 m",
         "Rev3.4<br>tip",
-        "Rev3.4",
+        "Rev3.8",
     ]
     values = [d["rev2_mgw_kg"], *(s["mgw_kg"] for s in steps)]
     deltas = [values[0], *np.diff(values), values[-1]]

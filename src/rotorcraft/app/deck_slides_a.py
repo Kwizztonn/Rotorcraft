@@ -11,6 +11,7 @@ from rotorcraft.common.constants import (
     DECK_MASS_LIMIT_KG,
     FUEL_FLOW_INTERCEPT_KG_H,
     FUEL_FLOW_SLOPE_KG_KWH,
+    KNOT_M_S,
 )
 from rotorcraft.common.units import rpm_to_rad_s
 
@@ -30,7 +31,7 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         2.95,
         11.33,
         0.45,
-        ["Preliminary Design Review · Rev. 3.4 · Team 3"],
+        ["Preliminary Design Review · Rev. 3.8 · Team 3"],
         size=18,
         bold=False,
         color=GREY,
@@ -65,38 +66,39 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 
 
 def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Answers to the instructor's comments."""
-    fr = d["mass"]["fractions"]
+    """Answers to the instructor's comments of the 17 Dec review."""
+    pk = d["packaging"]
+    fits = sum(r["fits"] for r in pk["rows"])
     s = k.slide(
         "Review Response",
-        "Each instructor comment is answered with a calculation",
-        "Instructor notes, 26 Nov review · Team 3 package rotorcraft v0.5",
+        "Each comment from the 17 Dec review changed the layout and was re-sized",
+        "Instructor notes, 17 Dec review · ADR 0019, 0020 · Team 3 Rev3.8",
     )
     rows = [
         ["Comment", "What we did", "Result", "Slide"],
         [
-            "~25 % weight: drive system weight and share",
-            "AFDD82/83 drive (MCP, hp/rpm, x_hub = 10.2 m) now in the baseline; lecture regression; two denominators",
-            f"Drive {f0(fr['ndarc_drive']['kg'])} kg; drive + engines = {f1(fr['ndarc_propulsion']['pct_mgw'])} % MGW, {f1(fr['ndarc_propulsion']['pct_empty'])} % empty",
-            pg(d, "s09_propulsion"),
+            "Under-floor fuel is unusual; follow similar helicopters",
+            "Fuel moved to two crash-resistant sponson cells (S-92 pattern); AW139 and H225 layouts compared",
+            f"{f0(d['tank_l'])} L sized, 2 × {f0(pk['fuel_cell_usable_l'] / 2)} L usable cells",
+            pg(d, "r01_fuel_location"),
         ],
         [
-            "Gearbox number",
-            "Drive layout drawn with speed and torque at each box",
-            "3 gearboxes (MGB, IGB, TGB) + 2 shafts; NDARC N_gb = 3",
-            pg(d, "s10_drivetrain"),
+            "Which way does the folding gear open?",
+            "Main gear retracts aft into the sponson, behind the fuel cell",
+            f"Stowed wheel box x {pk['main_wheel_stowed_box_m'][0]:.2f}–{pk['main_wheel_stowed_box_m'][1]:.2f} m fits",
+            pg(d, "r02_fit"),
         ],
         [
-            "Numerical weight check",
-            "Every group with an AFDD equation recomputed from the design; fixed groups checked against NDARC ranges",
-            f"Team budget {f0(d['mass']['team_sum_kg'] - d['mass']['group_sum_kg'])} kg heavy; {f2(d['empty_kg'])} + {f2(d['payload_m1_kg'])} + {f2(d['m1']['fuel_kg'])} = {f2(d['mgw_kg'])} kg",
-            pg(d, "l04_weights"),
+            "Floats are good, watch the sizes",
+            "Floats sized for MGW plus 25 % reserve buoyancy",
+            f"{f1(d['ditching']['total_m3'])} m³ total (nose + two sponson floats)",
+            pg(d, "h02_ditching"),
         ],
         [
-            "Re-evaluate the fuel calculation",
-            "Fuel law rebuilt from the CT7's MCP fuel flow (RFP §6, GE data) with the NDARC part-load shape; δ√θ term",
-            f"MGW with the team law: {d['fuel_audit']['laws']['team']['mgw_kg'] - d['mgw_kg']:+.0f} kg (the CT7 law burns more at part power); M2 closes with {d['m2']['pax']} pax, +{f1(d['m2']['margin_kg'])} kg",
-            pg(d, "s12_fuel_model", "f02_fuel_laws", "f03_fuel_ledger_audit"),
+            "Streamlines; show that everything fits",
+            "Aft-body fairing; fit table from the layout; GA in black and white",
+            f"Belly upsweep {pk['belly_upsweep_deg']:.1f}° (was 45°); {fits} of {len(pk['rows'])} items fit",
+            pg(d, "r03_upsweep", "r02_fit"),
         ],
     ]
     k.table(s, 0.83, 1.95, [2.6, 4.2, 4.2, 0.7], rows, size=12, row_h=0.62)
@@ -107,23 +109,24 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.7,
         1.2,
         [
-            ("Added from the Design Brief", {"size": 14, "color": GREY}),
+            ("Added from the textbooks", {"size": 14, "color": GREY}),
             (
-                "Table XX in SI and US units · mission cost factors and fleet · V_LRC check · yaw at minimum and maximum weight · "
-                "flapping demand · CAT A energy screen · blade inertia; §2.5 rotor task struck in the course brief",
+                f"Parasite drag from the Prouty Ch. 4 component build-up: f = {d['drag']['total_m2']:.2f} m² "
+                f"(was 3.4 m² assumed) · MGW {f1(d['mgw_kg'])} kg · V_LRC {d['speeds']['vlrc_m_s'] / KNOT_M_S:.0f} kt",
                 {"size": 14, "bold": False},
             ),
         ],
     )
     k.notes(
         s,
-        "EN: The four comments from the last review are listed with what we changed and the resulting number. "
-        "For the fuel comment we now build the fuel law from the selected engine's own fuel flow at MCP, as RFP §6 "
-        "allows, and the NASA NDARC part-load shape; the weight check now uses the AFDD equations for every group "
-        "that has one.\n"
-        "TR: Son incelemedeki dört not, yaptığımız iş ve çıkan sayı ile birlikte. Yakıt notu için yakıt yasasını RFP §6'nın "
-        "izin verdiği gibi seçilen motorun MCP yakıt debisinden ve NDARC kısmi yük biçiminden kuruyoruz; ağırlık kontrolü "
-        "artık denklemi olan her grup için AFDD denklemlerini kullanıyor.",
+        "EN: The four comments from the 17 December review are listed with what we changed and the resulting number. "
+        "The fuel now sits in two sponson cells as on the S-92, the main gear folds aft into the sponson, the floats "
+        "carry a 25 % reserve and the aft body is faired. We also replaced the assumed drag area with the component "
+        "build-up from Prouty's chapter 4 and re-sized the aircraft.\n"
+        "TR: 17 Aralık incelemesindeki dört not, yaptığımız değişiklik ve çıkan sayı ile birlikte. Yakıt S-92'deki gibi "
+        "iki sponson hücresinde, ana iniş takımı geriye sponsona katlanıyor, şamandıralar %25 yedek kaldırma taşıyor ve "
+        "arka gövde kaportalandı. Ayrıca varsayılan sürükleme alanını Prouty 4. bölümdeki bileşen toplamıyla değiştirip "
+        "uçağı yeniden boyutlandırdık.",
     )
 
 
@@ -375,7 +378,7 @@ def s06_conditions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ["Crew", "2 × 90.7 kg"],
             ["Passenger + bag", "115.6 kg"],
             ["Empty mass", "AFDD groups (NDARC §19)"],
-            ["Drag area f", "3.4 m² (assumed)"],
+            ["Drag area f", f"{d['drag']['total_m2']:.2f} m² (Prouty Ch. 4)"],
             ["Download", "3 % W in hover"],
             [
                 "Fuel flow",

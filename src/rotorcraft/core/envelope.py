@@ -33,6 +33,7 @@ from rotorcraft.common.exceptions import ConvergenceError, ModelInputError
 from rotorcraft.core.aircraft import level_flight
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.closed_form import forward_power_components
+from rotorcraft.core.drag import forward_drag_area_m2
 from rotorcraft.core.mission import fly_mission
 from rotorcraft.core.point_performance import ceiling_m, max_speed_m_s, tip_mach_speed_m_s
 from rotorcraft.core.rotor import blade_mesh
@@ -159,7 +160,7 @@ def power_curve(sized: SizedDesign) -> dict[str, Any]:
         ac.rotor.disk_area_m2,
         ac.rotor.tip_speed_m_s,
         ac.rotor.equivalent_solidity,
-        3.4,
+        forward_drag_area_m2(),
         speeds,
     )
     rows = []

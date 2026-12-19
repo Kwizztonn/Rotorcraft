@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.17.0 — 2026-12-19 (Prouty Ch. 4 drag build-up, team deck Rev3.8)
+
+### Breaking
+- Flat-plate area comes from a component build-up (`core.drag`, ADR 0020) instead of the team
+  value: f = 2.82 m² (was 3.4). `DRAG_AREA_FORWARD_M2` and `DRAG_AREA_REARWARD_M2` removed;
+  `REARWARD_DRAG_RATIO` (4.1/3.4) and the build-up coefficients added to `common.constants`.
+- Goldens re-baselined: MGW 9676.41 -> 9613.66 kg, empty 6361.02 -> 6354.10 kg, M2 margin
+  25.47 -> 64.13 kg; V_LRC 157 -> 165 kt; fleet 10 -> 9 aircraft (calm and 35 kt crosswind).
+- Power grid to 195 kt (`GRID_SPEED_MAX_KT`, was 170) and point-performance curve to 210 kt, so
+  V_LRC and the sea-level V_max stay inside the sweep.
+- `app.team_deck.build_team_deck(review, base, out, groups, data, cabin_figure, agenda, fuel_slide)`:
+  base slides come in `BaseGroup`s with page prefixes; output renamed `Team3_Ara_Sunum_Rev3.8.pptx`.
+- `templates/team_base.pptx` regenerated from the team's Rev3.7 deck (27 slides: title, systems,
+  CAD section, structures backup; 18 MB, was 1.6 MB).
+
+### Added
+- `core.drag` (fuselage, cooling, sponsons, hubs, tails, interference, exhaust; × 1.20 growth),
+  `core.layout.section_area_m2`, `common.units.ft2_to_m2`; review.json `drag` block; `tests/test_drag.py`.
+- `app.team_edits`: Rev3.8 text edits for the team's slides (sponson fuel, MGW, sources, footers).
+- Team deck: section 08 "CAD model and integration" in the agenda, structures backup B8.x, pictures
+  that ran under text cards are shrunk, placeholder banners removed.
+- CAD document (12 pages, DOCX + PDF in `deliverables/cad`): section 5 sponsons with fuel cells,
+  stowed main wheel, trunnion and deployed floats, new sponson drawing (`app.figures_cad_sponson`),
+  section 8 fit and blade-clearance checks; row builders moved to `app.cad_tables`.
+
+### Changed
+- Deck title and labels Rev3.8; review-response slide answers the 17 Dec feedback; fleet and V_LRC
+  texts read from review.json.
+- `docs/assumptions.md` headline and §9 rows on Rev3.8; §10 sensitivities still on the Rev3.4 base
+  (stated in the file).
+
 ## 0.16.0 — 2026-12-19 (instructor feedback: sponson fuel, aft gear, float reserve, fairing, fit table)
 
 ### Breaking

@@ -16,7 +16,7 @@ from rotorcraft.app.cad_doc import build_cad_doc
 from rotorcraft.app.deck import ORDER, build_deck
 from rotorcraft.app.figures import build_figures
 from rotorcraft.app.geometry_export import write_geometry
-from rotorcraft.app.team_deck import build_team_deck
+from rotorcraft.app.team_deck import BaseGroup, build_team_deck
 from rotorcraft.core.review import run_review
 from rotorcraft.io.results import read_json, write_json
 
@@ -65,10 +65,18 @@ def main(argv: list[str] | None = None) -> None:
         team = build_team_deck(
             args.out / "Team3_Design_Review_Rev3.pptx",
             _ROOT / "templates" / "team_base.pptx",
-            args.out / "Team3_Ara_Sunum_Rev3.4.pptx",
-            team_after=names.index("h02_ditching") + 1,  # team systems slides follow ours
+            args.out / "Team3_Ara_Sunum_Rev3.8.pptx",
+            groups=(
+                BaseGroup(names.index("h02_ditching") + 1, (2, 3, 4, 5)),  # team systems slides
+                BaseGroup(names.index("s31_summary") + 1, tuple(range(6, 20)), "08."),  # CAD
+                BaseGroup(len(names) + 1, tuple(range(20, 28)), "B8."),  # structures backup
+            ),
             data=read_json(args.out / "review.json"),
             cabin_figure=args.out / "figures" / "cabin_section.png",
+            agenda=(
+                "CAD model and integration",
+                "How does the Creo CAD model show the Rev3.8 layout?",
+            ),
         )
         LOG.info("Team deck written to %s", team)
 

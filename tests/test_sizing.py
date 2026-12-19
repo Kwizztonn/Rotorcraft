@@ -2,7 +2,12 @@
 
 import pytest
 
-from rotorcraft.common.constants import M1_RADIUS_M, M2_RADIUS_M, OEI30_TO_MCP
+from rotorcraft.common.constants import (
+    HUB_DRAG_DESIGN_MASS_KG,
+    M1_RADIUS_M,
+    M2_RADIUS_M,
+    OEI30_TO_MCP,
+)
 from rotorcraft.core.engine import power_lapse
 from rotorcraft.core.mission import Conditions, _Ledger
 from rotorcraft.core.sizing import mission_model
@@ -17,12 +22,20 @@ def test_golden_rev38_closure(baseline):
     # because the sizing is fuel-driven and the anhedral credit is hover-only, ADR 0012).
     # Rev3.8 (ADR 0019): larger sponsons and the aft-body fairing add 14.2 m^2 of wetted area;
     # the AFDD body weight takes it: MGW 9 650.40 -> 9 676.41 kg, empty 6 336.48 -> 6 361.02 kg.
+    # Prouty Ch. 4 drag build-up (ADR 0020): f 3.4 -> 2.82 m^2, V_LRC 157 -> 165 kt;
+    # MGW 9 676.41 -> 9 613.66 kg, empty 6 361.02 -> 6 354.10 kg, M2 10-pax margin 25.5 -> 64.1 kg.
     # 1e-6 kg: Brent xtol 1e-7 kg on MGW.
-    assert baseline.mgw_kg == pytest.approx(9676.405551959371, abs=1e-6)
-    assert baseline.empty_kg == pytest.approx(6361.022350106785, abs=1e-6)
+    assert baseline.mgw_kg == pytest.approx(9613.656933245382, abs=1e-6)
+    assert baseline.empty_kg == pytest.approx(6354.103954327573, abs=1e-6)
     assert baseline.m2.pax == 10
-    assert baseline.m2_ten.reserve_margin_kg == pytest.approx(25.470018620657584, abs=1e-5)
-    assert baseline.m1.deck_mass_kg == pytest.approx(9224.136167728371, abs=1e-6)
+    assert baseline.m2_ten.reserve_margin_kg == pytest.approx(64.13207258224537, abs=1e-5)
+    assert baseline.m1.deck_mass_kg == pytest.approx(9185.25093261731, abs=1e-6)
+
+
+def test_hub_drag_design_mass_matches_closure(baseline):
+    # The hub drag k sqrt(W) is evaluated at HUB_DRAG_DESIGN_MASS_KG; a 1 % mass error moves f by
+    # about 0.2 %, below the build-up's own accuracy, so 1 % is the consistency limit.
+    assert baseline.mgw_kg == pytest.approx(HUB_DRAG_DESIGN_MASS_KG, rel=0.01)
 
 
 def test_m1_margin_is_zero(baseline):
@@ -58,9 +71,10 @@ def test_deck_mass_and_tank(baseline):
 def test_fuel_flow_sensitivity_sign(baseline):
     tank = baseline.usable_fuel_kg
     worse = baseline.fly(M2_RADIUS_M, 10, Conditions(flow_scale=1.01), tank)
-    # +1 % fuel flow costs 18.7 kg of M2 reserve (Rev2 30 Nov summary: 17.04 kg); 0.01 kg rounding.
-    # Rev3.8 base margin 25.47 kg (Rev3.4: 26.13 kg and 7.47 kg before the ADR 0019 layout).
-    assert worse.reserve_margin_kg == pytest.approx(6.79, abs=0.01)
+    # +1 % fuel flow costs 17.8 kg of M2 reserve (Rev2 30 Nov summary: 17.04 kg); 0.01 kg rounding.
+    # Rev3.8 base margin 64.13 kg after the ADR 0020 drag build-up (ADR 0019 layout: 25.47 kg,
+    # 6.79 kg at +1 %).
+    assert worse.reserve_margin_kg == pytest.approx(46.31, abs=0.01)
 
 
 def test_oei_rating_used(baseline):

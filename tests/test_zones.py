@@ -66,8 +66,12 @@ def test_cad_document_builds(tmp_path: Path) -> None:
     assert "Datum, units and how to read the numbers" in text
     assert "Cabin interior" in text
     assert "Mass" not in text  # geometry only; the mass pages live in the deck
-    assert len(doc.tables) == 7
-    assert len(doc.inline_shapes) == 9  # six drawings and three renders
+    assert "Landing gear, sponsons, fuel cells and floats" in text
+    assert "Fit and clearance checks" in text
+    assert len(doc.tables) == 10  # + sponson parts, floats, fit and clearance checks
+    assert len(doc.inline_shapes) == 10  # seven drawings and three renders
+    checks = doc.tables[-1]
+    assert [r.cells[4].text for r in checks.rows[1:]] == ["yes"] * (len(checks.rows) - 1)
     cells = [c.text for t in doc.tables for row in t.rows for c in row.cells]
     assert not any("," in c and c.replace(",", "").isdigit() for c in cells)  # no 6,850 style
     assert (tmp_path / "fuselage_stations_mm.csv").read_text().count("\n") == len(

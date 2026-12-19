@@ -79,7 +79,7 @@ SECTIONS: tuple[Section, ...] = (
     ),
     Section(
         "Main rotor and blade",
-        "Which rotor and blade carry 9.65 t at the lowest power without stalling?",
+        "Which rotor and blade carry 9.6 t at the lowest power without stalling?",
         "Six blades on a 16.40 m rotor keep the advancing tip below drag divergence and the retreating blade below stall at V_LRC.",
         "s14_rotor",
         "p03_lift_drag",
@@ -135,7 +135,7 @@ SECTIONS: tuple[Section, ...] = (
         "s27_fleet",
         "s31_summary",
         lambda d: [
-            ("10", "aircraft in the fleet"),
+            (str(d["fleet"]["calm"]["aircraft"]), "aircraft in the fleet"),
             (f"${f0(d['maintenance_usd_1994_per_fh'])}", "maintenance per flight hour (1994 $)"),
             ("Table XX", "SI and US units"),
         ],
@@ -156,7 +156,7 @@ def agenda(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Agenda",
         "Seven questions, answered in order; inputs and checks sit in the backup",
-        "Team 3 · Rev3.4",
+        "Team 3 · Rev3.8",
     )
     y = 1.95
     for i, sec in enumerate((*SECTIONS, BACKUP), start=1):

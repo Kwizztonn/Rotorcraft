@@ -66,6 +66,7 @@ ban-relative-imports = "all"
 "src/rotorcraft/app/deck_slides_*.py" = ["E501"]
 "src/rotorcraft/app/cad_doc.py" = ["E501"]  # document prose
 "src/rotorcraft/app/deck_content.py" = ["E501"]
+"src/rotorcraft/app/team_edits.py" = ["E501"]  # slide prose substitutions
 # Copied verbatim from Kwizztonn/Agents; print is their command-line report.
 "scripts/check_*.py" = ["T201"]
 

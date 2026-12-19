@@ -131,7 +131,7 @@ def l03_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         k,
         (
             "Mass Closure",
-            f"Rev3.4 closes at {f1(d['mgw_kg'])} kg, {f0(d['rev2_mgw_kg'] - d['mgw_kg'])} kg below Rev2",
+            f"Rev3.8 closes at {f1(d['mgw_kg'])} kg, {f0(d['rev2_mgw_kg'] - d['mgw_kg'])} kg below Rev2",
             f"rotorcraft.core.trade_studies · each step re-closes MGW on Mission 1 · {_detail(d, 'f04_waterfall')}",
         ),
         (figs["waterfall"], 7.2),

@@ -10,6 +10,7 @@ from rotorcraft.common.exceptions import ConvergenceError
 from rotorcraft.core.aircraft import AircraftModel, TailRotor, level_flight
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.closed_form import hover_cp, hover_fm
+from rotorcraft.core.drag import forward_drag_area_m2
 from rotorcraft.core.forward import forward_bet, momentum_inflow
 from rotorcraft.core.hover import hover_bemt
 from rotorcraft.core.rotor import RotorDesign, blade_mesh
@@ -61,8 +62,9 @@ def test_force_balance_in_level_flight():
     s = level_flight(AircraftModel(), MGW, 1830.0, 135 * KNOT_M_S)
     weight = MGW * 9.80665
     # Thrust balances weight (download vanishes at 70 m/s) and drag: tilt = atan(D/W).
-    # f = 3.4 m^2 airframe + 1.0 x 0.20 m x 0.50 m mast extension (C_d D L).
-    drag = 0.5 * hot_day(1830.0).density_kg_m3 * (3.4 + 0.1) * (135 * KNOT_M_S) ** 2
+    # f = Prouty build-up airframe + 1.0 x 0.20 m x 0.50 m mast extension (C_d D L).
+    f = forward_drag_area_m2() + 0.1
+    drag = 0.5 * hot_day(1830.0).density_kg_m3 * f * (135 * KNOT_M_S) ** 2
     assert s.pitch_deg == pytest.approx(
         math.degrees(
             math.atan2(drag, weight * (1 + 0.03 * math.exp(-((135 * KNOT_M_S / 25) ** 2))))

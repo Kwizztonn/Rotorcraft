@@ -11,16 +11,18 @@ import copy
 from collections.abc import Sequence
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from lxml import etree
 from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.util import Emu, Inches, Pt
 
+from rotorcraft.app.team_edits import PLACEHOLDER_PREFIXES, base_edits, base_notes
 from rotorcraft.common.constants import FUEL_DENSITY_KG_L, FUEL_LATERAL_ARM_M, FUEL_X_M
 
-__all__ = ["build_team_deck"]
+__all__ = ["BaseGroup", "build_team_deck"]
 
 _R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 _A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
@@ -191,6 +193,105 @@ def _refresh_fuel(slide: object, data: dict[str, Any]) -> None:
             )
 
 
+class BaseGroup(NamedTuple):
+    """Base slides placed after review slide ``after`` (1-based; past the end appends).
+
+    Labels: ``prefix`` + 1, 2, ... or, without a prefix, the previous review number
+    plus a letter (a, b, ...).
+    """
+
+    after: int
+    slides: tuple[int, ...]
+    prefix: str | None = None
+
+
+def _paragraphs(slide: object) -> list[object]:
+    """Every paragraph on the slide: text frames, table cells and the speaker notes."""
+    frames = []
+    for sh in slide.shapes:  # type: ignore[attr-defined]
+        if sh.has_text_frame:
+            frames.append(sh.text_frame)
+        elif getattr(sh, "has_table", False) and sh.has_table:
+            frames += [cell.text_frame for row in sh.table.rows for cell in row.cells]
+    if slide.has_notes_slide:  # type: ignore[attr-defined]
+        frames.append(slide.notes_slide.notes_text_frame)  # type: ignore[attr-defined]
+    return [p for f in frames for p in f.paragraphs]
+
+
+def _edit(slide: object, pairs: Sequence[tuple[str, str]], where: int) -> None:
+    """Substitute ``old`` by ``new`` inside paragraphs; every pair must match at least once."""
+    paragraphs = _paragraphs(slide)
+    for old, new in pairs:
+        hits = 0
+        for par in paragraphs:
+            runs = par.runs  # type: ignore[attr-defined]
+            text = "".join(r.text for r in runs)
+            if old in text:
+                runs[0].text = text.replace(old, new)
+                for r in runs[1:]:
+                    r.text = ""
+                hits += 1
+        if not hits:
+            raise ValueError(f"team base slide {where}: {old[:60]!r} not found")
+
+
+def _clean(slide: object) -> None:
+    """Drop placeholder banners and the old page number from a base slide."""
+    for sh in list(slide.shapes):  # type: ignore[attr-defined]
+        text = sh.text_frame.text if sh.has_text_frame else ""
+        stale_number = (
+            sh.top is not None
+            and abs(Emu(sh.top).inches - 7.13) < 0.02
+            and Emu(sh.left).inches > 11.9
+        )
+        if text.startswith(PLACEHOLDER_PREFIXES) or stale_number:
+            sh._element.getparent().remove(sh._element)
+    _fit_pictures(slide)
+
+
+def _fit_pictures(slide: object) -> None:
+    """Shrink pictures that run under the text cards on the right half (aspect kept)."""
+    shapes = list(slide.shapes)  # type: ignore[attr-defined]
+    cards = [
+        sh.left
+        for sh in shapes
+        if sh.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE
+        and sh.left > Inches(6)
+        and sh.width > Inches(2)
+    ]
+    if not cards:
+        return
+    edge = min(cards) - Inches(0.1)
+    for pic in (sh for sh in shapes if sh.shape_type == MSO_SHAPE_TYPE.PICTURE):
+        if pic.left < edge < pic.left + pic.width:
+            scale = (edge - pic.left) / pic.width
+            pic.top += int(pic.height * (1 - scale) / 2)
+            pic.width, pic.height = edge - pic.left, int(pic.height * scale)
+
+
+def _agenda_row(slide: object, number: str, title: str, question: str, span: str) -> None:
+    """Copy the last numbered agenda row below itself as a new row; move the B row down."""
+    step = Inches(0.58)
+    shapes = list(slide.shapes)  # type: ignore[attr-defined]
+    last = max(
+        (sh for sh in shapes if sh.has_text_frame and sh.text_frame.text.isdigit()),
+        key=lambda sh: sh.top,
+    )
+    backup = next(sh for sh in shapes if sh.has_text_frame and sh.text_frame.text == "B")
+    row = [sh for sh in shapes if abs(sh.top - last.top) < Inches(0.1)]
+    for sh in [s for s in shapes if abs(s.top - backup.top) < Inches(0.1)]:
+        sh.top += step
+    for sh, text in zip(
+        sorted(row, key=lambda sh: sh.left), (number, title, question, span), strict=True
+    ):
+        el = copy.deepcopy(sh._element)
+        slide.shapes._spTree.append(el)  # type: ignore[attr-defined]
+        new = slide.shapes[-1]  # type: ignore[attr-defined]
+        new.top = sh.top + step
+        _set(new.text_frame, text)
+    _renumber(slide)
+
+
 def _number(team: object, labels: Sequence[str]) -> None:
     for slide, label in zip(list(team.slides)[1:], labels, strict=True):  # type: ignore[attr-defined]
         _text(slide, 12.0, 7.13, 0.65, label, 9, "Times New Roman")
@@ -200,42 +301,72 @@ def build_team_deck(
     review: Path,
     base: Path,
     out: Path,
-    team_after: int,
+    groups: Sequence[BaseGroup],
     data: dict[str, Any],
     cabin_figure: Path,
-    team_slides: Sequence[int] = (2, 3, 4, 5),
+    agenda: tuple[str, str] | None = None,
     fuel_slide: int = 4,
 ) -> Path:
-    """Write the team deck: base title, review slides 2..n, team slides after ``team_after``.
+    """Write the team deck: base title, review slides 2..n, base slide ``groups`` in between.
 
-    ``team_after`` is the 1-based review slide after which the team-only slides
-    ``team_slides`` (1-based in the base deck) are placed; the base slide
-    ``fuel_slide`` is refilled from the review data ``data`` and its cabin
-    section picture is replaced by ``cabin_figure``.
+    Base slides get the Rev3.8 text edits (``team_edits``); the base slide ``fuel_slide``
+    is refilled from ``data`` and its cabin picture replaced by ``cabin_figure``.
+    ``agenda`` = (title, question) adds a numbered agenda row for the first prefixed group.
     """
     team, ours = Presentation(str(base)), Presentation(str(review))
     n_base = len(team.slides)
+    edits, notes = base_edits(data), base_notes(data)
+    for k, slide in enumerate(team.slides, start=1):
+        _clean(slide)
+        _edit(slide, edits.get(k, []), k)
+        if k in notes:
+            slide.notes_slide.notes_text_frame.text = notes[k]
     _refresh_fuel(team.slides[fuel_slide - 1], data)
     _replace_picture(team.slides[fuel_slide - 1], cabin_figure)
     converted = [_convert(team, s) for s in list(ours.slides)[1:]]
     ids = list(team.slides._sldIdLst)
     base_ids, new_ids = ids[:n_base], ids[n_base:]
-    order = [base_ids[0], *new_ids[: team_after - 1]]
-    order += [base_ids[i - 1] for i in team_slides]
-    order += new_ids[team_after - 1 :]
+    placed = sorted(groups, key=lambda g: g.after)
+    order, labels = _order(base_ids, new_ids, placed)
+    if len(converted) + 1 + sum(len(g.slides) for g in groups) != len(order):
+        raise ValueError("team deck order lost or duplicated a slide")
     lst = team.slides._sldIdLst
     for sid in ids:
         lst.remove(sid)
     for sid in order:
         lst.append(sid)
-    if len(converted) + n_base != len(order):
-        raise ValueError("team deck order lost or duplicated a slide")
-    # Review page numbers are kept so the agenda and "backup slide nn" references stay valid;
-    # the team slides take the number of the review slide before them plus a letter.
-    labels = [f"{i:02d}" for i in range(2, team_after + 1)]
-    labels += [f"{team_after:02d}{chr(ord('a') + k)}" for k in range(len(team_slides))]
-    labels += [f"{i:02d}" for i in range(team_after + 1, len(converted) + 2)]
+    for sid in set(base_ids[1:]) - set(order):
+        team.part.drop_rel(sid.rId)
+    if agenda is not None:
+        g = next(g for g in placed if g.prefix)
+        span = f"{g.prefix}1–{g.prefix}{len(g.slides)}"
+        slide = team.slides[1]
+        _agenda_row(slide, g.prefix.rstrip("."), agenda[0], agenda[1], span)
+        _edit(slide, [("Seven questions", "Eight questions")], 2)
     _number(team, labels)
     out.parent.mkdir(parents=True, exist_ok=True)
     team.save(str(out))
     return out
+
+
+def _order(
+    base_ids: list[Any], new_ids: list[Any], placed: Sequence[BaseGroup]
+) -> tuple[list[Any], list[str]]:
+    """Slide id order (title first) and page labels of every slide after the title."""
+    order, labels = [base_ids[0]], []
+    for i, sid in enumerate(new_ids, start=2):
+        order.append(sid)
+        labels.append(f"{i:02d}")
+        for g in (g for g in placed if g.after == i):
+            order += [base_ids[n - 1] for n in g.slides]
+            labels += _group_labels(g)
+    for g in (g for g in placed if g.after > len(new_ids) + 1):
+        order += [base_ids[n - 1] for n in g.slides]
+        labels += _group_labels(g)
+    return order, labels
+
+
+def _group_labels(group: BaseGroup) -> list[str]:
+    if group.prefix:
+        return [f"{group.prefix}{k}" for k in range(1, len(group.slides) + 1)]
+    return [f"{group.after:02d}{chr(ord('a') + k)}" for k in range(len(group.slides))]

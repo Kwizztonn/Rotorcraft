@@ -2,7 +2,7 @@
 
 Renders come from the Sunumatik three.js kit (viz/sunumatik, ADR 0013). The kit models a
 light-twin class helicopter, so every render is captioned as an illustration, not Team 3
-geometry. System masses are the AFDD groups of the Rev3.4 baseline [Johnson2012NDARC, §19].
+geometry. System masses are the AFDD groups of the Rev3.8 baseline [Johnson2012NDARC, §19].
 """
 
 from pathlib import Path

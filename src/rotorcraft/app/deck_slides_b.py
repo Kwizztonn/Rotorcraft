@@ -323,7 +323,7 @@ def s17_forward(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Forward Flight",
         f"The notes' power equation follows the trimmed BET within {f0(100 * abs(worst) + 0.5)} % above 40 kt",
-        "Course notes 4 (ADT Forward), 7 (Forward Flight), 8 (Performance) pp. 3, 8-9 · K = 4.65, f = 3.4 m²",
+        f"Course notes 4 (ADT Forward), 7 (Forward Flight), 8 (Performance) pp. 3, 8-9 · K = 4.65, f = {d['drag']['total_m2']:.2f} m²",
     )
     k.picture(s, figs["power_curve"], 0.83, 1.9, w=6.6)
     y = k.equations(s, 7.75, 1.95, ["mu", "pinst"], size=14)

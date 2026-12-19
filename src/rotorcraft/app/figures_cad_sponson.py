@@ -1,0 +1,129 @@
+"""Dimensioned sponson drawing for the CAD hand-over document (geometry in m, labels in mm).
+
+Side view of one sponson with the fuel cell, the main wheel extended and stowed
+(retracting aft, ADR 0019), and a front section through the fuel-cell centre.
+Values are the ``common.constants`` layout and the ``review.json`` packaging block.
+"""
+
+from pathlib import Path
+from typing import Any
+
+import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
+from matplotlib.patches import Circle, Rectangle
+
+from rotorcraft.app.figures_cad import mm, unit_note, x_ordinates, z_ordinates
+from rotorcraft.app.plotstyle import GREY, NAVY, ORANGE, TEAL, save
+from rotorcraft.common.constants import (
+    FUEL_TANK_BOX_M,
+    FUEL_X_M,
+    MAIN_GEAR_TRACK_M,
+    MAIN_GEAR_TRUNNION_Z_M,
+    MAIN_GEAR_X_M,
+    SPONSON_BOX_M,
+    WHEEL_RADIUS_M,
+)
+
+__all__ = ["fig_cad_sponson"]
+
+_LINE = {"fill": False, "lw": 1.1}
+
+
+def _side(ax: Axes, stowed: list[float]) -> None:
+    sx0, sx1, _, _, sz0, sz1 = SPONSON_BOX_M
+    tx0, tx1, _, _, tz0, tz1 = FUEL_TANK_BOX_M
+    wx0, wx1, wz0, wz1 = stowed
+    ax.add_patch(Rectangle((sx0, sz0), sx1 - sx0, sz1 - sz0, ec=NAVY, **_LINE))
+    ax.add_patch(Rectangle((tx0, tz0), tx1 - tx0, tz1 - tz0, ec=ORANGE, fc="#FBE3CF", lw=1.0))
+    ax.text(0.5 * (tx0 + tx1), 0.5 * (tz0 + tz1), "fuel cell", ha="center", color=ORANGE)
+    ax.add_patch(Circle((MAIN_GEAR_X_M, WHEEL_RADIUS_M), WHEEL_RADIUS_M, ec=TEAL, **_LINE))
+    ax.add_patch(Rectangle((wx0, wz0), wx1 - wx0, wz1 - wz0, ec=TEAL, ls="--", **_LINE))
+    ax.add_patch(Circle((0.5 * (wx0 + wx1), 0.5 * (wz0 + wz1)), WHEEL_RADIUS_M, ec=TEAL, **_LINE))
+    ax.annotate(
+        "",
+        (0.5 * (wx0 + wx1), wz0),
+        (MAIN_GEAR_X_M, MAIN_GEAR_TRUNNION_Z_M),
+        arrowprops={
+            "arrowstyle": "->",
+            "color": TEAL,
+            "lw": 1.0,
+            "connectionstyle": "arc3,rad=-0.3",
+        },
+    )
+    ax.plot([MAIN_GEAR_X_M, MAIN_GEAR_X_M], [WHEEL_RADIUS_M, MAIN_GEAR_TRUNNION_Z_M], color=TEAL)
+    ax.plot([5.0, 9.8], [0.0, 0.0], color=GREY, lw=0.8)
+    x_ordinates(
+        ax,
+        [
+            (sx0, sz0, "sponson fwd"),
+            (tx0, tz0, "cell fwd"),
+            (tx1, tz0, "cell aft"),
+            (MAIN_GEAR_X_M, 0.0, "wheel down"),
+            (wx0, wz0, "stowed fwd"),
+            (wx1, wz0, "stowed aft"),
+            (sx1, sz0, "sponson aft"),
+        ],
+        base=-0.3,
+    )
+    z_ordinates(
+        ax,
+        [
+            (sx0, sz0, "sponson bottom"),
+            (tx0, tz0, "cell bottom"),
+            (tx0, tz1, "cell top"),
+            (sx0, sz1, "sponson top"),
+        ],
+        x_text=4.6,
+        left=True,
+        gap=0.17,
+    )
+    z_ordinates(
+        ax,
+        [
+            (MAIN_GEAR_X_M, MAIN_GEAR_TRUNNION_Z_M, "trunnion"),
+            (wx1, wz0, "stowed bottom"),
+            (wx1, wz1, "stowed top"),
+        ],
+        x_text=9.8,
+        left=False,
+        gap=0.17,
+    )
+    ax.set_title("Side view, starboard sponson (port mirrored); wheel retracts aft", fontsize=10)
+
+
+def _section(ax: Axes) -> None:
+    _, _, syi, syo, sz0, sz1 = SPONSON_BOX_M
+    _, _, tyi, tyo, tz0, tz1 = FUEL_TANK_BOX_M
+    ax.add_patch(Rectangle((syi, sz0), syo - syi, sz1 - sz0, ec=NAVY, **_LINE))
+    ax.add_patch(Rectangle((tyi, tz0), tyo - tyi, tz1 - tz0, ec=ORANGE, fc="#FBE3CF", lw=1.0))
+    wy = 0.5 * MAIN_GEAR_TRACK_M
+    ax.add_patch(Rectangle((wy - 0.1, 0.0), 0.2, 2 * WHEEL_RADIUS_M, ec=TEAL, ls="--", **_LINE))
+    ax.plot([1.2, 2.4], [0.0, 0.0], color=GREY, lw=0.8)
+    for y, shift, z, name, va in (
+        (syi, 0.0, sz1 + 0.04, "sponson in", "bottom"),
+        (syo, 0.0, sz1 + 0.04, "sponson out", "bottom"),
+        (tyi, 0.02, tz1 - 0.06, "cell in", "top"),
+        (tyo, -0.02, tz1 - 0.06, "cell out", "top"),
+        (wy, 0.0, -0.06, f"wheel (x {mm(MAIN_GEAR_X_M)})", "top"),
+    ):
+        ha = "left" if shift > 0 else "right" if shift < 0 else "center"
+        ax.text(y + shift, z, f"{mm(y)}\n{name}", ha=ha, va=va, fontsize=8, color=NAVY)
+    ax.set_title(f"Front section at x {mm(FUEL_X_M)}, y from the centreline", fontsize=10)
+
+
+def fig_cad_sponson(data: dict[str, Any], path: Path) -> Path:
+    """Sponson side view and front section with fuel cell and main-wheel positions."""
+    fig, (side, front) = plt.subplots(
+        1, 2, figsize=(13.0, 5.2), gridspec_kw={"width_ratios": [2.4, 1.0]}
+    )
+    _side(side, data["packaging"]["main_wheel_stowed_box_m"])
+    side.set_xlim(2.6, 11.6)
+    side.set_ylim(-2.0, 2.0)
+    _section(front)
+    front.set_xlim(1.2, 2.4)
+    front.set_ylim(-0.5, 1.9)
+    for ax in (side, front):
+        ax.set_aspect("equal")
+        ax.axis("off")
+    unit_note(fig)
+    return save(fig, path)

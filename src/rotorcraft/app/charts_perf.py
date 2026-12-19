@@ -24,7 +24,7 @@ from rotorcraft.app.charts import (
     save,
     star,
 )
-from rotorcraft.common.constants import CRUISE_ALTITUDE_M, M1_RADIUS_M, M2_RADIUS_M
+from rotorcraft.common.constants import CRUISE_ALTITUDE_M, KNOT_M_S, M1_RADIUS_M, M2_RADIUS_M
 
 __all__ = [
     "fig_lift_drag",
@@ -104,7 +104,8 @@ def fig_speed_altitude(d: Data, path: Path) -> Path:
     ):
         fig.add_trace(line([r[key] for r in rows], h, name, color, dash=dash))
     ref_h(fig, CRUISE_ALTITUDE_M, "cruise 1,830 m", GREY, dash="dot", pos="bottom left")
-    ref_v(fig, 157.0, "V_LRC 157 kt", LIGHT, dash="dot", pos="bottom right")
+    vlrc = d["speeds"]["vlrc_m_s"] / KNOT_M_S
+    ref_v(fig, vlrc, f"V_LRC {vlrc:.0f} kt", LIGHT, dash="dot", pos="bottom right")
     fig.update_xaxes(title_text="True airspeed, MGW, ISA+15 (kt)", range=[80, 220])
     fig.update_yaxes(title_text="Pressure altitude (m)", range=[0, 4600])
     return save(fig, path, 6.6, 4.2)

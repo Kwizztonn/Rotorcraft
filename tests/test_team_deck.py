@@ -5,7 +5,8 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.util import Emu, Inches
 
-from rotorcraft.app.team_deck import build_team_deck
+from rotorcraft.app.team_deck import BaseGroup, _agenda_row, _fit_pictures, build_team_deck
+from rotorcraft.io.results import read_json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,12 +50,13 @@ def test_team_deck_reframes_review_slides(tmp_path: Path) -> None:
         review,
         ROOT / "templates" / "team_base.pptx",
         out,
-        team_after=3,
-        data=DATA,
+        groups=(BaseGroup(3, (2, 3, 4, 5)), BaseGroup(4, (6, 7), "08.")),
+        data={**read_json(ROOT / "output" / "review.json"), **DATA},
         cabin_figure=picture,
     )
     deck = Presentation(str(out))
-    assert len(deck.slides) == 1 + 3 + 4  # base title, three review slides, four team slides
+    # Base title, three review slides, four systems slides, two CAD slides; unused base dropped.
+    assert len(deck.slides) == 1 + 3 + 4 + 2
     first = deck.slides[1]
     texts = [sh.text_frame.text for sh in first.shapes if sh.has_text_frame]
     assert "Section 2" in texts and "•  Headline 2" in texts
@@ -73,7 +75,7 @@ def test_team_deck_reframes_review_slides(tmp_path: Path) -> None:
         for sh in s.shapes
         if sh.has_text_frame and abs(Emu(sh.left).inches - 12.0) < 1e-3
     ]
-    assert labels == ["02", "03", "03a", "03b", "03c", "03d", "04"]
+    assert labels == ["02", "03", "03a", "03b", "03c", "03d", "04", "08.1", "08.2"]
     fuel = deck.slides[5]  # base slide 4 sits third among the team slides
     table = next(sh.table for sh in fuel.shapes if sh.has_table)
     rows = {r.cells[0].text: (r.cells[1].text, r.cells[2].text) for r in table.rows}
@@ -88,3 +90,40 @@ def test_team_deck_reframes_review_slides(tmp_path: Path) -> None:
     )
     pics = [sh for sh in fuel.shapes if sh.shape_type == 13]
     assert len(pics) == 1 and pics[0].image.blob == picture.read_bytes()  # cabin figure swapped
+
+
+def _blank_slide():
+    prs = Presentation(str(ROOT / "templates" / "itu_template.pptx"))
+    return prs.slides.add_slide(prs.slide_layouts[6])
+
+
+def test_agenda_row_moves_whole_backup_row() -> None:
+    # Regression: the B row moved only its number box, so the new row overlapped it.
+    slide = _blank_slide()
+    for y, cells in (
+        (2.0, ("01", "Mass", "Why?", "4-8")),
+        (2.58, ("02", "Rotor", "How?", "9")),
+        (3.16, ("B", "Backup", "Inputs", "67-89")),
+    ):
+        for x, text in zip((0.8, 1.5, 5.7, 11.6), cells, strict=True):
+            _box(slide, x, y + (0.04 if x > 1 else 0.0), text)  # titles sit 0.04 in lower
+    _agenda_row(slide, "08", "CAD", "Which model?", "08.1–08.3")
+    tops = {sh.text_frame.text: Emu(sh.top).inches for sh in slide.shapes}
+    # 1e-4 in: EMU rounding of Inches().
+    assert abs(tops["08"] - 3.16) < 1e-4 and abs(tops["CAD"] - 3.20) < 1e-4
+    assert abs(tops["B"] - 3.74) < 1e-4  # moved one step, 0.58 in
+    assert all(abs(tops[k] - 3.78) < 1e-4 for k in ("Backup", "Inputs", "67-89"))
+
+
+def test_pictures_under_cards_shrink_to_the_card_edge(tmp_path: Path) -> None:
+    slide = _blank_slide()
+    picture = next((ROOT / "assets").rglob("*.png"))
+    slide.shapes.add_shape(1, Inches(8.05), Inches(1.45), Inches(4.75), Inches(1.64))
+    pic = slide.shapes.add_picture(str(picture), Inches(4.78), Inches(2.49), Inches(4.06))
+    keep = slide.shapes.add_picture(str(picture), Inches(0.0), Inches(1.0), Inches(4.0))
+    ratio, before = pic.height / pic.width, (keep.left, keep.width)
+    _fit_pictures(slide)
+    # 1e-4 in: EMU rounding; aspect to 1e-3 because width and height round separately.
+    assert abs(Emu(pic.left + pic.width).inches - 7.95) < 1e-4
+    assert abs(pic.height / pic.width - ratio) < 1e-3
+    assert (keep.left, keep.width) == before  # a picture clear of the cards is untouched

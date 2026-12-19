@@ -21,8 +21,6 @@ from rotorcraft.common.constants import (
     DEFAULT_CG_Z_M,
     DOWNLOAD_DECAY_SPEED_M_S,
     DOWNLOAD_FRACTION,
-    DRAG_AREA_FORWARD_M2,
-    DRAG_AREA_REARWARD_M2,
     DRIVELINE_EFFICIENCY,
     G_M_S2,
     MR_HUB_HEIGHT_M,
@@ -47,6 +45,7 @@ from rotorcraft.common.constants import (
 )
 from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.atmosphere import hot_day
+from rotorcraft.core.drag import forward_drag_area_m2, rearward_drag_area_m2
 from rotorcraft.core.forward import forward_bet
 from rotorcraft.core.hover import RotorState
 from rotorcraft.core.layout import mast_extension_drag_m2
@@ -184,6 +183,10 @@ class LevelFlight:
     rotor: RotorState
 
 
+_FORWARD_DRAG_M2 = forward_drag_area_m2()  # Prouty Ch. 4 build-up at the design MGW (ADR 0020)
+_REARWARD_DRAG_M2 = rearward_drag_area_m2()
+
+
 @dataclass(frozen=True)
 class _Airloads:
     fx: float
@@ -197,7 +200,7 @@ def _airloads(density: float, mass_kg: float, u: float, v: float, mast_m2: float
     speed = math.hypot(u, v)
     q = 0.5 * density * speed * speed
     angle = math.atan2(v, u) if speed > 0.0 else 0.0
-    area = (DRAG_AREA_FORWARD_M2 if u >= 0.0 else DRAG_AREA_REARWARD_M2) + mast_m2
+    area = (_FORWARD_DRAG_M2 if u >= 0.0 else _REARWARD_DRAG_M2) + mast_m2
     fz = (
         mass_kg
         * G_M_S2

@@ -259,7 +259,7 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     fixes = wf[-3]["mgw_kg"] - REV31_MGW_KG
     s = k.slide(
         "Mass Closure",
-        f"Rev3.4 closes at {f1(d['mgw_kg'])} kg: AFDD masses −{f0(-afdd)} kg vs the team budget, hub raise +{f0(hub)} kg",
+        f"Rev3.8 closes at {f1(d['mgw_kg'])} kg: AFDD masses −{f0(-afdd)} kg vs the team budget, hub raise +{f0(hub)} kg",
         "rotorcraft.core.trade_studies waterfall · each step re-closes MGW on Mission 1 (RFP §2.3) · every bar with "
         "the Rev3.3 assumptions (lecture lapse, no tip masses; straight tip before Rev3.4) · ADR 0004, 0005, 0008, 0012",
     )

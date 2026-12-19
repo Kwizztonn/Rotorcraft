@@ -43,6 +43,7 @@ from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.blade_study import blade_study
 from rotorcraft.core.closed_form import hover_cp
 from rotorcraft.core.ditching import size_floats
+from rotorcraft.core.drag import drag_build_up, fineness_ratio, frontal_area_m2
 from rotorcraft.core.envelope import envelope_review, power_curve
 from rotorcraft.core.fleet import ctm_maintenance_usd_per_fh, plan_fleet
 from rotorcraft.core.fuel_audit import fuel_audit
@@ -302,6 +303,18 @@ def _gear_options(cg_band_m: tuple[float, float], z_cg_m: float) -> dict[str, An
     }
 
 
+def _drag() -> dict[str, Any]:
+    """Prouty Ch. 4 parasite drag build-up at the design MGW (ADR 0020)."""
+    build = drag_build_up()
+    return {
+        "components_m2": build._asdict(),
+        "subtotal_m2": build.subtotal_m2,
+        "total_m2": build.total_m2,
+        "frontal_area_m2": frontal_area_m2(),
+        "fineness_ratio": fineness_ratio(),
+    }
+
+
 def run_review(design: Design = Design()) -> dict[str, Any]:
     """Compute the full review data set for a design (about 1-2 min)."""
     sized = size_design(design)
@@ -374,6 +387,7 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "power_curve": power_curve(sized),
         "envelope": envelope_review(sized),
         "dimensions": principal_dimensions(),
+        "drag": _drag(),
         "tail_geometry": {
             "fin_area_m2": fin_area_m2(),
             "stabiliser_chord_span_m": stabiliser_planform_m(),

@@ -185,13 +185,15 @@ def s27_fleet(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.notes(
         s,
-        "EN: The RFP asks for mission cost factors instead of dollars. 200 passengers per mission per day need 13 M1 and "
-        "20 M2 sorties; each aircraft flies at most 12 h including the 40 min airport turn, which gives 10 aircraft. "
+        "EN: The RFP asks for mission cost factors instead of dollars. 200 passengers per mission per day need "
+        f"{d['fleet']['calm']['sorties'][0]} M1 and {d['fleet']['calm']['sorties'][1]} M2 sorties; each aircraft flies at most 12 h "
+        f"including the 40 min airport turn, which gives {d['fleet']['calm']['aircraft']} aircraft. "
         "For maintenance we use the NASA CTM statistical model, which gives cost per flight hour from empty weight and "
         f"take-off power: about {f0(d['maintenance_usd_1994_per_fh'])} 1994 dollars per flight hour. It is a cost, not "
         "man-hours; we found no verified man-hour figure and do not convert with a guessed labour rate.\n"
-        "TR: RFP dolar yerine görev maliyet faktörleri istiyor. Görev başına günde 200 yolcu için 13 M1 ve 20 M2 uçuşu "
-        "gerekiyor; her uçak 40 dk havalimanı dönüşü dahil en çok 12 saat uçuyor, sonuç 10 uçak. Bakım için NASA CTM "
+        "TR: RFP dolar yerine görev maliyet faktörleri istiyor. Görev başına günde 200 yolcu için "
+        f"{d['fleet']['calm']['sorties'][0]} M1 ve {d['fleet']['calm']['sorties'][1]} M2 uçuşu gerekiyor; her uçak 40 dk havalimanı "
+        f"dönüşü dahil en çok 12 saat uçuyor, sonuç {d['fleet']['calm']['aircraft']} uçak. Bakım için NASA CTM "
         "istatistik modelini kullanıyoruz: boş ağırlık ve kalkış gücünden uçuş saati başına yaklaşık "
         f"{f0(d['maintenance_usd_1994_per_fh'])} dolar (1994). Bu bir maliyet, adam-saat değil; doğrulanmış adam-saat "
         "verisi bulamadık, tahmini bir işçilik ücretiyle dönüştürmüyoruz.",
@@ -269,7 +271,7 @@ def s28_table_xx(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 11},
             ),
             (
-                f"Rev3.4: −18° / 0.68 blade, swept anhedral tip, Ø3.38 m tail, CT7 fuel law, lecture lapse, AFDD masses, hub {MR_HUB_HEIGHT_M} m.",
+                f"Rev3.8: −18° / 0.68 blade, swept anhedral tip, Ø3.38 m tail, CT7 fuel law, lecture lapse, AFDD masses, hub {MR_HUB_HEIGHT_M} m, sponson fuel, f {d['drag']['total_m2']:.2f} m².",
                 {"bold": False, "size": 11},
             ),
         ],
@@ -294,7 +296,7 @@ def s29_scenarios(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "cruise leg",
     )
     rows = [
-        ["Re-closed design", "Rev3.4 (AFDD)", "Rev3 team budget", "35 kt crosswind"],
+        ["Re-closed design", "Rev3.8 (AFDD)", "Rev3 team budget", "35 kt crosswind"],
         ["Empty mass (kg)", f1(b["empty_kg"]), f1(tm["empty_kg"]), f1(cx["empty_kg"])],
         ["MGW (kg)", f1(b["mgw_kg"]), f1(tm["mgw_kg"]), f1(cx["mgw_kg"])],
         [
@@ -434,8 +436,8 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     lighter = d["rev3"]["waterfall"][3]["mgw_kg"] - d["mgw_kg"]
     s = k.slide(
         "Summary",
-        f"Rev3.4 adds the swept anhedral tip at {f0(d['mgw_kg'])} kg; next: tip loads and OEM engine data",
-        "Team 3 Rev. 3.4 · github.com/Kwizztonn/Rotorcraft",
+        f"Rev3.8 closes at {f0(d['mgw_kg'])} kg with sponson fuel and the Prouty drag build-up; next: CAD update, tip loads",
+        "Team 3 Rev. 3.8 · github.com/Kwizztonn/Rotorcraft",
     )
     stats = [
         (f"{f1(d['mgw_kg'])} kg", "maximum gross weight"),
