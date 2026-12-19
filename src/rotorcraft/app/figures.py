@@ -20,6 +20,7 @@ from rotorcraft.app import figures_dimensions as fd
 from rotorcraft.app import figures_exploded as fx
 from rotorcraft.app import figures_layout as fl
 from rotorcraft.app import figures_mass_cad as fm
+from rotorcraft.app import figures_packaging as fpk
 from rotorcraft.app import figures_systems as fs
 from rotorcraft.app.plotstyle import setup
 
@@ -58,6 +59,7 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "helicopters": c3.fig_helicopters,
     "layout": fl.fig_layout,
     "cabin_section": fl.fig_cabin_section,
+    "upsweep": fpk.fig_upsweep,
     "clearance": fc.fig_clearance,
     "exploded": fx.fig_exploded,
     "tip_shapes": fb.fig_tip_shapes,

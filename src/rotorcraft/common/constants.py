@@ -210,9 +210,6 @@ SEAT_BACK_HEIGHT_M = 1.26  # headrest top above the cabin floor (drawing concept
 BAGGAGE_X_M = 8.52
 BAGGAGE_Z_M = 1.55
 BAGGAGE_Y_ARM_M = 0.40
-FUEL_X_M = 6.80
-FUEL_Z_M = 1.04
-FUEL_LATERAL_ARM_M = 0.51
 MAIN_GEAR_X_M = 8.15
 WHEELBASE_M = 6.20
 MAIN_GEAR_TRACK_M = 3.70
@@ -227,31 +224,52 @@ FUSELAGE_STATIONS_M = (
     (1.70, 1.22, 0.65, 3.05),
     (2.60, 1.40, 0.62, 3.20),
     (7.70, 1.40, 0.62, 3.20),
-    (8.70, 1.18, 0.75, 3.10),
-    (9.70, 0.70, 1.75, 3.02),
+    (8.70, 1.18, 0.80, 3.10),
+    (10.20, 0.84, 1.12, 3.02),
+    (11.70, 0.60, 1.44, 2.97),
     (15.90, 0.32, 2.35, 2.90),
     (17.30, 0.12, 2.50, 2.75),
 )
+# Aft-body upsweep: flow stays attached while the belly is inclined less than 20 deg to the flight
+# direction, phi - alpha < 20 deg [Seddon2011, §6.6]; alpha is the trimmed cruise attitude.
+UPSWEEP_ATTACHED_LIMIT_DEG = 20.0
 SECTION_CORNER_RATIO = 0.35  # body sections: rounded rectangles, corner radius / min(a, b)
 CABIN_X_M = (3.30, 7.70)
 CABIN_WIDTH_M = 2.55
 CABIN_HEIGHT_M = 1.78
 CABIN_FLOOR_Z_M = 1.33
 # Emergency floats (notional, team layout): inflated cylinders stowed in the nose fairing and
-# the sponson tops; the floats alone carry MGW, the hull buoyancy is the reserve.
+# the sponson tops; the floats carry MGW plus a reserve, the hull buoyancy comes on top.
 SEAWATER_DENSITY_KG_M3 = 1025.0  # surface seawater, nominal (UNVERIFIED citation)
 LIFE_RAFT_PACKED_KG = 48.0  # 18-person raft, packed; team-cited Survitec 18R (UNVERIFIED)
 # Two roof-edge inversion-prevention floats: team allowance booked inside the 165 kg maturity
 # allowance (no sourced float mass found; UNVERIFIED), so MGW does not change.
 ANTI_INVERSION_FLOAT_KG = 40.0
+# 25 % excess buoyancy at maximum weight for emergency flotation: FAA AC 29-2C guidance as quoted
+# in a GAMA comment (secondary; UNVERIFIED)
+FLOAT_RESERVE_BUOYANCY = 0.25
 NOSE_FLOAT_X_M = (0.90, 2.60)  # x0, x1 of each nose float
-SPONSON_FLOAT_X_M = (6.10, 9.30)  # x0, x1 of each sponson float (sponson length)
-SPONSON_BOX_M = (6.10, 9.30, 1.40, 1.95, 0.62, 1.40)  # x0, x1, y_in, y_out, z0, z1 (each side)
+# Sponsons (S-92-like, ADR 0019): fuel cell forward, main gear bay aft, float pack on top
+SPONSON_BOX_M = (5.40, 9.30, 1.40, 2.15, 0.62, 1.52)  # x0, x1, y_in, y_out, z0, z1 (each side)
+SPONSON_FLOAT_X_M = (SPONSON_BOX_M[0], SPONSON_BOX_M[1])  # each sponson float spans the sponson
 COWLING_BOX_M = (5.70, 9.40, 0.95, 3.20, 3.85)  # x0, x1, half-width, z_roof, z_top
 # x0, x1, half-width, z0, z1 (1.49 m^3); sized to fit inside the tapering tail-cone section,
 # centroid within 5 cm of BAGGAGE_X_M / BAGGAGE_Z_M
 BAGGAGE_BAY_M = (7.85, 9.10, 0.85, 1.24, 1.94)
-FUEL_TANK_BOX_M = (5.85, 7.75, 0.07, 1.22, 0.75, 1.30)  # x0, x1, y_in, y_out, z0, z1 (each side)
+BAG_VOLUME_M3 = 0.08  # one passenger bag (team allowance)
+BAG_PACKING_FACTOR = 1.15  # +15 % for packing losses (team allowance)
+# Crash-resistant fuel cell in each sponson, x0, x1, y_in, y_out, z0, z1 (ADR 0019), m
+FUEL_TANK_BOX_M = (5.45, 7.85, 1.43, 2.12, 0.65, 1.49)
+# Usable share of the cell envelope: 2 % expansion space (14 CFR 29.969, UNVERIFIED wording) plus
+# bladder, baffles and unusable fuel (team allowance)
+FUEL_CELL_USABLE_FRACTION = 0.90
+FUEL_X_M = 0.5 * (FUEL_TANK_BOX_M[0] + FUEL_TANK_BOX_M[1])
+FUEL_LATERAL_ARM_M = 0.5 * (FUEL_TANK_BOX_M[2] + FUEL_TANK_BOX_M[3])
+FUEL_Z_M = 0.5 * (FUEL_TANK_BOX_M[4] + FUEL_TANK_BOX_M[5])
+# Largest left-right fuel difference: automatic cross-feed balancing (team assumption, UNVERIFIED)
+FUEL_IMBALANCE_LIMIT_KG = 100.0
+# Main gear retracts aft about a trunnion in the sponson, behind the fuel cell (ADR 0019)
+MAIN_GEAR_TRUNNION_Z_M = 1.05
 HORIZONTAL_TAIL_AREA_M2 = 3.0  # team sizing, AR 4
 HORIZONTAL_TAIL_ASPECT = 4.0
 VERTICAL_TAIL_AREA_M2 = 3.2  # tail rotor mounted on the fin, AR 1.5

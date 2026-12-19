@@ -7,6 +7,8 @@ from rotorcraft.app.deck_content import f0, f1, f2, panel, pg
 from rotorcraft.app.deck_kit import GREY, DeckKit
 from rotorcraft.common.constants import (
     CT7_PART_POWER_SFC_KG_KWH,
+    FUEL_IMBALANCE_LIMIT_KG,
+    FUEL_X_M,
     GEAR_MASS_FRACTION,
     INSTALLATION_LOSS,
     MIN_AISLE_WIDTH_M,
@@ -646,7 +648,7 @@ def f10_layout(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Cabin cross-section, systems table and ditching."""
     s = k.slide(
         "DDN 4-5 · Layout",
-        "Fuel sits under the floor and the engines above the cabin, so the CG stays near the mast",
+        "Fuel sits in the sponsons beside the cabin and the engines above it, so the CG stays near the mast",
         "Section drawn to scale from rotorcraft.common.constants · RFP §2.4 (OGP kits, ditching) · CS 29.815 · Honeywell "
         "RDR-7000 · Survitec 18R liferaft",
     )
@@ -663,7 +665,7 @@ def f10_layout(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ["Baggage bay", "aft of cabin, x = 8.52 m, 1.47 m³, 16 × 13.6 kg"],
         [
             "Fuel",
-            f"2 tanks × {f0(d['tank_l'] / 2)} L under the floor, x = 6.80 m; boost pump per tank, crossfeed",
+            f"2 sponson cells × {f0(d['tank_l'] / 2)} L, x = {FUEL_X_M:.2f} m; boost pump per cell, crossfeed keeps L-R within {FUEL_IMBALANCE_LIMIT_KG:.0f} kg",
         ],
         ["Crashworthiness", "50-ft drop: breakaway valves, frangible mounts, flexible lines"],
         [
@@ -690,10 +692,10 @@ def f10_layout(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.notes(
         s,
-        "EN: The section at a seat row shows the four-abreast cabin, the aisle, the two underfloor tanks, the sponsons "
-        "with the main wheels on a 3.70 m track and the two engines above the cabin under one cowling. The baggage volume "
+        "EN: The section at a seat row shows the four-abreast cabin, the aisle, the sponsons "
+        "with the two fuel cells and the main wheels on a 3.70 m track and the two engines above the cabin under one cowling. The baggage volume "
         "uses 0.08 m³ per bag plus 15 % packing; the tank volume is the M2 usable fuel over the fuel density.\n"
-        "TR: Bir koltuk sırasındaki kesit dörtlü kabin düzenini, koridoru, taban altındaki iki tankı, 3,70 m izli ana "
+        "TR: Bir koltuk sırasındaki kesit dörtlü kabin düzenini, koridoru, iki yakıt hücresini ve 3,70 m izli ana "
         "tekerlekleri taşıyan sponsonları ve tek kaporta altında kabinin üstündeki iki motoru gösteriyor. Bagaj hacmi bavul "
         "başına 0,08 m³ artı %15; tank hacmi M2 kullanılabilir yakıtı bölü yakıt yoğunluğu.",
     )

@@ -1,9 +1,10 @@
 """Emergency float sizing for the ditching case (SI: kg, m, m^3).
 
 Static equilibrium in calm water [BellVFS2026RFP, §2.4]: the floats alone
-displace the aircraft mass, V = m / rho_sw (the hull buoyancy is the
-reserve), and the float pairs share it so that the centre of buoyancy lies
-under the CG,
+carry the aircraft mass plus a reserve r, V = (1 + r) m / rho_sw, with r = 25 %
+excess buoyancy (FAA AC 29-2C guidance, secondary quote, UNVERIFIED); the hull
+buoyancy comes on top. The float pairs share V so that the centre of buoyancy
+lies under the CG,
 
     V_nose x_nose + V_sponson x_sponson = V x_cg,
 
@@ -15,6 +16,7 @@ import math
 from typing import NamedTuple
 
 from rotorcraft.common.constants import (
+    FLOAT_RESERVE_BUOYANCY,
     NOSE_FLOAT_X_M,
     SEAWATER_DENSITY_KG_M3,
     SPONSON_FLOAT_X_M,
@@ -39,7 +41,7 @@ def size_floats(mass_kg: float, x_cg_m: float) -> FloatSizing:
     x_n, x_s = (sum(NOSE_FLOAT_X_M) / 2.0, sum(SPONSON_FLOAT_X_M) / 2.0)
     if mass_kg <= 0.0 or not x_n < x_cg_m < x_s:
         raise ModelInputError(f"floats need m > 0 and the CG between them: {mass_kg}, {x_cg_m}")
-    total = mass_kg / SEAWATER_DENSITY_KG_M3
+    total = (1.0 + FLOAT_RESERVE_BUOYANCY) * mass_kg / SEAWATER_DENSITY_KG_M3
     sponson = total * (x_cg_m - x_n) / (x_s - x_n)
     nose = total - sponson
 

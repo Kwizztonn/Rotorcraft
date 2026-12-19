@@ -21,6 +21,7 @@ from rotorcraft.common.constants import (
     CREW_MEMBER_MASS_KG,
     CREW_STATION_X_M,
     CREW_STATION_Z_M,
+    FUEL_IMBALANCE_LIMIT_KG,
     FUEL_LATERAL_ARM_M,
     FUEL_X_M,
     FUEL_Z_M,
@@ -140,7 +141,8 @@ def cg_envelope(
     phases : list[tuple[str, float]]
         Mission points and total masses; fuel = mass - empty - payload.
     tank_kg : float
-        Usable tank capacity (for the lateral fuel asymmetry bound).
+        Usable tank capacity. The left-right fuel difference is bounded by the
+        fuel on board, the empty space and the cross-feed balancing limit.
     balanced : bool
         Ignore baggage and fuel lateral offsets.
     """
@@ -167,7 +169,7 @@ def cg_envelope(
             y_moment = (
                 y_moment
                 + pax * PAX_BAGGAGE_MASS_KG * BAGGAGE_Y_ARM_M
-                + FUEL_LATERAL_ARM_M * max(0.0, min(fuel, tank_kg - fuel))
+                + FUEL_LATERAL_ARM_M * max(0.0, min(fuel, tank_kg - fuel, FUEL_IMBALANCE_LIMIT_KG))
             )
         nose = mass * G_M_S2 * (MAIN_GEAR_X_M - x) / WHEELBASE_M / 1000.0
         main = (

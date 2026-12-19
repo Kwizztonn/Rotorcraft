@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.16.0 — 2026-12-19 (instructor feedback: sponson fuel, aft gear, float reserve, fairing, fit table)
+
+### Breaking
+- Fuel moves from under the cabin floor to two crash-resistant cells in the sponsons (ADR 0019).
+  `FUEL_X_M`, `FUEL_Z_M` and `FUEL_LATERAL_ARM_M` are now derived from `FUEL_TANK_BOX_M`
+  (6.65 m, 1.07 m, 1.775 m; were 6.80, 1.04, 0.51).
+- Aft-body stations in `FUSELAGE_STATIONS_M` replaced: the 45 deg belly ramp becomes a fairing
+  with at most 12.2 deg upsweep (11 stations, was 9).
+- Floats sized for MGW plus 25 % reserve buoyancy (`FLOAT_RESERVE_BUOYANCY`).
+- Lateral fuel moment is capped by the cross-feed limit `FUEL_IMBALANCE_LIMIT_KG` (100 kg).
+- Goldens re-baselined: MGW 9650.40 -> 9676.41 kg, empty 6336.48 -> 6361.02 kg, M2 margin
+  25.47 kg (more sponson and fairing wetted area through the AFDD body weight).
+
+### Added
+- `core.packaging`: fit table (seats, aisle, baggage, fuel cells, gear bay), usable cell volume,
+  stowed main-wheel box, CG shift on fuel burn. `core.layout.belly_upsweep_deg`.
+- Deck slides r01 (fuel location vs S-92, AW139, H225), r02 (fit table), r03 (upsweep) and the
+  `upsweep` figure; review.json `packaging` block.
+- References: AIN2007AW139, DTICAD0818330, NTSBA10148, FAAAC29-2C. `hypothesis` dev dependency.
+
+### Changed
+- GA drawing is black and white (instructor feedback); sponsons and cowling drawn.
+- Main gear retracts aft into the sponson (drawn stowed position); team3 3D model updated.
+- `tests/test_zones.py` zone-area tolerance 2e-4 -> 1e-3: the new stations put more of the
+  min(a, b) kink of the skin split inside one panel; the comment says why.
+
 ## 0.15.1 — 2026-12-19 (agent rules merged from claude/project-rules, written 2026-12-06)
 
 ### Changed

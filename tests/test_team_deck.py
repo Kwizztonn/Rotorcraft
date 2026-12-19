@@ -81,7 +81,10 @@ def test_team_deck_reframes_review_slides(tmp_path: Path) -> None:
     assert rows["x CG at FPSO contact"] == ("6.541 m", "6.558–6.701 m")
     assert rows["Max. lateral CG at FPSO contact"] == ("56 mm", "106 mm")
     texts = [sh.text_frame.text for sh in fuel.shapes if sh.has_text_frame]
-    assert "Two underfloor tanks provide 1,976.5 kg of usable capacity" in texts
-    assert any(t.startswith("2 × 1,213 L at 0.81482 kg/L.") for t in texts)
+    assert "Two sponson fuel cells provide 1,976.5 kg of usable capacity" in texts
+    assert (
+        "2 × 1,213 L at 0.81482 kg/L. Cell centre x = 6.65 m from the nose datum, "
+        "±1.775 m off the centreline." in texts
+    )
     pics = [sh for sh in fuel.shapes if sh.shape_type == 13]
     assert len(pics) == 1 and pics[0].image.blob == picture.read_bytes()  # cabin figure swapped

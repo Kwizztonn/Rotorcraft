@@ -110,20 +110,20 @@ def z02_cutaway(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Labelled cutaway of the systems installation."""
     s = k.slide(
         "Systems · Cutaway",
-        "Fuel under the floor, engines and gearbox above the cabin: the masses sit close to the mast",
+        "Fuel in the sponsons, engines and gearbox above the cabin: the masses sit close to the mast",
         "Team 3 layout constants (common.constants) · render viz/team3/team3_model.mjs",
     )
     _render(k, s, assets, "team3_cutaway", 0.83, 1.9, 11.7)
     k.notes(
         s,
-        "EN: Port skin and main-rotor blades removed. The two underfloor tanks, the engines on the cabin roof and the "
+        "EN: Port skin and main-rotor blades removed. The two sponson fuel cells, the engines on the cabin roof and the "
         f"main gearbox all lie within about one metre of the mast at x = {f2(MR_HUB_STATION_M)} m, which keeps the CG band narrow "
         "from full to empty fuel. The tail drive shaft runs along the top of the boom to the tail gearbox on the fin; "
-        "the main wheels retract into the sponsons, which also carry the emergency floats.\n"
-        "TR: İskele kaplaması ve ana rotor palaları kaldırıldı. Taban altındaki iki tank, kabin tavanındaki motorlar ve "
+        "the main wheels retract aft into the sponsons behind the fuel cells; the sponsons also carry the emergency floats.\n"
+        "TR: İskele kaplaması ve ana rotor palaları kaldırıldı. Sponsonlardaki iki yakıt hücresi, kabin tavanındaki motorlar ve "
         "ana dişli kutusu mile yaklaşık bir metre içinde; bu, dolu ve boş yakıt arasında ağırlık merkezi bandını dar "
         "tutuyor. Kuyruk tahrik mili kuyruk konisinin üstünden dikey kuyruktaki dişli kutusuna gidiyor; ana tekerler "
-        "acil durum yüzdürücülerini de taşıyan sponsonlara katlanıyor.",
+        "yakıt hücrelerinin arkasından, acil durum yüzdürücülerini de taşıyan sponsonlara geriye doğru katlanıyor.",
     )
 
 
@@ -316,8 +316,8 @@ def z04_final_table(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: One table for the team: every value is read from the review results or the layout constants, so it "
         "changes with the design. Ratings are both engines at sea level ISA; the OEI 30-second rating is one engine. "
-        "Tank volume is the design capacity of the two underfloor tanks.\n"
+        "Tank volume is the design capacity of the two sponson fuel cells.\n"
         "TR: Ekip için tek tablo: her değer review sonuçlarından ya da yerleşim sabitlerinden okunuyor, tasarımla "
         "birlikte değişiyor. Güçler deniz seviyesi ISA'da iki motor içindir; OEI 30 saniye değeri tek motordur. Tank "
-        "hacmi taban altındaki iki tankın tasarım kapasitesidir.",
+        "hacmi sponsonlardaki iki yakıt hücresinin tasarım kapasitesidir.",
     )

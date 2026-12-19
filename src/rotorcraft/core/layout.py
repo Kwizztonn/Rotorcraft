@@ -29,6 +29,10 @@ must clear the boom side wherever the body section overlaps the disc, and the
 stabiliser must stay outside the disc where it crosses the rotor plane
 (geometric interference checks, no source needed).
 
+Aft-body upsweep: the steepest belly slope phi between sections, flow stays
+attached in cruise while phi - alpha < 20 deg, alpha the trimmed fuselage
+attitude (nose up positive) [Seddon2011, §6.6].
+
 Tail-down angle: the nose-up pitch about the main-wheel contact at which the
 first aft point (a fuselage section bottom or the tail bumper) touches the
 ground, min over points of atan(z / (x - x_gear)); Prouty suggests at least
@@ -86,6 +90,7 @@ from rotorcraft.common.exceptions import ModelInputError
 __all__ = [
     "Clearance",
     "TailGaps",
+    "belly_upsweep_deg",
     "blade_clearance",
     "blade_points",
     "body_length_m",
@@ -153,6 +158,16 @@ def body_wetted_area_m2(stations: Sequence[Station] = FUSELAGE_STATIONS_M) -> fl
     return sum(
         0.5 * (p0 + p1) * (x1 - x0)
         for (x0, x1), (p0, p1) in zip(pairwise(xs), pairwise(per), strict=True)
+    )
+
+
+def belly_upsweep_deg(stations: Sequence[Station] = FUSELAGE_STATIONS_M) -> float:
+    """Steepest upward belly slope between neighbouring sections, deg (0 for a flat belly)."""
+    if len(stations) < 2:
+        raise ModelInputError("a belly needs at least two sections")
+    return max(
+        0.0,
+        *(math.degrees(math.atan2(b[2] - a[2], b[0] - a[0])) for a, b in pairwise(stations)),
     )
 
 

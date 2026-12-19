@@ -141,7 +141,11 @@ function sistemler(G, M, kesit) {
     bagaj: malzeme(RENK.bagaj), zemin: malzeme(RENK.zemin), koltuk: M.koltuk,
   } : { yakit: M.dokum, guc: M.metalKoyu, aktarma: M.dokum, bagaj: M.doseme, zemin: M.doseme, koltuk: M.koltuk };
   const [tx0, tx1, ty0, ty1, tz0, tz1] = G.fuel_tank;
-  for (const s of [-1, 1]) g.add(kutu(tx0, tx1, s > 0 ? ty0 : -ty1, s > 0 ? ty1 : -ty0, tz0, tz1, C.yakit, 'yakit-tanki'));
+  // bladder cell conforming to the sponson: rounded like it, nose taper ending where the sponson is full
+  const cell = yuvarlakKutu({ x0: tx0, x1: tx1, w: (ty1 - ty0) / 2, zb: tz0, zt: tz1, n: 8, burun: 0.45 });
+  for (const s of [-1, 1]) {
+    const m = mesh(loftDelikli(cell, { dx: 0.08, kapak: { bas: true, son: true } }), C.yakit, 'yakit-tanki'); m.position.y = s * (ty0 + ty1) / 2; g.add(m);
+  }
   const [bx0, bx1, bhw, bz0, bz1] = G.baggage;
   g.add(kutu(bx0, bx1, -bhw, bhw, bz0, bz1, C.bagaj, 'bagaj'));
   const K = G.cabin, f = K.floor_z;
@@ -201,7 +205,7 @@ export function team3Kur(G, { kesit = false } = {}) {
   grup.add(mesh(loftDelikli(kap, { dx: 0.08, tAralik: yari, kapak: { bas: !kesit, son: !kesit } }), boya, 'kaporta'));
   const [sx0, sx1, yi, yo, sz0, sz1] = G.sponson;
   for (const s of kesit ? [1] : [-1, 1]) {
-    const sp = mesh(loftDelikli(yuvarlakKutu({ x0: sx0, x1: sx1, w: (yo - yi) / 2 + 0.04, zb: sz0, zt: sz1 }), { dx: 0.08, kapak: { bas: true, son: true } }), boya, 'sponson');
+    const sp = mesh(loftDelikli(yuvarlakKutu({ x0: sx0, x1: sx1, w: (yo - yi) / 2 + 0.04, zb: sz0, zt: sz1, n: 8 }), { dx: 0.08, kapak: { bas: true, son: true } }), boya, 'sponson');
     sp.position.y = s * ((yi + yo) / 2 - 0.04); grup.add(sp);   // 4 cm into the skin, outer face on yo
   }
   grup.add(dikey(G.fin, 0.18, boya, 'dikey-kuyruk'), dikey(G.ventral_fin, 0.10, boya, 'ventral'));
@@ -210,7 +214,7 @@ export function team3Kur(G, { kesit = false } = {}) {
   if (!kesit) grup.add(cam(G, Y, M));
   const K = G.cabin, E = G.engine, T = G.tail_rotor.hub, [tx0, tx1, , ty1, tz0] = G.fuel_tank;
   const etiketler = kesit ? [
-    { ad: 'Fuel tanks, 2 × under the floor', p: [(tx0 + tx1) / 2, -ty1, tz0], d: [-40, 120] },
+    { ad: 'Fuel cells, 2 × in the sponsons', p: [(tx0 + tx1) / 2, -ty1, tz0], d: [-40, 120] },
     { ad: '16 passenger seats', p: [K.x[0] + 0.5, -0.94, K.floor_z + 0.9], d: [-170, 40] },
     { ad: 'Cockpit, 2 crew', p: [G.crew.x, -G.crew.y, K.floor_z + 1.0], d: [-120, -70] },
     { ad: '2 × CT7-8A6 turboshaft', p: [(E.x[0] + E.x[1]) / 2, -E.y, E.z], d: [60, -120] },
@@ -218,7 +222,7 @@ export function team3Kur(G, { kesit = false } = {}) {
     { ad: 'Baggage bay 1.47 m³', p: [(G.baggage[0] + G.baggage[1]) / 2, -G.baggage[2], G.baggage[4]], d: [70, 110] },
     { ad: 'Tail drive shaft', p: [12.0, 0, 2.9], d: [0, -90] },
     { ad: 'Tail rotor, 4 blades', p: [T[0], T[1], T[2] + 1.2], d: [60, -60] },
-    { ad: 'Retractable tricycle gear', p: [G.gear.main_x, -G.gear.track / 2, G.gear.wheel_r], d: [140, 70] },
+    { ad: 'Tricycle gear, mains retract aft', p: [G.gear.main_x, -G.gear.track / 2, G.gear.wheel_r], d: [140, 70] },
   ] : [];
   return { grup, etiketler, M };
 }

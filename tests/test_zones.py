@@ -8,7 +8,7 @@ from docx import Document
 
 from rotorcraft.app.cad_doc import build_cad_doc
 from rotorcraft.app.cad_mass import zone_masses
-from rotorcraft.common.constants import MASS_ZONES_M
+from rotorcraft.common.constants import FUSELAGE_STATIONS_M, MASS_ZONES_M
 from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.layout import body_wetted_area_m2
 from rotorcraft.core.zones import lever_split, lumped_split, skin_area_by_zone
@@ -21,8 +21,10 @@ EDGES = [z[1] for z in MASS_ZONES_M] + [MASS_ZONES_M[-1][2]]
 
 def test_zone_areas_add_up_to_the_body_wetted_area() -> None:
     area, centre = skin_area_by_zone(EDGES)
-    # 2e-4 relative: both integrate the same perimeter, on different x samplings
-    np.testing.assert_allclose(area.sum(), body_wetted_area_m2(), rtol=2e-4)
+    # 1e-3 relative (was 2e-4 before the round-18 fairing): the weight model integrates the
+    # station perimeters, the zones rebuild the section at every sample; where min(a, b) swaps
+    # inside a segment (8.70 -> 10.20 m) the perimeter has a kink and the two differ by 0.05 %
+    np.testing.assert_allclose(area.sum(), body_wetted_area_m2(), rtol=1e-3)
     assert np.all((centre >= EDGES[:-1]) & (centre <= EDGES[1:]))
 
 
@@ -68,4 +70,6 @@ def test_cad_document_builds(tmp_path: Path) -> None:
     assert len(doc.inline_shapes) == 9  # six drawings and three renders
     cells = [c.text for t in doc.tables for row in t.rows for c in row.cells]
     assert not any("," in c and c.replace(",", "").isdigit() for c in cells)  # no 6,850 style
-    assert (tmp_path / "fuselage_stations_mm.csv").read_text().count("\n") == 11  # header + 10
+    assert (tmp_path / "fuselage_stations_mm.csv").read_text().count("\n") == len(
+        FUSELAGE_STATIONS_M
+    ) + 1  # header

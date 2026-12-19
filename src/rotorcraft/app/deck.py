@@ -14,6 +14,7 @@ from rotorcraft.app import deck_slides_g as h
 from rotorcraft.app import deck_slides_l as ln
 from rotorcraft.app import deck_slides_m as m
 from rotorcraft.app import deck_slides_p as pf
+from rotorcraft.app import deck_slides_r as r
 from rotorcraft.app import deck_slides_s as sy
 from rotorcraft.app import deck_slides_z as z
 from rotorcraft.app.deck_content import equation_registry
@@ -72,6 +73,9 @@ ORDER = (
     _D[6],
     c.s26_cabin,
     n.f10_layout,
+    r.r01_fuel_location,
+    r.r02_fit,
+    r.r03_upsweep,
     sy.s1_systems,
     z.z02_cutaway,
     m.m03_structure,

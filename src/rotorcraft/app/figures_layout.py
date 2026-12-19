@@ -59,6 +59,7 @@ from rotorcraft.common.constants import (
     WHEELBASE_M,
 )
 from rotorcraft.core.layout import stabiliser_planform_m, tail_down_angle_deg
+from rotorcraft.core.packaging import main_wheel_stowed_box_m
 
 __all__ = ["fig_cabin_section", "fig_layout", "gear_side", "outline_side", "rotors_side"]
 
@@ -181,6 +182,20 @@ def gear_side(ax: Axes) -> None:
     for x in (MAIN_GEAR_X_M - WHEELBASE_M, MAIN_GEAR_X_M):
         ax.plot([x, x], [WHEEL_RADIUS_M, 0.75], color=NAVY, lw=2)
         ax.add_patch(Circle((x, WHEEL_RADIUS_M), WHEEL_RADIUS_M, fc="#3A4A5A", ec=NAVY))
+    sx0, sx1, sz0, sz1 = main_wheel_stowed_box_m()
+    stowed = (0.5 * (sx0 + sx1), 0.5 * (sz0 + sz1))
+    ax.add_patch(Circle(stowed, WHEEL_RADIUS_M, fill=False, ec=NAVY, lw=1.0, ls=":"))
+    ax.annotate(
+        "",
+        stowed,
+        (MAIN_GEAR_X_M, WHEEL_RADIUS_M),
+        arrowprops={
+            "arrowstyle": "->",
+            "color": NAVY,
+            "lw": 1.0,
+            "connectionstyle": "arc3,rad=0.35",
+        },
+    )
 
 
 def _labels_side(ax: Axes, d_value: float, radius: float) -> None:
@@ -190,8 +205,8 @@ def _labels_side(ax: Axes, d_value: float, radius: float) -> None:
         ("cabin: 4 rows x 4 seats, 0.89 m pitch", (5.0, 2.9), (3.6, 4.85)),
         ("2 x CT7-8A6 beside the MGB, under the cowling", (7.6, 3.5), (9.6, 4.75)),
         ("baggage bay 1.47 m³, side door", (8.9, 1.5), (11.0, 1.35)),
-        ("2 crash-resistant tanks under the floor", (6.2, 0.95), (2.6, -0.25)),
-        ("sponsons: retracted main gear and floats", (8.8, 0.9), (10.4, 0.35)),
+        ("2 crash-resistant fuel cells in the sponsons", (6.2, 1.10), (2.6, -0.25)),
+        ("main gear retracts aft into the sponson", (9.0, 1.05), (10.4, 0.35)),
         (
             f"tail bumper: first contact at {tail_down_angle_deg():.1f}° nose-up",
             (TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M),
@@ -319,7 +334,7 @@ def fig_layout(data: dict[str, Any], path: Path) -> Path:
     side.set_ylabel("z (m)", fontsize=9)
     plan.set_ylabel("y (m)", fontsize=9)
     plan.set_xlabel(
-        "x from the nose (m) · plan: dashed = fuel tanks under the floor, "
+        "x from the nose (m) · plan: dashed = fuel cells in the sponsons, "
         "dotted = engines above the cabin",
         fontsize=9,
     )
@@ -360,6 +375,10 @@ def fig_cabin_section(data: dict[str, Any], path: Path) -> Path:
     ax.text(0, floor + 0.32, label, ha="center", va="bottom", fontsize=8, color=GREY)
     _, _, ty0, ty1, tz0, tz1 = FUEL_TANK_BOX_M
     for s in (1, -1):
+        _, _, y_in, y_out, z0, z1 = SPONSON_BOX_M
+        ax.add_patch(
+            Rectangle((y_in if s > 0 else -y_out, z0), y_out - y_in, z1 - z0, fc="#E3E9EF", ec=NAVY)
+        )
         ax.add_patch(
             Rectangle(
                 (ty0 if s > 0 else -ty1, tz0),
@@ -369,10 +388,6 @@ def fig_cabin_section(data: dict[str, Any], path: Path) -> Path:
                 ec=ORANGE,
                 hatch="///",
             )
-        )
-        _, _, y_in, y_out, z0, z1 = SPONSON_BOX_M
-        ax.add_patch(
-            Rectangle((y_in if s > 0 else -y_out, z0), y_out - y_in, z1 - z0, fc="#E3E9EF", ec=NAVY)
         )
         ax.add_patch(
             Circle(

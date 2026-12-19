@@ -64,7 +64,7 @@ const stabGap = box(stab).min.y <= trHub.y
   ? Math.min(...verts(stab).map((p) => Math.hypot(p.x - trHub.x, p.z - trHub.z))) - trTip : Infinity;
 
 // systems inside the closed skins: a +y ray from an inside point crosses a skin an odd number of times
-const skins = ['govde', 'kaporta', 'dikey-kuyruk'].flatMap(byName).map((m) => {
+const skins = ['govde', 'kaporta', 'dikey-kuyruk', 'sponson'].flatMap(byName).map((m) => {
   const c = m.clone(); c.material = m.material.clone(); c.material.side = THREE.DoubleSide; return c;
 });
 const ray = new THREE.Raycaster(), UP_Y = new THREE.Vector3(0, 1, 0);

@@ -18,6 +18,8 @@ from pptx import Presentation
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.util import Emu, Inches, Pt
 
+from rotorcraft.common.constants import FUEL_DENSITY_KG_L, FUEL_LATERAL_ARM_M, FUEL_X_M
+
 __all__ = ["build_team_deck"]
 
 _R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
@@ -179,10 +181,14 @@ def _refresh_fuel(slide: object, data: dict[str, Any]) -> None:
         text = sh.text_frame.text if sh.has_text_frame else ""
         if text.startswith("Two underfloor tanks provide"):
             usable = f"{data['tank_kg']:,.1f} kg"
-            _set(sh.text_frame, f"Two underfloor tanks provide {usable} of usable capacity")
+            _set(sh.text_frame, f"Two sponson fuel cells provide {usable} of usable capacity")
         elif text.startswith("2 × "):
-            rest = text.split(" L", 1)[1]  # " at <density> kg/L. Tank centre ..."
-            _set(sh.text_frame, f"2 × {data['tank_l'] / 2:,.0f} L{rest}")
+            _set(
+                sh.text_frame,
+                f"2 × {data['tank_l'] / 2:,.0f} L at {FUEL_DENSITY_KG_L} kg/L. Cell centre "
+                f"x = {FUEL_X_M:.2f} m from the nose datum, ±{FUEL_LATERAL_ARM_M:.3f} m off the "
+                "centreline.",
+            )
 
 
 def _number(team: object, labels: Sequence[str]) -> None:

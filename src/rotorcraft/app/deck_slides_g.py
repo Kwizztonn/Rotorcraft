@@ -79,7 +79,7 @@ def h02_ditching(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     f = d["ditching"]
     s = k.slide(
         "Systems · Ditching",
-        f"{f1(f['total_m3'])} m³ of floats hold MGW with buoyancy under the CG; roof floats stop inversion",
+        f"{f1(f['total_m3'])} m³ of floats hold MGW + 25 % with buoyancy under the CG; roof floats stop inversion",
         "RFP §2.4 OGP kits and ditching scenario (calm sea) · Archimedes and moment balance · "
         "rotorcraft.core.ditching · raft mass team-cited",
     )
@@ -119,14 +119,16 @@ def h02_ditching(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.notes(
         s,
-        "EN: The RFP asks for a notional calm-sea ditching scenario. We size the floats so that they alone displace "
-        "the maximum gross weight in seawater; the hull is the reserve. The nose and sponson pairs share the volume so "
+        "EN: The RFP asks for a notional calm-sea ditching scenario. We size the floats so that they alone carry "
+        "the maximum gross weight plus 25 % excess buoyancy (FAA AC 29-2C guidance, secondary quote, unverified); the "
+        "hull buoyancy comes on top. The nose and sponson pairs share the volume so "
         "the centre of buoyancy sits under the take-off CG, so the aircraft floats level. For inversion we add two "
         "roof-edge floats: if the aircraft rolls, it stops on its side with one row of exits above water instead of "
         "turning over. Their 40 kg is a team allowance taken from the maturity allowance; we found no sourced float "
         "mass, so this number is open.\n"
         "TR: RFP sakin denizde kavramsal bir suya iniş senaryosu istiyor. Şamandıraları tek başlarına maksimum brüt "
-        "ağırlığı deniz suyunda taşıyacak hacimde boyutlandırdık; gövde yedek kaldırma. Burun ve sponson çiftleri hacmi "
+        "ağırlığın %25 fazlasını taşıyacak hacimde boyutlandırdık (FAA AC 29-2C, ikincil kaynak, doğrulanmadı); gövdenin "
+        "kaldırması bunun üstüne ek pay. Burun ve sponson çiftleri hacmi "
         "kaldırma merkezi kalkış ağırlık merkezinin altında kalacak şekilde paylaşıyor, uçak düz yüzüyor. Ters dönmeye "
         "karşı iki tavan kenarı şamandırası ekledik: uçak yuvarlanırsa ters dönmek yerine yan yatıp bir sıra çıkışı su "
         "üstünde tutuyor. Bunların 40 kg'ı olgunluk payından alınan ekip varsayımı; kaynaklı bir şamandıra kütlesi "

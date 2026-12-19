@@ -76,7 +76,7 @@ def s26_cabin(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """DDN 4-5: inboard profile and plan view to scale."""
     s = k.slide(
         "DDN 4-5 · Cabin and Fuel",
-        "Sixteen seats, a 1.47 m³ baggage bay and two crash-resistant tanks",
+        "Sixteen seats, a 1.47 m³ baggage bay and two crash-resistant sponson fuel cells",
         "Team 3 layout drawn to scale from rotorcraft.common.constants (body sections, cabin, seats, bay, tanks, "
         "gear, rotors) · RFP §2.4, DDN 4-5",
     )
@@ -98,7 +98,7 @@ def s26_cabin(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Baggage", {"size": 12, "color": GREY}),
             ("1.47 m³ aft of the cabin, side door", {"bold": False, "size": 11}),
             ("Fuel", {"size": 12, "color": GREY}),
-            (f"2 × {f0(d['tank_l'] / 2)} L under the floor", {"bold": False, "size": 11}),
+            (f"2 × {f0(d['tank_l'] / 2)} L in the sponsons", {"bold": False, "size": 11}),
             ("Engines", {"size": 12, "color": GREY}),
             ("2 × CT7-8A6 beside the MGB under one cowling", {"bold": False, "size": 11}),
         ],
@@ -107,12 +107,12 @@ def s26_cabin(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The inboard profile and plan view are drawn to scale from the same constants the mass and CG model uses: "
-        "body sections, cabin, the sixteen seats, the baggage bay, the two underfloor tanks, the sponsons with the "
-        "retracted main gear and floats, the engines beside the main gearbox and both rotors. The same body sections give "
+        "body sections, cabin, the sixteen seats, the baggage bay, the sponsons with the two fuel cells, the "
+        "aft-retracting main gear and the float packs, the engines beside the main gearbox and both rotors. The same body sections give "
         "the wetted area for the AFDD fuselage weight.\n"
         "TR: Yan iç görünüş ve plan görünüşü kütle ve CG modelinin kullandığı sabitlerden ölçekli çizildi: gövde kesitleri, "
-        "kabin, 16 koltuk, bagaj bölmesi, taban altındaki iki tank, geri çekilmiş ana iniş takımı ve şamandıraların olduğu "
-        "sponsonlar, ana dişli kutusunun yanındaki motorlar ve iki rotor. Aynı gövde kesitleri AFDD gövde ağırlığı için "
+        "kabin, 16 koltuk, bagaj bölmesi, iki yakıt hücresi, arkaya katlanan ana iniş takımı ve şamandıra "
+        "paketlerinin olduğu sponsonlar, ana dişli kutusunun yanındaki motorlar ve iki rotor. Aynı gövde kesitleri AFDD gövde ağırlığı için "
         "ıslak alanı veriyor.",
     )
 

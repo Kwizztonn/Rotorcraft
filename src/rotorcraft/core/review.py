@@ -48,6 +48,7 @@ from rotorcraft.core.fleet import ctm_maintenance_usd_per_fh, plan_fleet
 from rotorcraft.core.fuel_audit import fuel_audit
 from rotorcraft.core.gear_options import taildragger, tricycle
 from rotorcraft.core.layout import (
+    belly_upsweep_deg,
     fin_area_m2,
     principal_dimensions,
     stabiliser_planform_m,
@@ -59,6 +60,7 @@ from rotorcraft.core.mission import Conditions, MissionResult
 from rotorcraft.core.oei import (
     net_shaft_kw,
 )
+from rotorcraft.core.packaging import fit_table, fuel_cell_usable_l, main_wheel_stowed_box_m
 from rotorcraft.core.performance import GRID_SPEEDS_M_S, SpeedSchedule, power_grid
 from rotorcraft.core.point_performance import point_performance_review
 from rotorcraft.core.reference_rotors import PROUTY_CARDS
@@ -380,6 +382,12 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "gear_options": _gear_options((x_band[0], x_band[1]), cg["m1"][0]["z_m"]),
         "fleet": fleets,
         "ditching": size_floats(sized.mgw_kg, cg["m1"][0]["x_min_m"])._asdict(),
+        "packaging": {
+            "rows": [{**r._asdict(), "fits": r.fits} for r in fit_table(tank)],
+            "fuel_cell_usable_l": fuel_cell_usable_l(),
+            "main_wheel_stowed_box_m": main_wheel_stowed_box_m(),
+            "belly_upsweep_deg": belly_upsweep_deg(),
+        },
         "maintenance_usd_1994_per_fh": ctm_maintenance_usd_per_fh(
             sized.empty_kg, ENGINE_COUNT * TOP_TO_MCP * design.powerplant.engine.mcp_kw
         ),
