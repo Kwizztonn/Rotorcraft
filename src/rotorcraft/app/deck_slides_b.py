@@ -37,7 +37,7 @@ def s12_fuel_model(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Fuel-flow model check and Mission 2 sensitivity (instructor comment)."""
     fs = d["fuel_study"]
     s = k.slide(
-        "Fuel Re-evaluation",
+        "Fuel · Law Sensitivity",
         f"The fuel law sits in the lecture SFC band; M2 keeps {f1(fs['reference']['margin_kg'])} kg up to "
         f"+{fs['zero_margin_flow_pct']:.1f} % flow",
         "Rotorcraft Propulsion - Engines slides 11, 37, 63 (SFC, referred flow) · EASA CT7 TCDS · rotorcraft.core.review",
@@ -85,7 +85,7 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         CRUISE_ALTITUDE_M
     ).sound_speed_m_s
     s = k.slide(
-        "Fuel Re-evaluation",
+        "Fuel · Cruise Speed",
         f"We cruise at the RFP V_LRC of {kt(sp['vlrc_m_s'])} kt: f = {f2(stall_lrc)}; the swept tip stays below M_dd",
         "RFP §2.3 and Glossary (V_LRC) · Course notes 8 (Performance) pp. 8-9, 13 · NASA TP-2003-212265",
     )
@@ -428,11 +428,11 @@ def s19_yaw(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "EN: The RFP asks for heading hold in a 35 kt OGE hover from any direction at minimum and maximum gross weight. "
         f"Low weight here is crew plus the M2 reserves, {f0(y['low_mass_kg'])} kg. At 35 kt the main rotor torque falls "
         "faster than the wind moment grows, so the worst case is light wind at MGW. At the Rev3 mass the 3.30 m tail "
-        f"failed that case; at the lighter Rev3.3 MGW the 3.38 m tail keeps every wind positive, by at least "
+        f"failed that case; at the lighter Rev3.8 MGW the 3.38 m tail keeps every wind positive, by at least "
         f"{min(rev3[0]) / 1000:.1f} kN.\n"
         f"TR: RFP her yönden 35 kt rüzgârda minimum ve maksimum ağırlıkta yön tutmayı istiyor. Düşük ağırlık mürettebat + M2 "
         f"rezervi, {f0(y['low_mass_kg'])} kg. 35 kt'ta ana rotor torku rüzgâr momentinden hızlı düşüyor; en kötü durum "
-        "MGW'de hafif rüzgâr. Rev3 kütlesinde 3,30 m kuyruk bu durumu geçemiyordu; hafifleyen Rev3.3 MGW'sinde 3,38 m "
+        "MGW'de hafif rüzgâr. Rev3 kütlesinde 3,30 m kuyruk bu durumu geçemiyordu; hafifleyen Rev3.8 MGW'sinde 3,38 m "
         f"kuyruk her rüzgârda en az {margin_tr} kN payla pozitif.",
     )
 
@@ -448,11 +448,10 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     short_en = f"{', '.join(short)} falls short" if short else "every candidate stays positive"
     short_tr = f"{', '.join(short).replace('.', ',')} yetmiyor" if short else "tüm adaylar pozitif"
     s = k.slide(
-        "DDN 3 · Tail Rotor",
-        f"Ø3.38 m is kept: positive wind margin with tip gap above the 0.30 m rule; {short_en}",
+        "DDN 3 · Tail Rotor Candidates",
+        f"Five diameters against the 35 kt wind and the 0.30 m gap rule; {short_en}",
         "Johnson, NDARC Theory release 1.6, §11-2, Fig. 11-1 · Leishman (2006) Ch. 6 · rotorcraft.core.trade_studies",
     )
-    k.picture(s, figs["yaw_candidates"], 0.83, 1.9, w=5.6)
     rows = [["Tail Ø (m)", "Gap (m)", "D-value (m)", "0.75 T_max (kN)", "Worst margin (kN)"]]
     for t in y["tails"]:
         rows.append(
@@ -464,16 +463,14 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 f"{(0.75 * t['capacity_n'] - worst) / 1000:+.3f}",
             ]
         )
-    k.table(
-        s, 6.75, 1.95, [1.0, 0.9, 1.15, 1.35, 1.45], rows, size=10.5, row_h=0.31, tint_rows=(3,)
-    )
-    k.equations(s, 6.75, 3.75, ["tmax", "ndarc_tr"], size=12)
+    k.table(s, 0.83, 1.95, [1.3, 1.2, 1.5, 1.8, 1.9], rows, size=12, row_h=0.36, tint_rows=(3,))
+    k.equations(s, 0.83, 4.35, ["tmax", "ndarc_tr"], size=13)
     k.text(
         s,
-        6.75,
-        4.95,
-        5.8,
-        1.8,
+        8.85,
+        1.95,
+        3.9,
+        4.8,
         [
             (
                 f"NDARC regression: Ø{y['ndarc_diameter_m']:.3f} m for W/A = {wa:.2f} lb/ft². Tip speed "
@@ -492,11 +489,11 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: Capacity scales with the cube of the tail radius at fixed rpm, chord and blade count, so 3.38 m adds "
         f"{100 * ((3.38 / 3.30) ** 3 - 1):.1f} % thrust for a 0.04 m longer D-value. The chart shows the worst-heading "
-        f"margin over wind for the candidates: at the Rev3.3 MGW {short_en}, and the 3.38 m "
+        f"margin over wind for the candidates: at the Rev3.8 MGW {short_en}, and the 3.38 m "
         f"tail keeps a {(0.75 * tails[3.38]['capacity_n'] - worst) / 1000:.2f} kN margin and a gap above 0.30 m at almost no mass cost in the AFDD equation.\n"
         "TR: Sabit devir, kord ve pal sayısında kapasite yarıçapın küpüyle ölçekleniyor; 3,38 m "
         f"%{100 * ((3.38 / 3.30) ** 3 - 1):.1f} itki ekliyor, D-value 0,04 m uzuyor. Grafik adaylar için en kötü yön "
-        f"payını rüzgâra göre gösteriyor: Rev3.3 MGW'sinde {short_tr}; 3,38 m kuyruk AFDD "
+        f"payını rüzgâra göre gösteriyor: Rev3.8 MGW'sinde {short_tr}; 3,38 m kuyruk AFDD "
         "denkleminde neredeyse kütle maliyeti olmadan pozitif pay ve 0,30 m üstü aralık veriyor.",
     )
 
@@ -558,10 +555,9 @@ def s22_powerplant(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     r = d["ratings"]
     m1 = d["m1"]["segments"]
     one = r["mcp_aeo_kw"] / 2
-    margin = r["mcp_aeo_kw"] - d["hover"]["installed_kw"]
     s = k.slide(
-        "DDN 6 · Powerplant",
-        f"Two CT7-8A6 engines give {f0(margin)} kW hover margin and {f0(r['oei30_kw'])} kW OEI for 30 s",
+        "DDN 6 · Rating Table",
+        "Every RFP rating and mission fuel flow in SI and US units, installed, SL ISA+15",
         "RFP DDN 6 (110 % / 137 % MCP, 4.5 % installation) · EASA TCDS IM.E.010 (CT7) · S-92A+ offshore data",
     )
 
@@ -598,24 +594,12 @@ def s22_powerplant(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     ]
     k.table(s, 0.83, 1.95, [4.1, 0.9, 0.9, 0.9, 0.9], rows, size=11, row_h=0.34)
     k.equations(s, 0.83, 5.45, ["ratings", "install"], size=13)
-    k.picture(s, assets / "engine_bay_render.png", 8.85, 1.95, w=3.7)
     k.text(
         s,
         8.85,
-        4.0,
+        1.95,
         3.7,
-        0.3,
-        ["Twin-turboshaft bay, cowling open (kit model)"],
-        size=9,
-        color=GREY,
-        bold=False,
-    )
-    k.text(
-        s,
-        8.85,
-        4.4,
-        3.7,
-        2.4,
+        4.8,
         [
             ("Why CT7-8A6", {"size": 13, "color": GREY}),
             (

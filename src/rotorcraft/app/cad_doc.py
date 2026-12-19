@@ -23,10 +23,7 @@ from rotorcraft.app.figures_cad_cabin import fig_cad_cabin
 from rotorcraft.app.figures_cad_sponson import fig_cad_sponson
 from rotorcraft.app.geometry_export import geometry_dict
 from rotorcraft.common.constants import (
-    CABIN_DOOR_M,
     MAIN_GEAR_TRUNNION_Z_M,
-    SEAT_BACK_HEIGHT_M,
-    SEAT_CUSHION_HEIGHT_M,
     SECTION_CORNER_RATIO,
 )
 
@@ -46,14 +43,6 @@ _STATION_HEAD = ("x (mm)", "W (mm)", "z_b (mm)", "z_t (mm)", "corner r (mm)")
 _BOX_HEAD = ("Part", "x0 (mm)", "x1 (mm)", "y (mm)", "z0 (mm)", "z1 (mm)")
 _BLADE_HEAD = ("r/R (-)", "r (mm)", "chord (mm)", "pitch (deg)", "aft sweep (mm)", "droop (mm)")
 _OUTLINE_HEAD = ("Surface", "Vertex", "x (mm)", "z (mm)")
-_READING = (
-    ("6850", "6850 mm = 685 cm = 6.85 m (six thousand eight hundred fifty millimetres)"),
-    ("17300", "17300 mm = 17.3 m: no thousands separator is ever used"),
-    ("520", "520 mm = 52 cm = 0.52 m"),
-    ("±480", "480 mm to each side of the centreline: y = +480 (starboard) and y = −480 (port)"),
-    ("4.5°", "angles are in degrees; a point is the decimal mark (4.5 = four and a half)"),
-    ("0.930 (r/R)", "a ratio with no unit, here 93.0 % of the rotor radius"),
-)
 
 
 def _u(length_m: float) -> str:
@@ -121,28 +110,12 @@ def _intro(doc: DocumentType) -> None:
         "stated.",
     ):
         doc.add_paragraph(text, style="List Bullet")
-    _table(doc, ["Written", "Means"], _READING)
+    _table(doc, ["Written", "Means"], cad_tables.READING)
 
 
 def _principal(doc: DocumentType, data: dict[str, Any], out: Path) -> None:
-    dims = data["dimensions"]
     doc.add_heading("2  Principal dimensions", 1)
-    names = {
-        "length_rotors_turning_m": "Length, rotors turning (D-value)",
-        "fuselage_length_m": "Fuselage length",
-        "main_rotor_diameter_m": "Main rotor diameter",
-        "tail_rotor_diameter_m": "Tail rotor diameter",
-        "fuselage_width_m": "Fuselage width",
-        "sponson_span_m": "Width over sponsons",
-        "hub_height_m": "Main rotor hub height",
-        "tail_rotor_top_m": "Height to tail rotor tip",
-        "wheelbase_m": "Wheelbase",
-        "track_m": "Main gear track",
-        "tail_arm_m": "Main to tail rotor hub",
-    }
-    _table(
-        doc, ["Dimension", "Value (mm)"], [[label, _mm(dims[key])] for key, label in names.items()]
-    )
+    _table(doc, ["Dimension", "Value (mm)"], cad_tables.principal_rows(data))
     _page(doc, landscape=True)
     _figure(doc, out / "cad_side.png", "Figure 1. Side view, ordinates in mm from the datum.", 24.0)
     _page(doc, landscape=True)
@@ -174,9 +147,6 @@ def _fuselage(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
 
 
 def _cabin(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
-    cab, seats, crew = geo["cabin"], geo["seats"], geo["crew"]
-    floor, rows, cols = cab["floor_z"], seats["rows"], seats["columns"]
-    inner = min(abs(y) for y in cols) - 0.5 * seats["width"]
     doc.add_heading("4  Cabin interior", 1)
     doc.add_paragraph(
         "Sixteen passenger seats in four rows of four, facing forward, with a central aisle; "
@@ -185,50 +155,7 @@ def _cabin(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
         "footprint; the backrest is at the aft edge. Heights are given from the cabin floor and, "
         "in brackets, as z from the datum."
     )
-    items = [
-        [
-            "Cabin inside length",
-            f"{_mm(cab['x'][1] - cab['x'][0])}",
-            f"x {_mm(cab['x'][0])} to {_mm(cab['x'][1])}",
-        ],
-        ["Cabin inside width", f"{_mm(cab['width'])}", f"y ±{_mm(0.5 * cab['width'])}"],
-        [
-            "Cabin inside height",
-            f"{_mm(cab['height'])}",
-            f"floor z {_mm(floor)}, ceiling z {_mm(floor + cab['height'])}",
-        ],
-        [
-            "Sliding door, each side",
-            f"{_mm(CABIN_DOOR_M[1] - CABIN_DOOR_M[0])} wide, {_mm(CABIN_DOOR_M[2])} high",
-            f"x {_mm(CABIN_DOOR_M[0])} to {_mm(CABIN_DOOR_M[1])}, from the floor",
-        ],
-        ["Passenger seat rows", "4", "x " + ", ".join(_mm(x) for x in rows)],
-        ["Seat pitch", _mm(rows[1] - rows[0]), "row to row"],
-        ["Seat columns", "4", "y " + ", ".join(_mm(y) for y in cols)],
-        [
-            "Seat footprint",
-            f"{_mm(seats['width'])} wide × {_mm(seats['depth'])} deep",
-            "every passenger and crew seat",
-        ],
-        [
-            "Seat cushion top",
-            f"floor + {_mm(SEAT_CUSHION_HEIGHT_M)}",
-            f"z {_mm(floor + SEAT_CUSHION_HEIGHT_M)}",
-        ],
-        [
-            "Headrest top",
-            f"floor + {_mm(SEAT_BACK_HEIGHT_M)}",
-            f"z {_mm(floor + SEAT_BACK_HEIGHT_M)}",
-        ],
-        ["Aisle (clear)", _mm(2 * inner), f"y −{_mm(inner)} to +{_mm(inner)}"],
-        [
-            "Crew seats",
-            "2",
-            f"x {_mm(crew['x'])}, y ±{_mm(crew['y'])}, seat reference z {_mm(crew['z'])}",
-        ],
-        ["Instrument panel", "-", f"x {_mm(geo['panel_x'])}"],
-    ]
-    _table(doc, ["Item", "Size (mm)", "Position (mm)"], items)
+    _table(doc, ["Item", "Size (mm)", "Position (mm)"], cad_tables.cabin_rows(geo))
     _page(doc, landscape=True)
     _figure(
         doc,

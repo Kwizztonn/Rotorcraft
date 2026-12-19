@@ -13,19 +13,103 @@ from rotorcraft.common.constants import (
     FUEL_Z_M,
     MAIN_GEAR_TRUNNION_Z_M,
     NOSE_FLOAT_X_M,
+    SEAT_BACK_HEIGHT_M,
+    SEAT_CUSHION_HEIGHT_M,
     SECTION_CORNER_RATIO,
     SPONSON_FLOAT_X_M,
 )
 
 __all__ = [
+    "READING",
     "blade_rows",
     "box_rows",
+    "cabin_rows",
     "check_rows",
     "float_rows",
     "outline_rows",
+    "principal_rows",
     "sponson_rows",
     "station_rows",
 ]
+
+
+READING = (
+    ("6850", "6850 mm = 685 cm = 6.85 m (six thousand eight hundred fifty millimetres)"),
+    ("17300", "17300 mm = 17.3 m: no thousands separator is ever used"),
+    ("520", "520 mm = 52 cm = 0.52 m"),
+    ("±480", "480 mm to each side of the centreline: y = +480 (starboard) and y = −480 (port)"),
+    ("4.5°", "angles are in degrees; a point is the decimal mark (4.5 = four and a half)"),
+    ("0.930 (r/R)", "a ratio with no unit, here 93.0 % of the rotor radius"),
+)
+
+_PRINCIPAL = {
+    "length_rotors_turning_m": "Length, rotors turning (D-value)",
+    "fuselage_length_m": "Fuselage length",
+    "main_rotor_diameter_m": "Main rotor diameter",
+    "tail_rotor_diameter_m": "Tail rotor diameter",
+    "fuselage_width_m": "Fuselage width",
+    "sponson_span_m": "Width over sponsons",
+    "hub_height_m": "Main rotor hub height",
+    "tail_rotor_top_m": "Height to tail rotor tip",
+    "wheelbase_m": "Wheelbase",
+    "track_m": "Main gear track",
+    "tail_arm_m": "Main to tail rotor hub",
+}
+
+
+def principal_rows(data: dict[str, Any]) -> list[list[str]]:
+    """Principal dimensions from the review data, whole mm."""
+    return [[label, _mm(data["dimensions"][key])] for key, label in _PRINCIPAL.items()]
+
+
+def cabin_rows(geo: dict[str, Any]) -> list[list[str]]:
+    """Cabin interior items: size and position, whole mm."""
+    cab, seats, crew = geo["cabin"], geo["seats"], geo["crew"]
+    floor, rows, cols = cab["floor_z"], seats["rows"], seats["columns"]
+    inner = min(abs(y) for y in cols) - 0.5 * seats["width"]
+    return [
+        [
+            "Cabin inside length",
+            f"{_mm(cab['x'][1] - cab['x'][0])}",
+            f"x {_mm(cab['x'][0])} to {_mm(cab['x'][1])}",
+        ],
+        ["Cabin inside width", f"{_mm(cab['width'])}", f"y ±{_mm(0.5 * cab['width'])}"],
+        [
+            "Cabin inside height",
+            f"{_mm(cab['height'])}",
+            f"floor z {_mm(floor)}, ceiling z {_mm(floor + cab['height'])}",
+        ],
+        [
+            "Sliding door, each side",
+            f"{_mm(CABIN_DOOR_M[1] - CABIN_DOOR_M[0])} wide, {_mm(CABIN_DOOR_M[2])} high",
+            f"x {_mm(CABIN_DOOR_M[0])} to {_mm(CABIN_DOOR_M[1])}, from the floor",
+        ],
+        ["Passenger seat rows", "4", "x " + ", ".join(_mm(x) for x in rows)],
+        ["Seat pitch", _mm(rows[1] - rows[0]), "row to row"],
+        ["Seat columns", "4", "y " + ", ".join(_mm(y) for y in cols)],
+        [
+            "Seat footprint",
+            f"{_mm(seats['width'])} wide × {_mm(seats['depth'])} deep",
+            "every passenger and crew seat",
+        ],
+        [
+            "Seat cushion top",
+            f"floor + {_mm(SEAT_CUSHION_HEIGHT_M)}",
+            f"z {_mm(floor + SEAT_CUSHION_HEIGHT_M)}",
+        ],
+        [
+            "Headrest top",
+            f"floor + {_mm(SEAT_BACK_HEIGHT_M)}",
+            f"z {_mm(floor + SEAT_BACK_HEIGHT_M)}",
+        ],
+        ["Aisle (clear)", _mm(2 * inner), f"y −{_mm(inner)} to +{_mm(inner)}"],
+        [
+            "Crew seats",
+            "2",
+            f"x {_mm(crew['x'])}, y ±{_mm(crew['y'])}, seat reference z {_mm(crew['z'])}",
+        ],
+        ["Instrument panel", "-", f"x {_mm(geo['panel_x'])}"],
+    ]
 
 
 def station_rows(geo: dict[str, Any]) -> list[list[str]]:

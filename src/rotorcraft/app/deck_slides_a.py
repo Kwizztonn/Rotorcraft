@@ -140,7 +140,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     o = d["oei"]
     yc = d["rev3"]["yaw_candidates"]["cases"]["Rev3 rotor, Ø3.38"]
     s = k.slide(
-        "Design Brief",
+        "Design Brief · Compliance Matrix",
         "RFP met: the swept anhedral tip clears M_dd at V_LRC; MH/FH given as CTM cost; §2.5 out of scope",
         "Bell/VFS 44th SDC RFP Rev. 2 §§2.2-2.5, DDN 1-6, Table XX",
     )
@@ -432,7 +432,7 @@ def s07_closure(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """MGW closure."""
     h = d["closure_history"]
     s = k.slide(
-        "Mass Closure",
+        "Mass Closure · Convergence",
         f"The gross mass converges to {f1(d['mgw_kg'])} kg in seven fixed-point steps",
         "rotorcraft.core.sizing (Brent root on the M1 reserve) · RFP §2.3",
     )
@@ -466,10 +466,9 @@ def s08_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     m = d["mass"]
     gap = m["team_sum_kg"] - m["group_sum_kg"]
     s = k.slide(
-        "Weight Check",
-        f"AFDD equations put the empty mass at {f0(d['empty_kg'])} kg; the team budget was {f0(gap)} kg heavy",
-        "Johnson, NDARC Theory 1.6 §19 (AFDD82/83/84, Tables 19-20, 19-21) · team budget at the same MGW · "
-        "render: team 3-D model, labels from the AFDD groups",
+        "Weight Check · AFDD Groups",
+        f"Group by group: the fuselage carries most of the {f0(gap)} kg gap; the drive goes the other way",
+        "Johnson, NDARC Theory 1.6 §19 (AFDD82/83/84, Tables 19-20, 19-21) · team budget at the same MGW",
     )
     rows = [["Empty-mass group", "Team", "AFDD", "± avg. error", "NDARC range"]]
     for g in m["groups"]:
@@ -489,25 +488,24 @@ def s08_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         0.83,
         1.9,
-        [3.55, 0.75, 0.75, 0.95, 1.05],
+        [3.9, 0.85, 0.85, 1.05, 1.15],
         rows,
-        size=10,
+        size=10.5,
         row_h=0.32,
         bold_rows=(13,),
         tint_rows=(13,),
         right_cols=(1, 2, 3, 4),
     )
-    k.picture(s, figs["exploded"], 8.05, 1.9, w=4.7)
     by = {g["name"].split(" ")[0]: g for g in m["groups"]}
     delta = {
         n: by[n]["mass_kg"] - by[n]["team_kg"] for n in ("Fuselage,", "MGB,", "Tail", "Avionics,")
     }
     k.bullets(
         s,
-        8.05,
-        4.4,
-        4.7,
-        2.4,
+        8.85,
+        1.95,
+        3.9,
+        4.8,
         [
             f"Fuselage {f0(delta['Fuselage,'])} kg: AFDD84 body with the drawn wetted area, n_z = 5.25",
             f"Drive +{f0(delta['MGB,'])} kg: AFDD83 boxes with mast and brake, 10.2 m tail shaft",
@@ -523,7 +521,7 @@ def s08_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "the CS-29 load factor, drive from power and speeds, controls from blade chord and tip speed. Fixed groups "
         "keep the team value inside the NDARC Table 19-20 range; the avionics group was below it and moves to the "
         f"minimum. At the same MGW the team budget is {f0(gap)} kg heavier, seven times the combined AFDD error, "
-        "mostly in the fuselage; the drive goes the other way. The render labels are redrawn from these numbers.\n"
+        "mostly in the fuselage; the drive goes the other way. The exploded render is on the main slide.\n"
         "TR: Hoca sayısal ağırlık kontrolü istedi. Takımın 12 grubunun kaynağı yoktu; NDARC'ta AFDD denklemi olan her "
         "grup artık tasarımdan hesaplanıyor: gövde ıslak alan, boy ve CS-29 yük katsayısından; aktarma güç ve devirden; "
         "kumandalar pala veteri ve uç hızından. Sabit gruplar NDARC Tablo 19-20 aralığında takım değerini koruyor; "

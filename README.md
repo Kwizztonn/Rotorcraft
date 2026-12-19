@@ -10,7 +10,7 @@ produced by this package.
 ```bash
 pip install -e ".[dev]"
 python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + geometry + CAD doc + decks
-python -m rotorcraft.app.cli cad      # CAD drawings DOCX (mm, geometry only) + CSV -> output/cad (copy: deliverables/cad)
+python -m rotorcraft.app.cli cad      # CAD drawings DOCX + dimension PPTX (mm, geometry only) + CSV -> output/cad (copy: deliverables/cad)
 node viz/render/render_blocks.js      # optional: re-render assets/renders (team3_* read the geometry)
 pytest                                # 127 tests, ~8 min (pytest -m "not slow": fast subset)
 ```
@@ -46,12 +46,13 @@ src/rotorcraft/
            closed_form, fuel_audit, point_performance (climb, ceilings, V_max, autorotation),
            envelope (radius-payload, WAT, V-h, power curve, span loading), rotor_sweep, selection, trade_studies, review,
            layout (wetted areas, principal dimensions), airframe_weights (AFDD build-up), mass_review,
-           blade_design (airfoil layout, tip shape), blade_study, reference_rotors, rotor_review
+           blade_design (airfoil layout, tip shape), blade_study, reference_rotors, rotor_review, drag (Prouty build-up),
+           ops_limits (VRS band, autorotation, tail-drive torque)
   io/      JSON results
   app/     cli, data charts (Plotly + Kaleido, deck palette), schematics (Matplotlib, incl. to-scale
            layout drawings), equations (LaTeX -> OMML), deck on the ITU template (7 sections + backup),
-           team deck re-framed in the review format (team_deck)
-tests/     physics benchmarks, invariants, Rev3.4 golden values (Rev2 aero goldens kept)
+           team deck re-framed in the review format (team_deck), CAD dimension DOCX + PPTX (cad_doc, cad_deck)
+tests/     physics benchmarks, invariants, Rev3.8 golden values (Rev2 aero goldens kept)
 assets/    renders, team-deck layout images and book figures (cited on the slides)
 viz/       Sunumatik three.js rotorcraft kit (Drive copy) and the headless block renders (viz/README.md)
 templates/ ITU course template (13.333 x 7.5 in, theme font Calibri)

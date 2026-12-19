@@ -54,11 +54,10 @@ def f01_helicopters(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Show the expanded reference-helicopter selection."""
     hs = d["rev3"]["helicopters"]
     s = k.slide(
-        "Helicopter Selection",
-        "Nine references bound the geometry; Team 3 sits inside the offshore class",
+        "Helicopter Selection · Reference Data",
+        "Rotor, D-value, MTOW and disk loading of the nine references, Team 3 in the last row",
         "OEM data and EASA TCDS as compiled in the team re-evaluation (30 Nov) · disk loading m/(πR²) computed",
     )
-    k.picture(s, figs["helicopters"], 0.83, 1.9, w=6.6)
     rows = [["Type", "Pax", "Ø / N_b", "D (m)", "MTOW t", "m/A"]]
     for h in hs:
         rows.append(
@@ -83,20 +82,20 @@ def f01_helicopters(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.table(
         s,
-        7.75,
+        0.83,
         1.95,
-        [1.35, 0.6, 1.05, 0.7, 0.75, 0.6],
+        [3.0, 1.2, 2.1, 1.5, 1.6, 1.5],
         rows,
-        size=10,
-        row_h=0.3,
+        size=12,
+        row_h=0.33,
         tint_rows=(len(rows) - 1,),
     )
     k.text(
         s,
         0.83,
-        5.55,
-        6.6,
-        1.2,
+        5.85,
+        10.9,
+        0.9,
         [
             "Five offshore types (AW189, H175, Bell 525, H225, S-92A) set the size range; AW139 and H160 show the "
             "smaller envelope that cannot seat 16; UH-60A and AS532 are rotor-geometry and airloads references."
@@ -125,7 +124,7 @@ def f02_fuel_laws(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     ge_gap_pct = 100.0 * (1.0 - sfc_cruise / CT7_PART_POWER_SFC_KG_KWH)
     spread = max(v["mgw_kg"] for v in laws.values()) - min(v["mgw_kg"] for v in laws.values())
     s = k.slide(
-        "Fuel Re-evaluation",
+        "Fuel · Engine Fuel Law",
         f"Fuel is rebuilt from the CT7's own MCP fuel flow; four laws span {f0(spread)} kg of MGW",
         "RFP §6 · GE T700/T6A1 datasheet (MCP SFC 0.452 lb/shp-h) · GE ERF 1986 paper 84 (0.328 kg/kWh) · "
         "NDARC 1.6 §18-7 · propulsion notes slide 63 · S-92A+ TI",
@@ -188,7 +187,7 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
     fa = d["fuel_audit"]
     sens = fa["sensitivities"]
     s = k.slide(
-        "Fuel Re-evaluation",
+        "Fuel · Mission Ledger",
         "Every RFP segment is in the ledger; the mid-mass rule is exact to 0.01 kg",
         "RFP §2.3 segment list · rotorcraft.core.mission · test_ledger_matches_fine_integration (200 sub-steps)",
     )
@@ -251,31 +250,34 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
 
 
 def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """MGW change from Rev2 through Rev3, Rev3.1, Rev3.2 and Rev3.3 to Rev3.4 (Rev3.3 assumptions)."""
+    """MGW change from Rev2 to Rev3.8 as a step table (the chart is on the main slide)."""
     wf = d["rev3"]["waterfall"]
     rev3, afdd = wf[3]["mgw_kg"], wf[-3]["mgw_kg"] - wf[-4]["mgw_kg"]
     hub = wf[-2]["mgw_kg"] - wf[-3]["mgw_kg"]
     tip = wf[-1]["mgw_kg"] - wf[-2]["mgw_kg"]
     fixes = wf[-3]["mgw_kg"] - REV31_MGW_KG
     s = k.slide(
-        "Mass Closure",
-        f"Rev3.8 closes at {f1(d['mgw_kg'])} kg: AFDD masses −{f0(-afdd)} kg vs the team budget, hub raise +{f0(hub)} kg",
+        "Mass Closure · Step Table",
+        f"Each step re-closes Mission 1: AFDD masses −{f0(-afdd)} kg, hub raise +{f0(hub)} kg, M2 margin "
+        f"{wf[-1]['m2_ten_margin_kg']:+.1f} kg at the end",
         "rotorcraft.core.trade_studies waterfall · each step re-closes MGW on Mission 1 (RFP §2.3) · every bar with "
-        "the Rev3.3 assumptions (lecture lapse, no tip masses; straight tip before Rev3.4) · ADR 0004, 0005, 0008, 0012",
+        "the Rev3.8 models (lecture lapse, sponson fuel, Prouty drag build-up; straight tip before Rev3.4) · "
+        "ADR 0004, 0005, 0008, 0012, 0019, 0020",
     )
-    k.picture(s, figs["waterfall"], 0.83, 1.9, w=6.75)
     rows = [["Step", "MGW kg", "M2 10 pax kg"]]
     rows.append(["Rev2 (old fuel law, 135 KTAS)", f1(d["rev2_mgw_kg"]), "+1.8"])
     rows += [[w["label"], f1(w["mgw_kg"]), f"{w['m2_ten_margin_kg']:+.1f}"] for w in wf]
-    k.table(s, 7.75, 1.9, [2.9, 0.9, 1.0], rows, size=10, row_h=0.28, tint_rows=(5, len(rows) - 1))
+    k.table(
+        s, 0.83, 1.9, [4.2, 1.3, 1.6], rows, size=11.5, row_h=0.34, tint_rows=(5, len(rows) - 1)
+    )
     k.text(
         s,
-        7.75,
-        5.05,
-        4.8,
+        8.3,
         1.9,
+        4.4,
+        4.9,
         [
-            ("Why each Rev3.1 to Rev3.4 step", {"size": 12, "color": GREY}),
+            ("Why each Rev3.1 to Rev3.8 step", {"size": 13, "color": GREY}),
             (
                 "CT7 fuel flow: RFP §6 lets us use the selected engine's MCP flow (GE data).",
                 {"bold": False, "size": 10},
@@ -297,8 +299,8 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 10},
             ),
             (
-                f"Model fixes (blade chord, H-force) and the Rev3.3 assumptions shift every bar: "
-                f"{fixes:+.0f} kg on the published Rev3.1 ({f1(REV31_MGW_KG)} kg).",
+                f"Model fixes (blade chord, H-force) and the Rev3.3-3.8 models (lapse, sponson fuel, drag build-up) "
+                f"shift every bar: {fixes:+.0f} kg on the published Rev3.1 ({f1(REV31_MGW_KG)} kg).",
                 {"bold": False, "size": 10},
             ),
         ],
@@ -315,7 +317,8 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "profile power includes the work against the rotor H-force (Leishman Ch. 5). Rev3.3 then applies the lecture "
         "power lapse and drops the droop tip masses on every bar. Together they move the published Rev3.1 closure of "
         f"{f1(REV31_MGW_KG)} kg by {fixes:+.0f} kg. Rev3.4 adds the 20° swept, 20° anhedral tip: {tip:+.1f} kg, because "
-        "the sizing mission is fuel-driven and the anhedral credit is a hover-only induced-power gain.\n"
+        "the sizing mission is fuel-driven and the anhedral credit is a hover-only induced-power gain. Rev3.5 to Rev3.8 "
+        "changed models, not configuration steps: sponson fuel and the Prouty Ch. 4 drag build-up re-close every bar.\n"
         f"TR: İlk dört adım Rev3 kararları; {f1(rev3)} kg'da kapanmıştı. Rev3.1 üç hesap düzeltmesi ekliyor: motora özgü "
         "yakıt yasası ve ölçülmüş profil verisi MGW'yi birkaç kilogram oynatıyor; AFDD boş kütlesi "
         f"{f0(-afdd)} kg düşürüyor, çünkü takımın gövde bütçesi AFDD gövde denkleminin çok üstündeydi. Rev3.2 pala açıklığı için göbeği {f2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M).replace('.', ',')} m "
@@ -324,7 +327,8 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"rotor H-kuvvetine karşı yapılan işi içeriyor (Leishman Bölüm 5). Rev3.3 her sütunda dersin güç düşüş yasasını "
         f"kullanıyor ve droop uç kütlelerini kaldırıyor. Hepsi birlikte sunulan Rev3.1 kapanışını ({f1(REV31_MGW_KG)} kg) "
         f"{fixes:+.0f} kg değiştiriyor. Rev3.4 20° süpürmeli, 20° anhedrallı ucu ekliyor: {tip:+.1f} kg; boyutlandırma "
-        "yakıt güdümlü ve anhedral kazancı yalnız hover'daki indüklenmiş güçte.",
+        "yakıt güdümlü ve anhedral kazancı yalnız hover'daki indüklenmiş güçte. Rev3.5-3.8 adım değil model değiştirdi: "
+        "sponson yakıtı ve Prouty Bölüm 4 sürükleme dökümü her sütunu yeniden kapatıyor.",
     )
 
 
@@ -353,11 +357,10 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 
     ok = [p for p in pts if p["stall145"] <= 1.0 and p["mach145"] <= 0.85]
     s = k.slide(
-        "DDN 2 · Rotor Sweep",
-        f"{len(pts)} rotors swept: {f0(MR_TWIST_DEG)}° twist and taper {MR_TAPER_RATIO} win at every blade count",
+        "DDN 2 · Rotor Sweep Cases",
+        "Six named cases: the adopted rotor is lowest in hover; lower rpm and R = 8.4 m stay Rev4 trades",
         "rotorcraft.core.rotor_sweep · σ_e = 0.114 fixed · MGW, hover SL and 135/145 KTAS at 1,830 m, ISA+15",
     )
-    k.picture(s, figs["sweep"], 0.83, 1.9, w=6.2)
     rows = [["N_b / R / rpm / twist / taper", "Hover", "135 kt", "f 145", "M 145", "Reading"]]
     rows.append(_sweep_row(pick(6, 8.2, 248.0, -14.0, 0.82), "Rev2"))
     rows.append(_sweep_row(pick(6, 8.2, 248.0, MR_TWIST_DEG, MR_TAPER_RATIO), "Rev3, adopted"))
@@ -371,26 +374,26 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     rows.append(_sweep_row(pick(6, 8.4, 248.0, MR_TWIST_DEG, MR_TAPER_RATIO), "longer boom"))
     k.table(
         s,
-        7.25,
+        0.83,
         1.95,
-        [2.35, 0.7, 0.7, 0.6, 0.6, 1.3],
+        [3.9, 1.2, 1.2, 1.1, 1.1, 2.6],
         rows,
-        size=9.5,
-        row_h=0.33,
+        size=12,
+        row_h=0.38,
         tint_rows=(2,),
         bold_rows=(2,),
     )
     k.text(
         s,
-        7.25,
-        4.45,
-        5.3,
-        2.3,
+        0.83,
+        4.85,
+        11.1,
+        1.9,
         [
             ("Screens and choice", {"size": 12.5, "color": GREY}),
             (
                 f"{len(ok)} of {len(pts)} pass f ≤ 1 and M_adv ≤ 0.85 at 145 KTAS. Lower rpm saves 10-20 kW and "
-                "lowers the tip Mach, but raises torque and drive mass; at Rev3.3 masses it passes yaw, so it is a "
+                "lowers the tip Mach, but raises torque and drive mass; at Rev3.8 masses it passes yaw, so it is a "
                 "Rev4 trade. R = 8.4 m needs the tail 0.2 m further aft "
                 f"(D = {f2(next(r['d_value_m'] for r in d['trades']['radius'] if r['radius_m'] == 8.4))} m) and a new "
                 "CG and boom; kept as a Rev4 option.",
@@ -402,11 +405,11 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: We swept blade count, radius, rpm, twist and taper with the same BEMT and blade-element models that close the "
         "design, at constant equivalent solidity. More twist and more taper help at every blade count. We keep six "
-        "blades, 8.2 m and 248 rpm for this review: with the lighter Rev3.3 aircraft the lower-rpm rotors pass the yaw "
+        "blades, 8.2 m and 248 rpm for this review: with the lighter Rev3.8 aircraft the lower-rpm rotors pass the yaw "
         "check and lower the tip Mach, but they need a new drive and torque check, so they are the first Rev4 trade.\n"
         "TR: Pal sayısı, yarıçap, devir, twist ve taper'ı tasarımı kapatan aynı BEMT ve pal elemanı modelleriyle, sabit "
         "eşdeğer solidity'de taradık. Daha fazla twist ve taper her pal sayısında yardımcı. Altı pal, 8,2 m ve 248 rpm'i "
-        "bu inceleme için koruyoruz: hafifleyen Rev3.3 uçağında düşük devirli rotorlar yaw kontrolünü geçiyor ve uç Mach'ını "
+        "bu inceleme için koruyoruz: hafifleyen Rev3.8 uçağında düşük devirli rotorlar yaw kontrolünü geçiyor ve uç Mach'ını "
         "düşürüyor, ama yeni aktarma ve tork kontrolü istiyor; Rev4'ün ilk ödünleşimi.",
     )
 
@@ -707,11 +710,11 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     fus = next(g for g in d["mass"]["groups"] if g["name"].startswith("Fuselage"))
     fus_pct, team_pct = 100 * fus["mass_kg"] / d["mgw_kg"], 100 * fus["team_kg"] / d["mgw_kg"]
     s = k.slide(
-        "Weight Check",
+        "Weight Check · Fleet Fractions",
         f"With AFDD masses our fuselage ({f1(fus_pct)} %) and drive ({f1(fr['ndarc_drive']['pct_mgw'])} %) "
         "sit near real helicopters",
         "NASA CR-3580 Tab. 2.11 (Mi-8, UH-60A group weights) · Johnson, NDARC Theory §19 · chart: team progress "
-        "deck (F18, Rev2 inputs); numbers on the right: Rev3.4 · empty/MTOW: Airbus H175, Lockheed Martin S-92 data",
+        "deck (F18, Rev2 inputs); numbers on the right: Rev3.8 · empty/MTOW: Airbus H175, Lockheed Martin S-92 data",
     )
     k.picture(s, assets / "group_weights_cr3580.png", 0.83, 1.9, w=7.0)
     k.text(

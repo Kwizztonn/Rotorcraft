@@ -16,7 +16,8 @@ __all__ = ["s1_systems", "s2_cockpit", "s3_controls_power", "s4_installation"]
 
 Data = dict[str, Any]
 Figs = dict[str, Path]
-_KIT_NOTE = "Illustrative render: Sunumatik kit (light-twin class), not Team 3 geometry"
+_MODEL_NOTE = "Team 3 model render, built from the layout constants"
+_BAY_NOTE = "Team 3 engine-bay render (team 3-D model)"
 _SYSTEMS = (
     ("Flight controls", "Flight controls and hydraulics"),
     ("Avionics", "Avionics, electrical, APU, wiring"),
@@ -35,11 +36,11 @@ def _render(
     x: float,
     y: float,
     w: float,
-    cap_w: float | None = None,
+    note: str = _MODEL_NOTE,
 ) -> None:
-    pic = k.picture(s, assets / "renders" / f"{name}.png", x, y, w=w)
+    pic = k.picture(s, assets / name, x, y, w=w)
     bottom = (pic.top + pic.height) / 914400  # type: ignore[attr-defined]  # EMU per inch
-    k.text(s, x, bottom + 0.03, cap_w or w, 0.3, [_KIT_NOTE], size=11, color=GREY, bold=False)
+    k.text(s, x, bottom + 0.03, w, 0.3, [note], size=11, color=GREY, bold=False)
 
 
 def _group(d: Data, prefix: str) -> dict[str, Any]:
@@ -112,7 +113,7 @@ def s2_cockpit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "A two-pilot IFR glass cockpit flies night and IMC approaches to the FPSO",
         "Team 3 avionics fit (design choice) · RFP §2.4 (OGP kits: weather radar, auto ELT) · NDARC Table 19-20 fixed masses",
     )
-    _render(k, s, assets, "kit_cockpit", 1.4, 1.9, 4.2, cap_w=5.6)
+    _render(k, s, assets, "renders/team3_cutaway.png", 0.83, 2.3, 6.1)
     cols = (
         (
             "Displays",
@@ -161,7 +162,7 @@ def s3_controls_power(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "Two hydraulic systems move the swashplate; two generators feed separate buses",
         "Johnson (2013) §1.1 Fig. 1.3 (swashplate), §2.2 (θ = θ0 + θ1c cos ψ + θ1s sin ψ) · Team 3 electrical load table (28 V DC) · Team 3 architecture (design choice)",
     )
-    _render(k, s, assets, "kit_rotor_head", 0.83, 1.95, 4.6)
+    _render(k, s, assets, "renders/team3_blade.png", 0.83, 2.6, 4.6)
     k.text(
         s,
         0.83,
@@ -204,9 +205,9 @@ def s3_controls_power(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: The swashplate turns stick inputs into blade pitch. Two hydraulic systems and two generators make each "
-        f"channel redundant; hydraulic details are on slide {pg(d, 'h01_hydraulics')}. Render: Sunumatik kit illustration.\n"
+        f"channel redundant; hydraulic details are on slide {pg(d, 'h01_hydraulics')}. Render: Team 3 model.\n"
         "TR: Salınım plakası pilot girdisini pala hatvesine çevirir. İki hidrolik sistem ve iki jeneratör her kanalı yedekli "
-        f"yapar; hidrolik ayrıntılar slayt {pg(d, 'h01_hydraulics')}'de. Görsel Sunumatik kitinden temsilidir.",
+        f"yapar; hidrolik ayrıntılar slayt {pg(d, 'h01_hydraulics')}'de. Görsel Team 3 modelinden.",
     )
 
 
@@ -220,8 +221,8 @@ def s4_installation(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"Both engines feed one {dt['ratio_main']:.1f}:1 main gearbox on the cabin roof",
         "EASA TCDS E.010 (CT7-8A6, 21,945 rpm) · NDARC Table 29-13 (N_gb) · team layout",
     )
-    _render(k, s, assets, "kit_engines", 0.83, 1.95, 3.9)
-    _render(k, s, assets, "kit_mgb", 4.95, 1.95, 3.9)
+    _render(k, s, assets, "engine_bay_render.png", 0.83, 1.95, 3.9, _BAY_NOTE)
+    _render(k, s, assets, "renders/team3_cutaway.png", 4.95, 2.3, 3.9)
     stats = (
         (f"{f0(eng['mass_kg'])} kg", "two engines and installation"),
         (f"{f0(drive['mass_kg'])} kg", "gearboxes, shafts and rotor brake"),
@@ -247,7 +248,7 @@ def s4_installation(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         f"EN: The engines run at {f0(dt['engine_rpm'])} rpm and the rotor at {f0(dt['rotor_rpm'])} rpm. Masses are the AFDD "
-        f"groups; the drive train slide ({pg(d, 's10_drivetrain')}) gives the speeds and torques. Renders: Sunumatik kit illustrations.\n"
+        f"groups; the drive train slide ({pg(d, 's10_drivetrain')}) gives the speeds and torques. Renders: Team 3 engine bay and model cutaway.\n"
         f"TR: Motorlar {f0(dt['engine_rpm'])} d/dk, rotor {f0(dt['rotor_rpm'])} d/dk döner. Kütleler AFDD gruplarıdır; hızlar "
-        f"ve torklar güç aktarma slaytında ({pg(d, 's10_drivetrain')}). Görseller Sunumatik kitinden temsilidir.",
+        f"ve torklar güç aktarma slaytında ({pg(d, 's10_drivetrain')}). Görseller Team 3 motor bölmesi ve model kesitinden.",
     )

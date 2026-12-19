@@ -191,7 +191,7 @@ this file.
 
 ## This repo
 - Package `src/rotorcraft/{common,core,io,app}` (see README). `core` started as a port of the
-  Team 3 Rev2 package (ADR 0001); golden tests in `tests/test_sizing.py` lock the Rev3.8 baseline (ADR 0004-0020).
+  Team 3 Rev2 package (ADR 0001); golden tests in `tests/test_sizing.py` lock the Rev3.8 baseline (ADR 0004-0021).
 - `python -m rotorcraft.app.cli all` rebuilds `output/review.json`, the figures and the deck;
   the deck needs `pandoc` for native OMML equations (ADR 0002). Slide prose lives in
   `app/deck_slides_*.py` (E501 exempt); slide order is `app/deck.ORDER`; template `templates/itu_template.pptx`.

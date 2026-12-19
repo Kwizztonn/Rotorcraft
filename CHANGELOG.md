@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.18.0 — 2026-12-19 (design freeze Rev3.8, CAD dimension deck)
+
+### Breaking
+- `core.review._hover` returns a nested `ops` block (`core.ops_limits`); review.json `hover.ops`.
+- `app.deck_slides_s._render(k, s, assets, name, x, y, w, note)` takes a path relative to
+  `assets`; the Sunumatik kit renders are no longer used on any slide.
+- `app.team_edits._SUB_CAD` removed; team CAD slides 7-14 take titles from `_CAD_VIEWS`.
+- Row builders `principal_rows`, `cabin_rows` and `READING` moved from `app.cad_doc` to
+  `app.cad_tables`.
+
+### Added
+- ADR 0021: Rev3.8 frozen for CAD (MGW 9613.66 kg, empty 6354.10 kg, fuel 1922 kg).
+- `core.ops_limits`: hover induced velocity, vortex-ring band (0.23-1.25 v_h, Prouty 1990),
+  vertical autorotation 2 v_h, tail-drive design torque 2 x hover, Seddon V_max cube-root check;
+  constants `VRS_ONSET_VH`, `VRS_END_VH`, `VERTICAL_AUTOROTATION_VH`, `TAIL_DRIVE_TORQUE_FACTOR`.
+- `core.rotor_review.flapping_review`: hover roll with the hub moment (`hover_roll_min/max_deg`,
+  Bramwell 2001 eqs. 4.16-4.17): -3.3 deg against -4.1 deg from the force balance alone.
+- Backup slides k01 (book check, 11 rows) and k02 (operating limits); `docs/chapter_audit.md`.
+- `app.cad_deck`: 12-slide CAD dimension deck `Team3_CAD_Dimensions_Rev3.8.pptx` (ITU template,
+  one drawing and its mm table per slide), built by `cli cad` next to the DOCX.
+
+### Changed
+- Backup slides no longer repeat the main slide's picture or headline; each has its own title and
+  the detail table. Stale Rev3.3/Rev3.4 notes now read Rev3.8.
+- Systems slides use Team 3 renders built from the layout constants.
+- Team deck: CAD and structures slides titled by content; fuel slide names the fuelling ports.
+
 ## 0.17.0 — 2026-12-19 (Prouty Ch. 4 drag build-up, team deck Rev3.8)
 
 ### Breaking

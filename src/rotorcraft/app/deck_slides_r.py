@@ -82,7 +82,8 @@ def r01_fuel_location(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             (
                 f"Boost pump per cell and cross-feed keep the left-right difference within "
                 f"{f0(FUEL_IMBALANCE_LIMIT_KG)} kg (team assumption); the main gear retracts aft, away from "
-                "the cells, so a gear collapse does not drive the strut into them.",
+                "the cells, so a gear collapse does not drive the strut into them. Gravity filler on top of "
+                "each cell, single-point pressure refuel on the right sponson (design choice, DDN 5).",
                 {"bold": False, "size": 11},
             ),
         ],

@@ -11,6 +11,7 @@ from rotorcraft.app import deck_slides_e as e
 from rotorcraft.app import deck_slides_f as g
 from rotorcraft.app import deck_slides_flow as flow
 from rotorcraft.app import deck_slides_g as h
+from rotorcraft.app import deck_slides_k as bk
 from rotorcraft.app import deck_slides_l as ln
 from rotorcraft.app import deck_slides_m as m
 from rotorcraft.app import deck_slides_p as pf
@@ -115,6 +116,8 @@ ORDER = (
     e.e04_tip_sources,
     e.e05_blade_trace,
     e.e06_prouty_cards,
+    bk.k01_book_check,
+    bk.k02_ops_limits,
     c.s32_references,
 )
 

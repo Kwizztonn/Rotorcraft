@@ -1,11 +1,14 @@
-"""Mass-by-zone picture: conservation of area, mass and moment; CAD document build."""
+"""Mass-by-zone picture: conservation of area, mass and moment; CAD document and deck build."""
 
 from pathlib import Path
 
 import numpy as np
 import pytest
 from docx import Document
+from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
 
+from rotorcraft.app.cad_deck import build_cad_deck
 from rotorcraft.app.cad_doc import build_cad_doc
 from rotorcraft.app.cad_mass import zone_masses
 from rotorcraft.common.constants import FUSELAGE_STATIONS_M, MASS_ZONES_M
@@ -77,3 +80,28 @@ def test_cad_document_builds(tmp_path: Path) -> None:
     assert (tmp_path / "fuselage_stations_mm.csv").read_text().count("\n") == len(
         FUSELAGE_STATIONS_M
     ) + 1  # header
+
+
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+def test_cad_deck_matches_the_document(tmp_path: Path) -> None:
+    data = read_json(REVIEW)
+    build_cad_doc(data, ROOT / "assets" / "renders", tmp_path)
+    path = build_cad_deck(
+        data, tmp_path, ROOT / "templates" / "itu_template.pptx", tmp_path / "cad.pptx"
+    )
+    prs = Presentation(str(path))
+    slides = list(prs.slides)
+    assert len(slides) == 12  # title, reading, side, plan, stations, boxes, cabin x2, ...
+    tables = [sh.table for s in slides for sh in s.shapes if sh.has_table]
+    pictures = [sh for s in slides for sh in s.shapes if sh.shape_type == MSO_SHAPE_TYPE.PICTURE]
+    assert len(tables) == 10  # reading, principal, stations, boxes, cabin, sponson, floats,
+    # tail, blade, checks
+    assert len(pictures) >= 8  # seven drawings, the side view again on the title
+    stations = next(t for t in tables if t.cell(0, 0).text == "x")
+    assert len(stations.rows) == len(FUSELAGE_STATIONS_M) + 1  # header
+    checks = tables[-1]
+    assert [checks.cell(r, 4).text for r in range(1, len(checks.rows))] == ["yes"] * (
+        len(checks.rows) - 1
+    )
+    cells = [c.text for t in tables for row in t.rows for c in row.cells]
+    assert not any("," in c and c.replace(",", "").isdigit() for c in cells)  # no 6,850 style

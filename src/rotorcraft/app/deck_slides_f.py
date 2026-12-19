@@ -60,7 +60,7 @@ def g01_clearance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             f"M2 margin {wf[-2]['m2_ten_margin_kg'] - wf[-3]['m2_ten_margin_kg']:+.0f} kg.",
             f"Tail bumper touches at {f1(c['tail_down_deg'])}° ≥ 8° (Prouty); tail rotor at "
             f"{f1(c['tail_rotor_strike_deg'])}°. Rigid gear, oleo stroke not modelled.",
-            "CAD renders still show the Rev3.1 hub (4.05 m); the layout drawings and all numbers use 4.55 m.",
+            "The layout drawings, the 3-D model and the CAD dimension handout all use the 4.55 m hub.",
         ],
         size=11.5,
         bold=False,

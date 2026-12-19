@@ -414,7 +414,7 @@ def s30_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "energy screen, not a certified procedure",
         ],
         [
-            "Single assumed numbers: f, tail η, wave-drag law",
+            "Single assumed numbers: tail η, wave-drag law (f now from the Prouty build-up)",
             "power, tail Ø",
             "not derived from geometry",
         ],
@@ -436,7 +436,7 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     lighter = d["rev3"]["waterfall"][3]["mgw_kg"] - d["mgw_kg"]
     s = k.slide(
         "Summary",
-        f"Rev3.8 closes at {f0(d['mgw_kg'])} kg with sponson fuel and the Prouty drag build-up; next: CAD update, tip loads",
+        f"Rev3.8 closes at {f0(d['mgw_kg'])} kg with sponson fuel and the Prouty drag build-up; frozen for CAD (ADR 0021)",
         "Team 3 Rev. 3.8 · github.com/Kwizztonn/Rotorcraft",
     )
     stats = [

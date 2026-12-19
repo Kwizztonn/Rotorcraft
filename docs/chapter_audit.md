@@ -1,0 +1,66 @@
+# Rev3.8 freeze audit: Design Brief first, textbooks second
+
+Date: 2026-12-19 (round 20, ADR 0021). Numbers from `output/review.json` at the Rev3.8 closure.
+
+## 1. Design Brief (governing constraint)
+
+| Brief rule | Required | Rev3.8 | Status |
+|---|---|---|---|
+| §2.2 D-value, rotors turning | ≤ 20.88 m | 20.10 m | met |
+| §2.2 mass on the FPSO deck | ≤ 12,000 kg | 9,185 / 8,857 kg (M1 / M2 arrival) | met |
+| §2.3 M1: 16 pax, 193 km, no refuel | sets MGW | MGW 9,613.7 kg, reserve 0.0 kg | met |
+| §2.3 M2: 362 km, full tanks | max pax | 10 pax, +64.1 kg | met |
+| §2.3 profile: 1 min TOP at each take-off and landing, cruise at 1,830 m at V_LRC, descent 120 KTAS and 500 ft/min, 15 min at 10 % MCP on deck, reserve 50 km V_BR + 30 min V_BE at 915 m | ledger | every segment in `core.mission` | met |
+| §2.4 yaw: 35 kt any direction, min and max GW | margin ≥ 0 | positive at every wind | met |
+| §2.4 cyclic authority over the CG range | show | 6.1° aft flapping, ±10° stops | met |
+| §2.4 OEI at the LDP, 30-s power, touchdown sink ≤ 0.9144 m/s | safe | NR ≥ 100 %, touchdown 0.75 m/s | met (screen) |
+| §2.4 ditching: floats, two rafts, upright and inverted egress | describe | 11.7 m³ floats, roof floats | met (notional) |
+| §2.4 fleet and cost factors | table | 9 aircraft, CTM MH/FH | met |
+| DDN 6 ratings: TOP = 110 % MCP, 30-s OEI = 137 % MCP, 4.5 % installation loss | rule | 3,390.8 / 3,082.6 kW AEO; 2,111.5 kW one engine | met |
+| DDN 1-6 bullets | covered | slides DDN 1-6; fuelling ports, boost pumps and cross-feed on the fuel-location slide (r01) | met |
+| Table XX, SI and US units | 15 items | slide Table XX incl. blade inertia and c_e | met |
+| §2.5 graduate rotor task | struck in course brief | - | out of scope |
+
+## 2. Textbook chapters
+
+Read in earlier rounds:
+
+- Leishman Ch. 2, 3, 5
+- Johnson Ch. 1, 3-8
+- Prouty Ch. 3-6, 10 and App. A
+- Seddon Ch. 6
+
+Read in round 20:
+
+- Prouty Ch. 2, 7, 8
+- Seddon Ch. 2, 3, 4, 5, 7, 8
+- Bramwell Ch. 1-6, 8
+- Leishman Ch. 6, 7 and the appendix
+
+Prouty Ch. 1 is scanned without a text layer and was not read.
+
+| Check (source) | Book value | Rev3.8 | Verdict |
+|---|---|---|---|
+| Hover figure of merit (Leishman Ch. 2-3) | 0.70-0.80 for good rotors | 0.74 | inside |
+| Mean blade C_L = 6 C_T/σ (Seddon Ch. 3; Leishman) | 0.3-0.6 (0.4-0.7) | 0.46 | inside |
+| Tip speed (Leishman Ch. 6) | ≥ 207 m/s, typical 200-230 | 213 m/s | inside |
+| Disk loading (Leishman App. A) | Puma 443, UH-60 447 N/m² | 446 N/m² | on the class |
+| MR/TR diameter ratio (Leishman App.) | 4.88 (UH-60) to 7.19 | 4.85 | UH-60 end |
+| Tail-rotor power / MR hover power (Seddon Ch. 7) | 10-15 % | 10.3 % | inside |
+| Hub share of the parasite drag (Johnson §8.6; Bramwell) | 25-50 % (pylon + hub 35-50 %) | 43 % | inside |
+| V_max ≈ (P/ρf)^⅓ (Seddon Ch. 7) | 190 kt | 195 kt trimmed | +3 % |
+| Profile-power factor k in (1 + k μ²) (Seddon Ch. 5) | 4.5-4.7 | 4.65 | inside |
+| Hover roll attitude (Seddon Ch. 8; Bramwell eqs. 4.16-4.17) | 2-3° | 3.24-3.29° (force only 4.14°) | slightly above |
+| Hinge offset, articulated (Seddon Ch. 8) | 3-4 % | 4.7 % | slightly above |
+| Vortex-ring band (Prouty Ch. 2) | 0.23-1.25 v_h | 3.2-17.6 m/s descent | operating limit |
+| Vertical autorotation descent (Prouty Fig. 2.13) | ≈ 2 v_h | 28 m/s; forward 12.2 m/s at 85 kt | operating limit |
+| Tail-rotor drive torque (Prouty p. 116) | 2 × hover TR torque | 3,045 N·m (hover 1,523) | design value |
+| Rotor-speed limits (Prouty Ch. 2) | +10-20 % / −20-30 % | OEI landing NR ≥ 100 % | inside |
+| Shipborne touchdown sink (Seddon Ch. 7) | about 2 × land value | RFP 0.9144 m/s used | Brief governs |
+| 2nd and 3rd flap modes, vibration (Bramwell Ch. 8) | keep clear of 3Ω and 5Ω | not designed (§2.5 struck) | open, detail design |
+
+## 3. Model edits made (outputs only, MGW unchanged)
+
+- `flapping.hover_roll_min_deg` / `hover_roll_max_deg`: hub-moment hover roll.
+- `hover.ops`: v_h, vortex-ring band, vertical autorotation, tail-drive design torque.
+- `core.ops_limits.seddon_vmax_m_s`: the Seddon cross-check on the book-check slide.

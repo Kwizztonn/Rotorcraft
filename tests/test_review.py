@@ -23,6 +23,14 @@ def test_review_rev3_numbers():
     assert d["fuel_study"]["kit_plus_8kg"]["margin_kg"] == pytest.approx(56.13, abs=0.01)
     assert d["rev3"]["waterfall"][-1]["mgw_kg"] == pytest.approx(d["mgw_kg"], abs=1e-6)
     assert d["flapping"]["aft_deg"] < 10.0  # inside the proposed flapping stops
+    # Hub moment and tail-rotor height cut the force-only hover roll [Bramwell2001, Eqs. 4.16-4.17];
+    # Seddon Ch. 8 quotes 2-3 deg for typical helicopters.
+    roll = d["flapping"]["hover_roll_min_deg"], d["flapping"]["hover_roll_max_deg"]
+    assert abs(d["hover"]["roll_deg"]) > max(abs(r) for r in roll) > min(abs(r) for r in roll) > 2.0
+    assert d["hover"]["ops"]["tail_drive_design_torque_nm"] == pytest.approx(
+        2.0 * d["hover"]["ops"]["tail_hover_torque_nm"],
+        rel=1e-12,  # Prouty p. 116 factor, exact
+    )
     assert d["clearance"]["design"]["gap_stop_m"] > 0.2  # blade on the stop clears the roof
     rev3_yaw = d["rev3"]["yaw_candidates"]["cases"]["Rev3 rotor, Ø3.38"]
     assert min(min(row) for row in rev3_yaw) > 0.0  # positive yaw margin at every wind

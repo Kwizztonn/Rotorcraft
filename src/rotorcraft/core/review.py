@@ -6,7 +6,6 @@ powerplant data, yaw at minimum/maximum weight, OEI/CAT A, rotor inertia,
 blade dynamics, fleet). Returns nested dicts of floats for the I/O layer.
 """
 
-import math
 from dataclasses import replace
 from typing import Any
 
@@ -61,6 +60,7 @@ from rotorcraft.core.mission import Conditions, MissionResult
 from rotorcraft.core.oei import (
     net_shaft_kw,
 )
+from rotorcraft.core.ops_limits import hover_induced_velocity_m_s, ops_limits
 from rotorcraft.core.packaging import fit_table, fuel_cell_usable_l, main_wheel_stowed_box_m
 from rotorcraft.core.performance import GRID_SPEEDS_M_S, SpeedSchedule, power_grid
 from rotorcraft.core.point_performance import point_performance_review
@@ -104,12 +104,12 @@ def mission_dict(res: MissionResult) -> dict[str, Any]:
     }
 
 
-def _hover(sized: SizedDesign) -> dict[str, float]:
+def _hover(sized: SizedDesign) -> dict[str, Any]:
     ac = sized.design.aircraft
     rho = hot_day(0.0).density_kg_m3
     s = level_flight(ac, sized.mgw_kg, 0.0, 0.0)
     r = ac.rotor
-    vi = math.sqrt(s.thrust_n / (2.0 * rho * r.disk_area_m2))
+    vi = hover_induced_velocity_m_s(s.thrust_n, rho, r.disk_area_m2)
     ideal = s.thrust_n * vi / 1000.0
     shaft = s.induced_kw + s.profile_kw
     geo = planform_geometry(r)
@@ -138,6 +138,7 @@ def _hover(sized: SizedDesign) -> dict[str, float]:
         "density": rho,
         "tip_speed_m_s": r.tip_speed_m_s,
         "roll_deg": s.roll_deg,
+        "ops": ops_limits(s.thrust_n, rho, r.disk_area_m2, s.tail_kw),
     }
 
 

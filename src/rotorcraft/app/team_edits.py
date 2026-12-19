@@ -22,7 +22,36 @@ _CAD_FOOTER = (
     "PTC Creo Parametric · Master-Skeleton Assembly · model at Rev3.7 (under-floor fuel, "
     "old floats); Rev3.8 moves the fuel cells into the sponsons"
 )
-_SUB_CAD = "•  A top-down Creo assembly ties the outer loft, frames and mass roll-up together"
+# Base CAD slides 7-14 shared one title and subtitle; each now says what its picture shows.
+_CAD_VIEWS = {
+    7: ("Creo Product Tree", "The model tree holds every sub-assembly under one master skeleton"),
+    8: (
+        "Master-Skeleton Workflow",
+        "One skeleton drives the loft, the frame stations and the mass roll-up",
+    ),
+    9: (
+        "Sub-Assemblies and Mass Blocks",
+        "Frames, seats, fuel and engine blocks sit in the shell as separate parts",
+    ),
+    10: (
+        "Full Assembly, Isometric",
+        "The transparent shell shows the seats, the frames and the roof-mounted drive",
+    ),
+    11: (
+        "Frames Inside the Shell",
+        "The main frames take the rotor, drive and gear loads into the shell",
+    ),
+    12: (
+        "Plan and Underside Views",
+        "From above and below: cabin frames, side bodies and the tail boom on the centre line",
+    ),
+    13: ("Side View", "Side view: cabin, roof deck, tail boom and tail rotor"),
+    14: (
+        "Frame Skeleton, Exploded",
+        "The frame skeleton splits into nose, cabin, aft-body and tail-boom parts",
+    ),
+}
+_CAD_SUB_OLD = "Top-down parametric assembly in Creo synchronizes outer loft, structural frames, and mass roll-up with the 1,240 kg budget"
 _SUB_AIRFRAME = (
     "•  The fuselage skeleton carries the transmission deck; a 10.20 m tail arm carries the tail"
 )
@@ -52,16 +81,20 @@ def base_edits(data: dict[str, Any]) -> Edits:
     split = _team_split(airframe)
     share = f"{100 * airframe / mgw:.1f} %"
     mass = [("1,240 kg", f"{airframe:,.0f} kg")]
-    cad = [
-        (
-            "Top-down parametric assembly in Creo synchronizes outer loft, structural frames, and mass roll-up with the 1,240 kg budget",
-            _SUB_CAD[3:],
-        ),
+    footer = [
         (
             "PTC Creo Parametric · Master-Skeleton Assembly · AFDD Airframe Mass Audit (Ref: Slides 13–16)",
             _CAD_FOOTER,
-        ),
+        )
     ]
+    cad = {
+        n: [
+            ("CAD Architecture & Product Tree", f"CAD · {title}"),
+            (_CAD_SUB_OLD, sub),
+            *footer,
+        ]
+        for n, (title, sub) in _CAD_VIEWS.items()
+    }
     airframe_sub = [
         (
             "Internal fuselage skeleton supports the upper transmission deck, while a 10.20 m tail boom carries profiled empennage surfaces",
@@ -86,6 +119,29 @@ def base_edits(data: dict[str, Any]) -> Edits:
             f"Fuel System (2 × {cell_l:,.0f} L sponson cells at x = {FUEL_X_M:.2f} m)",
         ),
     ]
+    routing_skeleton = [
+        ("Under-Floor Routing: Electrical & Fuel Integration", "Sub-Floor Routing · Skeleton View"),
+        (
+            "Dedicated sub-floor conduits and isolated structural bays route electrical harnesses and 1,976.5 kg fuel tanks clash-free",
+            "The same raceways drawn on the bare frame skeleton, skin hidden",
+        ),
+        ("Dedicated Under-Floor Harness Channels", "Raceways on the Frame Skeleton"),
+        (
+            "Outboard longitudinal raceways beneath the cabin floor carry primary power feeders and redundant avionics/flight-control harnesses from the nose bay to the upper deck and tail boom.",
+            "The raceways run along the floor beams from the cockpit harness origin to the tail-boom harness extension.",
+        ),
+        ("Structural Frame Pass-Through Integrity", "Pass-Throughs Marked"),
+        (
+            "Reinforced flanged cutouts in transverse subfloor frames preserve shear stiffness while P-clamps and chafing sleeves isolate harnesses from metallic edges and rotor vibration.",
+            "The labels mark where each harness crosses a sub-floor frame; the cutout detail is on the previous slide.",
+        ),
+        ("Fuel & Ignition-Zone Segregation", "Fuel Bay Now Empty"),
+        (
+            "Dual underfloor fuel cells (1,976.5 kg usable capacity) sit inside sealed inter-frame bays isolated by vapor-tight bulkheads and physical clearance from high-current electrical lines.",
+            "Rev3.8 moves both fuel cells into the sponsons, so this bay carries wiring only; the skeleton still shows the Rev3.7 bay.",
+        ),
+        routing[-1],
+    ]
     structure_sub = [
         (
             "Semi-monocoque construction distributes concentrated rotor, drive, and landing loads while preserving large cabin cutouts",
@@ -107,6 +163,7 @@ def base_edits(data: dict[str, Any]) -> Edits:
     edits: Edits = {
         1: [("Rev. 3.7", "Rev. 3.8")],
         2: [
+            ("DDN 4-5 · Layout", "Layout · Component Positions"),
             ("Fuel tanks (2 × 1,213 L)", f"Fuel cells (2 × {cell_l:,.0f} L)"),
             ("Under the floor, x = 6.80 m", f"In the sponsons, x = {FUEL_X_M:.2f} m"),
             ("Low mass, protected in a crash", "Outside the cabin, as on the S-92"),
@@ -144,24 +201,29 @@ def base_edits(data: dict[str, Any]) -> Edits:
             ("Slides 13–20 · Team 3 · Rev. 3.7", "Team 3 · Rev3.8"),
             *mass,
         ],
-        7: cad,
+        **cad,
         8: [
-            *cad,
+            *cad[8],
             ("~685 kg", f"~{split[0]} kg"),
             ("~238 kg", f"~{split[1]} kg"),
             ("~317 kg", f"~{split[2]} kg"),
             ("12.9 % MGW", f"{share} MGW"),
             *mass,
         ],
-        **{n: cad for n in range(9, 15)},
         15: [
             *airframe_sub,
             ("9,650 kg flight loads", f"{mgw:,.0f} kg flight loads"),
             ("(317 kg zone)", f"({split[2]} kg zone)"),
         ],
-        16: airframe_sub,
+        16: [
+            ("Primary Airframe & Tail Structure", "Airframe · Skeleton and Tail-Boom Views"),
+            (
+                airframe_sub[0][0],
+                "The fuselage skeleton with the skin hidden, and the tail boom from three angles",
+            ),
+        ],
         17: routing,
-        18: routing,
+        18: routing_skeleton,
         19: [
             ("Ref: Slides 8, 15, 16, 29–33, 55c · ", ""),
             (
@@ -171,10 +233,28 @@ def base_edits(data: dict[str, Any]) -> Edits:
             *mass,
         ],
         20: [*structure_sub, ("MGW 9,650 kg", f"MGW {mgw:,.0f} kg"), *mass],
-        21: structure_sub,
+        21: [
+            ("Structural Philosophy & Load Paths", "Load Paths · Literature Figures"),
+            (
+                structure_sub[0][0],
+                "Published figures: load introduction, frame stations and section properties",
+            ),
+        ],
         22: elements_sub,
-        23: elements_sub,
-        24: elements_sub,
+        23: [
+            ("Primary Structural Elements", "Structural Elements · Manufacturing Types"),
+            (
+                elements_sub[0][0],
+                "Sheet-metal, NC-machined and extruded parts make up the frame skeleton",
+            ),
+        ],
+        24: [
+            ("Primary Structural Elements", "Structural Elements · Shop Examples"),
+            (
+                elements_sub[0][0],
+                "Example frame and stringer assemblies (photos of other aluminium airframes)",
+            ),
+        ],
         25: [
             (
                 "A 4.40 × 2.55 × 1.78 m cabin packages 16 offshore passengers with emergency egress above an energy-absorbing subfloor",
@@ -187,7 +267,13 @@ def base_edits(data: dict[str, Any]) -> Edits:
             (" · Slide 55c", ""),
         ],
         26: material_sub,
-        27: material_sub,
+        27: [
+            ("Material Selection, Fasteners & Protection", "Materials · Shop Examples"),
+            (
+                material_sub[0][0],
+                "Example bulkhead, rib and spar parts (photos of other airframes)",
+            ),
+        ],
     }
     return edits
 

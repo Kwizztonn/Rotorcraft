@@ -12,6 +12,7 @@ import argparse
 import logging
 from pathlib import Path
 
+from rotorcraft.app.cad_deck import build_cad_deck
 from rotorcraft.app.cad_doc import build_cad_doc
 from rotorcraft.app.deck import ORDER, build_deck
 from rotorcraft.app.figures import build_figures
@@ -24,6 +25,7 @@ __all__ = ["main"]
 
 _ROOT = Path(__file__).resolve().parents[3]
 LOG = logging.getLogger("rotorcraft")
+_CAD_DECK = "Team3_CAD_Dimensions_Rev3.8.pptx"
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -44,9 +46,13 @@ def main(argv: list[str] | None = None) -> None:
     if args.step in ("geometry", "all"):
         LOG.info("Geometry written to %s", write_geometry(data, args.out / "team3_geometry.json"))
     if args.step in ("cad", "all"):
+        cad = args.out / "cad"
         LOG.info(
-            "CAD document written to %s",
-            build_cad_doc(data, _ROOT / "assets" / "renders", args.out / "cad"),
+            "CAD document written to %s", build_cad_doc(data, _ROOT / "assets" / "renders", cad)
+        )
+        LOG.info(
+            "CAD deck written to %s",
+            build_cad_deck(data, cad, _ROOT / "templates" / "itu_template.pptx", cad / _CAD_DECK),
         )
     figures = (
         build_figures(data, args.out / "figures") if args.step in ("figures", "deck", "all") else {}

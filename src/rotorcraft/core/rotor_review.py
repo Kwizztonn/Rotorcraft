@@ -124,10 +124,17 @@ def flapping_review(
             }
         )
     chosen = next(row for row in study if row["mast_tilt_deg"] == MR_MAST_TILT_DEG)
+    # Calm-air hover attitude with hub moment and tail-rotor height [Bramwell2001, Eqs. 4.16-4.17].
+    calm = [
+        flapping_trim(st, MR_MAST_TILT_DEG, k_hub, ac.hub_height_m - zc)
+        for zc, st in hover[:: len(airs)]
+    ]
     return {
         **chosen,
         "study": study,
         "cyclic145_deg": cruise[145].rotor.cyclic_deg,
+        "hover_roll_min_deg": min(f.roll_deg for f in calm),
+        "hover_roll_max_deg": max(f.roll_deg for f in calm),
         "hub_stiffness_nm_deg": k_hub * math.pi / 180.0,
         "cases": [{"mass_kg": m, "x_cg_m": x, "z_cg_m": zc} for m, x, zc in cases],
     }

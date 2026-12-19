@@ -31,18 +31,17 @@ def h01_hydraulics(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         items[key] for key in ("controls_boost", "controls_hydraulics", "hydraulic_equipment")
     )
     s = k.slide(
-        "Systems · Hydraulics",
-        f"Two MGB-driven hydraulic systems feed every flight servo; hydraulics weigh {f0(hyd)} kg",
+        "Systems · Hydraulic Masses",
+        f"The AFDD control and hydraulic items: hydraulics weigh {f0(hyd)} kg of the group",
         "NASA NDARC Theory §19-7 (AFDD flight-control and hydraulic weights) · UUM 527E Systems lecture · "
         "rotorcraft.core.airframe_weights",
     )
-    k.picture(s, figs["hydraulics"], 0.83, 1.85, w=7.2)
     rows = [["AFDD item", "kg"]]
     rows += [[name, f1(items[key])] for key, name in _HYD_ITEMS]
     rows.append(
         ["Flight controls and hydraulics group", f1(sum(items[key] for key, _ in _HYD_ITEMS[:-1]))]
     )
-    k.table(s, 8.35, 1.9, [3.3, 0.9], rows, size=10.5, row_h=0.31, tint_rows=(1, 3, 4, 9))
+    k.table(s, 0.83, 1.9, [6.2, 1.6], rows, size=12, row_h=0.32, tint_rows=(1, 3, 4, 9))
     k.text(
         s,
         0.83,

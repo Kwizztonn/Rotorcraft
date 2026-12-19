@@ -32,7 +32,7 @@ def e01_afdd_inputs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s_body = inp["body_wetted_m2"] + inp["sponson_wetted_m2"]
     fixed = (AFDD_COCKPIT_CONTROLS_LB + AFDD_AFCS_LB + AFDD_HYDRAULIC_EQUIPMENT_LB) * KG_PER_LB
     s = k.slide(
-        "Weight Check",
+        "Weight Check · AFDD Inputs",
         "Every AFDD input is a stated design quantity, not a fitted number",
         "Johnson, NDARC Theory 1.6 §19-2 to §19-11 · EASA CS-29.303, 29.337 · EASA TCDS IM.E.010 · team layout "
         f"(slide {pg(d, 's26_cabin')})",
