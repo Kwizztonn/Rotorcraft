@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.15.1 — 2026-12-19 (agent rules merged from claude/project-rules, written 2026-12-06)
+
+### Changed
+- AGENTS.md is the master rule file from Kwizztonn/Agents (`7569c82`) plus this repository's section;
+  CLAUDE.md imports it.
+
+### Added
+- Hookify rules in `.claude/` from Kwizztonn/Agents (`70f0dda`): warnings for CLAUDE.md edits, skipped tests and
+  `pragma: no cover`, silent failures, force-push/merge without approval.
+- `scripts/check_critical_coverage.py`, `scripts/check_test_ratio.py` (verbatim from Kwizztonn/Agents).
+- Coverage settings: branch coverage over common, core and io; floor 97.8% (measured); proposed critical
+  `legacy_targets` (98% per function, report-only); test-ratio roots. `.gitattributes` (LF for Python) and
+  the standard `.gitignore` entries that match no tracked file.
+- Baseline 2026-12-06: 79 tests pass; core/common/io 97.86%; 20 of 83 critical-function results below 98%;
+  test/source ratio 0.05 (report-only).
+- Re-measured 2026-12-19 on this branch after the merge: 127 tests pass (slow included);
+  common/core/io 97.87%; 8 of 82 critical functions below 98% (16 line/branch results); test/source
+  ratio 0.07 (report-only).
+
 ## 0.15.0 — 2026-12-13 (CAD document geometry only, mass pages in the deck)
 
 ### Breaking
