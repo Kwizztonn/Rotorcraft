@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.19.0 — 2026-12-22 (final team deck Rev3.10, stall-screen fix)
+
+### Fixed
+- `core.forward.forward_bet`: the stall screen counts lifting sections only. A station beside the
+  reverse-flow region (0.47R, psi near 268 deg, U_T of a few m/s) carried no thrust but set the
+  peak C_l/C_l,max above 160 kt. At V_LRC f is 0.88 at the M1 cruise mass (was 1.29) and 0.90 at
+  MGW (was 1.24); in the V-h chart stall takes over from power at about 1.3 km (was 1.5 km).
+  Regression test `test_stall_screen_ignores_sections_that_carry_no_lift`. Sizing unchanged.
+- Slide sources: numbers that disagreed between slides (stall ratio by mass, tip Mach against M_dd, V_max crossover,
+  FPSO deck mass, tank capacity against need, book-check count) now come from `review.json`
+  and name their condition; a missing f-string prefix in `deck_slides_f.py`.
+
+### Changed
+- `fig_group_weights` draws the Mi-8 and UH-60A shares from NASA CR-3580 next to our masses and
+  replaces the picture `assets/group_weights_cr3580.png` (removed).
+- Mass-closure step label names the flat-plate area (`f = 2.82 m²`); the only change in
+  `review.json` besides the stall ratio.
+- README baseline moved from Rev3.3 to the frozen Rev3.8 values.
+- `deliverables/Team3_Ara_Sunum_Rev3.10.pptx` (the team's Rev3.9 file edited in place, 114 slides)
+  replaces `Team3_Ara_Sunum_Rev3.8.pptx`; scope in `docs/specs/round21-team-deck-rev310.md`.
+- Bibliography: Stepniewski and Shinn (1983), Schwinn et al. (2021).
+
 ## 0.18.0 — 2026-12-19 (design freeze Rev3.8, CAD dimension deck)
 
 ### Breaking

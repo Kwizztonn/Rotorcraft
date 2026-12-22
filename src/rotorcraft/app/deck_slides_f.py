@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Any
 
-from rotorcraft.app.deck_content import f0, f1, f2
+from rotorcraft.app.deck_content import f0, f1, f2, pg
 from rotorcraft.app.deck_kit import DeckKit
 from rotorcraft.common.units import rpm_to_rad_s
 
@@ -88,7 +88,7 @@ def g01_clearance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"ventral fin altındaki çarpma takozu {_tr(c['tail_down_deg'], '.1f')}° burun yukarıda ilk temas ediyor "
         "(Prouty en az 8° öneriyor); göbeği 3,10 m'ye çıkan kuyruk rotoru diski ancak "
         f"{_tr(c['tail_rotor_strike_deg'], '.1f')}°'de değer. İniş takımını rijit kabul ediyoruz, amortisör stroku "
-        "modellenmedi. Yer rezonansı: yumuşak lag ({_tr(d['dynamics']['lag_per_rev'], '.2f')}/dev) geri giden lag "
+        f"modellenmedi. Yer rezonansı: yumuşak lag ({_tr(d['dynamics']['lag_per_rev'], '.2f')}/dev) geri giden lag "
         f"modunu {_tr(d['dynamics']['regressive_lag_hz'], '.1f')} Hz'e koyuyor; takım-gövde modları bundan uzak "
         "olmalı (lag damperleri, amortisör sönümü). Direk eğilmesi henüz kontrol edilmedi.",
     )
@@ -110,8 +110,8 @@ def g02_point(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     turn = p["turn_vlrc"]
     s = k.slide(
         "Performance · Point",
-        f"At MGW the aircraft climbs {f1(sl['best_climb_m_s'])} m/s, hovers OGE to {_alt(p['hover_ceiling_top_m'])} "
-        f"and autorotates at {f1(sl['min_descent_m_s'])} m/s",
+        f"At MGW the aircraft climbs at {f1(sl['best_climb_m_s'])} m/s on both engines and autorotates down at "
+        f"{f1(sl['min_descent_m_s'])} m/s",
         "UUM 527E Lecture 8 (V_c ≈ ΔP/W; autorotation C_P = 0; service ceiling 0.3 m/s) · Johnson 2013 §7.2 · "
         "Prouty 1990 Ch. 3 · Leishman 2006 §6.4.3 · rotorcraft.core.point_performance · ISA+15",
     )
@@ -124,9 +124,9 @@ def g02_point(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         0.9,
         [
             f"Sea level / 1,830 m: best climb {f1(sl['best_climb_m_s'])} / {f1(cr['best_climb_m_s'])} m/s at "
-            f"{f0(sl['best_climb_kt'])} / {f0(cr['best_climb_kt'])} kt (V_mp) · V_max at MCP {vmax} kt · "
+            f"{f0(sl['best_climb_kt'])} / {f0(cr['best_climb_kt'])} kt (V_mp) · V_max on power (MCP) {vmax} kt · "
             f"minimum autorotative descent {f1(sl['min_descent_m_s'])} / {f1(cr['min_descent_m_s'])} m/s",
-            f"HOGE ceiling: TOP {_alt(p['hover_ceiling_top_m'])}, MCP {_alt(p['hover_ceiling_mcp_m'])} · service "
+            f"HOGE ceilings: slide {pg(d, 'p05_wat')} · service "
             f"ceiling {_alt(p['service_ceiling_m'])} · tip Mach 0.92 at {vtip} kt (above V_max) · 1.15 g stall-free "
             f"to {f0(p['turn_stall_free_kt'])} kt; at V_LRC {f0(turn['kt'])} kt limit {turn['load_factor']:.2f} g "
             f"(bank {f0(turn['bank_deg'])}°) · 2KE/P = {f1(tau)} s",

@@ -75,7 +75,7 @@ def _waterfall(design: Design) -> list[dict[str, float | str]]:
     rev31 = replace(design, aircraft=rev31_ac)
     steps = (
         (
-            "Rev2 geometry, referred fuel law",
+            "Rev2 geometry, referred fuel law, f = 2.82 m²",
             replace(rev3, aircraft=AircraftModel(_rev2_rotor(surrogate), rev2_tail, low)),
             cap,
         ),

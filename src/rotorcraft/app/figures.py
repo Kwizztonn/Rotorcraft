@@ -32,6 +32,7 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "propulsion": cm.fig_propulsion,
     "psfc": cm.fig_psfc,
     "fuel_scenarios": cm.fig_fuel_scenarios,
+    "group_weights": cm.fig_group_weights,
     "specific_range": cm.fig_specific_range,
     "cg": cm.fig_cg,
     "radius": cr.fig_radius,

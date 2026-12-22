@@ -3,6 +3,8 @@
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from rotorcraft.app.deck_content import f0, f1, f2, kt
 from rotorcraft.app.deck_kit import GREY, DeckKit
 from rotorcraft.app.deck_slides_l import lean
@@ -26,7 +28,7 @@ def p01_dimensions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     m = d["dimensions"]
     s = k.slide(
         "Final Dimensions",
-        f"Final geometry: {f2(m['length_rotors_turning_m'])} m long with rotors turning, "
+        f"Final geometry: D-value {f2(d['turning_d_value_m'])} m with rotors turning, "
         f"{f2(m['main_rotor_diameter_m'])} m rotor, {f2(m['hub_height_m'])} m to the hub",
         "rotorcraft.core.layout.principal_dimensions · drawing to scale from common.constants · RFP §2.2",
     )
@@ -114,7 +116,7 @@ def p03_lift_drag(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ],
         [
             "Induced power falls with speed; parasite power rises with V³.",
-            f"Parasite power scales with drag area: −10 % f saves about {f0(0.1 * cruise['parasite'])} kW at 155 kt.",
+            f"−10 % drag area takes {f0(0.1 * cruise['parasite'])} kW off the parasite power at 155 kt, before losses.",
         ],
         "EN: The stacked chart is the trimmed blade-element rotor with the tail rotor; L/D_e uses main-rotor power "
         "only.\nTR: Yığılı grafik kuyruk rotoruyla trimlenmiş pala elemanı çözümü; L/D_e yalnız ana rotor gücünü "
@@ -179,12 +181,14 @@ def p06_speed_altitude(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Speed-altitude envelope: power, tip-Mach and retreating-blade stall limits."""
     rows = {round(r["altitude_m"]): r for r in d["envelope"]["speed_altitude"]}
     sl, hi = rows[0], rows[max(rows)]
-    cross = next(h for h, r in sorted(rows.items()) if r["stall_kt"] < r["vmax_power_kt"])
+    alt = sorted(rows)
+    excess = [rows[h]["vmax_power_kt"] - rows[h]["stall_kt"] for h in alt]
+    cross = float(np.interp(0.0, excess, alt))
     lean(
         k,
         (
             "Performance · V-h",
-            f"Power limits V_max to {f0(sl['vmax_power_kt'])} kt at sea level; from {f1(cross / 1000)} km "
+            f"Power limits V_max to {f0(sl['vmax_power_kt'])} kt at sea level; above about {f1(cross / 1000)} km "
             "retreating-blade stall takes over",
             "Prouty (1990) Ch. 10 (M 0.92) · Leishman (2006) §6.4.3 · rotorcraft.core.envelope · MGW, ISA+15",
         ),

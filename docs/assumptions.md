@@ -64,7 +64,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | UH-60A airfoil layout, SC1095 / SC1094 R8 Clmax | Source [Bousman2003] | NACA 0012 [Leishman2006, Fig. 7.47] and a thin 8 % tip section (Prouty Figs. 6.18, 6.28, UNVERIFIED reading) evaluated and rejected (ADR 0012) |
 | Tip: 20° sweep and 20° anhedral from 0.929R | Source [Guillet1984; Robinson2008BERPIV] | ADR 0012; M_n at V_LRC 165 kt 0.819 vs M_dd 0.814 (+0.6 %, inside Johnson §8.4 5–10 %; ADR 0020) |
 | Anhedral hover credit: induced power × (1.02)^-1.5 | Source [Sikorsky1987RD] | UH-60A flight test, +2 % GW; hover only (bib authors/year UNVERIFIED) |
-| Drag-divergence Mach 0.85 in the polar | Rev2 | Bousman gives 0.81 / 0.80; with the swept tip M_n 0.807 at V_LRC |
+| Drag-divergence Mach 0.85 in the polar | Rev2 | Bousman gives 0.81 / 0.80; with the swept tip M_n 0.819 at V_LRC |
 | CD0 0.0095, CD2 0.011 | Rev2 | |
 | κ hover 1.055, κ forward 1.16, wake skew 0.46 | Rev2 | |
 | Flap/lag hinge 0.382 m (UH-60A scaled), mast tilt 4.5° fwd | Team | |
@@ -208,7 +208,7 @@ The GE part-power SFC case is the largest single risk: MGW +1.8 % and M2 loses a
   146 kt. Flight-manual bank limit, or more solidity in Rev4.
 - Gear is rigid: the tail-bumper margins (0.3° above 8°, 0.6° to the tail-rotor disc) need
   the real oleo stroke.
-- Swept tip: M_n at V_LRC 0.807 is 0.007 below M_dd; the aerodynamic-centre shift and pitch-link
+- Swept tip: M_n at V_LRC 0.819 is 0.005 above M_dd 0.814 (row 65 of §3, ADR 0020); the aerodynamic-centre shift and pitch-link
   loads need C_m data (not modelled).
 - CT7-8A6 SFC is a T700 proxy; GE's part-power value for the class is 11.7 % above the model's
   cruise SFC [Donohie1986ERF]. Re-closed at that SFC: MGW 9,825 kg, M2 9 pax (section 10).

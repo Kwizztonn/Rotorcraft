@@ -46,7 +46,7 @@ def _book_rows(d: Data) -> list[list[str]]:
             "MR / TR diameter (Leishman App.)",
             "4.88 (UH-60) to 7.19",
             f2(2 * MR_RADIUS_M / TAIL_DIAMETER_M),
-            "UH-60 end",
+            "slightly below",
         ],
         [
             "TR power / MR hover (Seddon Ch. 7)",
@@ -86,7 +86,7 @@ def k01_book_check(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Textbook ranges against the frozen Rev3.8 numbers, one row per chapter check."""
     s = k.slide(
         "Book Check by Chapter",
-        "The frozen Rev3.8 numbers sit inside the textbook ranges; two sit slightly above",
+        "The frozen Rev3.8 numbers sit in or at the edge of the textbook ranges: two slightly above, one slightly below",
         "Leishman (2006) Ch. 2-3, 6, App. · Seddon & Newman (2011) Ch. 3, 5, 7, 8 · Johnson (2013) §8.6 · "
         "Bramwell (2001) eqs. 4.16-4.17 · ADR 0021, docs/chapter_audit.md",
     )
@@ -95,10 +95,10 @@ def k01_book_check(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: One row per textbook check. The two rows above the book band are the hover roll and the hinge "
-        "offset. With the hub moment and the tail rotor 3.10 m above the ground the hover roll drops from about "
+        "offset; the main-to-tail rotor diameter ratio of 4.85 sits just under the 4.88 of the UH-60. With the hub moment and the tail rotor 3.10 m above the ground the hover roll drops from about "
         "4 to about 3.3 degrees; the 4.7 % offset gives that hub moment and the flapping stays inside the stops. "
         "Neither changes the sizing. Prouty Ch. 1 is a scanned PDF without a text layer and was not read.\n"
-        "TR: Her satır bir kitap kontrolü. Bandın biraz üstündeki iki satır hover yatışı ve menteşe kaçıklığı. "
+        "TR: Her satır bir kitap kontrolü. Bandın biraz üstündeki iki satır hover yatışı ve menteşe kaçıklığı; 4,85'lik ana/kuyruk rotoru çap oranı da UH-60'ın 4,88'inin hemen altında. "
         "Göbek momenti ve yerden 3,10 m yüksekteki kuyruk rotoruyla hover yatışı yaklaşık 4 dereceden 3,3 "
         "dereceye iniyor; %4,7 kaçıklık bu göbek momentini veriyor ve çırpma durdurucuların içinde kalıyor. "
         "İkisi de boyutlandırmayı değiştirmiyor. Prouty Bölüm 1 metin katmanı olmayan taranmış PDF, okunmadı.",

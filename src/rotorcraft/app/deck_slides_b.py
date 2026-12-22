@@ -53,7 +53,8 @@ def s12_fuel_model(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         6.9,
         0.7,
         [
-            f"Margin closes at +{fs['zero_margin_flow_pct']:.2f} % flow (Rev2: +0.10 %). The law now starts from "
+            f"With the aircraft and tank fixed the margin closes at +{fs['zero_margin_flow_pct']:.2f} % flow "
+            f"(Rev2: +0.10 %); slide {pg(d, 'e01_afdd_inputs')} re-closes the design instead. The law starts from "
             "the CT7 family's MCP fuel flow (RFP §6); an OEM part-load map for the -8A6 remains the open check."
         ],
         size=12,
@@ -86,7 +87,7 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     ).sound_speed_m_s
     s = k.slide(
         "Fuel · Cruise Speed",
-        f"We cruise at the RFP V_LRC of {kt(sp['vlrc_m_s'])} kt: f = {f2(stall_lrc)}; the swept tip stays below M_dd",
+        f"We cruise at the RFP V_LRC of {kt(sp['vlrc_m_s'])} kt: f = {f2(stall_lrc)}, below static stall; the swept tip is at M_dd",
         "RFP §2.3 and Glossary (V_LRC) · Course notes 8 (Performance) pp. 8-9, 13 · NASA TP-2003-212265",
     )
     k.picture(s, figs["specific_range"], 0.83, 1.9, w=6.75)
@@ -116,8 +117,8 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         1.0,
         [
             f"Advancing tip Mach at V_LRC {mach:.3f}; normal to the {MR_TIP_SWEEP_DEG:.0f}° swept tip "
-            f"{mach * np.cos(np.radians(MR_TIP_SWEEP_DEG)):.3f}, below the SC1095 M_dd 0.814 (Bousman). Rev2 cap at 135 KTAS: M2 "
-            f"{cap['margin_kg']:+.1f} kg, block {(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:+.0f} min."
+            f"{mach * np.cos(np.radians(MR_TIP_SWEEP_DEG)):.3f}, 0.005 above the SC1095 M_dd 0.814 (Bousman). This aircraft capped at 135 KTAS: "
+            f"M2 margin {cap['margin_kg']:+.1f} kg instead of {d['m2_ten']['margin_kg']:+.1f}, block {(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:+.0f} min."
         ],
         size=12,
         bold=False,
@@ -126,18 +127,19 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: The RFP defines V_LRC as the speed above V_BR where fuel efficiency is 1 % worse. On our power curve that "
         f"is {kt(sp['vlrc_m_s'])} kt. Rev2 could not fly it because the retreating blade passed its static C_l limit, "
-        f"so it capped cruise at 135 KTAS. The Rev3 blade needs only f = {f2(stall_lrc)} at V_LRC, so we now fly the "
+        f"so it capped cruise at 135 KTAS. The blade needs only f = {f2(stall_lrc)} at V_LRC at the M1 cruise mass of "
+        f"{f0(sp['mass_kg'])} kg (0.90 at MGW), so we fly the "
         "RFP speed: Mission 2 is "
         f"{(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:.0f} min shorter and keeps a reserve. The advancing tip "
         "of a straight blade would pass the measured drag-divergence Mach of the SC1095; the adopted 20 degree swept tip "
-        "keeps the normal Mach number below it. Climb is flown at V_BE, where minimum fuel flow, minimum power and best climb "
+        "brings the normal Mach number down to it, 0.819 against 0.814. Climb is flown at V_BE, where minimum fuel flow, minimum power and best climb "
         "coincide.\n"
         "TR: RFP V_LRC'yi V_BR'nin üstünde yakıt verimliliğinin %1 kötüleştiği hız olarak tanımlıyor. Güç eğrimizde bu "
         f"{kt(sp['vlrc_m_s'])} kt. Rev2 bunu uçamıyordu çünkü gerileyen pal statik C_l sınırını aşıyordu; seyir 135 "
         f"KTAS ile sınırlanmıştı. Rev3 palası V_LRC'de yalnız f = {f2(stall_lrc)} istiyor; artık RFP hızını uçuyoruz: "
         f"M2 {(cap['trip_time_s'] - d['m2']['trip_time_s']) / 60:.0f} dk kısa ve rezerv korunuyor. İlerleyen uç SC1095'in "
-        "ölçülmüş sürükleme ıraksama Mach'ını düz palada geçerdi; seçilen 20 derece süpürmeli uç normal Mach'ı onun "
-        "altında tutuyor. Tırmanış "
+        "ölçülmüş sürükleme ıraksama Mach'ını düz palada geçerdi; seçilen 20 derece süpürmeli uç normal Mach'ı o "
+        "değere indiriyor (0,819'a karşı 0,814). Tırmanış "
         "V_BE'de: minimum debi, minimum güç ve en iyi tırmanma aynı.",
     )
 
@@ -207,7 +209,7 @@ def s15_hover(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     rpm = next(r for r in d["trades"]["rpm"] if r["rpm"] == 248.0)
     s = k.slide(
         "Hover",
-        "BEMT and the course-notes hover formula agree within 1 %",
+        f"BEMT and the course-notes hover formula agree within {np.ceil(abs(100 * (rpm['cp_notes'] / h['cp'] - 1))):.0f} %",
         "Course notes 2 (ADT Hover) pp. 21, 27; 6 (BEMT) · Leishman (2006) Ch. 3 · SL OGE, MGW, ISA+15",
     )
     k.picture(s, figs["hover"], 0.83, 1.9, w=6.6)
@@ -299,12 +301,12 @@ def s16_blade(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: Six blades, 8.20 m and 248 rpm held fixed; equivalent solidity fixed, so every row has the same "
-        "thrust-weighted chord of 0.49 m. More twist and more taper both lower hover and cruise power, but the main "
-        "gain is the stall ratio at 145 KTAS, which falls well below 1. The AFDD weight of the wider inboard chord "
+        "thrust-weighted chord of 0.49 m. More taper lowers both hover and cruise power. More twist lowers hover power "
+        "and costs about 9 kW at 135 KTAS; its main gain is the stall ratio at 145 KTAS, which falls well below 1. The AFDD weight of the wider inboard chord "
         "costs about 14 kg; the net MGW change is shown on the waterfall slide.\n"
         "TR: Altı pal, 8,20 m ve 248 rpm sabit; eşdeğer solidity sabit olduğu için her satırda itki ağırlıklı kord "
-        "0,49 m. Daha fazla twist ve taper hover ve seyir gücünü düşürüyor; asıl kazanç 145 KTAS stall oranının 1'in "
-        "belirgin altına inmesi. Geniş iç kordun AFDD kütlesi ~14 kg; net MGW etkisi şelale slaytında.",
+        "0,49 m. Daha fazla taper hem hover hem seyir gücünü düşürüyor. Daha fazla twist hover gücünü düşürüyor ama 135 "
+        "KTAS'ta yaklaşık 9 kW'a mal oluyor; asıl kazancı 145 KTAS stall oranının 1'in belirgin altına inmesi. Geniş iç kordun AFDD kütlesi ~14 kg; net MGW etkisi şelale slaytında.",
     )
 
 
@@ -378,7 +380,7 @@ def s18_stall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             (
                 f"Five 0.49 m blades reach f = {f2(five['stall'])}, four do not trim. At equal σ_e every count gives "
                 f"{f2(min(r['stall'] for r in same))}-{f2(max(r['stall'] for r in same))}; six blades keep the chord small "
-                f"({len(cnt)}-point sweep on the next slides). Dynamic stall is not modelled.",
+                f"({len(cnt)}-point sweep, slide {pg(d, 'l05_sweep')}). Dynamic stall is not modelled.",
                 {"bold": False, "size": 13},
             ),
         ],
@@ -449,7 +451,7 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     short_tr = f"{', '.join(short).replace('.', ',')} yetmiyor" if short else "tüm adaylar pozitif"
     s = k.slide(
         "DDN 3 · Tail Rotor Candidates",
-        f"Five diameters against the 35 kt wind and the 0.30 m gap rule; {short_en}",
+        f"Four diameters against the 35 kt wind and the 0.30 m gap rule; {short_en}",
         "Johnson, NDARC Theory release 1.6, §11-2, Fig. 11-1 · Leishman (2006) Ch. 6 · rotorcraft.core.trade_studies",
     )
     rows = [["Tail Ø (m)", "Gap (m)", "D-value (m)", "0.75 T_max (kN)", "Worst margin (kN)"]]
@@ -540,12 +542,12 @@ def s21_cg_flapping(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "EN: The RFP asks us to confirm cyclic authority over the gross-weight and CG range in a 35 kt OGE hover. "
         "Rev. 3 solves the moment balance about the CG: the fuselage hangs below the hub like a pendulum and rotates "
         "until the hub moment of the offset hinges and the thrust moment cancel; the flapping relative to the shaft "
-        "follows. The previous slide set held the fuselage level and added the hub moment on top, which double "
-        "counted. Empty and light, the CG moves to within a few centimetres of the mast, which we now trim with its own CG.\n"
+        "follows. Holding the fuselage level and adding the hub moment on top would count that moment "
+        "twice. Empty and light, the CG moves to within a few centimetres of the mast, which we now trim with its own CG.\n"
         "TR: RFP 35 kt OGE hover'da ağırlık ve CG aralığında cyclic otoritesini istiyor. Rev. 3 CG etrafında moment "
         "dengesini çözüyor: gövde göbeğin altında sarkaç gibi asılı ve menteşe ofsetinin göbek momenti ile itki "
-        "momenti dengelenene kadar dönüyor; şafta göre flapping buradan çıkıyor. Önceki sürüm gövdeyi düz tutup "
-        "göbek momentini üstüne ekliyordu, bu çift sayımdı. Hafif ağırlıkta CG mastın birkaç cm önüne geliyor; bu durumu "
+        "momenti dengelenene kadar dönüyor; şafta göre flapping buradan çıkıyor. Gövdeyi düz tutup göbek "
+        "momentini üstüne eklemek bu momenti iki kez sayardı. Hafif ağırlıkta CG mastın birkaç cm önüne geliyor; bu durumu "
         "kendi CG'siyle trim ediyoruz.",
     )
 

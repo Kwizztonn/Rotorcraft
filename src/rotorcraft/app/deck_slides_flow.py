@@ -80,7 +80,7 @@ SECTIONS: tuple[Section, ...] = (
     Section(
         "Main rotor and blade",
         "Which rotor and blade carry 9.6 t at the lowest power without stalling?",
-        "Six blades on a 16.40 m rotor keep the advancing tip below drag divergence and the retreating blade below stall at V_LRC.",
+        "Six blades on a 16.40 m rotor keep the advancing tip at drag divergence and the retreating blade below stall at V_LRC.",
         "s14_rotor",
         "p03_lift_drag",
         lambda d: [

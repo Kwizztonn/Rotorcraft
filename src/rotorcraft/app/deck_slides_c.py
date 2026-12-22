@@ -56,7 +56,7 @@ def s23_oei(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         f"EN: Left, the static screen: at zero speed one engine at 30-s power holds {o['mass_limit_kg'][0] / 1000:.2f} t, "
         f"above both landing masses ({l1['mass_kg'] / 1000:.2f} and {l2['mass_kg'] / 1000:.2f} t), so the aircraft can hover "
-        "out of ground effect at the deck on 30-s power; from 46.65 kt the limit is above 12 t. Right, the energy screen "
+        "out of ground effect at the deck on 30-s power; from 46.65 kt the limit is above 12 t with the RFP 137 % rating, not with the certificate ratings. Right, the energy screen "
         f"required by the RFP: after a failure at the LDP the aircraft descends {f1(l1['ldp_height_m'])} m to the deck. The "
         "required power stays below the 30-s OEI power, so the screen never draws on rotor energy and NR stays at "
         f"{100 * min(l1['nr_min'], l2['nr_min']):.0f} %; the 0.75 m/s touchdown sink is the prescribed profile (RFP limit 0.91 m/s). "
@@ -64,7 +64,7 @@ def s23_oei(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "height is not used.\n"
         f"TR: Solda statik tarama: sıfır hızda tek motor 30 sn güçte {o['mass_limit_kg'][0] / 1000:.2f} t taşıyor; "
         f"iki iniş kütlesinin de ({l1['mass_kg'] / 1000:.2f} ve {l2['mass_kg'] / 1000:.2f} t) üstünde, yani uçak 30 sn "
-        "güçte güverte üstünde OGE hover yapabiliyor; 46,65 kt'tan sonra sınır 12 t'nin üstünde. Sağda RFP'nin istediği "
+        "güçte güverte üstünde OGE hover yapabiliyor; 46,65 kt'tan sonra RFP'nin %137 değeriyle sınır 12 t'nin üstünde, sertifika değerleriyle değil. Sağda RFP'nin istediği "
         f"enerji analizi: LDP'de arızadan sonra uçak {f1(l1['ldp_height_m'])} m alçalıyor. Gereken güç 30 sn OEI gücünün "
         f"altında kaldığı için rotor enerjisine hiç başvurulmuyor, NR %{100 * min(l1['nr_min'], l2['nr_min']):.0f}'de kalıyor; "
         f"0,75 m/s temas hızı öngörülen profil (RFP sınırı 0,91 m/s). LDP'den devam eden uçuş 80 kt'ta {f1(o['oei_climb_80kt_m_s']['m1'])} m/s tırmanıyor; "
@@ -98,7 +98,10 @@ def s26_cabin(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Baggage", {"size": 12, "color": GREY}),
             ("1.47 m³ aft of the cabin, side door", {"bold": False, "size": 11}),
             ("Fuel", {"size": 12, "color": GREY}),
-            (f"2 × {f0(d['tank_l'] / 2)} L in the sponsons", {"bold": False, "size": 11}),
+            (
+                f"2 × {f0(d['tank_l'] / 2)} L needed; sponson cells hold 2 × {f0(d['packaging']['fuel_cell_usable_l'] / 2)} L",
+                {"bold": False, "size": 11},
+            ),
             ("Engines", {"size": 12, "color": GREY}),
             ("2 × CT7-8A6 beside the MGB under one cowling", {"bold": False, "size": 11}),
         ],
@@ -437,7 +440,7 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Summary",
         f"Rev3.8 closes at {f0(d['mgw_kg'])} kg with sponson fuel and the Prouty drag build-up; frozen for CAD (ADR 0021)",
-        "Team 3 Rev. 3.8 · github.com/Kwizztonn/Rotorcraft",
+        "Team 3 · design freeze Rev3.8 · github.com/Kwizztonn/Rotorcraft",
     )
     stats = [
         (f"{f1(d['mgw_kg'])} kg", "maximum gross weight"),
@@ -485,7 +488,7 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "0.50 m for blade clearance and fixes the blade-weight chord and the H-force work in the profile power. Rev. "
         "3.3 freezes the sizing: the lecture power-lapse law replaces our two hot-day factors, and the tip masses go "
         "with the struck §2.5 droop requirement. Rev. 3.4 adopts the UH-60A tip, 20 degrees of sweep and 20 degrees "
-        "of anhedral: the tip stays below drag divergence and the hover power drops, which widens the OEI margin. The "
+        "of anhedral: the tip reaches drag divergence only at V_LRC and the hover power drops, which widens the OEI margin. The "
         f"aircraft is {f0(lighter)} kg lighter than Rev. 3; the open items are the tip loads, the part-power SFC and the "
         "regression uncertainty of the weights.\n"
         "TR: Konfigürasyon ve rotor çapı geçerli. Rev. 3 -18 derece, 0,68 taper'lı palayı ve 3,38 m kuyruğu getirdi. Rev. "
@@ -494,7 +497,7 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "yükseltiyor; pala ağırlığındaki veteri ve profil gücündeki H-kuvveti işini düzeltiyor. Rev. 3.3 boyutlandırmayı "
         "donduruyor: dersin güç düşüş yasası iki sıcak gün çarpanımızın yerini alıyor, uç kütleleri §2.5 droop şartıyla "
         "birlikte kalkıyor. Rev. 3.4 UH-60A ucunu, 20 derece süpürme ve 20 derece anhedralı alıyor: uç sürükleme "
-        "ıraksamasının altında kalıyor, hover gücü düşüyor ve OEI payı büyüyor. Uçak Rev. 3'ten "
+        "ıraksamasına ancak V_LRC'de ulaşıyor, hover gücü düşüyor ve OEI payı büyüyor. Uçak Rev. 3'ten "
         f"{f0(lighter)} kg hafif; açık noktalar uç yükleri, kısmi güç SFC'si ve ağırlıkların regresyon belirsizliği.",
     )
 
@@ -504,11 +507,11 @@ def s32_references(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide("References", "Sources and reproduction", "Full citations in docs/references.bib")
     refs = [
         "Bell / VFS, 44th Annual Student Design Competition RFP, Rev. 2, 19 Nov 2026; RFI responses Round 1",
-        "ITU UUM 527E lecture notes 1-8, BET_A, ADT answers; Rotorcraft Propulsion - Engines (SFC, referred flow)",
+        "ITU UUM 527E lecture notes 1-9, BET_A, ADT answers; Rotorcraft Propulsion - Engines (SFC, referred flow)",
         "J. G. Leishman, Principles of Helicopter Aerodynamics, 2nd ed., Cambridge University Press, 2006",
         "W. Johnson, NDARC Theory 1.6 (NASA Ames, 2012): Ch. 18 RPTEM, §19 AFDD weights; NASA/TP-20220000355 App. A",
         "W. Johnson, Rotorcraft Aeromechanics, Cambridge University Press, 2013 (Fig. 3.17, §6.21, Fig. 6.28)",
-        "R. W. Prouty, Helicopter Performance, Stability, and Control (Fig. 1.27); J. Seddon, S. Newman, Basic Helicopter "
+        "R. W. Prouty, Helicopter Performance, Stability, and Control (Fig. 1.27, Ch. 4 drag build-up, App. A); J. Seddon, S. Newman, Basic Helicopter "
         "Aerodynamics, 3rd ed. (Fig. 3.6); Bramwell, Done, Balmford, Bramwell's Helicopter Dynamics (Figs. 6.31-6.32)",
         "W. G. Bousman, Aerodynamic Characteristics of SC1095 and SC1094 R8 Airfoils, NASA/TP-2003-212265",
         "EASA TCDS IM.E.010 (CT7), E.009 (RTM322, Aneto), E.006 (Makila 2), IM.E.022 (PT6C); IM.R.001 (S-92A)",
@@ -519,7 +522,7 @@ def s32_references(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "F. Guillet, J. J. Philippe, Flight tests of a sweptback parabolic tip on a Dauphin 365 N, 10th ERF, paper 94, "
         "1984; K. Robinson, A. Brocklehurst, BERP IV, 34th ERF, 2008; A. Brocklehurst, BERP blade, NASA NTRS 19900058803",
         "B. Edwards, C. Cox, S.I.L.E.N.T., NASA/CR-2002-211650; Recent Sikorsky R&D progress, NASA N88-16659; "
-        "Airbus Helicopters SPN 3684-P-00 (2021); S. Ramanujan, Q. J. Math. 45, 1914",
+        "Airbus Helicopters SPN 3684-P-00 (2021); S. Ramanujan, Q. J. Math. 45, 1914; D. B. Schwinn, P. Weiand, M. Buchwald, Rotorcraft fuselage mass assessment in early design stages, CEAS Aeronaut. J. 12, 307–329, 2021",
     ]
     k.bullets(s, 0.83, 1.85, 11.7, 4.0, refs, size=10.5)
     k.text(

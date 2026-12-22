@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Any
 
-from rotorcraft.app.deck_content import f0, f1, f2
+from rotorcraft.app.deck_content import f0, f1, f2, pg
 from rotorcraft.app.deck_kit import GREY, DeckKit
 from rotorcraft.common.constants import ANTI_INVERSION_FLOAT_KG, LIFE_RAFT_PACKED_KG
 
@@ -49,27 +49,24 @@ def h01_hydraulics(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.7,
         1.4,
         [
-            ("Why this layout", {"size": 12.5, "color": GREY}),
+            ("What counts as hydraulics", {"size": 12.5, "color": GREY}),
             (
-                "Pumps on the MGB accessory drive keep pressure in autorotation and after an engine failure. Each "
-                "system drives one stage of the three dual-tandem main-rotor servos and the tail servo, so one "
-                "system loss leaves full control at reduced rate; gear, brakes and rotor brake sit behind a "
-                "priority valve on System 2.",
+                f"The {f0(hyd)} kg are the boost mechanisms ({f1(items['controls_boost'])}), the flight-control "
+                f"hydraulics ({f1(items['controls_hydraulics'])}) and the hydraulic equipment "
+                f"({f1(items['hydraulic_equipment'])}). The other rows are mechanical controls and the AFCS; gear "
+                "retraction is booked in the landing-gear group. Layout and redundancy: slide "
+                f"{pg(d, 'l08_hydraulics')}.",
                 {"bold": False, "size": 11.5},
             ),
         ],
     )
     k.notes(
         s,
-        "EN: The hydraulic layout follows the usual medium-twin practice from the Systems lecture: two independent "
-        "systems, both driven from the main gearbox so they work with the engines out, each feeding one stage of every "
-        "flight-control servo. Utility loads take only System 2 behind a priority valve, so a utility leak cannot drain "
-        "the flight controls. The masses are the AFDD items of our empty-mass build-up; the boost, hydraulic and "
+        f"EN: The layout with its two independent systems is on slide {pg(d, 'l08_hydraulics')}. "
+        "The masses are the AFDD items of our empty-mass build-up; the boost, hydraulic and "
         "equipment items are the hydraulics share.\n"
-        "TR: Hidrolik düzen Systems dersindeki orta sınıf çift motorlu uygulamayı izliyor: iki bağımsız sistem, ikisi de "
-        "ana dişli kutusundan tahrikli, böylece motorlar dursa da çalışıyor; her biri her uçuş servosunun bir kademesini "
-        "besliyor. Yardımcı yükler yalnız 2. sistemde ve öncelik valfinin arkasında; yardımcı hattaki bir kaçak uçuş "
-        "kumandalarını boşaltamıyor. Kütleler boş ağırlık hesabımızdaki AFDD kalemleri.",
+        f"TR: İki bağımsız sistemli düzen {pg(d, 'l08_hydraulics')}. slaytta. "
+        "Kütleler boş ağırlık hesabımızdaki AFDD kalemleri.",
     )
 
 

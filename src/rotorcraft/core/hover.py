@@ -56,7 +56,7 @@ class RotorState:
     tip_mach : float
         Advancing-tip Mach number.
     stall_ratio_max : float
-        Peak C_l / C_l,max outboard of 0.45 R (retreating side in forward flight).
+        Peak C_l / C_l,max outboard of 0.45 R (lifting retreating sections in forward flight).
     stall_fraction : float
         Thrust-weighted fraction of the disc above the static limit.
     reverse_flow_fraction : float

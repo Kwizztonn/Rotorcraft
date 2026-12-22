@@ -92,7 +92,7 @@ def fig_waterfall(d: Data, path: Path) -> Path:
     steps = d["rev3"]["waterfall"]
     labels = [
         "Rev2",
-        "referred<br>fuel law",
+        "fuel law,<br>f = 2.82 m²",
         "tail<br>Ø3.38 m",
         "blade<br>−18°/0.68",
         "cruise<br>V_LRC",

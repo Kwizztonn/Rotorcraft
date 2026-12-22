@@ -44,7 +44,7 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         6.6,
         11.33,
         0.4,
-        ["ITU · UUM 527E Rotorcraft Design · 30 November 2026"],
+        ["ITU · UUM 527E Rotorcraft Design · 24 December 2026"],
         size=13,
         align=PP_ALIGN.CENTER,
     )
@@ -141,7 +141,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     yc = d["rev3"]["yaw_candidates"]["cases"]["Rev3 rotor, Ø3.38"]
     s = k.slide(
         "Design Brief · Compliance Matrix",
-        "RFP met: the swept anhedral tip clears M_dd at V_LRC; MH/FH given as CTM cost; §2.5 out of scope",
+        "RFP met: the swept anhedral tip is at M_dd at V_LRC; MH/FH given as CTM cost; §2.5 out of scope",
         "Bell/VFS 44th SDC RFP Rev. 2 §§2.2-2.5, DDN 1-6, Table XX",
     )
     rows = [
@@ -247,12 +247,12 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "EN: The matrix maps each 'shall' of the RFP to our number. With the AFDD masses the aircraft is lighter, "
         "so the yaw margins are comfortable. The course version of the brief strikes the graduate rotor task (§2.5), "
         "so the droop tip masses are gone and the elastic modes are not analysed. The 20 degree swept, 20 degree "
-        "anhedral tip brings the normal Mach number at V_LRC below the drag-divergence Mach of the SC1095. Maintenance "
+        "anhedral tip brings the normal Mach number at V_LRC to the drag-divergence Mach of the SC1095 (0.819 against 0.814). Maintenance "
         "is given as the NASA CTM cost per flight hour; a man-hour figure has no verified source.\n"
         "TR: Matris RFP'deki her 'shall' maddesini sayımızla eşleştiriyor. AFDD kütleleriyle uçak hafifledi, yaw "
         "payları rahat. Ders sürümündeki brief §2.5 rotor görevini çıkarıyor; droop için konan uç kütleleri kalktı, "
         "elastik modlar incelenmiyor. 20 derece süpürmeli, 20 derece anhedrallı uç V_LRC'de normal Mach'ı SC1095'in "
-        "sürükleme ıraksama Mach'ının altına indiriyor. Bakım, NASA CTM modelinin uçuş saati başına maliyetiyle "
+        "sürükleme ıraksama Mach'ına indiriyor (0,819'a karşı 0,814). Bakım, NASA CTM modelinin uçuş saati başına maliyetiyle "
         "veriliyor; adam-saat için doğrulanmış kaynak yok.",
     )
 
@@ -299,7 +299,7 @@ def s04_configuration(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False},
             ),
             (
-                "Drive path (corrected): one main gearbox combines both engines; the tail drive runs through an intermediate "
+                "Drive path: one main gearbox combines both engines; the tail drive runs through an intermediate "
                 f"and a tail gearbox, three gearboxes in total (slide {pg(d, 's10_drivetrain')}).",
                 {"bold": False},
             ),
@@ -414,7 +414,7 @@ def s06_conditions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         7.3,
         0.9,
         [
-            "Three inputs are assumed single numbers (f, tail η, section polar); "
+            "Two inputs are assumed single values (tail η and the wave-drag law); "
             f"slide {pg(d, 's30_limits')} shows what each can move."
         ],
         size=13,
@@ -520,13 +520,13 @@ def s08_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "with an AFDD equation in NASA NDARC is now computed from the design: body from its wetted area, length and "
         "the CS-29 load factor, drive from power and speeds, controls from blade chord and tip speed. Fixed groups "
         "keep the team value inside the NDARC Table 19-20 range; the avionics group was below it and moves to the "
-        f"minimum. At the same MGW the team budget is {f0(gap)} kg heavier, seven times the combined AFDD error, "
+        f"minimum. At the same MGW the team budget is {f0(gap)} kg heavier, six times the combined AFDD error, "
         "mostly in the fuselage; the drive goes the other way. The exploded render is on the main slide.\n"
         "TR: Hoca sayısal ağırlık kontrolü istedi. Takımın 12 grubunun kaynağı yoktu; NDARC'ta AFDD denklemi olan her "
         "grup artık tasarımdan hesaplanıyor: gövde ıslak alan, boy ve CS-29 yük katsayısından; aktarma güç ve devirden; "
         "kumandalar pala veteri ve uç hızından. Sabit gruplar NDARC Tablo 19-20 aralığında takım değerini koruyor; "
         f"aviyonik aralığın altındaydı, alt sınıra çekildi. Aynı MGW'de takım bütçesi {f0(gap)} kg ağır; bu AFDD "
-        "hatalarının toplamının yedi katı, çoğu gövdede; aktarma ters yönde. Render etiketleri bu sayılarla yeniden yazıldı.",
+        "hatalarının toplamının altı katı, çoğu gövdede; aktarma ters yönde. Patlatılmış görünüş ana slaytta.",
     )
 
 

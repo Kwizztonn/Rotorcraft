@@ -24,7 +24,13 @@ from rotorcraft.app.charts import (
     save,
     star,
 )
-from rotorcraft.common.constants import CRUISE_ALTITUDE_M, KNOT_M_S, M1_RADIUS_M, M2_RADIUS_M
+from rotorcraft.common.constants import (
+    CRUISE_ALTITUDE_M,
+    KNOT_M_S,
+    M1_RADIUS_M,
+    M2_RADIUS_M,
+    PAX_MASS_KG,
+)
 
 __all__ = [
     "fig_lift_drag",
@@ -57,10 +63,10 @@ def fig_radius_payload(d: Data, path: Path) -> Path:
     note(
         fig,
         knee["radius_km"],
-        10,
-        "tank full ← → fuel traded for seats",
+        5.0,
+        "tank full below 10 pax,<br>fuel traded for seats above",
         GREY,
-        dx=-8,
+        dx=-60,
         anchor="right",
     )
     star(fig, M1_RADIUS_M / 1e3, 16, "M1: 16 pax, 193 km (sizing)")
@@ -74,7 +80,7 @@ def fig_radius_payload(d: Data, path: Path) -> Path:
         )
     )
     fig.update_xaxes(title_text="Mission radius with RFP reserves (km)", range=[0, 420])
-    fig.update_yaxes(title_text="Passengers (100 kg each)", range=[0, 17.5], dtick=2)
+    fig.update_yaxes(title_text=f"Passengers ({PAX_MASS_KG:.1f} kg each)", range=[0, 17.5], dtick=2)
     return save(fig, path, 6.6, 4.2)
 
 

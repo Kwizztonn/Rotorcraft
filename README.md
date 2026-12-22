@@ -12,26 +12,28 @@ pip install -e ".[dev]"
 python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + geometry + CAD doc + decks
 python -m rotorcraft.app.cli cad      # CAD drawings DOCX + dimension PPTX (mm, geometry only) + CSV -> output/cad (copy: deliverables/cad)
 node viz/render/render_blocks.js      # optional: re-render assets/renders (team3_* read the geometry)
-pytest                                # 127 tests, ~8 min (pytest -m "not slow": fast subset)
+pytest                                # 184 tests, ~8 min (pytest -m "not slow": fast subset)
 ```
 
 Outputs go to `output/` (git-ignored): `review.json`, `figures/*.png`,
-`Team3_Design_Review_Rev3.pptx`, `Team3_Ara_Sunum_Rev3.4.pptx` (team deck). Copies of the current decks are kept in
-`deliverables/`. The deck uses native Office Math (OMML) equations with a PNG
+`Team3_Design_Review_Rev3.pptx`. Copies of the current decks are kept in `deliverables/`; the team
+deck there (`Team3_Ara_Sunum_Rev3.10.pptx`) is the team's own Rev3.9 file edited in place
+(`docs/specs/round21-team-deck-rev310.md`), not a build output. The deck uses native Office Math (OMML) equations with a PNG
 fallback; `pandoc` must be on the PATH to build it.
 
-## Baseline (Rev. 3.3, 7 Dec 2026, sizing frozen)
+## Baseline (Rev3.8, design freeze, ADR 0021)
 
 | Item | Value |
 |---|---|
-| MGW / empty mass / usable fuel | 9,650.8 kg / 6,336.5 kg / 1,976.9 kg (2 × 1,213 L) |
-| Empty mass | AFDD group equations (NDARC §19), team budget as scenario (10,448 kg MGW) |
-| Main rotor | Ø16.40 m, 6 blades, 248 rpm, c_e 0.49 m, −18° twist, taper 0.68, UH-60A airfoil layout, no tip masses, mast 4.5° fwd, hub 4.55 m above ground (blade on the 10° stop clears the cockpit roof by 0.24 m) |
-| Tail rotor | Ø3.38 m |
+| MGW / empty mass / usable fuel | 9,613.7 kg / 6,354.1 kg / 1,922.2 kg (2 × 1,179.5 L needed, 2 × 1,252 L sponson cells) |
+| Empty mass | AFDD group equations (NDARC §19), team budget as scenario |
+| Main rotor | Ø16.40 m, 6 blades, 248 rpm, c_e 0.49 m, −18° twist, taper 0.68, 20° swept 20° anhedral tip, UH-60A airfoil layout, mast 4.5° fwd, hub 4.55 m above ground |
+| Tail rotor | Ø3.38 m, 4 blades, 1,200 rpm |
 | Engines | 2 × CT7-8A6, −4.5 % installation, lecture power lapse (0.930 at SL ISA+15); installed MCP 3,083 kW, TOP 3,391 kW, OEI 30 s 2,112 kW |
 | Fuel law | CT7 family MCP fuel flow (GE, 0.452 lb/shp-h) with the NDARC RPTEM part-load shape, referred form |
-| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +26.0 kg; cruise at V_LRC 155.9 kt |
-| D-value / FPSO mass | 20.10 m / 9,199 kg and 8,849 kg |
+| Flat-plate area | 2.82 m² (Prouty Ch. 4 build-up, ADR 0020) |
+| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +64.1 kg; cruise at V_LRC 165.4 kt |
+| D-value / approach mass / FPSO deck touchdown | 20.10 m / 9,202 and 8,873 kg / 9,185 and 8,857 kg (M1 / M2) |
 
 Every value and assumption, with its source and status, is listed in `docs/assumptions.md`.
 

@@ -120,7 +120,7 @@ def r02_fit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "Seats, aisle, baggage, fuel and the retracted main gear all fit the drawn airframe"
         if fits
         else "Packaging check: at least one item does not fit",
-        "core/packaging.py from the layout constants · CS 29.815 aisle · baggage 0.08 m³ per bag + 15 % (team) · "
+        "core/packaging.py and the sponson drawing (mm), from the layout constants · CS 29.815 aisle · baggage 0.08 m³ per bag + 15 % (team) · "
         "ADR 0019",
     )
     k.table(s, 0.83, 1.95, [3.6, 1.3, 1.3, 0.7], rows, size=10.5, row_h=0.42, right_cols=(1, 2))
@@ -129,10 +129,10 @@ def r02_fit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: Every row compares what an item needs with what the drawn airframe gives it, read from the same "
         "constants as the mass model. The main wheel swings 90 degrees aft about its trunnion and stows between "
-        "the fuel cell and the aft end of the sponson; emergency extension is by gravity and the oleo gas spring.\n"
+        "the fuel cell and the aft end of the sponson; the emergency-extension method is still open, with gravity and the oleo gas spring as the first candidate.\n"
         "TR: Her satır bir öğenin ihtiyacını çizilen gövdenin verdiği yerle karşılaştırıyor; değerler kütle modelinin "
         "kullandığı sabitlerden okunuyor. Ana teker muylusu etrafında 90 derece geriye dönüp yakıt hücresiyle "
-        "sponsonun arka ucu arasına yerleşiyor; acil açılma yerçekimi ve amortisör gaz yayıyla.",
+        "sponsonun arka ucu arasına yerleşiyor; acil açma yöntemi henüz açık; ilk aday yerçekimi ve amortisör gaz yayı.",
     )
 
 
@@ -155,8 +155,7 @@ def r03_upsweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         0.6,
         [
             f"φ − α = {f1(phi)}° + {f1(-alpha)}° = {f1(phi - alpha)}° < {f0(UPSWEEP_ATTACHED_LIMIT_DEG)}°. "
-            "The drag areas stay at the team values; the fairing's drag gain is not credited, its extra skin "
-            "is in the AFDD body weight."
+            "The Prouty drag build-up takes no credit for the fairing; its extra skin is in the AFDD body weight."
         ],
         size=12,
         color=GREY,
@@ -166,13 +165,13 @@ def r03_upsweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: The Rev3.4 aft body rose 1 m over 1 m behind the baggage bay, a 45 degree ramp. Seddon's wind-tunnel "
         "work shows that an upswept rear fuselage flips to a high-drag vortex flow, with a download, once the "
-        "surface is inclined more than about 20 degrees to the flight path. In cruise the fuselage flies about 6 "
-        "degrees nose down, so the belly may rise at most about 14 degrees. The new sections spread the rise over "
+        "surface is inclined more than about 20 degrees to the flight path. In cruise the fuselage flies about 5.5 "
+        "degrees nose down, so the belly may rise at most about 14.5 degrees. The new sections spread the rise over "
         "4 m, keep the baggage bay inside and add about 6 m² of skin, which the AFDD body weight picks up.\n"
         "TR: Rev3.4 arka gövdesi bagaj bölmesinin arkasında 1 m'de 1 m yükseliyordu, 45 derecelik bir rampa. "
         "Seddon'un rüzgâr tüneli çalışması, yüzey uçuş yönüne yaklaşık 20 dereceden fazla eğildiğinde yukarı kalkık "
         "arka gövdenin yüksek dirençli ve aşağı kuvvet üreten girdap akışına geçtiğini gösteriyor. Seyirde gövde "
-        "yaklaşık 6 derece burun aşağı uçuyor, bu yüzden alt yüzey en fazla yaklaşık 14 derece yükselebilir. Yeni "
+        "yaklaşık 5,5 derece burun aşağı uçuyor, bu yüzden alt yüzey en fazla yaklaşık 14,5 derece yükselebilir. Yeni "
         "kesitler yükselmeyi 4 m'ye yayıyor, bagaj bölmesini içeride tutuyor ve yaklaşık 6 m² kaplama ekliyor; AFDD "
         "gövde ağırlığı bunu hesaba katıyor.",
     )

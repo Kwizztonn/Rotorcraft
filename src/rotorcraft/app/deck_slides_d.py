@@ -260,9 +260,7 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "Mass Closure · Step Table",
         f"Each step re-closes Mission 1: AFDD masses −{f0(-afdd)} kg, hub raise +{f0(hub)} kg, M2 margin "
         f"{wf[-1]['m2_ten_margin_kg']:+.1f} kg at the end",
-        "rotorcraft.core.trade_studies waterfall · each step re-closes MGW on Mission 1 (RFP §2.3) · every bar with "
-        "the Rev3.8 models (lecture lapse, sponson fuel, Prouty drag build-up; straight tip before Rev3.4) · "
-        "ADR 0004, 0005, 0008, 0012, 0019, 0020",
+        "rotorcraft.core.trade_studies · each step re-closes MGW on Mission 1 with the Rev3.8 models · ADR 0004-0020",
     )
     rows = [["Step", "MGW kg", "M2 10 pax kg"]]
     rows.append(["Rev2 (old fuel law, 135 KTAS)", f1(d["rev2_mgw_kg"]), "+1.8"])
@@ -358,7 +356,7 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     ok = [p for p in pts if p["stall145"] <= 1.0 and p["mach145"] <= 0.85]
     s = k.slide(
         "DDN 2 · Rotor Sweep Cases",
-        "Six named cases: the adopted rotor is lowest in hover; lower rpm and R = 8.4 m stay Rev4 trades",
+        "Lower rpm saves 12-28 kW in hover but needs a new drive check, so it stays a Rev4 trade",
         "rotorcraft.core.rotor_sweep · σ_e = 0.114 fixed · MGW, hover SL and 135/145 KTAS at 1,830 m, ISA+15",
     )
     rows = [["N_b / R / rpm / twist / taper", "Hover", "135 kt", "f 145", "M 145", "Reading"]]
@@ -392,8 +390,8 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             ("Screens and choice", {"size": 12.5, "color": GREY}),
             (
-                f"{len(ok)} of {len(pts)} pass f ≤ 1 and M_adv ≤ 0.85 at 145 KTAS. Lower rpm saves 10-20 kW and "
-                "lowers the tip Mach, but raises torque and drive mass; at Rev3.8 masses it passes yaw, so it is a "
+                f"{len(ok)} of {len(pts)} pass f ≤ 1 and M_adv ≤ 0.85 at 145 KTAS. Lower rpm on six blades saves 12-28 kW "
+                "in hover and lowers the tip Mach, but raises torque and drive mass; at Rev3.8 masses it passes yaw, so it is a "
                 "Rev4 trade. R = 8.4 m needs the tail 0.2 m further aft "
                 f"(D = {f2(next(r['d_value_m'] for r in d['trades']['radius'] if r['radius_m'] == 8.4))} m) and a new "
                 "CG and boom; kept as a Rev4 option.",
@@ -404,11 +402,11 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: We swept blade count, radius, rpm, twist and taper with the same BEMT and blade-element models that close the "
-        "design, at constant equivalent solidity. More twist and more taper help at every blade count. We keep six "
+        "design, at constant equivalent solidity. More twist and more taper lower hover power at every blade count. We keep six "
         "blades, 8.2 m and 248 rpm for this review: with the lighter Rev3.8 aircraft the lower-rpm rotors pass the yaw "
         "check and lower the tip Mach, but they need a new drive and torque check, so they are the first Rev4 trade.\n"
         "TR: Pal sayısı, yarıçap, devir, twist ve taper'ı tasarımı kapatan aynı BEMT ve pal elemanı modelleriyle, sabit "
-        "eşdeğer solidity'de taradık. Daha fazla twist ve taper her pal sayısında yardımcı. Altı pal, 8,2 m ve 248 rpm'i "
+        "eşdeğer solidity'de taradık. Daha fazla twist ve taper her pal sayısında hover gücünü düşürüyor. Altı pal, 8,2 m ve 248 rpm'i "
         "bu inceleme için koruyoruz: hafifleyen Rev3.8 uçağında düşük devirli rotorlar yaw kontrolünü geçiyor ve uç Mach'ını "
         "düşürüyor, ama yeni aktarma ve tork kontrolü istiyor; Rev4'ün ilk ödünleşimi.",
     )
@@ -429,7 +427,7 @@ def f06_lit_planform(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     af = d["rev3"]["airfoil"]
     s = k.slide(
         "Literature · Blade Planform",
-        "Books agree: more twist and some taper raise hover FM without a cruise penalty",
+        "Books agree: more twist and some taper raise hover FM with almost no cruise penalty",
         "Johnson (2013) Fig. 3.17 · Leishman (2006) Figs. 6.11-6.12 · Prouty (1990) Fig. 1.27 (Bellinger, USAAMRDL TR 72-4)",
     )
     _figure_row(
@@ -446,7 +444,7 @@ def f06_lit_planform(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ),
             (
                 assets / "lit_prouty_fig1_27_taper.png",
-                "Prouty Fig. 1.27: 2:1 taper (our 0.50) measured gain",
+                "Prouty Fig. 1.27: measured gain of a 2:1 taper (ratio 0.50, ours 0.68)",
             ),
         ],
         1.9,
@@ -459,8 +457,8 @@ def f06_lit_planform(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.7,
         0.7,
         [
-            f"Our model: −18° / 0.68 against Rev2 saves {f0(af['Rev2_nominal']['cruise135_kw'] - af['Rev3_nominal']['cruise135_kw'])} kW "
-            f"at 135 KTAS and cuts the 145 KTAS stall ratio from {f2(af['Rev2_nominal']['stall145'])} to "
+            "Our model: −18° / 0.68 against Rev2 saves 9 kW in hover, costs about "
+            f"{f0(af['Rev3_nominal']['cruise135_kw'] - af['Rev2_nominal']['cruise135_kw'])} kW (0.3 %) at 135 KTAS and cuts the 145 KTAS stall ratio from {f2(af['Rev2_nominal']['stall145'])} to "
             f"{f2(af['Rev3_nominal']['stall145'])}; Leishman Fig. 6.12 warns that very high twist costs power at μ > 0.35."
         ],
         size=12,
@@ -585,7 +583,7 @@ def f08_mast(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"to six degrees. At {f1(fl['mast_tilt_deg'])} degrees the hover nose-up attitude peaks at "
         f"{fl['hover_pitch_max_deg']:+.1f} degrees and the 135 kt nose-down attitude is {fl['cruise135_pitch_deg']:+.1f}; "
         "equal attitudes would need more tilt and more hover flapping. We keep 4.5 as the compromise that leaves "
-        f"{f1(10.0 - fl['aft_deg'])} degrees to the flapping stops. The md listed 0, 2 and 4 degrees as candidates.\n"
+        f"{f1(10.0 - fl['aft_deg'])} degrees to the flapping stops.\n"
         "TR: Mast açısı hover ile seyir arasında bir denge. Sıfırdan altı dereceye kadar her açı için moment dengesini "
         f"çözüyoruz. {f1(fl['mast_tilt_deg'])} derecede hover burun yukarı açısı en çok {fl['hover_pitch_max_deg']:+.1f}°, "
         f"135 kt burun aşağı açısı {fl['cruise135_pitch_deg']:+.1f}°; eşit açılar daha çok eğim ve daha çok hover "
@@ -668,7 +666,7 @@ def f10_layout(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ["Baggage bay", "aft of cabin, x = 8.52 m, 1.47 m³, 16 × 13.6 kg"],
         [
             "Fuel",
-            f"2 sponson cells × {f0(d['tank_l'] / 2)} L, x = {FUEL_X_M:.2f} m; boost pump per cell, crossfeed keeps L-R within {FUEL_IMBALANCE_LIMIT_KG:.0f} kg",
+            f"2 × {f0(d['tank_l'] / 2)} L needed, 2 × {f0(d['packaging']['fuel_cell_usable_l'] / 2)} L usable in the sponson cells, x = {FUEL_X_M:.2f} m; boost pump per cell, crossfeed keeps L-R within {FUEL_IMBALANCE_LIMIT_KG:.0f} kg",
         ],
         ["Crashworthiness", "50-ft drop: breakaway valves, frangible mounts, flexible lines"],
         [
@@ -687,8 +685,8 @@ def f10_layout(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             ("Ditching (calm sea)", {"size": 12, "color": GREY}),
             (
-                "Floats deploy → upright → exits and push-out windows on both sides → rafts from either side. "
-                "Inverted: floats keep the cabin at the surface, lighting leads to the push-outs.",
+                "Four floats, exits and push-out windows on both sides, a raft at each door; sequence and sizing "
+                f"on slide {pg(d, 'h02_ditching')}.",
                 {"bold": False, "size": 11},
             ),
         ],
@@ -713,10 +711,10 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "Weight Check · Fleet Fractions",
         f"With AFDD masses our fuselage ({f1(fus_pct)} %) and drive ({f1(fr['ndarc_drive']['pct_mgw'])} %) "
         "sit near real helicopters",
-        "NASA CR-3580 Tab. 2.11 (Mi-8, UH-60A group weights) · Johnson, NDARC Theory §19 · chart: team progress "
-        "deck (F18, Rev2 inputs); numbers on the right: Rev3.8 · empty/MTOW: Airbus H175, Lockheed Martin S-92 data",
+        "Stepniewski & Shinn (1983) NASA CR-3580 Tab. 2.11 (Mi-8, UH-60A) · Johnson, NDARC Theory §19 · "
+        "empty/MTOW: Airbus H175, Lockheed Martin S-92",
     )
-    k.picture(s, assets / "group_weights_cr3580.png", 0.83, 1.9, w=7.0)
+    k.picture(s, figs["group_weights"], 0.83, 1.9, w=6.3)
     k.text(
         s,
         8.2,
@@ -747,16 +745,16 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.notes(
         s,
-        "EN: Real group weights exist for the Mi-8 and UH-60A in NASA CR-3580. The chart is the team's earlier comparison "
-        "with the Rev2 budget. With the AFDD build-up our fuselage share falls into the 13-14 % band of the real aircraft "
-        "and our drive share rises toward their 8-9 %; both moves point the same way as the real data. Is the empty "
+        "EN: Real group weights exist for the Mi-8 and UH-60A in NASA CR-3580. The chart sets them "
+        "against the Rev3 team budget and the adopted AFDD masses. With the AFDD build-up our fuselage share falls into the 13-14 % band of the real aircraft "
+        "and our drive share moves from below their 8-9 % to about two points above it, because of the six-blade hub torque and the long tail shaft. Is the empty "
         "mass realistic? H175 oil-and-gas empty mass is 4,701 kg on 7,800 kg MTOW (0.60) and S-92A is 0.57-0.60, so "
         "our ratio is above both. AFDD is a fleet regression with technology factor 1, i.e. today's materials mix with "
         "no composite credit; the lecture asks for proven technology, so we keep it. The only lighter item is the "
         "blade, about 17 % below UH-60A per unit area (UNVERIFIED source).\n"
-        "TR: Mi-8 ve UH-60A için gerçek grup ağırlıkları NASA CR-3580'de var. Grafik takımın Rev2 bütçesiyle yaptığı "
-        "karşılaştırma. AFDD ile gövde payımız gerçek uçakların %13-14 bandına iniyor, aktarma payı onların %8-9'una "
-        "doğru çıkıyor; iki değişiklik de gerçek veriyle aynı yönde. Boş ağırlık gerçekçi mi? H175 petrol-gaz boş "
+        "TR: Mi-8 ve UH-60A için gerçek grup ağırlıkları NASA CR-3580'de var. Grafik bunları Rev3 takım bütçesi ve "
+        "benimsenen AFDD kütleleriyle karşılaştırıyor. AFDD ile gövde payımız gerçek uçakların %13-14 bandına iniyor, aktarma payı onların %8-9'unun "
+        "altından yaklaşık iki puan üstüne çıkıyor; nedeni altı palli göbek torku ve uzun kuyruk şaftı. Boş ağırlık gerçekçi mi? H175 petrol-gaz boş "
         "ağırlığı 7.800 kg MTOW'da 4.701 kg (0,60), S-92A 0,57-0,60; oranımız ikisinden de yüksek. AFDD teknoloji "
         "faktörü 1 olan bir filo regresyonu, yani bugünkü malzeme karışımı, kompozit indirimi yok; ders kanıtlanmış "
         "teknoloji istediği için böyle bırakıyoruz. Tek hafif kalem pal: birim alan başına UH-60A'dan yaklaşık %17 "

@@ -190,7 +190,9 @@ def forward_bet(
     out = disc.loads(control)
     dt, load = out["dt"], out["load"]
     weights = disc.w[:, None] * np.maximum(dt, 0.0)
-    retreat = (disc.vt < disc.omega_r) & (disc.vt > 0.0) & (disc.rx >= _STALL_SCREEN_STATION)
+    # Lifting sections only: beside the reverse-flow region U_T is a few m/s and C_l means nothing.
+    lifting = (disc.vt > 0.0) & (dt > 0.0)
+    retreat = lifting & (disc.vt < disc.omega_r) & (disc.rx >= _STALL_SCREEN_STATION)
     outboard = disc.rx[:, 0] >= _STALL_SCREEN_STATION
     peak = float(np.max(load[retreat])) if np.any(retreat) else float(np.max(load[outboard, :]))
     x = blade_mesh(design).x

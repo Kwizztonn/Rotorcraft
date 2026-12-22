@@ -30,7 +30,6 @@ from rotorcraft.common.constants import (
     MR_TWIST_DEG,
     POLAR_CLMAX,
     POLAR_CLMAX_MACH,
-    POLAR_DRAG_DIVERGENCE_MACH,
     REV2_TAPER_RATIO,
     REV2_TWIST_DEG,
 )
@@ -174,16 +173,6 @@ def fig_airfoil_data(d: Data, path: Path) -> Path:
             col=1,
         )
         ref_v(fig, spec.mdd, f"M<sub>dd</sub> {spec.mdd:.3f}", color, pos=pos, row=1, col=1)
-    ref_v(
-        fig,
-        POLAR_DRAG_DIVERGENCE_MACH,
-        "Rev3 surrogate 0.85",
-        RED,
-        dash="dot",
-        pos="bottom left",
-        row=1,
-        col=1,
-    )
     fig.update_xaxes(title_text="Normal Mach number M<sub>n</sub>", range=[0.0, 0.9], row=1, col=1)
     fig.update_yaxes(title_text="Static C<sub>l,max</sub>", range=[0.45, 1.65], row=1, col=1)
     segments = [(0.0, 0.2, "root cut"), *UH60A_LAYOUT.segments]

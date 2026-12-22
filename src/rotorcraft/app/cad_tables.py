@@ -43,7 +43,7 @@ READING = (
 )
 
 _PRINCIPAL = {
-    "length_rotors_turning_m": "Length, rotors turning (D-value)",
+    "length_rotors_turning_m": "Length along x, rotors turning",
     "fuselage_length_m": "Fuselage length",
     "main_rotor_diameter_m": "Main rotor diameter",
     "tail_rotor_diameter_m": "Tail rotor diameter",

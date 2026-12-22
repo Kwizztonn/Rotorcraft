@@ -68,7 +68,7 @@ def l01_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ("M1: 16 pax, 193 km", f"MGW {f0(d['mgw_kg'])} kg", TEAL),
         ("M2: 362 km, full tanks", f"{d['m2']['pax']} pax", TEAL),
         ("Cruise at V_LRC", f"{kt(d['speeds']['vlrc_m_s'])} kt", TEAL),
-        ("Yaw, 35 kt any wind", f"min {min(yc[0]) / 1000:+.2f} kN", TEAL),
+        ("Yaw, 0-35 kt any wind", f"min {min(yc[0]) / 1000:+.2f} kN", TEAL),
         ("Cyclic / flapping", f"{f1(d['flapping']['aft_deg'])}° of ±10°", TEAL),
         ("OEI at the FPSO", f"N_R ≥ {100 * o['landing']['m1']['nr_min']:.0f} %", TEAL),
         ("Ditching, egress", f"floats {f1(d['ditching']['total_m3'])} m³", TEAL),
@@ -142,7 +142,7 @@ def l03_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ],
         [
             "Each bar is a full re-closure on Mission 1, not an increment estimate.",
-            "Rev3 decisions (fuel law, rotor, tail) took 0.3 t off Rev2.",
+            "The Rev3 decisions (fuel law, rotor, tail) changed MGW by only −26 kg.",
         ],
         "EN: Rev3 decisions closed below Rev2; the AFDD empty mass is the largest single move; the hub raise and the "
         "tip change are small.\nTR: Rev3 kararları Rev2'nin altında kapandı; en büyük adım AFDD boş kütlesi; göbek "
@@ -185,7 +185,7 @@ def l05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         k,
         (
             "DDN 2 · Rotor Sweep",
-            f"{len(pts)} rotors swept: {f0(MR_TWIST_DEG)}° twist and taper {MR_TAPER_RATIO} win at every blade count",
+            f"{len(pts)} rotors swept: {f0(MR_TWIST_DEG)}° twist and taper {MR_TAPER_RATIO} are best in hover at every blade count",
             f"rotorcraft.core.rotor_sweep · σ_e = 0.114 · MGW, 1,830 m, ISA+15 · {_detail(d, 'f05_sweep')}",
         ),
         (figs["sweep"], 7.2),
@@ -197,9 +197,9 @@ def l05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "More twist unloads the tip in hover; taper cuts tip weight and stall at speed.",
             "Lower rpm and R = 8.4 m stay Rev4 options (drive mass, boom length).",
         ],
-        "EN: The sweep fixes solidity and varies blade count, radius, rpm, twist and taper; the adopted point is the "
-        "best in hover at every blade count.\nTR: Tarama katılığı sabit tutup pala sayısı, yarıçap, devir, burulma ve "
-        "incelmeyi değiştiriyor; seçilen nokta her pala sayısında askıda en iyisi.",
+        "EN: The sweep fixes solidity and varies blade count, radius, rpm, twist and taper; the adopted twist and "
+        "taper are the best in hover at every blade count.\nTR: Tarama katılığı sabit tutup pala sayısı, yarıçap, devir, burulma ve "
+        "incelmeyi değiştiriyor; seçilen burulma ve incelme her pala sayısında askıda en iyisi.",
     )
 
 
@@ -212,14 +212,14 @@ def l06_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         k,
         (
             "DDN 3 · Tail Rotor",
-            "Ø3.38 m is kept: positive margin in every 35 kt wind, tip gap above the 0.30 m rule",
+            "Ø3.38 m is kept: positive margin in every wind up to 35 kt, tip gap above the 0.30 m rule",
             f"Johnson, NDARC Theory 1.6 §11-2 · Leishman (2006) Ch. 6 · {_detail(d, 's20_tail')}",
         ),
         (figs["yaw_candidates"], 7.2),
         [
             (
                 f"{(0.75 * tails[3.38]['capacity_n'] - worst) / 1000:+.2f} kN",
-                "worst margin, 35 kt any heading",
+                "worst margin over 0-35 kt, any heading",
             ),
             (f"{f2(tails[3.38]['gap_m'])} m", "tip gap to the main disc (≥ 0.30 m)"),
             (f"Ø{y['ndarc_diameter_m']:.2f} m", "NDARC regression for our W/A"),

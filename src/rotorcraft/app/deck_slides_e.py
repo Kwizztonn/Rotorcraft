@@ -3,6 +3,8 @@
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from rotorcraft.app.deck_content import f0, f1, f2, pg
 from rotorcraft.app.deck_kit import GREY, DeckKit
 from rotorcraft.common.constants import (
@@ -60,7 +62,8 @@ def e01_afdd_inputs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ["Engines", f"2 × {CT7_8A6_DRY_MASS_KG} kg", "EASA TCDS"],
         [
             "Tanks, plumbing",
-            f"2 × {f0(TANK_DESIGN_CAPACITY_L / 2)} L; K0 150 lb, K1 2",
+            f"2 × {f0(TANK_DESIGN_CAPACITY_L / 2)} L (need {f0(d['tank_l'] / 2)}, hold "
+            f"{f0(d['packaging']['fuel_cell_usable_l'] / 2)}); K0 150 lb, K1 2",
             "NDARC typical",
         ],
         ["Cockpit, AFCS, hyd. equipment", f"{f0(fixed)} kg", "Table 19-20 mid"],
@@ -151,7 +154,7 @@ def e03_blade_compare(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Blade Design · Team 3",
         f"A 20° swept, 20° anhedral tip saves {f0(straight['hover_kw'] - adopted['hover_kw'])} kW in hover and "
-        "brings the tip below M_dd",
+        "brings the tip to M_dd",
         f"rotorcraft.core.blade_study · MGW {f0(d['mgw_kg'])} kg hover SL OGE; 1,830 m at V_LRC "
         f"{bs['v_lrc_m_s'] / 0.514444:.1f} kt, {f0(bs['cruise_mass_kg'])} kg; ISA+15 · c_e = 0.49 m held",
     )
@@ -191,14 +194,14 @@ def e03_blade_compare(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 10.5},
             ),
             (
-                f"Sweep: M_n {adopted['mach_n_lrc']:.3f} clears M_dd, {f0(straight['kw_lrc'] - adopted['kw_lrc'])} kW "
+                f"Sweep: M_n {adopted['mach_n_lrc']:.3f} is {-adopted['mdd_margin_lrc']:.3f} above M_dd, {f0(straight['kw_lrc'] - adopted['kw_lrc'])} kW "
                 f"less at V_LRC. Anhedral: hover {f0(straight['hover_kw'] - adopted['hover_kw'])} kW less "
                 "(flight-test credit), droop "
                 f"{f2(adopted['droop_m'])} m. Open: C_m data and pitch-link load (PF2: ~1° overtwist).",
                 {"bold": False, "size": 10.5},
             ),
             (
-                f"Airfoils: NACA 0012 stalls (f {f2(naca['stall_lrc'])}); a thin 8 % tip section (estimate) gains "
+                f"Airfoils: NACA 0012 leaves {f0(100 * (1 - naca['stall_lrc']))} % to stall (f {f2(naca['stall_lrc'])}); a thin 8 % tip section (estimate) gains "
                 f"{f0(adopted['kw_lrc'] - thin['kw_lrc'])} kW but raises f to {f2(thin['stall_lrc'])}: not adopted.",
                 {"bold": False, "size": 10.5},
             ),
@@ -216,14 +219,14 @@ def e03_blade_compare(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "fly the adopted tip. Step 1 tests airfoils: the measured SC1095 and SC1094 R8 layout stays; NACA 0012 stalls "
         "early, and a thin 8 percent tip section, estimated from Prouty's thickness trends, trims cruise power but "
         "stalls sooner, which costs us the turn margin. Step 2 keeps the planform. Step 3 adopts the UH-60A tip: sweep "
-        "moves the normal Mach number below drag divergence, and anhedral earns the measured hover gain of 2 percent "
+        "moves the normal Mach number to drag divergence, and anhedral earns the measured hover gain of 2 percent "
         "lift at the same main-rotor power. Sources: Bousman 2003 Table 3; Leishman Fig. 7.47; Prouty Figs. 6.18 and "
         "6.28; Sikorsky NASA N88-16659.\n"
         "TR: Tüm adaylar aynı kütle, itki, koşul ve itki ağırlıklı veterle uçuyor; adım 1 ve 2 seçilen ucu kullanıyor. "
         "Adım 1 profilleri deniyor: ölçülmüş SC1095 ve SC1094 R8 dağılımı kalıyor; NACA 0012 erken stall oluyor; "
         "Prouty'nin kalınlık eğilimlerinden tahmin ettiğimiz yüzde 8 kalınlıktaki ince uç kesiti seyir gücünü biraz "
         "düşürüyor ama daha erken stall oluyor, dönüş payını yiyor. Adım 2 planformu koruyor. Adım 3 UH-60A ucunu "
-        "seçiyor: süpürme normal Mach'ı sürükleme ıraksamasının altına indiriyor, anhedral ölçülmüş hover kazancını, "
+        "seçiyor: süpürme normal Mach'ı sürükleme ıraksamasına indiriyor, anhedral ölçülmüş hover kazancını, "
         "aynı ana rotor gücünde yüzde 2 fazla kaldırmayı getiriyor.",
     )
 
@@ -323,7 +326,8 @@ def e05_blade_trace(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ]
         )
     k.table(s, 7.75, 1.9, [1.6, 1.05, 1.1, 0.85], rows, size=10.5, row_h=0.32)
-    spread = max(abs(c["kw_145"] - ref["kw_145"]) for c in conv) / ref["kw_145"]
+    keys = ("hover_kw", "kw_145", "stall_145")
+    spread = max(abs(c[k_] / ref[k_] - 1.0) for c in conv for k_ in keys)
     k.text(
         s,
         7.75,
@@ -332,7 +336,7 @@ def e05_blade_trace(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         2.5,
         [
             (
-                f"Mesh: every resolution is within {100 * spread:.3f} % of the 42 × 96 baseline at 145 KTAS "
+                f"Mesh: every resolution is within {np.ceil(1e4 * spread) / 100:.2f} % of the 42 × 96 baseline "
                 "(numerical check, not validation).",
                 {"bold": False, "size": 11.5},
             ),
@@ -354,7 +358,7 @@ def e05_blade_trace(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "TR: İz, V_LRC'de diskte 0,9R istasyonunu izliyor: hücum açısı ve stall oranı gerileyen tarafta 270 derece "
         "civarında, Mach ilerleyen tarafta 90 derece civarında tepe yapıyor; kesikli çizgi uç, SC1095'in sürükleme "
         "ıraksama Mach'ını geçiyor. Radyal ve azimut istasyonlarını yarıya indirmek ya da ikiye katlamak sonuçları "
-        "yüzde binde birler düzeyinde değiştiriyor; ayrıklaştırma hata kaynağı değil. Bu doğrulama; ölçülmüş UH-60A "
+        "yüzdenin yüzde biri düzeyinde (en çok %0,02) değiştiriyor; ayrıklaştırma hata kaynağı değil. Bu doğrulama; ölçülmüş UH-60A "
         "yükleriyle geçerleme açık kaldı.",
     )
 
@@ -389,9 +393,9 @@ def e06_prouty_cards(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "EN: The data cards give blade count, radius, solidity, tip speed, twist, airfoil and the rotor polar inertia "
         "of production helicopters; values are transcribed as printed, and the Westland 30 twist is left out because "
         "its sign is not printed. Our six-blade rotor, without tip masses since the course brief struck the §2.5 "
-        "droop, has the same inertia ratio as the UH-60A.\n"
+        "droop, has an inertia ratio of 0.0172 against 0.0143 for the UH-60A, near the top of the range.\n"
         "TR: Veri kartları üretim helikopterlerinin pala sayısı, yarıçap, solidity, uç hızı, twist, profil ve rotor "
         "kutupsal ataletini veriyor; değerler basıldığı gibi alındı, Westland 30'un twist'i işareti basılmadığı için "
         "alınmadı. Ders brief'i §2.5 droop şartını çıkardığı için uç kütlesiz kalan altı palalı rotorumuz "
-        "UH-60A ile aynı atalet oranında.",
+        "0,0172 atalet oranında; UH-60A'nınki 0,0143, yani aralığın üst ucundayız.",
     )

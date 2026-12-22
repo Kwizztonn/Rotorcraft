@@ -16,6 +16,8 @@ from rotorcraft.core.hover import hover_bemt
 from rotorcraft.core.rotor import RotorDesign, blade_mesh
 
 MGW = 10374.579262349642
+MGW_REV38 = 9613.66
+V_LRC_M_S = 165.375 * KNOT_M_S
 
 
 def test_momentum_inflow_limits():
@@ -48,6 +50,20 @@ REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
     TailRotor(3.30, 25.0),
     REV31_HUB_HEIGHT_M,
 )
+
+
+def test_stall_screen_ignores_sections_that_carry_no_lift(baseline):
+    # A station at the edge of the reverse-flow region (0.47R, psi ~ 268 deg) sees U_T of a few
+    # m/s, so its C_l is large while its thrust is about zero; it must not set the stall ratio.
+    s = level_flight(baseline.design.aircraft, MGW_REV38, 1830.0, V_LRC_M_S, retain=True).rotor
+    f, x = s.fields, blade_mesh(baseline.design.aircraft.rotor).x
+    screen = (x[:, None] >= 0.45) & (f["vt"] > 0.0)
+    lifting = np.where(screen & (f["dt"] > 0.0), f["load"], 0.0)
+    assert np.max(np.where(screen, f["load"], 0.0)) > 1.2  # the artefact is in the field
+    assert s.stall_ratio_max == pytest.approx(np.max(lifting), rel=1e-12)  # same array maximum
+    # 0.90 at 0.92R, psi 294 deg: slide value, two decimals.
+    assert s.stall_ratio_max == pytest.approx(0.90, abs=0.005)
+    assert x[np.unravel_index(lifting.argmax(), lifting.shape)[0]] > 0.85
 
 
 def test_rev2_hover_golden():

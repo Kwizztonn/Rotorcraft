@@ -28,6 +28,7 @@ __all__ = [
     "fig_cg",
     "fig_closure",
     "fig_fuel_scenarios",
+    "fig_group_weights",
     "fig_mission",
     "fig_propulsion",
     "fig_psfc",
@@ -35,6 +36,14 @@ __all__ = [
 ]
 
 Data = dict[str, Any]
+
+# Actual group weights (lb) and, last, design gross weight of the Mi-8 and UH-60A: Stepniewski and
+# Shinn (1983), NASA CR-3580, Table 2.11 p. 93; Table 2.4 for W_gr. Where the Mi-8 has two printed
+# values (blades, tail rotor, propulsion subsystem) the lighter set is used.
+_CR3580_LB = {
+    "Mi-8 (actual)": (2611.9, 3230.3, 1987.3, 1068.6, 685.3, 361.3, 150.0, 297.7, 24255.0),
+    "UH-60A (actual)": (1447.0, 2284.0, 1465.5, 834.5, 457.6, 429.1, 122.9, 143.0, 16835.0),
+}
 
 
 def fig_closure(d: Data, path: Path) -> Path:
@@ -141,7 +150,7 @@ def fig_propulsion(d: Data, path: Path) -> Path:
         "ndarc_propulsion",
     ]
     labels = [
-        "Team drive<br>625 kg",
+        f"Team drive<br>{fr['team_drive']['kg']:.0f} kg",
         "NDARC drive<br>(AFDD82/83)",
         "Lecture<br>regression",
         "Team drive<br>+ engines",
@@ -169,6 +178,48 @@ def fig_propulsion(d: Data, path: Path) -> Path:
     fig.update_layout(barmode="group", bargap=0.28)
     fig.update_yaxes(title_text="Mass fraction (%)", range=[0, 32])
     return save(fig, path, 6.8, 3.9)
+
+
+def fig_group_weights(d: Data, path: Path) -> Path:
+    """Group-weight shares of gross weight: Mi-8, UH-60A, Rev3 team budget and AFDD."""
+    names = {
+        "Main rotor": "Main rotor blades",
+        "Fuselage + empennage": "Fuselage",
+        "Drive system": "MGB",
+        "Flight controls": "Flight controls",
+        "Landing gear": "Wheeled",
+        "Fuel system": "Fuel system",
+        "Tail rotor": "Tail rotor",
+        "Engine installation": "Two engines",
+    }
+    groups = [
+        next(g for g in d["mass"]["groups"] if g["name"].startswith(n)) for n in names.values()
+    ]
+    dry = [0.0] * 7 + [d["mass"]["items"]["engines"]]  # CR-3580 lists the engines separately
+    shares = {name: [100.0 * w / row[-1] for w in row[:-1]] for name, row in _CR3580_LB.items()} | {
+        name: [100.0 * (g[key] - e) / d["mgw_kg"] for g, e in zip(groups, dry, strict=True)]
+        for name, key in (("Team 3 budget (Rev3)", "team_kg"), ("Team 3 AFDD (adopted)", "mass_kg"))
+    }
+    fig = new()
+    for (name, vals), color in zip(shares.items(), (LIGHT, NAVY, ORANGE, TEAL), strict=True):
+        fig.add_trace(
+            go.Bar(
+                x=vals,
+                y=list(names),
+                orientation="h",
+                name=name,
+                marker_color=color,
+                text=[f"{v:.1f}" for v in vals],
+                textposition="outside",
+                textfont={"size": 10, "color": GREY},
+                constraintext="none",
+                cliponaxis=False,
+            )
+        )
+    fig.update_layout(barmode="group", bargap=0.14)
+    fig.update_xaxes(title_text="Group weight (% of design gross weight)", range=[0, 25])
+    fig.update_yaxes(autorange="reversed")
+    return save(fig, path, 7.0, 5.2)
 
 
 def fig_psfc(d: Data, path: Path) -> Path:
@@ -240,7 +291,7 @@ def fig_fuel_scenarios(d: Data, path: Path) -> Path:
     )
     fig.add_vline(x=0.0, line={"color": GREY, "width": 1})
     fig.update_xaxes(
-        title_text="M2 reserve margin after 50 km + 30 min (kg)", range=[-130, 55], showgrid=True
+        title_text="M2 reserve margin after 50 km + 30 min (kg)", range=[-60, 100], showgrid=True
     )
     fig.update_yaxes(showgrid=False)
     fig.update_layout(showlegend=False, bargap=0.35)
@@ -312,7 +363,7 @@ def fig_cg(d: Data, path: Path) -> Path:
         f"mast x = {MR_HUB_STATION_M:.2f} m",
         RED,
         dash="solid",
-        pos="top right",
+        pos="top left",
     )
     fig.update_xaxes(
         title_text="Longitudinal CG x from the nose (m)", range=[6.50, 6.90], showgrid=True

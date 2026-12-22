@@ -56,8 +56,8 @@ def z01_model(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     chord, span = t["stabiliser_chord_span_m"]
     s = k.slide(
         "Final Dimensions · 3D model",
-        f"The 3D model uses the layout constants: the tail rotor now sits {f2(TAIL_LATERAL_OFFSET_M)} m "
-        "to port and clears the boom",
+        "3D model from the layout constants: swept anhedral tip, tail rotor "
+        f"{f2(TAIL_LATERAL_OFFSET_M)} m to port",
         "app/geometry_export.py → viz/team3 · core.layout.tail_rotor_gaps_m, fin_area_m2 · Bousman (2003) Table 3",
     )
     _render(k, s, assets, "team3_blade", 0.83, 1.9, 11.7)
@@ -146,7 +146,7 @@ def z03_tail_wheel(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "(fixed-wing rule) · ADR 0017",
     )
     rows = [
-        ["", "Tricycle + bumper (Rev3.4)", "(a) Tail wheel at the bumper", "(b) Taildragger"],
+        ["", "Tricycle + bumper (adopted)", "(a) Tail wheel at the bumper", "(b) Taildragger"],
         [
             "Front gear",
             f"nose at {f2(tri['x_front_m'])} m",
@@ -278,7 +278,10 @@ def _system_rows(d: Data) -> list[list[str]]:
             f"{f0(r['mcp_aeo_kw'])} / {f0(r['top_aeo_kw'])} kW, {f0(r['oei30_kw'])} kW",
         ],
         ["MGW / empty", f"{f0(d['mgw_kg'])} / {f0(d['empty_kg'])} kg"],
-        ["Fuel tanks", f"2 × {f0(d['tank_l'] / 2)} L ({f0(d['tank_kg'])} kg)"],
+        [
+            "Fuel needed / cells hold",
+            f"2 × {f0(d['tank_l'] / 2)} / 2 × {f0(d['packaging']['fuel_cell_usable_l'] / 2)} L",
+        ],
     ]
 
 
@@ -288,7 +291,7 @@ def z04_final_table(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "Summary · Final design",
         f"Final design: {f0(d['mgw_kg'])} kg, six-blade Ø{f2(2 * MR_RADIUS_M)} m rotor, "
         f"two CT7-8A6, {f2(d['turning_d_value_m'])} m D-value",
-        "output/review.json (core.layout.principal_dimensions, rotor, powerplant ratings at SL ISA) · RFP §2.2",
+        "output/review.json (core.layout.principal_dimensions, rotor, powerplant ratings at SL ISA+15) · RFP §2.2",
     )
     k.table(
         s,
@@ -315,9 +318,10 @@ def z04_final_table(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: One table for the team: every value is read from the review results or the layout constants, so it "
-        "changes with the design. Ratings are both engines at sea level ISA; the OEI 30-second rating is one engine. "
-        "Tank volume is the design capacity of the two sponson fuel cells.\n"
+        "changes with the design. Ratings are both engines at sea level, ISA+15; the OEI 30-second rating is one engine. "
+        f"The missions need {f0(d['tank_l'])} L ({f0(d['tank_kg'])} kg); the two sponson cells hold "
+        f"{f0(d['packaging']['fuel_cell_usable_l'])} L usable.\n"
         "TR: Ekip için tek tablo: her değer review sonuçlarından ya da yerleşim sabitlerinden okunuyor, tasarımla "
-        "birlikte değişiyor. Güçler deniz seviyesi ISA'da iki motor içindir; OEI 30 saniye değeri tek motordur. Tank "
-        "hacmi sponsonlardaki iki yakıt hücresinin tasarım kapasitesidir.",
+        "birlikte değişiyor. Güçler deniz seviyesi ISA+15'te iki motor içindir; OEI 30 saniye değeri tek motordur. "
+        "Görevler 2.359 L (1.922 kg) istiyor; iki sponson hücresi 2.504 L kullanılabilir yakıt alıyor.",
     )

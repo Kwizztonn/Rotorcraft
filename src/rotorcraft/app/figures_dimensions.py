@@ -48,7 +48,7 @@ def _dim(
     ax.text(*mid, text, **style)
 
 
-def _side(ax: Axes, dims: dict[str, float]) -> None:
+def _side(ax: Axes, dims: dict[str, float], d_value: float) -> None:
     ax.fill(np.r_[_X, _X[::-1]], np.r_[_ZB, _ZT[::-1]], color=_BODY, ec=_INK, lw=1.2)
     x0, x1, _, _, z0, z1 = SPONSON_BOX_M
     cx0, cx1, _, cz0, cz1 = COWLING_BOX_M
@@ -70,7 +70,8 @@ def _side(ax: Axes, dims: dict[str, float]) -> None:
         ax,
         (fore, -1.25),
         (fore + dims["length_rotors_turning_m"], -1.25),
-        f"{dims['length_rotors_turning_m']:.2f} m, rotors turning",
+        f"{dims['length_rotors_turning_m']:.2f} m along x (D-value {d_value:.2f} m), "
+        "rotors turning",
         va="top",
     )
     _dim(ax, (_X[0], -0.3), (_X[-1], -0.3), f"fuselage {dims['fuselage_length_m']:.2f} m", va="top")
@@ -180,7 +181,7 @@ def fig_dimensions(data: dict[str, Any], path: Path) -> Path:
     grid = fig.add_gridspec(2, 2, width_ratios=[1.25, 1.0], height_ratios=[1.45, 1.0])
     side = fig.add_subplot(grid[0, :])
     plan, front = fig.add_subplot(grid[1, 0]), fig.add_subplot(grid[1, 1])
-    _side(side, dims)
+    _side(side, dims, data["turning_d_value_m"])
     _front(front, dims)
     _plan(plan, dims)
     r = 0.5 * dims["main_rotor_diameter_m"]
