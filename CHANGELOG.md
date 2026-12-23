@@ -15,7 +15,8 @@
 ### Added
 - `deliverables/Team3_Aero_Performance_5min.pptx` (6 talk + 20 backup slides, EN/TR notes),
   `Team3_Aero_Performance_QA.docx` (33 questions) and `Team3_Final_Sunum_Rev2.1.pptx` (the team's
-  final deck, corrected, with a note per slide); scope in `docs/specs/round23-aero-performance-talk.md`.
+  final deck, corrected, with a note per slide; slides 17 and 80 use the calculated cabin floor
+  z 1.33 m and fuel cell section 690 x 840 mm); scope in `docs/specs/round23-aero-performance-talk.md`.
 
 ## 0.19.0 — 2026-12-22 (final team deck Rev3.10, stall-screen fix)
 

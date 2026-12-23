@@ -20,8 +20,10 @@ A five-minute Aerodynamics + Performance talk that agrees with the Brief, the co
 ## Open team decisions
 
 - Door surround at frame F4 (x 7.30 m), which the aft door cuts.
-- Cabin floor z 1.33 m (code, CAD document) or 1.355 m (final deck, slides 17 and 80).
-- Fuel cell section 690 x 840 mm (code, CAD document) or 680 x 852 mm (final deck).
+
+Decided 2026-12-23 (user): the values used in the calculations hold, so the cabin floor is z 1.33 m
+(ceiling 3.11 m) and the fuel cell section 690 x 840 mm. Final deck slides 17 and 80 follow; the
+Creo model still has to be checked against them.
 
 ## Out of scope
 
