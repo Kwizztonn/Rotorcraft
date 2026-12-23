@@ -292,7 +292,7 @@ ENGINE_Y_M = 0.62  # engine axes at +-y
 ENGINE_Z_M = 3.47
 ENGINE_DIAMETER_M = 0.40
 MGB_BOX_M = (6.35, 7.30, 3.20, 3.80)  # main gearbox x0, x1, z0, z1
-CABIN_DOOR_M = (3.42, 4.87, 1.62)  # sliding cabin door each side: x0, x1, clear height (concept)
+CABIN_DOOR_M = (6.80, 7.55, 1.62)  # sliding door each side, aft of row 4: x0, x1, clear height
 # Airframe zones for the mass picture (name, x0, x1), m from the nose (team choice)
 MASS_ZONES_M = (
     ("Nose and cockpit", 0.0, 3.30),

@@ -142,7 +142,7 @@ def k02_ops_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ],
         [
             "Rotor speed after OEI at the LDP",
-            "RFP: no lower than 90 %",
+            "RFP §2.5: no lower than 90 %",
             f"{f1(nr)} % (CAT A screen)",
         ],
         [

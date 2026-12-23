@@ -214,7 +214,14 @@ def _labels_side(ax: Axes, d_value: float, radius: float) -> None:
         ),
     ):
         ax.annotate(text, xy, at, fontsize=8, color=NAVY, arrowprops=arrow, va="center")
-    ax.text(4.15, CABIN_FLOOR_Z_M + 0.12, "door", ha="center", fontsize=7, color=ORANGE)
+    ax.text(
+        sum(CABIN_DOOR_M[:2]) / 2,
+        CABIN_FLOOR_Z_M + CABIN_DOOR_M[2] / 2,
+        "door",
+        ha="center",
+        fontsize=7,
+        color=ORANGE,
+    )
     y = -0.85
     x_front = MR_HUB_STATION_M - radius
     ax.annotate(
@@ -267,6 +274,8 @@ def _plan(ax: Axes, tail_radius: float) -> None:
             )
         for s in (1, -1):  # push-out window per row
             ax.plot([xr - 0.2, xr + 0.2], [s * 1.36, s * 1.36], color=ORANGE, lw=2)
+    for s in (1, -1):
+        ax.plot(CABIN_DOOR_M[:2], [s * 1.36, s * 1.36], color=ORANGE, lw=4)
     for yc in (-PILOT_SEAT_Y_M, PILOT_SEAT_Y_M):
         ax.add_patch(
             Rectangle((CREW_STATION_X_M - 0.25, yc - 0.24), 0.50, 0.48, fc=TEAL, ec="white")
@@ -306,7 +315,15 @@ def _plan(ax: Axes, tail_radius: float) -> None:
     ax.add_patch(
         Rectangle((HORIZONTAL_TAIL_LE_X_M, -span / 2), chord, span, fc="#E3E9EF", ec=NAVY, lw=0.8)
     )  # stabiliser
-    ax.text(4.15, -1.62, "doors both sides", fontsize=8, color=ORANGE, ha="center", va="top")
+    ax.text(
+        sum(CABIN_DOOR_M[:2]) / 2,
+        -2.2,
+        "sliding doors both sides (thick line)",
+        fontsize=8,
+        color=ORANGE,
+        ha="center",
+        va="top",
+    )
 
 
 def fig_layout(data: dict[str, Any], path: Path) -> Path:

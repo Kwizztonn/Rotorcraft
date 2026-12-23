@@ -17,6 +17,7 @@ from rotorcraft.common.constants import (
     SEAT_CUSHION_HEIGHT_M,
     SECTION_CORNER_RATIO,
     SPONSON_FLOAT_X_M,
+    STRUCTURE_FRAMES_M,
 )
 
 __all__ = [
@@ -67,6 +68,11 @@ def cabin_rows(geo: dict[str, Any]) -> list[list[str]]:
     cab, seats, crew = geo["cabin"], geo["seats"], geo["crew"]
     floor, rows, cols = cab["floor_z"], seats["rows"], seats["columns"]
     inner = min(abs(y) for y in cols) - 0.5 * seats["width"]
+    cut = [
+        f"F{i} (x {_mm(x)})"
+        for i, (x, _) in enumerate(STRUCTURE_FRAMES_M, 1)
+        if CABIN_DOOR_M[0] < x < CABIN_DOOR_M[1]
+    ]
     return [
         [
             "Cabin inside length",
@@ -84,6 +90,7 @@ def cabin_rows(geo: dict[str, Any]) -> list[list[str]]:
             f"{_mm(CABIN_DOOR_M[1] - CABIN_DOOR_M[0])} wide, {_mm(CABIN_DOOR_M[2])} high",
             f"x {_mm(CABIN_DOOR_M[0])} to {_mm(CABIN_DOOR_M[1])}, from the floor",
         ],
+        ["Frame cut by the door", ", ".join(cut), "add a door surround; its size is still open"],
         ["Passenger seat rows", "4", "x " + ", ".join(_mm(x) for x in rows)],
         ["Seat pitch", _mm(rows[1] - rows[0]), "row to row"],
         ["Seat columns", "4", "y " + ", ".join(_mm(y) for y in cols)],

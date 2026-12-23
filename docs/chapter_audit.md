@@ -37,7 +37,8 @@ Read in round 20:
 - Bramwell Ch. 1-6, 8
 - Leishman Ch. 6, 7 and the appendix
 
-Prouty Ch. 1 is scanned without a text layer and was not read.
+Read in round 23: Prouty Ch. 1 (a scan, read through OCR, so single digits may be misread), the course lecture
+notes, and keyword passes over the chapters listed above for the values below.
 
 | Check (source) | Book value | Rev3.8 | Verdict |
 |---|---|---|---|
@@ -57,6 +58,12 @@ Prouty Ch. 1 is scanned without a text layer and was not read.
 | Tail-rotor drive torque (Prouty p. 116) | 2 × hover TR torque | 3,045 N·m (hover 1,523) | design value |
 | Rotor-speed limits (Prouty Ch. 2) | +10-20 % / −20-30 % | OEI landing NR ≥ 100 % | inside |
 | Shipborne touchdown sink (Seddon Ch. 7) | about 2 × land value | RFP 0.9144 m/s used | Brief governs |
+| Blade twist (Prouty Ch. 1, 10) | usual −5° to −16°; −20° closest to ideal in hover | −18° | outside the usual range, chosen for hover |
+| Maximum hover figure of merit (Prouty Ch. 1) | 0.75-0.80 | 0.74 | just below, conservative |
+| Tip speed, tip Mach (Prouty Ch. 10) | < 750 ft/s, ≤ 0.92 | 699 ft/s, 0.87 at V_LRC | inside |
+| Manoeuvre margin at cruise (Leishman §6.4) | 1.15 g or 30° bank | 1.09 g at V_LRC | below; a guide value, not in the Brief |
+| Autorotation index (Prouty p. 363, twins) | 25 ft³/lb is enough | 28 ft³/lb | inside |
+| Autorotation descent, twins (Prouty Ch. 10) | ≤ 3,500 ft/min | 2,400 ft/min at 85 kt | inside |
 | 2nd and 3rd flap modes, vibration (Bramwell Ch. 8) | keep clear of 3Ω and 5Ω | not designed (§2.5 struck) | open, detail design |
 
 ## 3. Model edits made (outputs only, MGW unchanged)

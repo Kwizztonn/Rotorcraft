@@ -11,7 +11,6 @@ from typing import Any
 from rotorcraft.app.deck_content import f0, f1, f2
 from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, DeckKit
 from rotorcraft.common.constants import (
-    CABIN_X_M,
     HORIZONTAL_TAIL_AREA_M2,
     MAIN_GEAR_X_M,
     MAX_STATIC_PITCH_DEG,
@@ -172,7 +171,7 @@ def z03_tail_wheel(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "Sponsons, floats",
             f"{f2(SPONSON_BOX_M[0])}-{f2(SPONSON_BOX_M[1])} m",
             "same",
-            f"{f2(sponson[0])}-{f2(sponson[1])} m: under the doors",
+            f"{f2(sponson[0])}-{f2(sponson[1])} m: fuel cells ahead of the CG",
         ],
     ]
     k.table(
@@ -194,7 +193,7 @@ def z03_tail_wheel(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             "(a) only changes the contact: it rolls instead of scraping on a moving deck; mass and drag small, not sized.",
             f"(b) needs a {f2(tail['extension_m'])} m longer tail strut for ≤ {f0(MAX_STATIC_PITCH_DEG)}° nose-up, "
-            f"moves the sponsons into the door zone ({f2(CABIN_X_M[0])} m on) and loses nose-wheel towing on deck.",
+            f"moves the sponsons and their fuel cells {f2(shift)} m forward of the CG and loses nose-wheel towing.",
             "Keep the tricycle and the bumper: the offshore types (S-92, AW189, H175) are tricycles.",
         ],
         size=13,

@@ -2,7 +2,7 @@ part,x0_mm,x1_mm,y_mm,z0_mm,z1_mm
 Sponson (each side),5400,9300,±1400 to ±2150,620,1520
 Engine/MGB cowling,5700,9400,±950,3200,3850
 Cabin (inside),3300,7700,±1275,1330,3110
-Cabin door (each side),3420,4870,skin,1330,2950
+Cabin door (each side),6800,7550,skin,1330,2950
 Baggage bay,7850,9100,±850,1240,1940
 Fuel tank (each side),5450,7850,±1430 to ±2120,650,1490
 "Engine (each, Ø 400)",6750,7950,axis ±620,3270,3670

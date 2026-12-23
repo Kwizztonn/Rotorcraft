@@ -9,11 +9,16 @@ from hypothesis import strategies as st
 
 from rotorcraft.common.constants import (
     BAGGAGE_BAY_M,
+    CABIN_DOOR_M,
+    CABIN_HEIGHT_M,
+    CABIN_X_M,
     FUEL_LATERAL_ARM_M,
     FUEL_TANK_BOX_M,
     FUEL_X_M,
     FUSELAGE_STATIONS_M,
     MAIN_GEAR_TRACK_M,
+    SEAT_DEPTH_M,
+    SEAT_ROW_X_M,
     SPONSON_BOX_M,
     TANK_DESIGN_CAPACITY_L,
     UPSWEEP_ATTACHED_LIMIT_DEG,
@@ -55,6 +60,13 @@ def test_main_wheel_swings_aft_into_the_sponson_behind_the_cell() -> None:
     assert FUEL_TANK_BOX_M[1] < x0 and x1 < SPONSON_BOX_M[1]
     assert SPONSON_BOX_M[4] < z0 and z1 < SPONSON_BOX_M[5]
     assert SPONSON_BOX_M[2] < MAIN_GEAR_TRACK_M / 2 < SPONSON_BOX_M[3]  # wheel inside in y
+
+
+def test_cabin_door_opens_behind_the_last_seat_row() -> None:
+    # door 6.80-7.55 m: no seat stands in the opening (last row ends at 6.47 + 0.46 / 2 = 6.70 m)
+    x0, x1, height = CABIN_DOOR_M
+    assert max(SEAT_ROW_X_M) + SEAT_DEPTH_M / 2 < x0 < x1 < CABIN_X_M[1]
+    assert height < CABIN_HEIGHT_M
 
 
 def test_every_item_fits_with_the_sized_tank() -> None:

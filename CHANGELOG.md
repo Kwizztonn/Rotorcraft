@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.20.0 — 2026-12-23 (door behind row 4, aero and performance talk)
+
+### Changed
+- `CABIN_DOOR_M`: the sliding door moved from ahead of row 1 to behind row 4, x 6.80-7.55 m, as in the
+  team's CAD. The door now cuts main frame F4 (x 7.30 m); the CAD cabin table says so. Sizing, masses
+  and CG are unchanged (the mass model has no separate door item). Test
+  `test_cabin_door_opens_behind_the_last_seat_row`.
+- Layout figure: doors drawn in the plan view, door labels clear of the fuel cell and the wheel.
+- Tail-wheel slide and ADR 0017: the argument against the taildragger is the fuel ahead of the CG,
+  no longer the door.
+- `docs/chapter_audit.md`: Prouty Ch. 1 and six more book checks.
+
+### Added
+- `deliverables/Team3_Aero_Performance_5min.pptx` (6 talk + 20 backup slides, EN/TR notes),
+  `Team3_Aero_Performance_QA.docx` (33 questions) and `Team3_Final_Sunum_Rev2.1.pptx` (the team's
+  final deck, corrected, with a note per slide); scope in `docs/specs/round23-aero-performance-talk.md`.
+
 ## 0.19.0 — 2026-12-22 (final team deck Rev3.10, stall-screen fix)
 
 ### Fixed

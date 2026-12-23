@@ -131,7 +131,7 @@ def _cabin(k: DeckKit, geo: dict[str, Any], figs: Path) -> None:
         [3.1, 3.4, 5.3],
         [head, *cad_tables.cabin_rows(geo)],
         size=12,
-        row_h=0.34,
+        row_h=0.31,
         right_cols=(),
     )
 

@@ -45,3 +45,9 @@ guard these in the tests.
 ## Consequences
 The three-view, the inboard profile and the renders share one set of tail constants. The
 tail wheel question is answered on slide "Landing Gear · Tail wheel".
+
+## Note 2026-12-23
+The cabin door moved from ahead of row 1 to behind row 4 (x 6.80-7.55 m, the team's CAD), so the
+"door zone" argument against option (b) no longer holds. The decision stands on the other points:
+the 6.7° cabin tilt, the lost nose-wheel towing, and sponsons with their fuel cells 2.21 m further
+ahead of the CG.
