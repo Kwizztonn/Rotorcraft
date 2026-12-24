@@ -607,8 +607,8 @@ def f09_engines(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             [
                 e["name"].replace(" (E.009)", ""),
                 f1(e["dry_mass_kg"]),
-                f0(e["mcp_kw"]),
-                f0(e["oei30_tcds_kw"]),
+                f0(e["mcp_aeo_kw"] / 2.0),
+                f0(e["oei30_rfp_kw"]),
                 f"{e['hover_aeo_margin_kw']:+.0f}",
                 f"{e['ldp_rfp_margin_kw']:+.0f}",
                 "-" if e["hover_oei_mass_kg"] is None else f2(e["hover_oei_mass_kg"] / 1000),
@@ -624,7 +624,8 @@ def f09_engines(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         5.3,
         1.5,
         [
-            "Margins in kW (MGW hover on two engines at MCP; one engine at the M1 approach mass, 46.65 kt). RTM322 "
+            "Installed ratings per engine, 30 s = 1.37 MCP (RFP DDN 6). Margins in kW (MGW hover on two engines at "
+            "MCP; one engine at the M1 approach mass, 46.65 kt). RTM322 "
             "has the higher 30-s TCDS rating and stays the alternative; the lighter engines lose up to 4 t of "
             "one-engine hover capability for 20-30 kg."
         ],

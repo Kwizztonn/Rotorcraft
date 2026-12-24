@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.20.1 — 2026-12-24 (engine table on one rating basis, 3-minute performance speech)
+
+### Fixed
+- Engine selection table (final deck slide 25, `f09_engines` in the repo deck): the MCP column was uninstalled and
+  the 30 s column showed the type-certificate rating (CT7-8A6 1,884 kW) while the margins used the
+  rating the Design Brief requires. Both columns are now installed ratings with 30 s = 1.37 MCP
+  (DDN 6), so CT7-8A6 reads 1,541 / 2,112 kW as on slides 24 and 37. Results are unchanged.
+
+### Added
+- `deliverables/Performans_EN_TR_v4.pdf`: the presenter's performance notes with a 3-minute speech for
+  slides 32-38 (354 words, EN and TR).
+
+### Changed
+- `Team3_Final_Sunum_Rev2.1.pptx` is now `Team3_Final_Sunum_Rev2.2.pptx`; only slide 25 differs.
+
 ## 0.20.0 — 2026-12-23 (door behind row 4, aero and performance talk)
 
 ### Changed
