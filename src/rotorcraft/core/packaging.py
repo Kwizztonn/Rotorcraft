@@ -56,7 +56,7 @@ from rotorcraft.common.constants import (
     WHEELBASE_M,
 )
 from rotorcraft.common.exceptions import ModelInputError
-from rotorcraft.core.skin import sponson_lines
+from rotorcraft.core.skin import body_lines, sponson_lines
 
 __all__ = [
     "FitRow",
@@ -177,21 +177,21 @@ def tail_shaft_path_m() -> list[tuple[float, float]]:
 
 
 def tail_shaft_gap_m(path: Sequence[tuple[float, float]]) -> float:
-    """Smallest vertical gap between the shaft tube and the boom top or belly, m.
+    """Smallest vertical gap between the shaft tube and the smooth boom skin (top or belly), m.
 
     Checked from the cowling end to the fin root; negative where the tube cuts the skin.
     """
     x = np.linspace(COWLING_BOX_M[1], FIN_OUTLINE_M[0][0], 500)
     nodes = np.asarray(path)
     z = np.interp(x, nodes[:, 0], nodes[:, 1])
-    belly, top = (np.interp(x, _ST[:, 0], _ST[:, i]) for i in (2, 3))
+    _, belly, top = body_lines(x)
     return float(np.min(np.minimum(top - z, z - belly))) - TAIL_SHAFT_RADIUS_M
 
 
 def _nose_gear_and_shaft_rows() -> list[FitRow]:
     x0, _, z0, z1 = nose_wheel_stowed_box_m()
     # the nose belly falls towards the cabin, so it is highest at the forward end of the bay
-    belly = float(np.interp(x0, _ST[:, 0], _ST[:, 2]))
+    belly = body_lines(x0)[1].item()
     return [
         FitRow("Stowed nose wheel bottom over the belly", belly, z0, "m"),
         FitRow(

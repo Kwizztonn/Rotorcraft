@@ -90,7 +90,7 @@ def fig_landing(d: Data, path: Path) -> Path:
     text = f"{OEI_RECOGNITION_S:.0f} s recognition,<br>then deceleration"
     note(fig, OEI_RECOGNITION_S, ld["required_kw"][0], text, GREY, dx=0, dy=-26)
     fig.add_trace(line(t, 100 * np.array(ld["nr"]), "", PURPLE, showlegend=False), row=2, col=1)
-    ref_h(fig, floor, f"Category A floor {floor:.0f} %", RED, dash="solid", row=2, col=1)
+    ref_h(fig, floor, f"team limit {floor:.0f} %", RED, dash="solid", row=2, col=1)
     fig.add_trace(line(t, ld["height_m"], "", GREY, showlegend=False), row=3, col=1)
     fig.update_yaxes(title_text="Power (kW)", range=[400, 2250], tickformat=",.0f", row=1, col=1)
     fig.update_yaxes(title_text="N<sub>R</sub> (%)", range=[87, 103], dtick=5, row=2, col=1)

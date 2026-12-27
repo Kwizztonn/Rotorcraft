@@ -36,7 +36,9 @@ from rotorcraft.common.constants import (
     CABIN_WIDTH_M,
     CABIN_X_M,
     CREW_STATION_X_M,
+    INSTRUMENT_PANEL_HALF_WIDTH_M,
     INSTRUMENT_PANEL_X_M,
+    INSTRUMENT_PANEL_Z_M,
     PILOT_SEAT_Y_M,
     SEAT_BACK_HEIGHT_M,
     SEAT_COLUMN_Y_M,
@@ -85,7 +87,8 @@ def _plan(ax: Axes) -> None:
     for xr in SEAT_ROW_X_M:
         for yc in SEAT_COLUMN_Y_M:
             _seat_plan(ax, xr, yc)
-    ax.plot([INSTRUMENT_PANEL_X_M] * 2, [-0.8, 0.8], color=NAVY, lw=3)
+    half = INSTRUMENT_PANEL_HALF_WIDTH_M
+    ax.plot([INSTRUMENT_PANEL_X_M] * 2, [-half, half], color=NAVY, lw=3)
     bx0, bx1, bhw, _, _ = BAGGAGE_BAY_M
     ax.add_patch(Rectangle((bx0, -bhw), bx1 - bx0, 2 * bhw, fill=False, ec=ORANGE, ls="--"))
     ax.text(0.5 * (bx0 + bx1), 0.0, "baggage\nbay", ha="center", va="center", color=ORANGE,
@@ -101,7 +104,7 @@ def _plan(ax: Axes) -> None:
         ax,
         [
             (0.0, 0.0, "nose tip"),
-            (INSTRUMENT_PANEL_X_M, -0.8, "instrument panel"),
+            (INSTRUMENT_PANEL_X_M, -INSTRUMENT_PANEL_HALF_WIDTH_M, "instrument panel"),
             (CREW_STATION_X_M, -PILOT_SEAT_Y_M, "crew seat centre"),
             (cx0, -_HALF, "cabin front wall"),
             *((x, min(SEAT_COLUMN_Y_M), f"row {i} centre") for i, x in enumerate(SEAT_ROW_X_M, 1)),
@@ -135,7 +138,7 @@ def _side(ax: Axes) -> None:
     ax.add_patch(Rectangle((bx0, bz0), bx1 - bx0, bz1 - bz0, fill=False, ec=ORANGE, ls="--"))
     ax.text(0.5 * (bx0 + bx1), 0.5 * (bz0 + bz1), "baggage bay", ha="center", va="center",
             fontsize=LABEL_PT, color=ORANGE)  # fmt: skip
-    ax.plot([INSTRUMENT_PANEL_X_M] * 2, [1.45, 2.05], color=NAVY, lw=3)  # height is free
+    ax.plot([INSTRUMENT_PANEL_X_M] * 2, INSTRUMENT_PANEL_Z_M, color=NAVY, lw=3)
     dim(ax, (cx0, 2.88), (cx1, 2.88), f"cabin {mm(cx1 - cx0)}", at=0.4)
     dim(ax, (dx0, 1.6), (dx1, 1.6), f"door {mm(dx1 - dx0)}")
     z_ordinates(

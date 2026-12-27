@@ -35,7 +35,9 @@ from rotorcraft.common.constants import (
     FUEL_TANK_BOX_M,
     HORIZONTAL_TAIL_LE_X_M,
     HORIZONTAL_TAIL_Z_M,
+    INSTRUMENT_PANEL_HALF_WIDTH_M,
     INSTRUMENT_PANEL_X_M,
+    INSTRUMENT_PANEL_Z_M,
     MAIN_GEAR_TRACK_M,
     MAIN_GEAR_TRUNNION_Z_M,
     MAIN_GEAR_X_M,
@@ -172,8 +174,8 @@ def _interior_side(ax: Axes) -> None:
     x0, x1 = CABIN_X_M
     floor, ceil = CABIN_FLOOR_Z_M, CABIN_FLOOR_Z_M + CABIN_HEIGHT_M
     ax.add_patch(Rectangle((x0, floor), x1 - x0, ceil - floor, fc="white", ec=TEAL, lw=1.0))
-    for xr in SEAT_ROW_X_M:  # seat pan and back
-        ax.add_patch(Rectangle((xr - 0.23, floor + 0.40), SEAT_DEPTH_M, 0.08, fc=TEAL, ec="none"))
+    for xr in (CREW_STATION_X_M, *SEAT_ROW_X_M):  # seat pan (top 0.40 m above the floor) and back
+        ax.add_patch(Rectangle((xr - 0.23, floor + 0.32), SEAT_DEPTH_M, 0.08, fc=TEAL, ec="none"))
         ax.add_patch(Rectangle((xr + 0.16, floor + 0.40), 0.08, 0.62, fc=TEAL, ec="none"))
         ax.add_patch(Rectangle((xr + 0.12, floor + 1.02), 0.16, 0.24, fc="white", ec=TEAL, lw=0.8))
     ax.add_patch(
@@ -187,10 +189,9 @@ def _interior_side(ax: Axes) -> None:
             ls="--",
         )
     )
-    # cockpit: panel, pilot seat, windshield
-    ax.add_patch(Rectangle((INSTRUMENT_PANEL_X_M - 0.10, 1.35), 0.12, 0.62, fc=NAVY, ec="none"))
-    ax.add_patch(Rectangle((CREW_STATION_X_M - 0.25, 1.40), 0.46, 0.08, fc=TEAL, ec="none"))
-    ax.add_patch(Rectangle((CREW_STATION_X_M + 0.15, 1.40), 0.08, 0.65, fc=TEAL, ec="none"))
+    # cockpit: panel, windshield
+    z0, z1 = INSTRUMENT_PANEL_Z_M
+    ax.add_patch(Rectangle((INSTRUMENT_PANEL_X_M - 0.06, z0), 0.12, z1 - z0, fc=NAVY, ec="none"))
     ax.plot([0.55, 1.75], [2.00, 2.95], color=LIGHT, lw=2.2)
     bx0, bx1, _, bz0, bz1 = BAGGAGE_BAY_M
     ax.add_patch(Rectangle((bx0, bz0), bx1 - bx0, bz1 - bz0, fc=_WARM, ec=ORANGE, lw=1.0))
@@ -259,7 +260,7 @@ def _labels_side(ax: Axes, d_value: float, radius: float) -> None:
         (seats, (5.0, 2.9), (4.4, 6.2)),
         (engines, (7.6, 3.5), (10.4, 6.2)),
         ("tail drive shaft\ninside the boom", (12.6, 2.80), (16.0, 6.2)),
-        (f"baggage bay {bay:.2f} m³, side door", (9.0, 1.5), (13.4, 0.75)),
+        (f"baggage bay {bay:.2f} m³, side door", (9.0, 1.5), (13.0, 0.75)),
         ("2 crash-resistant fuel\ncells in the sponsons", (6.2, 1.10), (4.4, -1.1)),
         ("all gear legs retract aft\n(dotted: stowed)", (9.0, 1.05), (9.6, -1.1)),
         (bumper, (TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M), (15.0, -0.6)),
@@ -308,7 +309,9 @@ def _plan(ax: Axes, tail_radius: float) -> None:
         ax.add_patch(
             Rectangle((CREW_STATION_X_M - 0.25, yc - 0.24), 0.50, 0.48, fc=TEAL, ec="white")
         )
-    ax.add_patch(Rectangle((INSTRUMENT_PANEL_X_M - 0.10, -1.0), 0.12, 2.0, fc=NAVY, ec="none"))
+    half = INSTRUMENT_PANEL_HALF_WIDTH_M
+    panel = Rectangle((INSTRUMENT_PANEL_X_M - 0.06, -half), 0.12, 2 * half, fc=NAVY, ec="none")
+    ax.add_patch(panel)
     bx0, bx1, bhw, _, _ = BAGGAGE_BAY_M
     ax.add_patch(Rectangle((bx0, -bhw), bx1 - bx0, 2 * bhw, fc=_WARM, ec=ORANGE))
     tx0, tx1, ty0, ty1, _, _ = FUEL_TANK_BOX_M

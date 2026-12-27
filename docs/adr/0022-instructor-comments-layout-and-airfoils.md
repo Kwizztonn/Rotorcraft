@@ -29,7 +29,8 @@ shape. The Rev3.8 freeze (ADR 0021) stays: no mass, power, fuel or speed changes
 8. **Nose gear retracts aft**, like the main gear, about a trunnion at z 0.95 m. The wheel stows at
    x 2.30-2.90 m. A forward swing would cut the rising nose belly.
 9. **Tail drive shaft follows the boom top**, 0.15 m below it, which leaves 0.10 m to the skin
-   (0.094 m measured on the 3-D mesh). The old path came within about 6 mm.
+   (0.094 m measured on the 3-D mesh; 0.091 m to the smooth skin of ADR 0027). The old path came within
+   about 6 mm.
 
 ## Consequences
 

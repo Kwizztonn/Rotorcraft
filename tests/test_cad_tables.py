@@ -246,4 +246,7 @@ def test_open_item_positions_follow_the_layout() -> None:
         f"floor x {1000 * con.INSTRUMENT_PANEL_X_M + 200:.0f} to {1000 * con.CABIN_X_M[0]:.0f}"
         in panel
     )
-    assert f"z {floor + 450:.0f} to {floor + 820:.0f}" in panel
+    z0, z1 = con.INSTRUMENT_PANEL_Z_M  # the drawings use the constants, the render model the text
+    half_width = con.INSTRUMENT_PANEL_HALF_WIDTH_M
+    assert f"panel y ±{1000 * half_width:.0f}, z {1000 * z0:.0f} to {1000 * z1:.0f}" in panel
+    assert (1000 * z0, 1000 * z1) == pytest.approx((floor + 450, floor + 820))  # rounding only

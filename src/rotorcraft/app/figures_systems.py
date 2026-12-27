@@ -83,7 +83,7 @@ def _side(ax: Axes, f: dict[str, Any]) -> None:
     ax.axhline(0.30 + f["sponson_diameter_m"] / 2, color=TEAL, lw=1.2, ls="--")
     ax.text(17.4, 0.75, "calm-sea waterline (notional)", color=TEAL, ha="right", va="top")
     ax.plot(f["x_cg_m"], 2.0, "o", color=RED, ms=7)
-    ax.text(f["x_cg_m"] + 0.25, 2.1, "CG = centre of buoyancy", color=RED)
+    ax.text(f["x_cg_m"] + 0.25, 2.1, "CG (centre of buoyancy below it, same x)", color=RED)
     ax.set_xlim(-0.3, 17.6)
     ax.set_ylim(-0.6, 4.0)
     ax.set_aspect("equal")
@@ -96,7 +96,6 @@ def _side(ax: Axes, f: dict[str, Any]) -> None:
 def _front(ax: Axes, roll_deg: float, title: str) -> None:
     """Front view rolled by ``roll_deg`` (port side down); lowest float on the waterline."""
     rot = np.radians(roll_deg)
-    roof_y = -1.15  # inversion-prevention float on the port roof edge
     lift = 0.0 if roll_deg == 0.0 else 0.7
 
     def turn(y: float, z: float) -> tuple[float, float]:
@@ -106,7 +105,8 @@ def _front(ax: Axes, roll_deg: float, title: str) -> None:
     ax.add_patch(plt.Polygon(body, closed=True, fc="#EEF2F6", ec=NAVY, lw=1.2))
     for y in (-2.1, 2.1):
         ax.add_patch(Circle(turn(y, -1.0), 0.62, fc="#FBE3CC", ec=ORANGE, lw=1.3))
-    ax.add_patch(Circle(turn(roof_y, 1.75), 0.45, fc="#D6E8EA", ec=TEAL, lw=1.3))
+    for y in (-1.15, 1.15):  # inversion-prevention floats on both roof edges
+        ax.add_patch(Circle(turn(y, 1.75), 0.45, fc="#D6E8EA", ec=TEAL, lw=1.3))
     exit_y = -1.45 if roll_deg == 0.0 else 1.45  # an exit above the water
     tip, tail = turn(exit_y, 0.4), turn(exit_y * 1.8, 0.9)
     ax.annotate("exit", tip, tail, color=GREY, ha="center", va="center",

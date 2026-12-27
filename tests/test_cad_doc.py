@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 from docx import Document
 from docx.document import Document as DocumentType
@@ -20,7 +21,8 @@ import rotorcraft.common.constants as con
 from rotorcraft.app import cad_doc_layout, cad_doc_refs
 from rotorcraft.app.cad_doc import build_cad_doc
 from rotorcraft.app.geometry_export import geometry_dict
-from rotorcraft.core.skin import body_lines
+from rotorcraft.core.packaging import tail_shaft_path_m
+from rotorcraft.core.skin import body_lines, cowling_lines
 from rotorcraft.io.results import read_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -266,6 +268,23 @@ def test_all_checks_fit(tables: dict[str, Table]) -> None:
 # ---------------------------------------------------------------- numbers against their sources
 
 
+def _shaft_mm() -> dict[str, float]:
+    """Tail drive shaft against the smooth body: axis depth and openings in the roof (mm)."""
+    x = np.linspace(con.TAIL_SHAFT_START_M[0], con.MR_HUB_STATION_M + con.TAIL_ARM_M, 20001)
+    path = np.array(tail_shaft_path_m())
+    x = x[x <= path[-1, 0]]
+    depth = body_lines(x)[2] - np.interp(x, path[:, 0], path[:, 1])
+    boom = depth[(x >= con.COWLING_BOX_M[1]) & (x <= con.FIN_OUTLINE_M[0][0])]
+    cut = 1000.0 * x[np.abs(depth) <= con.TAIL_SHAFT_RADIUS_M]
+    middle = 1000.0 * con.COWLING_BOX_M[1]  # one opening ahead of the boom, one behind it
+    front, aft = cut[cut < middle], cut[cut > middle]
+    out = {"axis depth, least": 1000.0 * boom.min(), "axis depth, most": 1000.0 * boom.max()}
+    for name, part in (("cowling", front), ("fin root", aft)):  # rounded outwards to 10 mm
+        out[f"{name} opening, from"] = 10.0 * math.floor(part.min() / 10.0)
+        out[f"{name} opening, to"] = 10.0 * math.ceil(part.max() / 10.0)
+    return out
+
+
 def _derived_mm(data: dict[str, Any]) -> dict[str, float]:
     """Lengths that the text derives from constants, calculated here on their own (mm)."""
     floor, ceiling = con.CABIN_FLOOR_Z_M, con.CABIN_FLOOR_Z_M + con.CABIN_HEIGHT_M
@@ -297,6 +316,7 @@ def _derived_mm(data: dict[str, Any]) -> dict[str, float]:
         "gap, trim flapping": design["gap_demand_m"],
         "gap, flap stop": design["gap_stop_m"],
         "tip gap": data["tip_gap_m"],
+        "lowest cowling base": cowling_lines([con.COWLING_SKIN_X_M[3]])[1].item(),
         "constant body section, from": 2.60 + 0.40,  # bend at x 2.60 m, rounded over 0.40 m
         "constant body section, to": 7.70 - 0.40,
         "middle of the sponson height": 0.5 * (con.SPONSON_BOX_M[4] + con.SPONSON_BOX_M[5]),
@@ -312,6 +332,7 @@ def _derived_mm(data: dict[str, Any]) -> dict[str, float]:
     }
     out["usable litres of one cell"] = 0.5 * data["packaging"]["fuel_cell_usable_l"]
     out["6850 mm in cm"] = 685.0
+    out |= _shaft_mm()
     return out
 
 

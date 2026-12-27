@@ -312,7 +312,6 @@ def fig_specific_range(d: Data, path: Path) -> Path:
     for label, v_kt, c in (
         ("V<sub>BR</sub>", m_s_to_kt(sp["vbr_m_s"]), PURPLE),
         ("V<sub>LRC</sub>", m_s_to_kt(sp["vlrc_m_s"]), RED),
-        ("earlier cruise cap, 135 kt", 135.0, ORANGE),
     ):
         ref_v(fig, v_kt, label, c, pos="bottom left")
     fig.update_xaxes(title_text="True airspeed at 1,830 m, ISA+15 (kt)")

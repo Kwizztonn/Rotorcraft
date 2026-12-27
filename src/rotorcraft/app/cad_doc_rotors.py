@@ -20,7 +20,6 @@ from rotorcraft.app.cad_doc_refs import (
 )
 from rotorcraft.common.constants import (
     TAIL_GEARBOX_FORWARD_M,
-    TAIL_SHAFT_DEPTH_M,
     TAIL_SHAFT_MIN_GAP_M,
 )
 
@@ -95,8 +94,10 @@ def tail(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
         doc,
         f"Tail drive shaft: a tube of Ø {u(2 * geo['tail_shaft']['radius'])}, straight between "
         f"the points of {tab('shaft')}, in the plane y = 0. Between the cowling and the fin its "
-        f"axis stays {u(TAIL_SHAFT_DEPTH_M)} under the top line of the boom. The gap between "
-        f"the tube and the skin must be at least {u(TAIL_SHAFT_MIN_GAP_M)}. The shaft ends at "
+        "axis stays 141 to 152 mm under the top line of the boom. Along the boom the gap between "
+        f"the tube and the skin must be at least {u(TAIL_SHAFT_MIN_GAP_M)}. Under the cowling "
+        "(x 7480 to 8490) and in the fin root (x 16100 to 16330) the tube passes through the body "
+        "roof; leave an opening there. The shaft ends at "
         f"the input flange of the tail gearbox, {u(TAIL_GEARBOX_FORWARD_M)} ahead of the "
         "tail-rotor hub.",
     )

@@ -29,7 +29,9 @@ MISSING = (
         "Cabin windows",
         "number, size, position",
         "one per seat row and side, centred on the row (x 3800, 4690, 5580, 6470), 540 wide, "
-        "z 1950 to 2480; one in each aft door, x 6975 to 7375, z 2080 to 2580",
+        "z 1950 to 2480; the row 4 window crosses main frame F3 (x 6350), which must not be cut: "
+        "narrow it, for example to x 6400 to 6700; one in each aft door, x 6975 to 7375, "
+        "z 2080 to 2580",
     ),
     ("Crew doors", "position, size, type", "ask"),
     ("Aft cabin door", "door type; the opening is fixed", "ask"),
@@ -61,7 +63,8 @@ MISSING = (
     (
         "Cockpit floor and panel",
         "outline",
-        "floor x 1500 to 3300, y ±1000; panel y ±950, z 1780 to 2150, 120 thick",
+        "floor x 1500 to 3300, y ±1000, z 1280 to 1330 as the cabin floor; "
+        "panel y ±950, z 1780 to 2150, 120 thick",
     ),
     ("Frames outside the door surround, skin", "section, thickness", "ask"),
     ("Landing-gear doors, stowed nose floats", "outline", "ask"),

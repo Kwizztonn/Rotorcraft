@@ -25,8 +25,11 @@ check read it.
 
 ## Consequences
 
-- The blade gap to the cockpit roof grows, because the roof corner behind the windscreen is lower: 0.66 m
-  without flapping, 0.58 m at 6.1° and 0.27 m at the 10° stop (before: 0.61, 0.53 and 0.24 m).
+- The blade gap grows, because the roof corner behind the windscreen is lower: 0.66 m without flapping
+  (to the cowling), 0.58 m at 6.1° and 0.27 m at the 10° stop (to the cockpit roof; before: 0.61, 0.53
+  and 0.24 m).
+- The blended boom top is 9 mm lower at the fin root (x = 15.90 m), so the smallest gap between the tail
+  drive shaft and the skin is 0.09 m (ADR 0022: 0.10 m; needed 0.08 m). The shaft path does not change.
 - The skins add 10.3 kg (7.1 kg body and sponsons, 3.2 kg cowling). This mass comes from the 165 kg growth
   allowance. With 40 kg for roof floats and 111.5 kg for the door frame, 3 kg remain.
 - **Not booked in the frozen drag:** the fuller cowling has 0.12 m² more frontal area (+1.5 % of 8.02 m²).

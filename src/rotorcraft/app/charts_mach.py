@@ -109,7 +109,7 @@ def _limit_use(fig: go.Figure, a: Data, stall_kt: float) -> None:
         trace = line(mu, used, name, color, mode="lines+markers", marker=marks, legend="legend2")
         fig.add_trace(trace, row=2, col=1)
     ref_h(fig, 1.0, "limit reached", INK, pos="bottom left", row=2, col=1)
-    text = "μ = 0.40, limit for V<sub>max</sub> (Seddon)"
+    text = "μ = 0.40, guide for V<sub>max</sub> (Seddon)"
     ref_v(fig, _MU_GUIDE, text, GREY, dash="dot", pos="top left", row=2, col=1)
     # The stall ratio is the largest of three airfoil panels, so it bends where another one governs.
     text = "bend at μ = 0.30: the outer<br>blade panel governs above it"
@@ -213,7 +213,7 @@ def _speed_borders(fig: go.Figure, a: Data) -> None:
     for name, color, dash, at, border in borders:
         fig.add_trace(line(v, border(v), name, color, dash=dash, showlegend=False), row=1, col=1)
         note(fig, at, border(at), name, color, dx=0, dy=0, anchor="center")
-    text = "μ = 0.40: limit for<br>V<sub>max</sub> (Seddon)"
+    text = "μ = 0.40: guide for<br>V<sub>max</sub> (Seddon)"
     note(fig, 218, 160, text, BLUE, dx=0, dy=0, anchor="right")
     ch53 = next(c for c in PROUTY_CARDS if c.name == "CH-53E")
     star(fig, a["v_lrc_kt"], a["tip_speed_m_s"], "Team 3 at V<sub>LRC</sub>")

@@ -233,16 +233,21 @@ def test_tail_shaft_runs_from_the_main_to_the_tail_gearbox_inside_the_boom() -> 
     assert path[-1] == pytest.approx((MR_HUB_STATION_M + TAIL_ARM_M - 0.20, 3.10), abs=1e-12)
     xs = [p[0] for p in path]
     assert xs == sorted(xs)
-    # at every node 0.15 - 0.05 m = 0.10 m; the straight tube follows the straight skin segments
-    assert tail_shaft_gap_m(path) == pytest.approx(0.10, abs=1e-9)
+    # Smallest gap at the fin root, x 15.90 m: the straight roof lines (slopes -0.07/4.20 and
+    # -0.15/1.40) are blended over +-0.40 m, so the smooth roof there is
+    # 2.90 + 0.40 / 4 x (0.07/4.20 - 0.15/1.40) = 2.89095 m; minus tube centre 2.75 and radius 0.05.
+    # abs 1e-6: the running mean of the skin is interpolated in a table
+    assert tail_shaft_gap_m(path) == pytest.approx(0.0909524, abs=1e-6)
     assert tail_shaft_gap_m(path) >= TAIL_SHAFT_MIN_GAP_M
 
 
 def test_shaft_drawn_before_adr_0022_was_too_close_to_the_boom_skin() -> None:
     # Rev3.8 model: one straight tube from 0.10 m under the cowling end to 0.08 m under the fin root
     old = [(7.30, 3.28), (9.30, 2.968), (15.90, 2.82), (16.85, 3.10)]
-    # at x 11.70 m: boom top 2.97, tube centre 2.968 - 0.148 x 2.4 / 6.6 = 2.9142, radius 0.05
-    assert tail_shaft_gap_m(old) == pytest.approx(0.0058, abs=5e-4)  # 13 mm sampling grid
+    # Smooth roof d behind the knuckle at x 11.70 m: 2.97 - d/60 + (0.40 - d)^2 / (1.6 x 60).
+    # Its slope equals the tube slope -0.148/6.60 at d = 0.12364 m: roof 2.968735, tube 2.911409.
+    # abs 1e-5: 13 mm sampling grid around a flat minimum
+    assert tail_shaft_gap_m(old) == pytest.approx(0.0073256, abs=1e-5)
     assert tail_shaft_gap_m(old) < TAIL_SHAFT_MIN_GAP_M
     raised = [(x, z + 0.05) for x, z in old]
     assert tail_shaft_gap_m(raised) < 0.0  # tube through the skin

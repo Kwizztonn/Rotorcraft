@@ -134,7 +134,8 @@ def fuselage(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
         (
             "x0 and x1 are the front and rear faces, z0 and z1 the bottom and the top. "
             "'±a to ±b' is one part on each side, between y = a and y = b.",
-            "Cowling and sponsons: the row gives the largest size. Take the shape from "
+            "Cowling and sponsons: the row gives the largest size, but the cowling base follows "
+            "the body roof down to z 3018 at the rear. Take the shape from "
             f"{tabs('cowling', 'and', 'sponson_skin')}.",
             f"Engine axis at z {mm(ENGINE_Z_M)}. Engines and gearbox fit under the cowling.",
             "Cabin: the upper corners of the box lie outside the rounded roof. Let the lining "

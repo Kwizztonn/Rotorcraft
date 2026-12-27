@@ -50,6 +50,7 @@ from rotorcraft.common.constants import (
     HORIZONTAL_TAIL_LE_X_M,
     HORIZONTAL_TAIL_Z_M,
     INSTRUMENT_PANEL_X_M,
+    INSTRUMENT_PANEL_Z_M,
     MAIN_GEAR_TRACK_M,
     MAIN_GEAR_X_M,
     MGB_BOX_M,
@@ -118,7 +119,7 @@ def _outline_side(ax: Axes) -> None:
     ax.plot([HORIZONTAL_TAIL_LE_X_M, HORIZONTAL_TAIL_LE_X_M + chord], [HORIZONTAL_TAIL_Z_M] * 2,
             color=NAVY, lw=3.0, solid_capstyle="butt")  # fmt: skip
     ax.plot(TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M, "v", color=NAVY, ms=5)
-    ax.plot([INSTRUMENT_PANEL_X_M] * 2, [1.45, 2.05], color=NAVY, lw=2.0)  # height free
+    ax.plot([INSTRUMENT_PANEL_X_M] * 2, INSTRUMENT_PANEL_Z_M, color=NAVY, lw=2.0)
     tx0, tx1, _, _, tz0, tz1 = FUEL_TANK_BOX_M
     bx0, bx1, _, bz0, bz1 = BAGGAGE_BAY_M
     mx0, mx1, mz0, mz1 = MGB_BOX_M
@@ -173,7 +174,7 @@ def fig_cad_side(data: dict[str, Any], path: Path) -> Path:
         ax,
         [
             (0.0, 0.0, "nose tip (datum)"),
-            (INSTRUMENT_PANEL_X_M, 1.45, "instrument panel"),
+            (INSTRUMENT_PANEL_X_M, INSTRUMENT_PANEL_Z_M[0], "instrument panel"),
             (_NOSE_X, 0.0, "nose wheel"),
             (CABIN_X_M[0], CABIN_FLOOR_Z_M, "cabin front wall"),
             (SPONSON_SKIN_X_M[0], _SPONSON_MID_Z, "sponson front"),

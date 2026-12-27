@@ -27,8 +27,8 @@ this round on (user decision).
 ### Changed
 - Charts are redrawn for a 160 mm text width: larger text, no overlapping labels, `V_max` of each
   altitude at its own power limit, the stall limit marked at 184 kt.
-- Blade gap to the cockpit roof with the smooth skin: 0.66 m, 0.58 m at 6.13° and 0.27 m at the 10° stop
-  (was 0.61, 0.53 and 0.24 m).
+- Blade gap with the smooth skin: 0.66 m to the cowling without flapping, 0.58 m at 6.13° and 0.27 m at the
+  10° stop to the cockpit roof (was 0.61, 0.53 and 0.24 m).
 - CAD dimensions document (`Team3_CAD_Dimensions.docx`): new drawing sheets and page layout
   (`app/figures_cad*.py`).
 
@@ -37,6 +37,16 @@ this round on (user decision).
   36 mm (was 39 mm), behind the cabin 256 mm (was 291 mm), sponsons 15 mm.
 - The check of the stowed main wheel uses the tapered sponson tail, not the full section: 0.09 m margin at
   the top and 0.05 m at the bottom.
+- The gap between the tail drive shaft and the boom is measured to the smooth skin: 0.091 m at the fin root
+  (was 0.10 m to the straight station lines; needed 0.08 m). `tail_shaft_gap_m` and its tests, the reports
+  and the CAD document changed.
+- Independent check of every number in both reports and the CAD document: 40 local corrections (wording,
+  sources, rounding), no headline value changed. Charts: μ = 0.40 is called a guide, the 90 % rotor speed is
+  a team limit, the old 135 kt cap is gone from the specific-range chart. Drawings: crew seats at the same
+  height as the passenger seats, both roof floats shown, and the instrument panel has one size in every
+  drawing (`INSTRUMENT_PANEL_Z_M`, `INSTRUMENT_PANEL_HALF_WIDTH_M`).
+- The CAD document gives the two openings that the tail drive shaft needs in the body roof;
+  `tests/test_cad_doc.py` derives them on its own.
 - The cutaway label of the tail rotor points at the hub.
 - ADR 0023: disc margins (+0.013 at V_LRC), V_max row at 1,830 m (190 kt, not 195 kt), 20 kW instead of
   21 kW at 240 rpm, sonic tip speed at -40 °C is beyond the available power, one-engine margins of both
