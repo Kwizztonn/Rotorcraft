@@ -26,7 +26,9 @@ from rotorcraft.app.figures_cad_sponson import fig_cad_sponson
 from rotorcraft.app.figures_door import fig_door_surround
 from rotorcraft.app.geometry_export import geometry_dict
 from rotorcraft.common.constants import (
+    CABIN_FLOOR_Z_M,
     SECTION_CORNER_RATIO,
+    SPONSON_BOX_M,
     TAIL_SHAFT_DEPTH_M,
     TAIL_SHAFT_MIN_GAP_M,
 )
@@ -189,7 +191,11 @@ def _door(doc: DocumentType, data: dict[str, Any], out: Path) -> None:
         "The aft door cuts both side legs of main frame F4. A header over each door carries the F4 "
         "load to a new frame F4A ahead of the door and to F5 behind it; a sill closes the opening "
         "at the floor. All members are I-sections in 7050-T7451. The sizes are preliminary: they "
-        "do not cover joints, fatigue, crash loads or the rotor torque in the roof deck."
+        "do not cover lateral buckling, joints, fatigue, crash loads or the rotor torque in the "
+        "roof deck. The legs of F4A and F5 have their depth along x. Open item: the sponson top "
+        f"(z = {_u(SPONSON_BOX_M[5])}) stands {_u(SPONSON_BOX_M[5] - CABIN_FLOOR_Z_M)} above the "
+        "door sill, so an outside sliding panel cannot run past the sponson; the door type "
+        "(plug or inside sliding, above the sponson) is not chosen yet."
     )
     _table(
         doc,
@@ -209,9 +215,8 @@ def _gear_sponsons(doc: DocumentType, geo: dict[str, Any], data: dict[str, Any],
         f"(trunnion z = {_u(g['main_trunnion_z'])}) into the sponsons, the nose leg (trunnion "
         f"z = {_u(g['nose_trunnion_z'])}) into a bay under the cockpit floor. Tail bumper heel at "
         f"x = {_u(geo['bumper'][0])}, z = {_u(geo['bumper'][1])}. From front to rear each sponson "
-        "holds one crash-resistant fuel cell, the stowed float pack, two gas bottles beside the "
-        "gear strut and the stowed "
-        "wheel (Figure 6)."
+        "holds one crash-resistant fuel cell, the stowed float pack, one gas bottle across the "
+        "sponson above the gear strut and the stowed wheel (Figure 6)."
     )
     _table(doc, ["Part", "x (mm)", "y (mm)", "z (mm)"], cad_tables.sponson_rows(geo))
     (nose_l, nose_w, nose_h), (tail_l, tail_w, tail_h) = geo["sponson_taper"].values()
@@ -231,16 +236,16 @@ def _gear_sponsons(doc: DocumentType, geo: dict[str, Any], data: dict[str, Any],
     _table(doc, ["Float", "x (mm)", "Ø (mm)", "Volume (m³)"], cad_tables.float_rows(data))
     doc.add_paragraph(
         f"Total {dit['total_m3']:.1f} m³, sized for MGW plus 25 % reserve buoyancy. Model each "
-        "deployed float as a cylinder with hemispherical ends. Stowed, the nose floats sit in the "
+        "deployed float as a cylinder with flat ends (its length is the bay). Stowed, the nose floats sit in the "
         "nose fairing and the sponson floats between the fuel cell and the gear strut. The pack "
-        "size uses the packing ratio measured on the CH-46 emergency flotation system (37:1, "
+        "size uses the pod envelope of the CH-46 emergency flotation system (34:1, "
         "NADC-79169-60). The deployed attachment line is not fixed yet."
     )
     _page(doc, landscape=True)
     _figure(
         doc,
         out / "cad_sponson.png",
-        "Figure 6. Sponson: fuel cell, float pack, gas bottles, main wheel, in mm.",
+        "Figure 6. Sponson: fuel cell, float pack, gas bottle, main wheel, in mm.",
         25.0,
     )
     _page(doc, landscape=False)
@@ -298,7 +303,7 @@ def _renders(doc: DocumentType, renders: Path) -> None:
             ("team3_cutaway", "cutaway with systems"),
             ("team3_blade", "blade and tip"),
         ),
-        start=8,
+        start=9,
     ):
         _figure(
             doc,

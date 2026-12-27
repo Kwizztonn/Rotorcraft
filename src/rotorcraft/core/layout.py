@@ -231,7 +231,7 @@ def blade_points(
     reach = MR_HINGE_OFFSET_M + (r - MR_HINGE_OFFSET_M) * math.cos(beta)
     aft, y = reach * np.cos(psi_rad), reach * np.sin(psi_rad)
     x = MR_HUB_STATION_M + aft * math.cos(tilt)
-    droop = np.clip(r - MR_TIP_START * MR_RADIUS_M, 0.0, None) * math.sin(
+    droop = np.clip(r - MR_TIP_START * MR_RADIUS_M, 0.0, None) * math.tan(
         math.radians(MR_TIP_ANHEDRAL_DEG)
     )
     z = hub_height_m + aft * math.sin(tilt) - (r - MR_HINGE_OFFSET_M) * math.sin(beta) - droop

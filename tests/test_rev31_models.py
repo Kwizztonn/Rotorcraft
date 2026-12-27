@@ -108,7 +108,8 @@ def test_swept_tip_uses_the_normal_mach_number():
         < section_polar(alpha, mach, straight, 0.0095, 0.011).cd[0]
     )
     assert TipShape(0.95, 0.0, 20.0).droop_m(8.2) == pytest.approx(
-        0.05 * 8.2 * math.sin(math.radians(20.0)), rel=1e-12
+        0.05 * 8.2 * math.tan(math.radians(20.0)),
+        rel=1e-12,  # radius fixed; round-off only
     )
     with pytest.raises(ModelInputError):
         TipShape(0.4, 20.0)

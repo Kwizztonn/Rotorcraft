@@ -1,13 +1,19 @@
 """Advance ratio and Mach limits: textbook relations, disc map, cold-day speed limit."""
 
 import math
+from dataclasses import replace
 
 import numpy as np
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from rotorcraft.common.constants import ADVANCING_TIP_MACH_LIMIT, CRUISE_ALTITUDE_M, KNOT_M_S
+from rotorcraft.common.constants import (
+    ADVANCING_TIP_MACH_LIMIT,
+    CRUISE_ALTITUDE_M,
+    KNOT_M_S,
+    MR_TIP_START,
+)
 from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.advance_ratio import (
     advance_ratio_review,
@@ -39,7 +45,7 @@ def test_reverse_flow_area_rejects_mu_outside_the_circle_range(mu: float) -> Non
 
 
 def test_rotor_speeds_match_the_textbook_example() -> None:
-    # Johnson 2013, §8.1: M_AT 0.9 and mu 0.5 give about 200 m/s tip speed and 200 kt at SL ISA
+    # Johnson 2013, §8.4: M_AT 0.9 and mu 0.5 give about 200 m/s tip speed and 200 kt at SL ISA
     v, tip = rotor_speeds_m_s(0.9, 0.5, 340.3)
     assert tip == pytest.approx(200.0, abs=5.0)  # the book rounds to the nearest ten
     assert v / KNOT_M_S == pytest.approx(200.0, abs=5.0)
@@ -96,6 +102,29 @@ def test_disc_check_grows_with_speed_and_cold_air() -> None:
     assert fast.azimuth_deg == pytest.approx(90.0, abs=3.75)  # one azimuth cell is 3.75 deg
 
 
+def test_disc_check_does_not_depend_on_the_radial_mesh() -> None:
+    # The worst section sits just inboard of the swept tip, between two Gauss stations. By hand at
+    # psi 90 deg: 165.4 kt = 85.09 m/s, a 341.9 m/s at 1,830 m ISA+15, M_dd 0.814 [Bousman2003]:
+    # (212.96 x 0.9286 + 85.09) / 341.9 - 0.814 = 0.0133
+    margins = []
+    for stations in (20, 40, 80):
+        base = AircraftModel()
+        ac = replace(base, rotor=replace(base.rotor, radial_stations=stations))
+        state = level_flight(ac, _MASS_KG, CRUISE_ALTITUDE_M, 165.4 * KNOT_M_S, retain=True).rotor
+        check = divergence_check(ac.rotor, state)
+        assert check.radius_ratio == pytest.approx(MR_TIP_START)
+        margins.append(check.margin)
+    assert margins == pytest.approx([margins[0]] * 3, abs=1e-4)  # the trim attitude moves slightly
+    assert margins[0] == pytest.approx(0.0133, abs=1e-3)  # azimuth cell 1.9 deg off the peak
+
+
+def test_disc_check_works_without_a_swept_tip() -> None:
+    base = AircraftModel()
+    ac = replace(base, rotor=replace(base.rotor, tip=None))
+    state = level_flight(ac, _MASS_KG, 0.0, 150.0 * KNOT_M_S, retain=True).rotor
+    assert divergence_check(ac.rotor, state).radius_ratio > 0.98  # the outermost station
+
+
 def test_disc_check_needs_the_retained_mach_field() -> None:
     ac = AircraftModel()
     with pytest.raises(ModelInputError):
@@ -113,15 +142,20 @@ def test_cold_day_lowers_the_tip_mach_speed() -> None:
 
 @pytest.mark.slow
 def test_review_answers_the_sound_speed_question(baseline: SizedDesign) -> None:
-    d = advance_ratio_review(baseline, 195.0)
+    d = advance_ratio_review(baseline, 195.0, 189.7)
     hot = [day for label, day in d["days"].items() if label.endswith("ISA+15")]
     assert len(hot) == 2
-    # design conditions: subsonic everywhere and inside the 0.92 tip limit up to 195 kt
+    # design conditions: subsonic everywhere and inside the 0.92 tip limit up to V_max
     assert all(day["vmax"]["tip_mach"] < ADVANCING_TIP_MACH_LIMIT for day in hot)
     assert d["days"]["Sea level, -40 °C"]["vmax"]["tip_mach"] > 1.0
     lrc = next(r for r in d["sweep"] if r["speed_kt"] == pytest.approx(d["v_lrc_kt"]))
     assert lrc["mu"] == pytest.approx(0.40, abs=0.005)  # printed value on the slide
-    assert 0.0 < lrc["margin"] < 0.01  # M_dd just reached at V_LRC
+    assert lrc["margin"] == pytest.approx(0.0127, abs=5e-4)  # just past M_dd at V_LRC
+    # each day is flown at its own V_max, and the sweep ends at V_max of the cruise altitude
+    cruise_day = d["days"]["Cruise 1830 m, ISA+15"]
+    assert cruise_day["vmax"]["speed_kt"] == pytest.approx(189.7)
+    assert d["days"]["Sea level, ISA+15"]["vmax"]["speed_kt"] == pytest.approx(195.0)
+    assert d["sweep"][-1]["speed_kt"] == pytest.approx(189.7)
     assert lrc["area_fraction"] < 0.01
     ac, v_lrc = baseline.design.aircraft, d["v_lrc_kt"] * KNOT_M_S
     state = level_flight(ac, baseline.mgw_kg, CRUISE_ALTITUDE_M, v_lrc, retain=True).rotor
@@ -134,7 +168,7 @@ def test_review_answers_the_sound_speed_question(baseline: SizedDesign) -> None:
 
 @pytest.mark.slow
 def test_tip_speed_trade_has_stall_below_and_mach_above(baseline: SizedDesign) -> None:
-    rows = advance_ratio_review(baseline, 195.0)["tip_speed_trade"]
+    rows = advance_ratio_review(baseline, 195.0, 189.7)["tip_speed_trade"]
     stall = [r["stall_ratio"] for r in rows]
     mach = [r["tip_mach"] for r in rows]
     hover = [r["hover_kw"] for r in rows]

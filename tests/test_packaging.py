@@ -12,11 +12,19 @@ from rotorcraft.common.constants import (
     CABIN_DOOR_M,
     CABIN_HEIGHT_M,
     CABIN_X_M,
+    FLOAT_BOTTLE_PRESSURE_PA,
+    FLOAT_BOTTLE_X_M,
+    FLOAT_BOTTLE_Y_M,
+    FLOAT_BOTTLE_Z_M,
+    FLOAT_PRESSURE_PA,
+    FUEL_CELL_CORNER_RADIUS_M,
     FUEL_LATERAL_ARM_M,
     FUEL_TANK_BOX_M,
     FUEL_X_M,
     FUSELAGE_STATIONS_M,
+    MAIN_GEAR_STRUT_RADIUS_M,
     MAIN_GEAR_TRACK_M,
+    MAIN_GEAR_TRUNNION_Z_M,
     MR_HUB_STATION_M,
     SEAT_DEPTH_M,
     SEAT_ROW_X_M,
@@ -34,6 +42,7 @@ from rotorcraft.core.packaging import (
     FitRow,
     bottle_wheel_gap_m,
     fit_table,
+    float_bay_x_m,
     fuel_burn_cg_shift_m,
     fuel_cell_usable_l,
     main_wheel_stowed_box_m,
@@ -42,23 +51,24 @@ from rotorcraft.core.packaging import (
     tail_shaft_path_m,
 )
 
-FLOAT_PACK_M3 = 0.1375  # one sponson, close to the sized aircraft's pack
-BOTTLE_GAS_M3 = 0.0298  # its inflation gas at bottle pressure
+FLOAT_PACK_M3 = 0.1507  # one sponson, close to the sized aircraft's pack
+BOTTLE_GAS_M3 = 0.0354  # bottle volume that inflates it at -10 degC
 # Trimmed fuselage attitude at 145 kt from output/review.json (flapping.cruise145_pitch_deg, Rev3.8)
 CRUISE_145_PITCH_DEG = -6.44
 
 
 def test_fuel_cell_usable_volume_by_hand() -> None:
-    # full section 0.69 x 0.84 - (4 - pi) 0.10^2 = 0.5710159 m^2 over 5.60-7.85 m; front face at
+    # full section 0.69 x 0.84 - (4 - pi) 0.10^2 = 0.5710159 m^2 over 5.60-7.82 m; front face at
     # x 5.45: w = 0.75 (0.70 + 0.30/4) - 0.06 = 0.52125, h = 0.90 (0.75 + 0.25/4) - 0.06 = 0.67125 m
     corner = (4.0 - math.pi) * 0.10**2
     x = np.linspace(5.45, 5.60, 2001)
     w, h = np.interp(x, [5.45, 5.60], [0.52125, 0.69]), np.interp(x, [5.45, 5.60], [0.67125, 0.84])
-    volume = 2.25 * (0.69 * 0.84 - corner) + np.trapezoid(w * h - corner, x)
+    volume = 2.22 * (0.69 * 0.84 - corner) + np.trapezoid(w * h - corner, x)
     # rel 1e-8: trapezoid error of the 2001-point reference
     assert fuel_cell_usable_l() == pytest.approx(2 * volume * 900.0, rel=1e-8)
-    assert fuel_cell_usable_l() < 2 * 2.40 * 0.69 * 0.84 * 900.0  # less than the plain box
-    assert fuel_cell_usable_l() >= TANK_DESIGN_CAPACITY_L
+    assert fuel_cell_usable_l() < 2 * 2.37 * 0.69 * 0.84 * 900.0  # less than the plain box
+    # the weight input keeps the 1 % larger Rev3 tank, so the tank mass is on the safe side
+    assert 0.985 * TANK_DESIGN_CAPACITY_L < fuel_cell_usable_l() < TANK_DESIGN_CAPACITY_L
 
 
 def test_a_long_sponson_nose_taper_leaves_too_little_fuel(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -92,7 +102,7 @@ def test_cabin_door_opens_behind_the_last_seat_row() -> None:
 
 
 def test_every_item_fits_with_the_sized_tank() -> None:
-    rows = fit_table(1976.5, FLOAT_PACK_M3, BOTTLE_GAS_M3)
+    rows = fit_table(1922.15, FLOAT_PACK_M3, BOTTLE_GAS_M3)
     assert all(r.fits for r in rows), [r for r in rows if not r.fits]
     by_item = {r.item: r for r in rows}
     # 16 x 0.08 x 1.15 = 1.472 m^3 against 1.25 x 1.70 x 0.70 = 1.4875 m^3 (round-off tolerance)
@@ -101,7 +111,7 @@ def test_every_item_fits_with_the_sized_tank() -> None:
     assert by_item["Baggage volume"].have == pytest.approx(1.4875, rel=1e-12)
     assert (bx1 - bx0) * 2 * hw * (bz1 - bz0) == pytest.approx(1.4875, rel=1e-12)
     assert by_item["Cabin aisle width"].have == pytest.approx(0.52, abs=1e-12)  # 0.96 - 0.44
-    assert by_item["Usable fuel, sponson cells"].need == pytest.approx(1976.5 / 0.81482, rel=1e-12)
+    assert by_item["Usable fuel, sponson cells"].need == pytest.approx(1922.15 / 0.81482, rel=1e-12)
 
 
 def _row(fuel: float, pack: float, item: str) -> FitRow:
@@ -111,11 +121,9 @@ def _row(fuel: float, pack: float, item: str) -> FitRow:
 def test_fit_row_boundary_and_failure() -> None:
     assert FitRow("x", 1.0, 1.0, "m").fits
     assert not FitRow("x", 1.0 + 1e-9, 1.0, "m").fits
-    assert not _row(3000.0, FLOAT_PACK_M3, "Usable fuel").fits  # 3682 L > 2434 L
-    # bay ahead of the strut 0.24 x 0.69 x 0.84 m = 139.1 L (hand)
-    assert _row(1976.5, FLOAT_PACK_M3, "Float pack").have == pytest.approx(139.104, rel=1e-9)
-    assert _row(1976.5, 0.139, "Float pack").fits
-    assert not _row(1976.5, 0.140, "Float pack").fits
+    assert not _row(3000.0, FLOAT_PACK_M3, "Usable fuel").fits  # 3682 L > 2404 L
+    assert _row(1922.15, 0.154, "Float pack").fits
+    assert not _row(1922.15, 0.155, "Float pack").fits  # bay 154.2 L
 
 
 @pytest.mark.parametrize("fuel", [0.0, -1.0, math.nan])
@@ -239,10 +247,12 @@ def test_shaft_drawn_before_adr_0022_was_too_close_to_the_boom_skin() -> None:
 
 
 def test_stowed_float_pack_and_gas_by_hand_and_invalid_input() -> None:
-    # CH-46 system: 136 ft^3 (3.8511 m^3) in a 3 x 21 x 100 in pod (0.103239 m^3)
-    assert stowed_float_pack_m3(3.8511) == pytest.approx(0.103239, rel=1e-4)  # 5-digit inputs
-    # S-76 check of the bottle law: 49.5 ft^3 per 490 in^3 bottle, 171:1 against 207 / 1.2 bar
-    assert 1.0 / bottle_gas_m3(1.0) == pytest.approx(49.5 * 1728.0 / 490.0, rel=0.02)  # real gas
+    # CH-46 system: 136 ft^3 (3.8511 m^3) in a 3 x 23 x 100 in pod envelope (0.113071 m^3)
+    assert stowed_float_pack_m3(3.8511) == pytest.approx(0.113071, rel=1e-4)  # 5-digit inputs
+    # nitrogen, bottle full at 207 bar and 21 degC (rho 224.1 kg/m^3 with Z 1.058), float at
+    # 1.2 bar and -10 degC (1.536 kg/m^3), the same density left in the bottle:
+    # 1.536 / (224.1 - 1.536) = 0.006903
+    assert bottle_gas_m3(1.0) == pytest.approx(0.006903, rel=1e-3)  # 4-digit densities
     for volume in (0.0, -1.0, math.nan):
         with pytest.raises(ModelInputError):
             stowed_float_pack_m3(volume)
@@ -250,22 +260,47 @@ def test_stowed_float_pack_and_gas_by_hand_and_invalid_input() -> None:
             bottle_gas_m3(volume)
 
 
-def test_sized_sponson_float_and_its_bottles_fit() -> None:
+def test_bottle_law_needs_more_gas_than_boyle_and_stays_near_the_s76_bottles() -> None:
+    boyle = FLOAT_PRESSURE_PA / FLOAT_BOTTLE_PRESSURE_PA
+    assert bottle_gas_m3(1.0) > boyle
+    # S-76: 49.5 ft^3 of float per 490 in^3 bottle, 175:1 [FAA1996Ditching]; the cold day of the
+    # model asks for up to a quarter more bottle volume than that measured ratio
+    s76 = 490.0 / (49.5 * 1728.0)
+    assert 1.0 < bottle_gas_m3(1.0) / s76 < 1.25
+
+
+def test_sized_sponson_float_and_its_bottle_fit() -> None:
     one = size_floats(9613.66, 6.53).sponson_m3 / 2.0
     rows = fit_table(1922.15, stowed_float_pack_m3(one), bottle_gas_m3(one))
     pack = next(r for r in rows if r.item.startswith("Float pack"))
     gas = next(r for r in rows if r.item.startswith("Float gas"))
     assert pack.fits and gas.fits
     assert pack.need / pack.have > 0.95  # the bay is nearly full: no room for a larger float
+    # the bay has the rounded section of the cell: 0.27 x 0.5710159 m^2 = 154.17 L, not 156.5 L
+    assert pack.have == pytest.approx(154.17, abs=0.01)  # hand rounding
 
 
-def test_bottles_clear_the_swinging_wheel() -> None:
-    # nearest point: bottle foot (8.45, 0.95) while the wheel passes; swept inner radius 0.45 m
-    # about (8.15, 1.05), so the gap is 0.45 - hypot(0.30, 0.10) = 0.1338 m
-    assert bottle_wheel_gap_m() == pytest.approx(0.1338, abs=1e-3)  # 0.5 deg swing steps
+def test_bottle_lies_inside_the_sponson_above_the_strut_and_behind_the_pack() -> None:
+    _, _, y0, y1, _, z1 = FUEL_TANK_BOX_M  # same wall gap as the cell
+    r = FUEL_CELL_CORNER_RADIUS_M
+    by0, by1 = FLOAT_BOTTLE_Y_M
+    top = FLOAT_BOTTLE_Z_M[1]
+    assert y0 < by0 < by1 < y1 and top < z1
+    for corner in (y0 + r - by0, by1 - (y1 - r)):  # flat bottle ends in the rounded top corners
+        assert math.hypot(corner, top - (z1 - r)) <= r
+    assert FLOAT_BOTTLE_Z_M[0] > MAIN_GEAR_TRUNNION_Z_M + MAIN_GEAR_STRUT_RADIUS_M
+    assert float_bay_x_m()[1] < FLOAT_BOTTLE_X_M[0]
+    diameter = FLOAT_BOTTLE_X_M[1] - FLOAT_BOTTLE_X_M[0]
+    assert top - FLOAT_BOTTLE_Z_M[0] == pytest.approx(diameter)  # round-off only
 
 
-def test_bottles_moved_aft_would_be_hit(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("rotorcraft.core.packaging.FLOAT_BOTTLE_X_M", (8.45, 8.69))
+def test_bottle_clears_the_swinging_wheel() -> None:
+    # nearest point: lower aft edge (8.43, 1.13) with the wheel stowed at (8.90, 1.05):
+    # hypot(0.47, 0.08) - 0.30 = 0.1768 m
+    assert bottle_wheel_gap_m() == pytest.approx(0.1768, abs=1e-4)  # hand rounding
+
+
+def test_bottle_moved_aft_would_be_hit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("rotorcraft.core.packaging.FLOAT_BOTTLE_X_M", (8.45, 8.78))
     assert bottle_wheel_gap_m() < 0.0
-    assert not _row(1976.5, FLOAT_PACK_M3, "Gas bottles").fits
+    assert not _row(1922.15, FLOAT_PACK_M3, "Gas bottle to").fits

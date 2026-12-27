@@ -8,8 +8,8 @@ sensitivity: OEI 30 s = P_30s,TCDS k_loss. Required powers
 come from the trimmed level-flight model at sea level ISA+15.
 
 Catalogue values as compiled by the team from the EASA type-certificate data
-sheets and OEM documents [Team3EngineReview2026; EASA2023CT7; EASA2019E009;
-EASA2012E006; EASA2015IME022]. Reference helicopters: rotor diameter, blade
+sheets and OEM documents [Team3EngineReview2026; EASA2023CT7; EASA2024E009;
+EASA2012E006; EASA2021IME022]. Reference helicopters: rotor diameter, blade
 count, D-value and MTOW from OEM data and type certificates as compiled in
 [Team3EngineReview2026]; disk loading m / (pi R^2) is computed here.
 """

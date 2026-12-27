@@ -17,11 +17,14 @@ import math
 from typing import NamedTuple
 
 from rotorcraft.common.constants import (
+    FLOAT_BOTTLE_FILL_K,
     FLOAT_BOTTLE_PRESSURE_PA,
+    FLOAT_GAS_COLD_K,
     FLOAT_PACK_RATIO,
     FLOAT_PRESSURE_PA,
     FLOAT_RESERVE_BUOYANCY,
     FRESH_WATER_DENSITY_KG_M3,
+    NITROGEN_Z_BOTTLE,
     NOSE_FLOAT_X_M,
     SPONSON_FLOAT_X_M,
 )
@@ -60,7 +63,7 @@ def size_floats(mass_kg: float, x_cg_m: float) -> FloatSizing:
 def stowed_float_pack_m3(volume_m3: float) -> float:
     """Stowed volume of one float in its pod, without the bottles, m^3.
 
-    Inflated volume times the measured CH-46 ratio of 0.0268 [Boeing1981HEFS].
+    Inflated volume times the CH-46 pod-envelope ratio of 0.0294 [Boeing1981HEFS].
     """
     if not volume_m3 > 0.0:
         raise ModelInputError(f"float volume must be positive: {volume_m3}")
@@ -68,10 +71,15 @@ def stowed_float_pack_m3(volume_m3: float) -> float:
 
 
 def bottle_gas_m3(volume_m3: float) -> float:
-    """Inflation gas of one float at bottle pressure, V p_float / p_bottle, m^3.
+    """Gas volume of the bottle that inflates one float on a cold day, m^3.
 
-    Isothermal ideal gas (Boyle's law).
+    Nitrogen mass balance: the bottle, filled at 21 degC with density rho_b = p_b / (Z R T),
+    ends at the float density rho_f = p_f / (R T_cold), so V_b = V rho_f / (rho_b - rho_f).
+    Z of nitrogen from [Bell2014]; the gas is assumed to reach the cold ambient temperature.
     """
     if not volume_m3 > 0.0:
         raise ModelInputError(f"float volume must be positive: {volume_m3}")
-    return volume_m3 * FLOAT_PRESSURE_PA / FLOAT_BOTTLE_PRESSURE_PA
+    ratio = (FLOAT_PRESSURE_PA / FLOAT_GAS_COLD_K) / (
+        FLOAT_BOTTLE_PRESSURE_PA / (NITROGEN_Z_BOTTLE * FLOAT_BOTTLE_FILL_K)
+    )
+    return volume_m3 * ratio / (1.0 - ratio)

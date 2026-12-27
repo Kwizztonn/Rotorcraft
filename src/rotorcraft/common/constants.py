@@ -248,17 +248,20 @@ CABIN_FLOOR_Z_M = 1.33
 # the sponson between the fuel cell and the gear strut (only 30 mm is free above the cell).
 # The floats carry MGW plus a reserve, the hull buoyancy comes on top.
 FRESH_WATER_DENSITY_KG_M3 = 1000.0  # 62.42 lb/ft^3 in [FAAAC29-2C, MG 10-4, item 5]
-# Stowed float pack over inflated volume: 136 ft^3 float in a 3 x 21 x 100 in pod, measured on the
-# CH-46 emergency flotation system (6300 in^3 / 136 ft^3) [Boeing1981HEFS]; bottles separate.
-FLOAT_PACK_RATIO = (3.0 * 21.0 * 100.0) / (136.0 * 12.0**3)
+# Stowed float pack over inflated volume: pod envelope 3 x 23 x 100 in for the 136 ft^3 float of
+# the CH-46 emergency flotation system, detailed design (34:1) [Boeing1981HEFS]; bottles separate.
+FLOAT_PACK_RATIO = (3.0 * 23.0 * 100.0) / (136.0 * 12.0**3)
 FLOAT_PRESSURE_PA = 1.2e5  # inflated, absolute (team assumption)
 FLOAT_BOTTLE_PRESSURE_PA = 207.0e5  # 3,000 psi class, as on the S-76 [FAA1996Ditching]
-# Two gas bottles in each sponson, one on each side of the gear strut (ADR 0024): outside
-# diameter and length, x and z of the envelope, m; gas share of the envelope (wall, domes: team)
-FLOAT_BOTTLE_SIZE_M = (0.24, 0.50)
-FLOAT_BOTTLE_X_M = (8.21, 8.45)
-FLOAT_BOTTLE_Z_M = (0.95, 1.45)
-FLOAT_BOTTLE_Y_OFFSET_M = 0.20  # bottle axis from the strut plane
+# Nitrogen, filled at 21 degC; compressibility factor at 207 bar and 21 degC [Bell2014]
+FLOAT_BOTTLE_FILL_K = 294.15
+NITROGEN_Z_BOTTLE = 1.058
+FLOAT_GAS_COLD_K = 263.15  # the float must still fill at -10 degC (team choice)
+# One gas bottle across each sponson above the gear strut (ADR 0024): envelope in x (diameter),
+# y (length) and z, m; gas share of the envelope (wall, domes: team)
+FLOAT_BOTTLE_X_M = (8.10, 8.43)
+FLOAT_BOTTLE_Y_M = (1.46, 2.09)
+FLOAT_BOTTLE_Z_M = (1.13, 1.46)
 FLOAT_BOTTLE_GAS_FRACTION = 0.70
 FLOAT_BOTTLE_WHEEL_GAP_M = 0.05  # least gap to the swinging wheel (team)
 LIFE_RAFT_PACKED_KG = 48.0  # 18-person raft, packed; team-cited Survitec 18R (UNVERIFIED)
@@ -283,7 +286,7 @@ BAGGAGE_BAY_M = (7.85, 9.10, 0.85, 1.24, 1.94)
 BAG_VOLUME_M3 = 0.08  # one passenger bag (team allowance)
 BAG_PACKING_FACTOR = 1.15  # +15 % for packing losses (team allowance)
 # Crash-resistant fuel cell in each sponson, x0, x1, y_in, y_out, z0, z1 (ADR 0019), m
-FUEL_TANK_BOX_M = (5.45, 7.85, 1.43, 2.12, 0.65, 1.49)
+FUEL_TANK_BOX_M = (5.45, 7.82, 1.43, 2.12, 0.65, 1.49)
 FUEL_CELL_CORNER_RADIUS_M = 0.10  # rounded section edges of the bladder cell (team layout)
 # Usable share of the cell envelope: 2 % expansion space (14 CFR 29.969, UNVERIFIED wording) plus
 # bladder, baffles and unusable fuel (team allowance)
@@ -324,7 +327,7 @@ ENGINE_Y_M = 0.62  # engine axes at +-y
 ENGINE_Z_M = 3.47
 ENGINE_DIAMETER_M = 0.40
 MGB_BOX_M = (6.35, 7.30, 3.20, 3.80)  # main gearbox x0, x1, z0, z1
-CABIN_DOOR_M = (6.80, 7.55, 1.62)  # sliding door each side, aft of row 4: x0, x1, clear height
+CABIN_DOOR_M = (6.80, 7.55, 1.62)  # door each side, aft of row 4: x0, x1, clear height
 # Airframe zones for the mass picture (name, x0, x1), m from the nose (team choice)
 MASS_ZONES_M = (
     ("Nose and cockpit", 0.0, 3.30),
@@ -353,18 +356,19 @@ DOOR_HEAD_GAP_M = 0.01  # opening head to the underside of the header
 DOOR_HEADER_Y_M = 1.10  # header web at +-y, inside the rounded roof corner
 DOOR_FRAME_LEG_Y_M = 1.33  # frame-leg centreline between cabin lining and skin
 MGB_MOUNT_Y_M = 0.45  # gearbox mounts at +-y (team assumption, no gearbox drawing)
-F4_ROOF_BEAM_Z_M = (3.00, 3.20)  # hangs 0.11 m below the ceiling; 1.67 m stays free under it
+F4_ROOF_BEAM_Z_M = (2.97, 3.17)  # inside the rounded skin at the headers; 1.64 m free under it
 # Mass aft of F5 at M1 take-off and its centroid, from the mass picture (aft body 647 kg,
 # tail boom 363 kg, fin and tail rotor 118 kg), kg and m
 DOOR_AFT_BODY_KG = 1128.0
 DOOR_AFT_BODY_X_M = 10.7
-# I-sections, mm: depth, cap width, cap thickness, web thickness
+# I-sections, mm: depth, cap width, cap thickness, web thickness. The depth of the edge-frame
+# legs lies along x, because the door panel shear bends them in the x-z plane.
 DOOR_MEMBERS_MM = {
-    "header": (180.0, 60.0, 14.0, 5.0),
+    "header": (180.0, 60.0, 18.0, 5.0),
     "sill": (150.0, 40.0, 6.0, 3.0),
-    "f4_roof": (200.0, 80.0, 20.0, 6.0),
-    "edge_roof": (90.0, 60.0, 12.0, 6.0),
-    "edge_leg": (100.0, 50.0, 8.0, 3.0),
+    "f4_roof": (200.0, 90.0, 26.0, 7.0),
+    "edge_roof": (120.0, 60.0, 14.0, 6.0),
+    "edge_leg": (80.0, 60.0, 7.0, 3.0),
 }
 # 7050-T7451 plate, 2-3 in: yield 63 ksi minimum, longitudinal [Alro7050]; E, nu and density
 # are handbook values (UNVERIFIED against MMPDS)

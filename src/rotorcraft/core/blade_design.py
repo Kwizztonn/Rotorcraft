@@ -135,8 +135,8 @@ class TipShape:
             raise ModelInputError(f"invalid tip shape: {self}")
 
     def droop_m(self, radius_m: float) -> float:
-        """Vertical tip displacement from anhedral, m."""
-        return (1.0 - self.start) * radius_m * math.sin(math.radians(self.anhedral_deg))
+        """Vertical tip displacement from anhedral, m; the rotor radius stays the same."""
+        return (1.0 - self.start) * radius_m * math.tan(math.radians(self.anhedral_deg))
 
     @property
     def hover_induced_credit(self) -> float:

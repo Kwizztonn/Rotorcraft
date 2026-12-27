@@ -1,6 +1,6 @@
 """Advance ratio and Mach limits of the main rotor (SI units, angles in rad).
 
-Definitions [Leishman2006, §5.4.3-5.4.4; Johnson2013, §8.1]: mu = V / (Omega R), local
+Definitions [Leishman2006, §5.4.3-5.4.4; Johnson2013, §8.4]: mu = V / (Omega R), local
 Mach M = M_tip (r + mu sin psi) with M_tip = Omega R / a, advancing-tip Mach
 M_AT = (1 + mu) M_tip. The rotor is caught between two limits: M_AT near the drag
 divergence Mach number M_dd on the advancing side, and stall with reverse flow
@@ -42,7 +42,7 @@ __all__ = [
 ]
 
 FloatArray = npt.NDArray[np.float64]
-_SWEEP_KT = (*range(20, 200, 10), 195.0)
+_SWEEP_KT = range(20, 190, 10)  # and V_LRC, V_max
 _RPM_SWEEP = (220.0, 230.0, 240.0, 248.0, 260.0, 270.0)
 _COLD_DAY_OFFSET_K = -55.0  # -40 degC at sea level
 _DAYS = (  # label, altitude m, ISA offset K
@@ -109,18 +109,24 @@ def _excess_mach(design: RotorDesign, state: RotorState) -> FloatArray:
 
 
 def divergence_check(design: RotorDesign, state: RotorState) -> DivergenceCheck:
-    """Compare the local normal Mach number with the section M_dd over the whole disc."""
+    """Compare the local normal Mach number with the section M_dd over the whole disc.
+
+    The last unswept section, at the start of the swept tip, is read between the mesh
+    stations (the local Mach number is linear in r), so the margin does not depend on the mesh.
+    """
     mesh = blade_mesh(design)
     excess = _excess_mach(design, state)
     i, j = np.unravel_index(int(np.argmax(excess)), excess.shape)
+    margin, x, mdd = float(excess[i, j]), float(mesh.x[i]), float(mesh.sections.mdd[i])
+    if design.tip is not None:
+        start = design.tip.start
+        inboard = float(mesh.sections.mdd[np.searchsorted(mesh.x, start) - 1])
+        at_start = float(np.interp(start, mesh.x, state.fields["mach"][:, j])) - inboard
+        if at_start > margin:
+            margin, x, mdd = at_start, start, inboard
     ring = 2.0 * mesh.x * mesh.weights  # d(r^2): share of the disc area at each station
-    return DivergenceCheck(
-        float(excess[i, j]),
-        float(mesh.x[i]),
-        float(np.degrees(mesh.psi_rad[j])),
-        float(np.sum(ring * np.mean(excess > 0.0, axis=1))),
-        float(mesh.sections.mdd[i]),
-    )
+    area = float(np.sum(ring * np.mean(excess > 0.0, axis=1)))
+    return DivergenceCheck(margin, x, float(np.degrees(mesh.psi_rad[j])), area, mdd)
 
 
 def _row(ac: AircraftModel, mass_kg: float, speed_m_s: float, s: LevelFlight) -> dict[str, Any]:
@@ -174,11 +180,17 @@ def _tip_speed_trade(sized: SizedDesign, v_lrc: float) -> list[dict[str, Any]]:
     return rows
 
 
-def advance_ratio_review(sized: SizedDesign, v_max_kt: float) -> dict[str, Any]:
-    """Advance-ratio sweep, Mach check on four days, disc map and tip-speed trade at MGW."""
+def advance_ratio_review(
+    sized: SizedDesign, v_max_sea_level_kt: float, v_max_cruise_kt: float
+) -> dict[str, Any]:
+    """Advance-ratio sweep, Mach check on four days, disc map and tip-speed trade at MGW.
+
+    Each day is flown at V_LRC and at the V_max of its altitude (ISA+15 power limit).
+    """
     ac, m = sized.design.aircraft, sized.mgw_kg
     v_lrc = next(s for s in sized.m1.segments if s.kind == "LRC").tas_m_s
-    speeds = sorted({*(float(kt) * KNOT_M_S for kt in _SWEEP_KT), v_lrc})
+    v_max = {0.0: v_max_sea_level_kt * KNOT_M_S, CRUISE_ALTITUDE_M: v_max_cruise_kt * KNOT_M_S}
+    speeds = sorted({*(kt * KNOT_M_S for kt in _SWEEP_KT), v_lrc, v_max[CRUISE_ALTITUDE_M]})
     at_lrc = level_flight(ac, m, CRUISE_ALTITUDE_M, v_lrc, retain=True)
     mesh = blade_mesh(ac.rotor)
     return {
@@ -188,7 +200,7 @@ def advance_ratio_review(sized: SizedDesign, v_max_kt: float) -> dict[str, Any]:
         "sweep": [
             _row(ac, m, v, level_flight(ac, m, CRUISE_ALTITUDE_M, v, retain=True)) for v in speeds
         ],
-        "days": {label: _day(sized, h, dt, (v_lrc, v_max_kt * KNOT_M_S)) for label, h, dt in _DAYS},
+        "days": {label: _day(sized, h, dt, (v_lrc, v_max[h])) for label, h, dt in _DAYS},
         "map": {
             "x": mesh.x.tolist(),
             "psi_deg": np.degrees(mesh.psi_rad).tolist(),

@@ -15,9 +15,8 @@ from rotorcraft.common.constants import (
     DOOR_HEADER_Y_M,
     DOOR_MEMBERS_MM,
     F4_ROOF_BEAM_Z_M,
-    FLOAT_BOTTLE_SIZE_M,
     FLOAT_BOTTLE_X_M,
-    FLOAT_BOTTLE_Y_OFFSET_M,
+    FLOAT_BOTTLE_Y_M,
     FLOAT_BOTTLE_Z_M,
     FUEL_LATERAL_ARM_M,
     FUEL_X_M,
@@ -98,7 +97,7 @@ def cabin_rows(geo: dict[str, Any]) -> list[list[str]]:
             f"floor z {_mm(floor)}, ceiling z {_mm(floor + cab['height'])}",
         ],
         [
-            "Sliding door, each side",
+            "Door opening, each side",
             f"{_mm(CABIN_DOOR_M[1] - CABIN_DOOR_M[0])} wide, {_mm(CABIN_DOOR_M[2])} high",
             f"x {_mm(CABIN_DOOR_M[0])} to {_mm(CABIN_DOOR_M[1])}, from the floor",
         ],
@@ -284,11 +283,9 @@ def sponson_rows(geo: dict[str, Any]) -> list[list[str]]:
             f"{_mm(tz0)} to {_mm(tz1)}",
         ],
         [
-            f"Gas bottle Ø{_mm(FLOAT_BOTTLE_SIZE_M[0])} (2 each side)",
+            f"Gas bottle Ø{_mm(FLOAT_BOTTLE_X_M[1] - FLOAT_BOTTLE_X_M[0])}, axis along y",
             f"x {_mm(FLOAT_BOTTLE_X_M[0])} to {_mm(FLOAT_BOTTLE_X_M[1])}",
-            " and ".join(
-                f"±{_mm(0.5 * g['track'] + side * FLOAT_BOTTLE_Y_OFFSET_M)}" for side in (-1, 1)
-            ),
+            f"±{_mm(FLOAT_BOTTLE_Y_M[0])} to ±{_mm(FLOAT_BOTTLE_Y_M[1])}",
             f"{_mm(FLOAT_BOTTLE_Z_M[0])} to {_mm(FLOAT_BOTTLE_Z_M[1])}",
         ],
         ["Main wheel stowed (box)", *wheel(g["main_stowed_box"], f"±{_mm(0.5 * g['track'])}")],
@@ -320,8 +317,11 @@ def door_rows(data: dict[str, Any]) -> list[list[str]]:
             "F4 roof beam",
             f"{f4}, z {_mm(F4_ROOF_BEAM_Z_M[0])} to {_mm(F4_ROOF_BEAM_Z_M[1])}",
         ),
-        "edge_roof": ("F4A and F5 roof beam", f"{f4a} and {f5}, underside z {_mm(head)}"),
-        "edge_leg": ("F4A and F5 side leg", f"{f4a} and {f5}, y ±{_mm(DOOR_FRAME_LEG_Y_M)}"),
+        "edge_roof": ("F4A and F5 roof beam", f"{f4a} and {f5}, outer cap along the roof skin"),
+        "edge_leg": (
+            "F4A and F5 side leg",
+            f"{f4a} and {f5}, y ±{_mm(DOOR_FRAME_LEG_Y_M)}, depth along x",
+        ),
     }
     rows = []
     for key, (name, place) in members.items():

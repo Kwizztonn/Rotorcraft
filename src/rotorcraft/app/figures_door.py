@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.patches import Rectangle
 
 from rotorcraft.app.plotstyle import GREY, NAVY, ORANGE, RED, TEAL, save
@@ -16,7 +17,9 @@ from rotorcraft.common.constants import (
     DOOR_HEADER_Y_M,
     DOOR_MEMBERS_MM,
     F4_ROOF_BEAM_Z_M,
+    FUSELAGE_STATIONS_M,
     MGB_MOUNT_Y_M,
+    SECTION_CORNER_RATIO,
     STRUCTURE_FRAMES_M,
 )
 
@@ -48,7 +51,7 @@ def _side(ax: plt.Axes, d: dict[str, Any]) -> None:
     size = {name: [v / 1000.0 for v in mm] for name, mm in DOOR_MEMBERS_MM.items()}
     floor, xa, xb = CABIN_FLOOR_Z_M, DOOR_EDGE_FRAME_X_M, _X["F5"]
     head = floor + clear + DOOR_HEAD_GAP_M
-    leg = size["edge_leg"][1]
+    leg = size["edge_leg"][0]  # depth along x
     ax.add_patch(Rectangle((x0, floor), x1 - x0, clear, fc="#EAF1F6", ec=GREY, ls="--"))
     ax.text((x0 + x1) / 2, floor + 1.3, "door\nopening", ha="center", fontsize=11, color=GREY)
     for x in (xa, xb):
@@ -80,19 +83,32 @@ def _side(ax: plt.Axes, d: dict[str, Any]) -> None:
     ax.set_title("Side view, port and starboard alike (mm; x in m)", fontsize=11, color=NAVY)
 
 
+def _roof_line(inset: float) -> tuple[np.ndarray, np.ndarray]:
+    """Cabin section from the port to the starboard leg over the roof, ``inset`` inside the skin."""
+    _, a, belly, top = next(row for row in FUSELAGE_STATIONS_M if row[0] >= _X["F4"])
+    r = SECTION_CORNER_RATIO * min(a, (top - belly) / 2)
+    arc = np.linspace(0.0, np.pi / 2, 30)
+    y = a - r + (r - inset) * np.cos(arc)
+    z = top - r + (r - inset) * np.sin(arc)
+    return np.concatenate((-y, y[::-1])), np.concatenate((z, z[::-1]))
+
+
 def _front(ax: plt.Axes) -> None:
     size = {name: [v / 1000.0 for v in mm] for name, mm in DOOR_MEMBERS_MM.items()}
     floor = CABIN_FLOOR_Z_M
     head = floor + CABIN_DOOR_M[2] + DOOR_HEAD_GAP_M
     lo, hi = F4_ROOF_BEAM_Z_M
+    skin_y, skin_z = _roof_line(0.0)
+    corner = float(skin_z[0])  # where the rounded roof corner starts
+    ax.plot([skin_y[0], *skin_y, skin_y[-1]], [floor - 0.42, *skin_z, floor - 0.42], color=GREY)
     _box(ax, -DOOR_HEADER_Y_M, lo, 2 * DOOR_HEADER_Y_M, hi - lo, RED)
     for sign in (-1.0, 1.0):
         y = sign * DOOR_HEADER_Y_M
-        width, leg = size["header"][1], size["edge_leg"][0]
+        width, leg = size["header"][1], size["edge_leg"][1]
         _box(ax, y - width / 2, head, width, size["header"][0], ORANGE)
         y_leg = sign * DOOR_FRAME_LEG_Y_M
         ax.add_patch(
-            Rectangle((y_leg - leg / 2, floor), leg, head - floor, fc="none", ec=TEAL, ls="--")
+            Rectangle((y_leg - leg / 2, floor), leg, corner - floor, fc="none", ec=TEAL, ls="--")
         )
         mount = (sign * MGB_MOUNT_Y_M, hi)
         ax.annotate(
@@ -102,9 +118,7 @@ def _front(ax: plt.Axes) -> None:
             arrowprops={"arrowstyle": "-|>", "color": NAVY, "lw": 2},
         )
         _box(ax, y_leg - leg / 2, floor - 0.42, leg, 0.42, RED)
-    half = DOOR_FRAME_LEG_Y_M + size["edge_leg"][0] / 2
-    depth = size["edge_roof"][0]
-    ax.add_patch(Rectangle((-half, head), 2 * half, depth, fc="none", ec=TEAL, ls="--"))
+    ax.plot(*_roof_line(size["edge_roof"][0]), color=TEAL, ls="--", lw=1.0)
     ax.plot([-DOOR_FRAME_LEG_Y_M, DOOR_FRAME_LEG_Y_M], [floor] * 2, color=NAVY, lw=2)
     ax.text(0, hi + 0.12, "gearbox mounts", ha="center", fontsize=10, color=NAVY)
     ax.text(0, lo - 0.12, "F4 roof beam", ha="center", va="top", fontsize=11, color=RED)
@@ -113,7 +127,7 @@ def _front(ax: plt.Axes) -> None:
     _dim(ax, (0.55, floor), (0.55, lo), f"{1000 * (lo - floor):.0f}")
     ax.set_xlim(-1.6, 1.6)
     ax.set_ylim(0.45, 3.65)
-    ax.set_title("Frame F4 from aft (dashed: frames F4A and F5)", fontsize=11, color=NAVY)
+    ax.set_title("Frame F4 from aft (dashed: F4A and F5; grey: skin)", fontsize=11, color=NAVY)
 
 
 def fig_door_surround(data: dict[str, Any], path: Path) -> Path:

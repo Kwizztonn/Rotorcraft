@@ -398,7 +398,9 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "yaw": yaw_review(sized, low_mass),
         "oei": oei,
         "point": point,
-        "advance_ratio": advance_ratio_review(sized, point["sea_level"]["vmax_kt"]),
+        "advance_ratio": advance_ratio_review(
+            sized, point["sea_level"]["vmax_kt"], point["cruise"]["vmax_kt"]
+        ),
         "engine_options": engine_options_review(design),
         "door_surround": door_surround(sized.mgw_kg, stop_moment),
         "dynamics": dynamics_review(sized),

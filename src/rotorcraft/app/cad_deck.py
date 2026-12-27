@@ -80,9 +80,7 @@ def _side(k: DeckKit, data: dict[str, Any], figs: Path) -> None:
 
 
 def _plan(k: DeckKit, data: dict[str, Any], figs: Path) -> None:
-    s = k.slide(
-        "CAD · Plan and Front Views", "Plan and front views: widths, track and rotor discs", _SOURCE
-    )
+    s = k.slide("CAD · Plan and Front Views", "Plan and front views: main widths", _SOURCE)
     k.picture(s, figs / "cad_plan.png", 0.83, 1.95, w=11.9)
 
 
@@ -159,7 +157,7 @@ def _door(k: DeckKit, data: dict[str, Any], figs: Path) -> None:
 def _sponson(k: DeckKit, geo: dict[str, Any], data: dict[str, Any], figs: Path) -> None:
     s = k.slide(
         "CAD · Sponson, Fuel and Gear",
-        "Each sponson holds the fuel cell, float pack, gas bottles and aft-retracting wheel",
+        "Each sponson holds the fuel cell, float pack, gas bottle and aft-retracting wheel",
         _SOURCE,
     )
     k.picture(s, figs / "cad_sponson.png", 0.83, 1.95, w=11.9)

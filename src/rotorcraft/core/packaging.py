@@ -2,7 +2,7 @@
 
 The fuel cells sit in the sponsons and the main gear retracts aft into the sponson
 bay behind them (ADR 0019), with the stowed float pack between the cell and the
-gear strut and the gas bottles beside the strut (ADR 0024). The nose gear retracts
+gear strut and the gas bottle above the strut (ADR 0024). The nose gear retracts
 aft under the cockpit floor and the tail drive shaft runs inside the boom
 (ADR 0022). Each check compares a need with what the layout constants provide; the deck
 shows the table and the tests pin it.
@@ -23,9 +23,9 @@ from rotorcraft.common.constants import (
     COWLING_BOX_M,
     FIN_OUTLINE_M,
     FLOAT_BOTTLE_GAS_FRACTION,
-    FLOAT_BOTTLE_SIZE_M,
     FLOAT_BOTTLE_WHEEL_GAP_M,
     FLOAT_BOTTLE_X_M,
+    FLOAT_BOTTLE_Y_M,
     FLOAT_BOTTLE_Z_M,
     FUEL_CELL_CORNER_RADIUS_M,
     FUEL_CELL_USABLE_FRACTION,
@@ -147,7 +147,7 @@ def main_wheel_stowed_box_m() -> Box:
 
 
 def bottle_wheel_gap_m() -> float:
-    """Smallest gap in side view between the gas bottles and the main wheel as it swings, m."""
+    """Smallest gap in side view between the gas bottle and the main wheel as it swings, m."""
     swing = np.linspace(0.0, math.pi / 2.0, 181)
     strut = MAIN_GEAR_TRUNNION_Z_M - WHEEL_RADIUS_M
     x = MAIN_GEAR_X_M + strut * np.sin(swing)
@@ -206,12 +206,13 @@ def _nose_gear_and_shaft_rows() -> list[FitRow]:
 
 
 def _bottle_rows(bottle_gas_m3: float) -> list[FitRow]:
-    d, length = FLOAT_BOTTLE_SIZE_M
-    gas = 2.0 * math.pi / 4.0 * d * d * length * FLOAT_BOTTLE_GAS_FRACTION
+    d = FLOAT_BOTTLE_X_M[1] - FLOAT_BOTTLE_X_M[0]
+    length = FLOAT_BOTTLE_Y_M[1] - FLOAT_BOTTLE_Y_M[0]
+    gas = math.pi / 4.0 * d * d * length * FLOAT_BOTTLE_GAS_FRACTION
     return [
-        FitRow("Float gas, two bottles (one side)", bottle_gas_m3 * _M3_TO_L, gas * _M3_TO_L, "L"),
+        FitRow("Float gas, one bottle (one side)", bottle_gas_m3 * _M3_TO_L, gas * _M3_TO_L, "L"),
         FitRow(
-            "Gas bottles to the swinging wheel", FLOAT_BOTTLE_WHEEL_GAP_M, bottle_wheel_gap_m(), "m"
+            "Gas bottle to the swinging wheel", FLOAT_BOTTLE_WHEEL_GAP_M, bottle_wheel_gap_m(), "m"
         ),
     ]
 
@@ -226,7 +227,7 @@ def fit_table(fuel_kg: float, float_pack_m3: float, bottle_gas_m3: float) -> lis
     float_pack_m3 : float
         Stowed float pack of one sponson, m^3.
     bottle_gas_m3 : float
-        Inflation gas of one sponson float at bottle pressure, m^3.
+        Bottle gas volume that inflates one sponson float, m^3.
     """
     if not (fuel_kg > 0.0 and float_pack_m3 > 0.0 and bottle_gas_m3 > 0.0):
         raise ModelInputError(
@@ -237,9 +238,8 @@ def fit_table(fuel_kg: float, float_pack_m3: float, bottle_gas_m3: float) -> lis
     aisle = inner[0] + inner[1] - SEAT_WIDTH_M
     wheel_x0, wheel_x1, wheel_z0, wheel_z1 = main_wheel_stowed_box_m()
     cell_aft, sponson_aft, sponson_top = FUEL_TANK_BOX_M[1], SPONSON_BOX_M[1], SPONSON_BOX_M[5]
-    _, _, y0, y1, z0, z1 = FUEL_TANK_BOX_M
     float_x0, float_x1 = float_bay_x_m()
-    float_bay = (float_x1 - float_x0) * (y1 - y0) * (z1 - z0)
+    float_bay = (float_x1 - float_x0) * _cell_section_m2(float_x0)
     return [
         FitRow(
             "Passenger seats", float(M1_PAX), float(len(SEAT_ROW_X_M) * len(SEAT_COLUMN_Y_M)), "-"

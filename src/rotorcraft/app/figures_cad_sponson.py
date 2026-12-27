@@ -1,6 +1,6 @@
 """Dimensioned sponson drawing for the CAD hand-over document (geometry in m, labels in mm).
 
-Side view of one sponson with the fuel cell, the stowed float pack, the gas bottles, the main
+Side view of one sponson with the fuel cell, the stowed float pack, the gas bottle, the main
 wheel extended and stowed (retracting aft, ADR 0019, 0022, 0024), and a front section through the
 fuel-cell centre.
 Values are the ``common.constants`` layout and the ``review.json`` packaging block.
@@ -65,7 +65,7 @@ def _side(ax: Axes, stowed: list[float]) -> None:
     bz0, bz1 = FLOAT_BOTTLE_Z_M
     ax.add_patch(Rectangle((bx0, bz0), bx1 - bx0, bz1 - bz0, ec=GREY, fc="#E3E6EA", lw=1.0))
     ax.annotate(
-        "gas bottles",
+        "gas bottle",
         (0.5 * (bx0 + bx1), bz1),
         (0.5 * (bx0 + bx1), sz1 + 0.12),
         ha="center",

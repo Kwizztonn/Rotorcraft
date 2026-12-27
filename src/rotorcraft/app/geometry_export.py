@@ -118,7 +118,7 @@ def blade_stations(root_chord_m: float, collective_deg: float) -> list[dict[str,
                 "chord": root_chord_m * (1.0 - (1.0 - MR_TAPER_RATIO) * float(taper)),
                 "pitch_deg": collective_deg + MR_TWIST_DEG * (x - _TWIST_REFERENCE),
                 "sweep_m": outboard * math.tan(math.radians(MR_TIP_SWEEP_DEG)),
-                "droop_m": outboard * math.sin(math.radians(MR_TIP_ANHEDRAL_DEG)),
+                "droop_m": outboard * math.tan(math.radians(MR_TIP_ANHEDRAL_DEG)),
             }
         )
     return rows

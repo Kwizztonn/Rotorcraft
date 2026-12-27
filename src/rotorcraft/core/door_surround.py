@@ -8,17 +8,21 @@ of the opening and the existing cabin aft bulkhead F5 behind it.
 Ultimate loads: limit load factor 3.5 [EASACS29, 29.337(a)] times 1.5 [EASACS29, 29.303],
 plus the hub moment at the flapping stop times 1.5. Statics, one side of the airframe:
 
-- F4 mount load by moment balance about F3: P = (n W (x_hub - x_F3) + M_hub) / (x_F4 - x_F3);
+- F4 mount load by moment balance about F3: P = (n W (x_hub - x_F3) + M_hub + H z) / (x_F4 - x_F3),
+  with H = n W sin(shaft tilt + flapping stop) the forward thrust component at the height z of
+  the hub above the mounts; no inertia relief from the rotor, gearbox and engines (safe side);
 - header, simply supported on F4A and F5: M = P a b / L (a, b: load to the supports);
 - roof beams between the headers: M = P (y_header - y_mount), and for the edge frames the
   reaction times the offset of the header from the frame leg;
 - the shear of the aft body crosses the opening in header and sill bending (Vierendeel
-  panel, half each): M = V L / 4, and its bending moment as axial load in header and sill.
+  panel, half each): M = V L / 4, and its bending moment as axial load in header and sill;
+- the same panel moment bends the edge-frame legs about y, so their depth lies along x.
 
 Each member is an I-section; its two caps carry bending and axial load, its web the shear:
 sigma = M / (A_cap h) + N / (2 A_cap), tau = V / (t_w h), h between cap centroids. The
 load paths are in equilibrium, so for a ductile material they are safe at yield (lower-bound
-theorem of limit analysis). Not covered: joints, fatigue, crash loads and the skin doublers.
+theorem of limit analysis). Not covered: lateral-torsional buckling, joints, fatigue, crash
+loads, the fore-aft mount load in the roof deck and the skin doublers.
 """
 
 import math
@@ -32,9 +36,11 @@ from rotorcraft.common.constants import (
     DOOR_AFT_BODY_X_M,
     DOOR_EDGE_FRAME_X_M,
     DOOR_FRAME_LEG_Y_M,
+    DOOR_HEAD_GAP_M,
     DOOR_HEADER_Y_M,
     DOOR_MEMBERS_MM,
     F4_ROOF_BEAM_Z_M,
+    FLAPPING_STOP_DEG,
     FRAME_DENSITY_KG_M3,
     FRAME_MODULUS_PA,
     FRAME_POISSON_RATIO,
@@ -42,8 +48,11 @@ from rotorcraft.common.constants import (
     FUSELAGE_STATIONS_M,
     G_M_S2,
     LIMIT_MANOEUVRE_LOAD_FACTOR,
+    MGB_BOX_M,
     MGB_MOUNT_Y_M,
+    MR_HUB_HEIGHT_M,
     MR_HUB_STATION_M,
+    MR_MAST_TILT_DEG,
     STRUCTURE_FRAMES_M,
     ULTIMATE_FACTOR_OF_SAFETY,
 )
@@ -113,12 +122,14 @@ def f4_mount_load_n(mass_kg: float, hub_moment_nm: float) -> float:
     mass_kg : float
         Aircraft mass, kg.
     hub_moment_nm : float
-        Limit hub moment, nose up positive, N m.
+        Limit hub moment, nose down positive (it pulls the aft mounts up), N m.
     """
     if not (mass_kg > 0.0 and hub_moment_nm >= 0.0):
         raise ModelInputError(f"need mass > 0 and hub moment >= 0: {mass_kg}, {hub_moment_nm}")
     lift = LIMIT_MANOEUVRE_LOAD_FACTOR * mass_kg * G_M_S2
-    limit = (lift * (MR_HUB_STATION_M - _F3) + hub_moment_nm) / (_F4 - _F3)
+    forward = lift * math.sin(math.radians(MR_MAST_TILT_DEG + FLAPPING_STOP_DEG))
+    moment = lift * (MR_HUB_STATION_M - _F3) + forward * (MR_HUB_HEIGHT_M - MGB_BOX_M[2])
+    limit = (moment + hub_moment_nm) / (_F4 - _F3)
     return ULTIMATE_FACTOR_OF_SAFETY * limit
 
 
@@ -167,4 +178,5 @@ def door_surround(mass_kg: float, hub_moment_nm: float) -> dict[str, Any]:
         "members": members,
         "mass_kg": sum(m["mass_kg"] for m in members.values()),
         "headroom_under_f4_m": F4_ROOF_BEAM_Z_M[0] - floor,
+        "headroom_under_header_m": clear + DOOR_HEAD_GAP_M,
     }
