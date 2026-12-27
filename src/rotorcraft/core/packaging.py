@@ -2,9 +2,10 @@
 
 The fuel cells sit in the sponsons and the main gear retracts aft into the sponson
 bay behind them (ADR 0019), with the stowed float pack between the cell and the
-gear strut. The nose gear retracts aft under the cockpit floor and the tail drive
-shaft runs inside the boom (ADR 0022). Each check compares a need with what the
-layout constants provide; the deck shows the table and the tests pin it.
+gear strut and the gas bottles beside the strut (ADR 0024). The nose gear retracts
+aft under the cockpit floor and the tail drive shaft runs inside the boom
+(ADR 0022). Each check compares a need with what the layout constants provide; the deck
+shows the table and the tests pin it.
 """
 
 import math
@@ -21,6 +22,11 @@ from rotorcraft.common.constants import (
     CABIN_FLOOR_Z_M,
     COWLING_BOX_M,
     FIN_OUTLINE_M,
+    FLOAT_BOTTLE_GAS_FRACTION,
+    FLOAT_BOTTLE_SIZE_M,
+    FLOAT_BOTTLE_WHEEL_GAP_M,
+    FLOAT_BOTTLE_X_M,
+    FLOAT_BOTTLE_Z_M,
     FUEL_CELL_CORNER_RADIUS_M,
     FUEL_CELL_USABLE_FRACTION,
     FUEL_DENSITY_KG_L,
@@ -53,6 +59,7 @@ from rotorcraft.common.exceptions import ModelInputError
 
 __all__ = [
     "FitRow",
+    "bottle_wheel_gap_m",
     "fit_table",
     "float_bay_x_m",
     "fuel_burn_cg_shift_m",
@@ -139,6 +146,16 @@ def main_wheel_stowed_box_m() -> Box:
     return _stowed_box_m(MAIN_GEAR_X_M, MAIN_GEAR_TRUNNION_Z_M)
 
 
+def bottle_wheel_gap_m() -> float:
+    """Smallest gap in side view between the gas bottles and the main wheel as it swings, m."""
+    swing = np.linspace(0.0, math.pi / 2.0, 181)
+    strut = MAIN_GEAR_TRUNNION_Z_M - WHEEL_RADIUS_M
+    x = MAIN_GEAR_X_M + strut * np.sin(swing)
+    z = MAIN_GEAR_TRUNNION_Z_M - strut * np.cos(swing)
+    dx, dz = x - np.clip(x, *FLOAT_BOTTLE_X_M), z - np.clip(z, *FLOAT_BOTTLE_Z_M)
+    return float(np.min(np.hypot(dx, dz))) - WHEEL_RADIUS_M
+
+
 def nose_wheel_stowed_box_m() -> Box:
     """Stowed nose wheel under the cockpit floor, (x0, x1, z0, z1), m."""
     return _stowed_box_m(MAIN_GEAR_X_M - WHEELBASE_M, NOSE_GEAR_TRUNNION_Z_M)
@@ -188,7 +205,18 @@ def _nose_gear_and_shaft_rows() -> list[FitRow]:
     ]
 
 
-def fit_table(fuel_kg: float, float_pack_m3: float) -> list[FitRow]:
+def _bottle_rows(bottle_gas_m3: float) -> list[FitRow]:
+    d, length = FLOAT_BOTTLE_SIZE_M
+    gas = 2.0 * math.pi / 4.0 * d * d * length * FLOAT_BOTTLE_GAS_FRACTION
+    return [
+        FitRow("Float gas, two bottles (one side)", bottle_gas_m3 * _M3_TO_L, gas * _M3_TO_L, "L"),
+        FitRow(
+            "Gas bottles to the swinging wheel", FLOAT_BOTTLE_WHEEL_GAP_M, bottle_wheel_gap_m(), "m"
+        ),
+    ]
+
+
+def fit_table(fuel_kg: float, float_pack_m3: float, bottle_gas_m3: float) -> list[FitRow]:
     """Need against have for seats, aisle, baggage, fuel, floats, gear bays and the tail shaft.
 
     Parameters
@@ -197,9 +225,13 @@ def fit_table(fuel_kg: float, float_pack_m3: float) -> list[FitRow]:
         Usable fuel the tanks must hold (sized tank), kg.
     float_pack_m3 : float
         Stowed float pack of one sponson, m^3.
+    bottle_gas_m3 : float
+        Inflation gas of one sponson float at bottle pressure, m^3.
     """
-    if not (fuel_kg > 0.0 and float_pack_m3 > 0.0):
-        raise ModelInputError(f"need fuel and float pack > 0, got {fuel_kg}, {float_pack_m3}")
+    if not (fuel_kg > 0.0 and float_pack_m3 > 0.0 and bottle_gas_m3 > 0.0):
+        raise ModelInputError(
+            f"need fuel, float pack and gas > 0, got {fuel_kg}, {float_pack_m3}, {bottle_gas_m3}"
+        )
     bx0, bx1, half_width, bz0, bz1 = BAGGAGE_BAY_M
     inner = sorted(abs(y) for y in SEAT_COLUMN_Y_M)[:2]
     aisle = inner[0] + inner[1] - SEAT_WIDTH_M
@@ -228,6 +260,7 @@ def fit_table(fuel_kg: float, float_pack_m3: float) -> list[FitRow]:
             float_bay * _M3_TO_L,
             "L",
         ),
+        *_bottle_rows(bottle_gas_m3),
         FitRow("Main-gear bay length", wheel_x1 - cell_aft, sponson_aft - cell_aft, "m"),
         FitRow("Stowed wheel top under the sponson top", wheel_z1, sponson_top, "m"),
         FitRow("Stowed wheel bottom over the sponson floor", SPONSON_BOX_M[4], wheel_z0, "m"),

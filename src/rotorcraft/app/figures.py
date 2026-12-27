@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from rotorcraft.app import charts_blade as cb
+from rotorcraft.app import charts_mach as ch
 from rotorcraft.app import charts_mission as cm
 from rotorcraft.app import charts_ops as co
 from rotorcraft.app import charts_perf as cp
@@ -17,6 +18,7 @@ from rotorcraft.app import charts_rotor as cr
 from rotorcraft.app import figures_blade as fb
 from rotorcraft.app import figures_clearance as fc
 from rotorcraft.app import figures_dimensions as fd
+from rotorcraft.app import figures_door as fdr
 from rotorcraft.app import figures_exploded as fx
 from rotorcraft.app import figures_layout as fl
 from rotorcraft.app import figures_mass_cad as fm
@@ -66,13 +68,18 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "exploded": fx.fig_exploded,
     "tip_shapes": fb.fig_tip_shapes,
     "airfoil_data": cb.fig_airfoil_data,
-    "blade_trace": fb.fig_blade_trace,
+    "blade_trace": cb.fig_blade_trace,
     "prouty_inertia": cb.fig_prouty_inertia,
     "hydraulics": fs.fig_hydraulics,
     "ditching": fs.fig_ditching,
     "mass_allocation": fm.fig_mass_allocation,
     "mass_zones": fm.fig_mass_zones,
     "structure": fm.fig_structure,
+    "door_surround": fdr.fig_door_surround,
+    "mu_sweep": ch.fig_mu_sweep,
+    "disc_mach": ch.fig_disc_mach,
+    "tip_speed_space": ch.fig_tip_speed_space,
+    "engine_options": ch.fig_engine_options,
 }
 
 

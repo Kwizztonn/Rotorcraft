@@ -58,7 +58,7 @@ starboard, z up from the ground line).
 
 - Structural sizing (the instructor said we are not responsible for structural design).
 - Drag credit for the fairing: the drag areas stay at 3.4/4.1 m^2 (team assumption).
-- Float pack mass and stowed volume (no source found).
+- Float pack mass and stowed volume (no source found; volume now in ADR 0024).
 
 ## Verification
 

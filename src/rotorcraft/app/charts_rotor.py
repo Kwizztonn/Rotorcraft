@@ -7,12 +7,14 @@ import numpy as np
 import plotly.graph_objects as go
 
 from rotorcraft.app.charts import (
+    BLUE,
     GREY,
+    GRID,
+    INK,
     LIGHT,
-    NAVY,
     ORANGE,
+    PURPLE,
     RED,
-    TEAL,
     line,
     new,
     note,
@@ -50,10 +52,10 @@ def fig_radius(d: Data, path: Path) -> Path:
             x=dia,
             y=[r["d_value_m"] for r in rows],
             mode="lines+markers+text",
-            line={"color": NAVY, "width": 2.6},
+            line={"color": BLUE, "width": 2.6},
             marker={"size": 9},
             text=[f"{r['margin_m'] + 0.0:.2f}".replace("-0.00", "0.00") for r in rows],
-            textposition="top center",
+            textposition="bottom right",
             textfont={"size": 12, "color": GREY},
             showlegend=False,
         ),
@@ -66,7 +68,7 @@ def fig_radius(d: Data, path: Path) -> Path:
             dia,
             [r["hover_kw"] for r in rows],
             "",
-            TEAL,
+            PURPLE,
             mode="lines+markers",
             marker={"size": 9},
             showlegend=False,
@@ -75,7 +77,7 @@ def fig_radius(d: Data, path: Path) -> Path:
         col=2,
     )
     star(fig, 16.4, rows[2]["hover_kw"], legend=False, row=1, col=2)
-    fig.update_xaxes(title_text="Main rotor diameter (m)")
+    fig.update_xaxes(title_text="Main rotor diameter (m)", range=[15.4, 17.6])
     fig.update_yaxes(title_text="D-value (m)", row=1, col=1)
     fig.update_yaxes(title_text="Installed OGE hover power (kW)", row=1, col=2)
     return save(fig, path, 7.0, 3.6)
@@ -112,7 +114,7 @@ def fig_hover(d: Data, path: Path) -> Path:
                 y=points,
                 mode="markers",
                 name="BEMT, 230-262 rpm",
-                marker={"size": 10, "color": NAVY},
+                marker={"size": 10, "color": BLUE},
                 showlegend=col == 1,
             ),
             row=1,
@@ -131,7 +133,7 @@ def fig_power_curve(d: Data, path: Path) -> Path:
     kt = [r["kt"] for r in rows]
     notes = d["power_curve"]["notes"]
     fig = new()
-    for key, color in (("induced", NAVY), ("profile", TEAL), ("parasite", ORANGE)):
+    for key, color in (("induced", BLUE), ("profile", PURPLE), ("parasite", ORANGE)):
         fig.add_trace(line(kt, [r[key] for r in rows], key, color))
         fig.add_trace(line(kt, notes[key], "", color, width=1.6, dash="dash", showlegend=False))
     total_notes = (
@@ -227,7 +229,7 @@ def fig_stall(d: Data, path: Path) -> Path:
             marker_color=colors,
             text=["no trim" if not r["trim"] else f"{r['stall']:.2f}" for r in rows],
             textposition="outside",
-            textfont={"size": 12, "color": NAVY},
+            textfont={"size": 12, "color": BLUE},
             cliponaxis=False,
             showlegend=False,
         ),
@@ -262,8 +264,8 @@ def fig_rbs(d: Data, path: Path) -> Path:
     _disc_map(fig, rb["map"], col=1)
     inner, middle, outer = rb["panels"]
     for y, name, color, width, dash in (
-        (outer, "outer blade, SC1095 (0.84R to tip)", NAVY, 3.0, "solid"),
-        (middle, "mid-span, SC1094 R8", TEAL, 1.8, "dash"),
+        (outer, "outer blade, SC1095 (0.84R to tip)", BLUE, 3.0, "solid"),
+        (middle, "mid-span, SC1094 R8", PURPLE, 1.8, "dash"),
         (inner, "inner blade, SC1095 (0.45-0.48R)", ORANGE, 1.8, "dot"),
     ):
         fig.add_trace(line(kt, y, name, color, width=width, dash=dash), row=1, col=2)
@@ -271,7 +273,7 @@ def fig_rbs(d: Data, path: Path) -> Path:
     star(fig, v_lrc, rb["f_lrc"], legend=False, row=1, col=2)
     note(
         fig, v_lrc, rb["f_lrc"], f"V<sub>LRC</sub> {v_lrc:.0f} kt, {rb['f_lrc']:.2f}",
-        NAVY, dx=-10, dy=-12, anchor="right", row=1, col=2,
+        BLUE, dx=-10, dy=-12, anchor="right", row=1, col=2,
     )  # fmt: skip
     fig.update_xaxes(title_text="True airspeed at 1830 m, ISA+15 (kt)", row=1, col=2)
     fig.update_yaxes(
@@ -291,7 +293,7 @@ def fig_yaw_wind(d: Data, path: Path) -> Path:
             kt,
             np.array(y["mgw"]["worst_n"]) / 1000.0,
             f"MGW {d['mgw_kg']:,.0f} kg",
-            NAVY,
+            BLUE,
             mode="lines+markers",
             marker={"size": 6},
         )
@@ -301,7 +303,7 @@ def fig_yaw_wind(d: Data, path: Path) -> Path:
             kt,
             np.array(y["low"]["worst_n"]) / 1000.0,
             f"low weight {y['low_mass_kg']:,.0f} kg",
-            TEAL,
+            PURPLE,
             mode="lines+markers",
             marker={"size": 6, "symbol": "square"},
         )
@@ -323,7 +325,7 @@ def fig_yaw_polar(d: Data, path: Path) -> Path:
     """Tail thrust demand against wind bearing at 35 kt."""
     y = d["yaw"]
     fig = new(specs=[[{"type": "polar"}]])
-    for key, color, name in (("mgw", NAVY, "MGW"), ("low", TEAL, "low weight")):
+    for key, color, name in (("mgw", BLUE, "MGW"), ("low", PURPLE, "low weight")):
         b, t = np.array(y[key]["polar35"]).T
         fig.add_trace(
             go.Scatterpolar(
@@ -352,13 +354,13 @@ def fig_yaw_polar(d: Data, path: Path) -> Path:
             "rotation": 90,
             "direction": "clockwise",
             "tickfont": {"size": 12},
-            "gridcolor": "#E3E9EF",
-            "linecolor": "#9AA9B8",
+            "gridcolor": GRID,
+            "linecolor": INK,
         },
         radialaxis={
             "range": [0, 9],
             "tickfont": {"size": 11, "color": GREY},
-            "gridcolor": "#E3E9EF",
+            "gridcolor": GRID,
             "angle": 22.5,
             "tickangle": 22.5,
         },

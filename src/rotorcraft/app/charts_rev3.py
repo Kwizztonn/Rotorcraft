@@ -7,12 +7,12 @@ import numpy as np
 import plotly.graph_objects as go
 
 from rotorcraft.app.charts import (
+    BLUE,
     GREY,
     LIGHT,
-    NAVY,
     ORANGE,
+    PURPLE,
     RED,
-    TEAL,
     line,
     new,
     ref_h,
@@ -36,9 +36,9 @@ __all__ = [
 
 Data = dict[str, Any]
 _LAW_STYLE = {
-    "ct7_family": (NAVY, "CT7 MCP flow + NDARC shape (adopted)"),
+    "ct7_family": (BLUE, "CT7 MCP flow + NDARC shape (adopted)"),
     "team": (GREY, "team law (Rev3)"),
-    "lecture_rtm322": (TEAL, "lecture RTM322 chart"),
+    "lecture_rtm322": (PURPLE, "lecture RTM322 chart"),
     "ndarc_typical": (ORANGE, "NDARC RPTEM typical"),
 }
 _DASH = {"-": "solid", "--": "dash", ":": "dot"}
@@ -60,24 +60,22 @@ def fig_fuel_laws(d: Data, path: Path) -> Path:
             )
         )
     fig.add_trace(
-        line(p, fa["curves"]["ct7_family"]["0"], "adopted, sea level", NAVY, width=1.6, dash="dot")
+        line(p, fa["curves"]["ct7_family"]["0"], "adopted, sea level", BLUE, width=1.6, dash="dot")
     )
     chk = fa["s92_check"]
+    masses = ", ".join(f"{r['mass_kg'] / 1000:.1f}" for r in chk)
     fig.add_trace(
         go.Scatter(
             x=[r["power_kw"] for r in chk],
             y=[r["flow_kg_h"] for r in chk],
-            mode="markers+text",
-            name="S-92A+ chart points",
-            text=[f"{r['mass_kg'] / 1000:.1f} t" for r in chk],
-            textposition=["bottom right", "top left", "bottom right"],
-            textfont={"size": 12, "color": RED},
+            mode="markers",
+            name=f"S-92A+ chart, {masses} t",
             marker={"size": 9, "color": RED},
         )
     )
-    ref_h(fig, S92A_AVERAGE_FUEL_FLOW_KG_H, "S-92A+ average 576 kg/h", RED, pos="top left")
+    ref_h(fig, S92A_AVERAGE_FUEL_FLOW_KG_H, "S-92A+ average 576 kg/h", RED, pos="bottom right")
     seg = d["m1"]["segments"]
-    for i, label in ((2, "cruise V_LRC"), (12, "final reserve")):
+    for i, label in ((2, "cruise V<sub>LRC</sub>"), (12, "final reserve")):
         ref_v(fig, seg[i]["power_kw"], label, GREY, pos="bottom right")
     fig.update_xaxes(title_text="Installed power, both engines (kW)", range=[p[0], p[-1]])
     fig.update_yaxes(title_text="Fuel flow at 1830 m (kg/h)")
@@ -95,7 +93,7 @@ def fig_waterfall(d: Data, path: Path) -> Path:
         "fuel law,<br>f = 2.82 m²",
         "tail<br>Ø3.38 m",
         "blade<br>−18°/0.68",
-        "cruise<br>V_LRC",
+        "cruise<br>V<sub>LRC</sub>",
         "CT7 MCP<br>fuel flow",
         "Bousman<br>airfoils",
         "AFDD<br>masses",
@@ -113,11 +111,11 @@ def fig_waterfall(d: Data, path: Path) -> Path:
             measure=["absolute", *["relative"] * (len(values) - 1), "total"],
             text=[f"{values[0]:,.1f}", *(f"{v:+.1f}" for v in deltas[1:-1]), f"{values[-1]:,.1f}"],
             textposition="outside",
-            textfont={"size": 12, "color": NAVY},
+            textfont={"size": 12, "color": BLUE},
             cliponaxis=False,
             increasing={"marker": {"color": ORANGE}},
-            decreasing={"marker": {"color": TEAL}},
-            totals={"marker": {"color": NAVY}},
+            decreasing={"marker": {"color": PURPLE}},
+            totals={"marker": {"color": BLUE}},
             connector={"line": {"color": LIGHT, "width": 1, "dash": "dot"}},
             showlegend=False,
         )
@@ -135,9 +133,9 @@ def fig_yaw_candidates(d: Data, path: Path) -> Path:
     styles = {
         "Rev2 rotor, Ø3.30": (ORANGE, "--"),
         "Rev3 rotor, Ø3.30": (ORANGE, "-"),
-        "Rev3 rotor, Ø3.38": (NAVY, "-"),
-        "Rev3 244 rpm, Ø3.38": (TEAL, "--"),
-        "Rev3 238 rpm, Ø3.38": (TEAL, ":"),
+        "Rev3 rotor, Ø3.38": (BLUE, "-"),
+        "Rev3 244 rpm, Ø3.38": (PURPLE, "--"),
+        "Rev3 238 rpm, Ø3.38": (PURPLE, ":"),
     }
     fig = new()
     for name, (color, ls) in styles.items():
@@ -169,7 +167,7 @@ def fig_mast(d: Data, path: Path) -> Path:
             tau,
             [r["aft_deg"] for r in st],
             "hover/35 kt aft flapping",
-            NAVY,
+            BLUE,
             mode="lines+markers",
             marker={"size": 6},
         )
@@ -179,7 +177,7 @@ def fig_mast(d: Data, path: Path) -> Path:
             tau,
             [r["cruise145_flap_aft_deg"] for r in st],
             "145 KTAS aft flapping",
-            TEAL,
+            PURPLE,
             mode="lines+markers",
             marker={"size": 6, "symbol": "square"},
         )
@@ -223,7 +221,7 @@ def fig_helicopters(d: Data, path: Path) -> Path:
     text = {
         "textposition": "bottom right",
         "textfont": {"size": 11, "color": GREY},
-        "marker": {"size": 9, "color": TEAL},
+        "marker": {"size": 9, "color": PURPLE},
         "showlegend": False,
     }
     names = [h["name"] for h in hs]

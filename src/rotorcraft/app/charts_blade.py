@@ -1,4 +1,4 @@
-"""Review charts (Plotly): blade sweep, planform, pitch, airfoil data and rotor inertia."""
+"""Review charts (Plotly): blade sweep, planform, airfoil data, azimuth trace and inertia."""
 
 import math
 from pathlib import Path
@@ -8,12 +8,12 @@ import numpy as np
 import plotly.graph_objects as go
 
 from rotorcraft.app.charts import (
+    BLUE,
     GREY,
     LIGHT,
-    NAVY,
     ORANGE,
+    PURPLE,
     RED,
-    TEAL,
     line,
     new,
     note,
@@ -38,6 +38,7 @@ from rotorcraft.core.rotor import RotorDesign, planform_geometry
 
 __all__ = [
     "fig_airfoil_data",
+    "fig_blade_trace",
     "fig_planform_pitch",
     "fig_prouty_inertia",
     "fig_sweep",
@@ -50,7 +51,7 @@ def fig_sweep(d: Data, path: Path) -> Path:
     """Stall ratio at 145 KTAS against 135 KTAS power for every swept rotor."""
     pts = d["rev3"]["sweep"]
     symbols = {5: "triangle-up", 6: "circle", 7: "square"}
-    colors = {-10.0: LIGHT, -14.0: TEAL, -18.0: NAVY}
+    colors = {-10.0: LIGHT, -14.0: PURPLE, -18.0: BLUE}
     fig = new()
     for twist, color in colors.items():
         for nb, sym in symbols.items():
@@ -76,7 +77,7 @@ def fig_sweep(d: Data, path: Path) -> Path:
             x=[p["cruise135_kw"] for p in bad],
             y=[p["stall145"] for p in bad],
             mode="markers",
-            name="M_adv > 0.85",
+            name="M<sub>adv</sub> > 0.85",
             marker={"size": 5, "color": "#C9D3DC"},
         )
     )
@@ -135,7 +136,7 @@ def fig_planform_pitch(d: Data, path: Path) -> Path:
     fig = new(1, 2, horizontal_spacing=0.13)
     for twist, taper, color, label in (
         (REV2_TWIST_DEG, REV2_TAPER_RATIO, ORANGE, "Rev2 −14° / 0.82"),
-        (MR_TWIST_DEG, MR_TAPER_RATIO, NAVY, "Rev3 −18° / 0.68"),
+        (MR_TWIST_DEG, MR_TAPER_RATIO, BLUE, "Rev3 −18° / 0.68"),
     ):
         g = planform_geometry(RotorDesign(twist_deg=twist, taper=taper))
         chord = np.where(
@@ -151,7 +152,16 @@ def fig_planform_pitch(d: Data, path: Path) -> Path:
         fig.add_trace(
             line(x, theta75 + twist * (x - 0.75), label, color, showlegend=False), row=1, col=2
         )
-    ref_h(fig, 0.49, "c_e = 0.49 m (both)", GREY, dash="dot", pos="top left", row=1, col=1)
+    ref_h(
+        fig,
+        0.49,
+        "c<sub>e</sub> = 0.49 m (both)",
+        GREY,
+        dash="dot",
+        pos="bottom left",
+        row=1,
+        col=1,
+    )
     fig.update_xaxes(title_text="r / R")
     fig.update_yaxes(title_text="Chord (m)", row=1, col=1)
     fig.update_yaxes(title_text="Hover blade pitch at MGW (°)", row=1, col=2)
@@ -164,8 +174,8 @@ def fig_airfoil_data(d: Data, path: Path) -> Path:
     mach = np.linspace(0.0, 0.85, 120)
     base = np.interp(mach, POLAR_CLMAX_MACH, POLAR_CLMAX)
     for spec, color, pos in (
-        (AIRFOILS["SC1095"], NAVY, "top right"),
-        (AIRFOILS["SC1094 R8"], TEAL, "top left"),
+        (AIRFOILS["SC1095"], BLUE, "top right"),
+        (AIRFOILS["SC1094 R8"], PURPLE, "top left"),
     ):
         fig.add_trace(
             line(mach, base + spec.clmax_04 - 1.19, f"{spec.name} C<sub>l,max</sub>", color),
@@ -173,11 +183,11 @@ def fig_airfoil_data(d: Data, path: Path) -> Path:
             col=1,
         )
         ref_v(fig, spec.mdd, f"M<sub>dd</sub> {spec.mdd:.3f}", color, pos=pos, row=1, col=1)
-    fig.update_xaxes(title_text="Normal Mach number M<sub>n</sub>", range=[0.0, 0.9], row=1, col=1)
+    fig.update_xaxes(title_text="Normal Mach number M<sub>n</sub>", range=[0.0, 1.0], row=1, col=1)
     fig.update_yaxes(title_text="Static C<sub>l,max</sub>", range=[0.45, 1.65], row=1, col=1)
     segments = [(0.0, 0.2, "root cut"), *UH60A_LAYOUT.segments]
     for x0, x1, name in segments:
-        color = LIGHT if name == "root cut" else NAVY if name == "SC1095" else TEAL
+        color = LIGHT if name == "root cut" else BLUE if name == "SC1095" else PURPLE
         fig.add_trace(
             go.Bar(
                 x=[x1 - x0],
@@ -189,7 +199,7 @@ def fig_airfoil_data(d: Data, path: Path) -> Path:
                 textposition="inside",
                 insidetextanchor="middle",
                 showlegend=False,
-                textfont={"color": NAVY if name == "root cut" else "white", "size": 12},
+                textfont={"color": BLUE if name == "root cut" else "white", "size": 12},
             ),
             row=2,
             col=1,
@@ -217,7 +227,7 @@ def fig_prouty_inertia(d: Data, path: Path) -> Path:
             y=names,
             x=values,
             orientation="h",
-            marker_color=[NAVY] * len(cards) + [ORANGE],
+            marker_color=[BLUE] * len(cards) + [ORANGE],
             showlegend=False,
             text=[f"{v:.4f}" for v in values],
             textposition="outside",
@@ -230,3 +240,23 @@ def fig_prouty_inertia(d: Data, path: Path) -> Path:
     )
     fig.update_yaxes(showgrid=False, tickfont={"size": 12})
     return save(fig, path, 4.6, 4.2)
+
+
+def fig_blade_trace(d: Data, path: Path) -> Path:
+    """Local Mach, angle of attack and stall ratio around the azimuth at 0.9R, V_LRC."""
+    trace = d["blade_study"]["trace"]
+    psi, station = trace["psi_deg"], f"r/R = {trace['station']:.2f}"
+    fig = new(3, 1, shared_xaxes=True, vertical_spacing=0.05)
+    fig.add_trace(line(psi, trace["mach"], station, BLUE), row=1, col=1)
+    fig.add_trace(line(psi, trace["mach_tip"], "tip", BLUE, dash="dash"), row=1, col=1)
+    mdd = AIRFOILS["SC1095"].mdd
+    ref_h(fig, mdd, "SC1095 M<sub>dd</sub>", RED, pos="top right", row=1, col=1)
+    for row, key, color in ((2, "alpha_deg", PURPLE), (3, "stall_ratio", ORANGE)):
+        fig.add_trace(line(psi, trace[key], "", color, showlegend=False), row=row, col=1)
+    ref_h(fig, 1.0, "static stall", RED, pos="bottom left", row=3, col=1)
+    fig.update_xaxes(range=[0, 360], dtick=45)
+    fig.update_xaxes(title_text=f"Azimuth ψ (°), {station}, V<sub>LRC</sub>, M1 mass", row=3, col=1)
+    for row, title in ((1, "Mach"), (2, "α (°)"), (3, "C<sub>l</sub>/C<sub>l,max</sub>")):
+        fig.update_yaxes(title_text=title, row=row, col=1)
+    fig.update_yaxes(range=[0, 1.2], row=3, col=1)
+    return save(fig, path, 6.4, 4.6)

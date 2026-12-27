@@ -1,6 +1,6 @@
 # ADR 0022: Layout and airfoil corrections after the design review
 
-Date: 2026-12-27 · Status: accepted (nose-gear direction and float-pack size: team to confirm)
+Date: 2026-12-27 · Status: accepted (nose-gear direction confirmed by the user on 2026-12-27; pack size in item 6 superseded by ADR 0024)
 
 ## Context
 

@@ -136,10 +136,30 @@ def _cabin(k: DeckKit, geo: dict[str, Any], figs: Path) -> None:
     )
 
 
+def _door(k: DeckKit, data: dict[str, Any], figs: Path) -> None:
+    s = k.slide(
+        "CAD · Door Surround at F4",
+        "A header, a sill and two edge frames carry the F4 load around the aft door",
+        f"{_SOURCE} · preliminary I-sections, 7050-T7451 (ADR 0025)",
+    )
+    k.picture(s, figs / "door_surround.png", 3.6, 1.8, h=3.0)
+    head = ["Member", "No.", "Depth", "Cap", "Web", "Position"]
+    k.table(
+        s,
+        0.83,
+        4.9,
+        [2.6, 0.6, 0.9, 1.2, 0.8, 5.7],
+        [head, *cad_tables.door_rows(data)],
+        size=11,
+        row_h=0.3,
+        right_cols=(),
+    )
+
+
 def _sponson(k: DeckKit, geo: dict[str, Any], data: dict[str, Any], figs: Path) -> None:
     s = k.slide(
         "CAD · Sponson, Fuel and Gear",
-        "Each sponson holds the fuel cell, the float pack and the aft-retracting main wheel",
+        "Each sponson holds the fuel cell, float pack, gas bottles and aft-retracting wheel",
         _SOURCE,
     )
     k.picture(s, figs / "cad_sponson.png", 0.83, 1.95, w=11.9)
@@ -154,8 +174,8 @@ def _sponson(k: DeckKit, geo: dict[str, Any], data: dict[str, Any], figs: Path) 
         1.95,
         [4.0, 2.6, 2.8, 2.4],
         [["Part", "x", "y", "z"], *cad_tables.sponson_rows(geo)],
-        size=13,
-        row_h=0.36,
+        size=12,
+        row_h=0.33,
         right_cols=(),
     )
     k.table(
@@ -243,6 +263,7 @@ def build_cad_deck(data: dict[str, Any], figs: Path, template: Path, out: Path) 
     _stations(kit, geo, figs)
     _boxes(kit, geo, figs)
     _cabin(kit, geo, figs)
+    _door(kit, data, figs)
     _sponson(kit, geo, data, figs)
     _tail(kit, geo, figs)
     _blade(kit, geo, figs)

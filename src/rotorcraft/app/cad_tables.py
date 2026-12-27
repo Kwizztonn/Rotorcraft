@@ -8,6 +8,17 @@ from typing import Any
 from rotorcraft.app.figures_cad import mm as _mm
 from rotorcraft.common.constants import (
     CABIN_DOOR_M,
+    CABIN_FLOOR_Z_M,
+    DOOR_EDGE_FRAME_X_M,
+    DOOR_FRAME_LEG_Y_M,
+    DOOR_HEAD_GAP_M,
+    DOOR_HEADER_Y_M,
+    DOOR_MEMBERS_MM,
+    F4_ROOF_BEAM_Z_M,
+    FLOAT_BOTTLE_SIZE_M,
+    FLOAT_BOTTLE_X_M,
+    FLOAT_BOTTLE_Y_OFFSET_M,
+    FLOAT_BOTTLE_Z_M,
     FUEL_LATERAL_ARM_M,
     FUEL_X_M,
     FUEL_Z_M,
@@ -25,6 +36,7 @@ __all__ = [
     "box_rows",
     "cabin_rows",
     "check_rows",
+    "door_rows",
     "float_rows",
     "outline_rows",
     "principal_rows",
@@ -90,7 +102,11 @@ def cabin_rows(geo: dict[str, Any]) -> list[list[str]]:
             f"{_mm(CABIN_DOOR_M[1] - CABIN_DOOR_M[0])} wide, {_mm(CABIN_DOOR_M[2])} high",
             f"x {_mm(CABIN_DOOR_M[0])} to {_mm(CABIN_DOOR_M[1])}, from the floor",
         ],
-        ["Frame cut by the door", ", ".join(cut), "add a door surround; its size is still open"],
+        [
+            "Frame cut by the door",
+            ", ".join(cut),
+            "header, sill and edge frames: door-surround table",
+        ],
         ["Passenger seat rows", "4", "x " + ", ".join(_mm(x) for x in rows)],
         ["Seat pitch", _mm(rows[1] - rows[0]), "row to row"],
         ["Seat columns", "4", "y " + ", ".join(_mm(y) for y in cols)],
@@ -267,6 +283,14 @@ def sponson_rows(geo: dict[str, Any]) -> list[list[str]]:
             f"±{_mm(tyi)} to ±{_mm(tyo)}",
             f"{_mm(tz0)} to {_mm(tz1)}",
         ],
+        [
+            f"Gas bottle Ø{_mm(FLOAT_BOTTLE_SIZE_M[0])} (2 each side)",
+            f"x {_mm(FLOAT_BOTTLE_X_M[0])} to {_mm(FLOAT_BOTTLE_X_M[1])}",
+            " and ".join(
+                f"±{_mm(0.5 * g['track'] + side * FLOAT_BOTTLE_Y_OFFSET_M)}" for side in (-1, 1)
+            ),
+            f"{_mm(FLOAT_BOTTLE_Z_M[0])} to {_mm(FLOAT_BOTTLE_Z_M[1])}",
+        ],
         ["Main wheel stowed (box)", *wheel(g["main_stowed_box"], f"±{_mm(0.5 * g['track'])}")],
         [
             "Main-gear trunnion",
@@ -277,6 +301,34 @@ def sponson_rows(geo: dict[str, Any]) -> list[list[str]]:
         ["Nose wheel stowed (box)", *wheel(g["nose_stowed_box"], "0")],
         ["Nose-gear trunnion", _mm(g["nose_x"]), "0", _mm(g["nose_trunnion_z"])],
     ]
+
+
+def door_rows(data: dict[str, Any]) -> list[list[str]]:
+    """Members around the aft door (ADR 0025): name, count, I-section and position (mm)."""
+    f4, f5 = (f"x {_mm(STRUCTURE_FRAMES_M[i][0])}" for i in (3, 4))
+    f4a = f"x {_mm(DOOR_EDGE_FRAME_X_M)}"
+    head = CABIN_FLOOR_Z_M + CABIN_DOOR_M[2] + DOOR_HEAD_GAP_M
+    header_y = f"y ±{_mm(DOOR_HEADER_Y_M)}"
+    span = f"{f4a} to {_mm(STRUCTURE_FRAMES_M[4][0])}"
+    members = {
+        "header": ("Door header", f"{span}, {header_y}, underside z {_mm(head)}"),
+        "sill": (
+            "Door sill",
+            f"{span}, y ±{_mm(DOOR_FRAME_LEG_Y_M)}, top z {_mm(CABIN_FLOOR_Z_M)}",
+        ),
+        "f4_roof": (
+            "F4 roof beam",
+            f"{f4}, z {_mm(F4_ROOF_BEAM_Z_M[0])} to {_mm(F4_ROOF_BEAM_Z_M[1])}",
+        ),
+        "edge_roof": ("F4A and F5 roof beam", f"{f4a} and {f5}, underside z {_mm(head)}"),
+        "edge_leg": ("F4A and F5 side leg", f"{f4a} and {f5}, y ±{_mm(DOOR_FRAME_LEG_Y_M)}"),
+    }
+    rows = []
+    for key, (name, place) in members.items():
+        depth, cap, thick, web = (f"{v:.0f}" for v in DOOR_MEMBERS_MM[key])
+        count = str(data["door_surround"]["members"][key]["count"])
+        rows.append([name, count, depth, f"{cap} × {thick}", web, place])
+    return rows
 
 
 def float_rows(data: dict[str, Any]) -> list[list[str]]:

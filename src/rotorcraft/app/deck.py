@@ -17,6 +17,7 @@ from rotorcraft.app import deck_slides_m as m
 from rotorcraft.app import deck_slides_p as pf
 from rotorcraft.app import deck_slides_r as r
 from rotorcraft.app import deck_slides_s as sy
+from rotorcraft.app import deck_slides_u as u
 from rotorcraft.app import deck_slides_z as z
 from rotorcraft.app.deck_content import equation_registry
 from rotorcraft.app.deck_kit import DeckKit
@@ -56,6 +57,9 @@ ORDER = (
     b.s18_rbs,
     pf.p02_span_loading,
     pf.p03_lift_drag,
+    u.u01_mach,
+    u.u02_advance_ratio,
+    u.u03_tip_speed,
     _D[4],
     b.s19_yaw,
     ln.l06_tail,
@@ -66,6 +70,7 @@ ORDER = (
     _D[5],
     ln.l07_powerplant,
     n.f09_engines,
+    u.u04_engines,
     a.s10_drivetrain,
     c.s23_oei,
     g.g02_point,
@@ -81,6 +86,7 @@ ORDER = (
     sy.s1_systems,
     z.z02_cutaway,
     m.m03_structure,
+    u.u06_door,
     sy.s2_cockpit,
     sy.s3_controls_power,
     sy.s4_installation,
@@ -103,6 +109,7 @@ ORDER = (
     b.s20_tail,
     b.s22_powerplant,
     b.s22_rating_basis,
+    u.u05_engine_table,
     h.h01_hydraulics,
     a.s06_conditions,
     e.e01_afdd_inputs,

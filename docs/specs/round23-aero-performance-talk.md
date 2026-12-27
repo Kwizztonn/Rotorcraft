@@ -19,7 +19,7 @@ A five-minute Aerodynamics + Performance talk that agrees with the Brief, the co
 
 ## Open team decisions
 
-- Door surround at frame F4 (x 7.30 m), which the aft door cuts.
+- Door surround at frame F4 (x 7.30 m), which the aft door cuts (now ADR 0025).
 
 Decided 2026-12-23 (user): the values used in the calculations hold, so the cabin floor is z 1.33 m
 (ceiling 3.11 m) and the fuel cell section 690 x 840 mm. Final deck slides 17 and 80 follow; the

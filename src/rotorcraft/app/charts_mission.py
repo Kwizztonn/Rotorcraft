@@ -7,12 +7,12 @@ import numpy as np
 import plotly.graph_objects as go
 
 from rotorcraft.app.charts import (
+    BLUE,
     GREY,
     LIGHT,
-    NAVY,
     ORANGE,
+    PURPLE,
     RED,
-    TEAL,
     line,
     new,
     note,
@@ -56,7 +56,7 @@ def fig_closure(d: Data, path: Path) -> Path:
             k,
             hist[:, 0] / 1000.0,
             "gross-mass iterate",
-            NAVY,
+            BLUE,
             mode="lines+markers",
             marker={"size": 9},
         )
@@ -104,7 +104,7 @@ def fig_mission(d: Data, path: Path) -> Path:
     """Altitude and mass against time for both missions."""
     fig = new(2, 1, shared_xaxes=True, row_heights=[0.33, 0.67], vertical_spacing=0.06)
     for key, color, label in (
-        ("m1", NAVY, "M1: 16 pax, 193 km"),
+        ("m1", BLUE, "M1: 16 pax, 193 km"),
         ("m2", ORANGE, "M2: 10 pax, 362 km"),
     ):
         t, h, m = _profile(d[key]["segments"])
@@ -158,7 +158,7 @@ def fig_propulsion(d: Data, path: Path) -> Path:
     ]
     fig = new()
     for field, name, color in (
-        ("pct_mgw", "% of MGW", NAVY),
+        ("pct_mgw", "% of MGW", BLUE),
         ("pct_empty", "% of empty mass", LIGHT),
     ):
         vals = [fr[k][field] for k in keys]
@@ -201,7 +201,7 @@ def fig_group_weights(d: Data, path: Path) -> Path:
         for name, key in (("Team 3 budget (Rev3)", "team_kg"), ("Team 3 AFDD (adopted)", "mass_kg"))
     }
     fig = new()
-    for (name, vals), color in zip(shares.items(), (LIGHT, NAVY, ORANGE, TEAL), strict=True):
+    for (name, vals), color in zip(shares.items(), (LIGHT, BLUE, ORANGE, PURPLE), strict=True):
         fig.add_trace(
             go.Bar(
                 x=vals,
@@ -232,12 +232,12 @@ def fig_psfc(d: Data, path: Path) -> Path:
     fig = new()
     fig.add_hrect(y0=0.24, y1=0.36, fillcolor=LIGHT, opacity=0.25, line_width=0)
     note(fig, 250, 0.24, "lecture turboshaft SFC band 0.24-0.36", dx=0, dy=12)
-    fig.add_trace(line(per_engine, sfc, "fuel flow per engine / catalogue-equivalent power", NAVY))
+    fig.add_trace(line(per_engine, sfc, "fuel flow per engine / catalogue-equivalent power", BLUE))
     seg = d["m1"]["segments"]
     points = {
         "FPSO idle 10 % MCP": seg[5]["power_kw"],
         "descent": seg[3]["power_kw"],
-        "cruise V_LRC": seg[2]["power_kw"],
+        "cruise V<sub>LRC</sub>": seg[2]["power_kw"],
         "AEO MCP": d["ratings"]["mcp_aeo_kw"],
         "AEO TOP": d["ratings"]["top_aeo_kw"],
     }
@@ -282,11 +282,11 @@ def fig_fuel_scenarios(d: Data, path: Path) -> Path:
             y=[r[0] for r in rows],
             x=vals,
             orientation="h",
-            marker_color=[TEAL if v >= 0 else RED for v in vals],
+            marker_color=[PURPLE if v >= 0 else RED for v in vals],
             text=[f"{v:+.1f} kg" for v in vals],
             textposition="outside",
             cliponaxis=False,
-            textfont={"size": 13, "color": NAVY},
+            textfont={"size": 13, "color": BLUE},
         )
     )
     fig.add_vline(x=0.0, line={"color": GREY, "width": 1})
@@ -304,11 +304,11 @@ def fig_specific_range(d: Data, path: Path) -> Path:
     kt = np.array([m_s_to_kt(v) for v in sp["speeds_m_s"]])
     sr = np.array(sp["sr_m_kg"]) / 1000.0
     fig = new()
-    fig.add_trace(line(kt, sr, "specific range SR = V / fuel flow", NAVY))
+    fig.add_trace(line(kt, sr, "specific range SR = V / fuel flow", BLUE))
     fig.add_hline(y=0.99 * sr.max(), line={"color": GREY, "dash": "dot", "width": 1.3})
     note(fig, 62, 0.99 * sr.max(), "0.99 SR<sub>max</sub>", dx=0, dy=-10)
     for label, v_kt, c in (
-        ("V<sub>BR</sub>", m_s_to_kt(sp["vbr_m_s"]), TEAL),
+        ("V<sub>BR</sub>", m_s_to_kt(sp["vbr_m_s"]), PURPLE),
         ("V<sub>LRC</sub>", m_s_to_kt(sp["vlrc_m_s"]), RED),
         ("Rev2 cap 135 KTAS", 135.0, ORANGE),
     ):
@@ -323,8 +323,8 @@ def fig_cg(d: Data, path: Path) -> Path:
     """Longitudinal CG band over all seatings along each mission."""
     fig = new()
     for key, color, fill, label in (
-        ("m1", NAVY, "rgba(7,41,78,0.22)", "M1, 16 pax (one seating)"),
-        ("m2", ORANGE, "rgba(217,130,43,0.25)", "M2, 10 pax, band over all seatings"),
+        ("m1", BLUE, "rgba(0,114,189,0.22)", "M1, 16 pax (one seating)"),
+        ("m2", ORANGE, "rgba(217,83,25,0.25)", "M2, 10 pax, band over all seatings"),
     ):
         pts = d["cg"][key][:12]
         m = [p["mass_kg"] / 1000.0 for p in pts]

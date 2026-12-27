@@ -78,5 +78,5 @@ under-floor tanks to a post-crash fire.
 - The zone-area test tolerance goes from 2e-4 to 1e-3. Where min(a, b) swaps inside the new
   8.70-10.20 m segment, the station-perimeter trapezoid and the resampled zones differ by 0.05 %.
 - Out of scope:
-  - float pack mass and stowed volume (no source);
+  - float pack mass and stowed volume (no source; volume now in ADR 0024);
   - structural sizing of the sponson (not our responsibility per the instructor).

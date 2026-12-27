@@ -2,7 +2,8 @@
 
 Group masses and CG points come from ``review.json`` (AFDD weight model, M1
 take-off); zones from ``app.cad_mass``. The structure figure is a concept: frames
-sit where a concentrated load enters the shell (``STRUCTURE_FRAMES_M``), not sized.
+sit where a concentrated load enters the shell (``STRUCTURE_FRAMES_M``);
+F4A is the door-edge frame of ADR 0025.
 """
 
 import math
@@ -23,6 +24,7 @@ from rotorcraft.common.constants import (
     COWLING_BOX_M,
     CREW_COUNT,
     CREW_MEMBER_MASS_KG,
+    DOOR_EDGE_FRAME_X_M,
     ENGINE_DIAMETER_M,
     ENGINE_X_M,
     ENGINE_Z_M,
@@ -199,6 +201,9 @@ def fig_structure(data: dict[str, Any], path: Path) -> Path:
             lo, hi = 2.55, 3.3
         ax.plot([x, x], [lo, hi], color=frame, lw=2.6)
         ax.text(x, hi + 0.12, f"F{i}", ha="center", fontsize=9, color=frame, weight="bold")
+    x = DOOR_EDGE_FRAME_X_M
+    ax.plot([x, x], [np.interp(x, xs, zb), np.interp(x, xs, zt)], color=frame, lw=1.8, ls="--")
+    ax.text(x, np.interp(x, xs, zt) + 0.34, "F4A", ha="center", fontsize=9, color=frame)
     keel = (xs >= 1.0) & (xs <= 9.3)
     ax.plot(xs[keel], zb[keel] + 0.1, color=NAVY, lw=2.2, label="keel beams (under the floor)")
     ax.plot(
@@ -228,7 +233,7 @@ def fig_structure(data: dict[str, Any], path: Path) -> Path:
     )
     ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.02), ncol=3, fontsize=9)
     ax.set_title(
-        "Concept primary structure (frames at load inputs; members not sized)",
+        "Concept primary structure (frames at load inputs; F4A: new door-edge frame)",
         loc="left",
         color=NAVY,
         pad=34,

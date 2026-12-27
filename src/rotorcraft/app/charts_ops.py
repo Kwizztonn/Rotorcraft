@@ -6,7 +6,7 @@ from typing import Any
 import numpy as np
 import plotly.graph_objects as go
 
-from rotorcraft.app.charts import GREY, NAVY, ORANGE, RED, TEAL, line, new, ref_h, ref_v, save
+from rotorcraft.app.charts import BLUE, GREY, ORANGE, PURPLE, RED, line, new, ref_h, ref_v, save
 from rotorcraft.common.constants import (
     CAT_A_NR_FLOOR,
     DECK_MASS_LIMIT_KG,
@@ -32,7 +32,7 @@ def fig_oei_static(d: Data, path: Path) -> Path:
     capped = np.isnan(mass)
     fig = new()
     fig.add_trace(
-        line(kt, mass, "static OEI 30-s mass limit", NAVY, mode="lines+markers", marker={"size": 8})
+        line(kt, mass, "static OEI 30-s mass limit", BLUE, mode="lines+markers", marker={"size": 8})
     )
     fig.add_trace(
         go.Scatter(
@@ -40,10 +40,10 @@ def fig_oei_static(d: Data, path: Path) -> Path:
             y=np.full(capped.sum(), 12.0),
             mode="markers",
             name="limit ≥ 12 t (search ceiling)",
-            marker={"symbol": "triangle-up", "size": 11, "color": NAVY},
+            marker={"symbol": "triangle-up", "size": 11, "color": BLUE},
         )
     )
-    for key, color in (("m1", ORANGE), ("m2", TEAL)):
+    for key, color in (("m1", ORANGE), ("m2", PURPLE)):
         m = o["landing"][key]["mass_kg"] / 1000.0
         ref_h(fig, m, f"{key.upper()} approach {m * 1000:,.0f} kg", color, pos="bottom right")
     ref_v(
@@ -65,7 +65,7 @@ def fig_landing(d: Data, path: Path) -> Path:
     t = ld["time_s"]
     fig = new(2, 1, shared_xaxes=True, vertical_spacing=0.08, specs=[[{}], [{"secondary_y": True}]])
     fig.add_trace(
-        line(t, ld["required_kw"], "required P<sub>level</sub> + k m g w + m V dV/dt", NAVY),
+        line(t, ld["required_kw"], "required P<sub>level</sub> + k m g w + m V dV/dt", BLUE),
         row=1,
         col=1,
     )
@@ -74,7 +74,7 @@ def fig_landing(d: Data, path: Path) -> Path:
         row=1,
         col=1,
     )
-    fig.add_trace(line(t, 100 * np.array(ld["nr"]), "rotor speed NR", TEAL), row=2, col=1)
+    fig.add_trace(line(t, 100 * np.array(ld["nr"]), "rotor speed NR", PURPLE), row=2, col=1)
     fig.add_trace(
         line(t, ld["height_m"], "height above deck (right)", GREY, width=1.8, dash="dot"),
         row=2,
@@ -101,7 +101,7 @@ def fig_point(d: Data, path: Path) -> Path:
     """Climb rate at MCP and autorotative descent rate against airspeed, MGW (ISA+15)."""
     p = d["point"]
     fig = new(1, 2, horizontal_spacing=0.09)
-    for key, label, color in (("sea_level", "sea level", NAVY), ("cruise", "1,830 m", ORANGE)):
+    for key, label, color in (("sea_level", "sea level", BLUE), ("cruise", "1,830 m", ORANGE)):
         c = p[key]
         fig.add_trace(
             line(c["speeds_kt"], c["climb_m_s"], f"{label}, MCP {c['mcp_kw']:,.0f} kW", color),
@@ -161,7 +161,7 @@ def fig_point(d: Data, path: Path) -> Path:
         fig,
         OEI_SINK_LIMIT_M_S,
         "touchdown sink 3 ft/s: flare needed",
-        TEAL,
+        PURPLE,
         dash="dot",
         pos="top left",
         row=1,
@@ -186,7 +186,7 @@ def fig_engines(d: Data, path: Path) -> Path:
             x=[e["heavy_rfp_margin_kw"] for e in eng],
             orientation="h",
             name="RFP: 1.37 MCP",
-            marker_color=NAVY,
+            marker_color=BLUE,
         )
     )
     fig.add_trace(
@@ -195,7 +195,7 @@ def fig_engines(d: Data, path: Path) -> Path:
             x=[e["heavy_tcds_margin_kw"] for e in eng],
             orientation="h",
             name="TCDS 30 s",
-            marker_color=TEAL,
+            marker_color=PURPLE,
         )
     )
     fig.add_trace(

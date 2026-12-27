@@ -248,12 +248,19 @@ CABIN_FLOOR_Z_M = 1.33
 # the sponson between the fuel cell and the gear strut (only 30 mm is free above the cell).
 # The floats carry MGW plus a reserve, the hull buoyancy comes on top.
 FRESH_WATER_DENSITY_KG_M3 = 1000.0  # 62.42 lb/ft^3 in [FAAAC29-2C, MG 10-4, item 5]
-# Stowed float pack: coated fabric thickness, packed over net fabric volume, inflation and bottle
-# pressure (absolute). Team assumptions, no supplier data (UNVERIFIED)
-FLOAT_FABRIC_THICKNESS_M = 1.0e-3
-FLOAT_PACKING_FACTOR = 3.0
-FLOAT_PRESSURE_PA = 1.2e5
-FLOAT_BOTTLE_PRESSURE_PA = 207.0e5  # 3,000 psi class bottle
+# Stowed float pack over inflated volume: 136 ft^3 float in a 3 x 21 x 100 in pod, measured on the
+# CH-46 emergency flotation system (6300 in^3 / 136 ft^3) [Boeing1981HEFS]; bottles separate.
+FLOAT_PACK_RATIO = (3.0 * 21.0 * 100.0) / (136.0 * 12.0**3)
+FLOAT_PRESSURE_PA = 1.2e5  # inflated, absolute (team assumption)
+FLOAT_BOTTLE_PRESSURE_PA = 207.0e5  # 3,000 psi class, as on the S-76 [FAA1996Ditching]
+# Two gas bottles in each sponson, one on each side of the gear strut (ADR 0024): outside
+# diameter and length, x and z of the envelope, m; gas share of the envelope (wall, domes: team)
+FLOAT_BOTTLE_SIZE_M = (0.24, 0.50)
+FLOAT_BOTTLE_X_M = (8.21, 8.45)
+FLOAT_BOTTLE_Z_M = (0.95, 1.45)
+FLOAT_BOTTLE_Y_OFFSET_M = 0.20  # bottle axis from the strut plane
+FLOAT_BOTTLE_GAS_FRACTION = 0.70
+FLOAT_BOTTLE_WHEEL_GAP_M = 0.05  # least gap to the swinging wheel (team)
 LIFE_RAFT_PACKED_KG = 48.0  # 18-person raft, packed; team-cited Survitec 18R (UNVERIFIED)
 # Two roof-edge inversion-prevention floats: team allowance booked inside the 165 kg maturity
 # allowance (no sourced float mass found; UNVERIFIED), so MGW does not change.
@@ -339,6 +346,32 @@ STRUCTURE_FRAMES_M = (
     (15.90, "fin front spar"),
     (17.05, "tail gearbox frame"),
 )
+# Aft-door surround (ADR 0025): the door cuts both side legs of F4, so a header over each door
+# carries the F4 load to a new edge frame F4A and to F5. Team layout, preliminary sizes.
+DOOR_EDGE_FRAME_X_M = 6.75  # F4A, 50 mm ahead of the opening, behind seat row 4
+DOOR_HEAD_GAP_M = 0.01  # opening head to the underside of the header
+DOOR_HEADER_Y_M = 1.10  # header web at +-y, inside the rounded roof corner
+DOOR_FRAME_LEG_Y_M = 1.33  # frame-leg centreline between cabin lining and skin
+MGB_MOUNT_Y_M = 0.45  # gearbox mounts at +-y (team assumption, no gearbox drawing)
+F4_ROOF_BEAM_Z_M = (3.00, 3.20)  # hangs 0.11 m below the ceiling; 1.67 m stays free under it
+# Mass aft of F5 at M1 take-off and its centroid, from the mass picture (aft body 647 kg,
+# tail boom 363 kg, fin and tail rotor 118 kg), kg and m
+DOOR_AFT_BODY_KG = 1128.0
+DOOR_AFT_BODY_X_M = 10.7
+# I-sections, mm: depth, cap width, cap thickness, web thickness
+DOOR_MEMBERS_MM = {
+    "header": (180.0, 60.0, 14.0, 5.0),
+    "sill": (150.0, 40.0, 6.0, 3.0),
+    "f4_roof": (200.0, 80.0, 20.0, 6.0),
+    "edge_roof": (90.0, 60.0, 12.0, 6.0),
+    "edge_leg": (100.0, 50.0, 8.0, 3.0),
+}
+# 7050-T7451 plate, 2-3 in: yield 63 ksi minimum, longitudinal [Alro7050]; E, nu and density
+# are handbook values (UNVERIFIED against MMPDS)
+FRAME_YIELD_PA = 63.0 * 6.894757e6
+FRAME_MODULUS_PA = 71.0e9
+FRAME_POISSON_RATIO = 0.33
+FRAME_DENSITY_KG_M3 = 2830.0
 INSTRUMENT_PANEL_X_M = 1.30
 PILOT_SEAT_Y_M = 0.55  # pilot and copilot seats at +-y
 WHEEL_RADIUS_M = 0.30

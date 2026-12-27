@@ -1,4 +1,4 @@
-"""Blade revision schematics: tip families and the azimuth trace of the blade.
+"""Blade revision schematics: tip families.
 
 The tip outlines are unscaled schematics of the families described in the
 sources (UH-60A swept tip [Bousman2003, Table 3]; ONERA PF2 [Guillet1984];
@@ -11,14 +11,12 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib.pyplot as plt
-import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.patches import Polygon
 
-from rotorcraft.app.plotstyle import GREY, NAVY, ORANGE, RED, TEAL, save
-from rotorcraft.core.blade_design import AIRFOILS
+from rotorcraft.app.plotstyle import GREY, NAVY, ORANGE, save
 
-__all__ = ["fig_blade_trace", "fig_tip_shapes"]
+__all__ = ["fig_tip_shapes"]
 
 _C = 1.0  # chord of the drawing (inboard of the tip)
 _TIPS: tuple[tuple[str, list[tuple[float, float]]], ...] = (
@@ -82,27 +80,4 @@ def fig_tip_shapes(d: dict[str, Any], path: Path) -> Path:
     )
     note.axis("off")
     fig.tight_layout()
-    return save(fig, path)
-
-
-def fig_blade_trace(d: dict[str, Any], path: Path) -> Path:
-    """Local Mach, angle of attack and stall ratio around the azimuth at 0.9R, V_LRC."""
-    tr = d["blade_study"]["trace"]
-    psi = np.array(tr["psi_deg"])
-    fig, axes = plt.subplots(3, 1, figsize=(6.4, 4.6), sharex=True)
-    for ax, key, label, color in (
-        (axes[0], "mach", "M", NAVY),
-        (axes[1], "alpha_deg", "α (deg)", TEAL),
-        (axes[2], "stall_ratio", "f = C_l / C_l,max", ORANGE),
-    ):
-        ax.plot(psi, tr[key], color=color, label=f"r/R = {tr['station']:.2f}")
-        ax.set_ylabel(label, fontsize=10)
-    axes[0].plot(psi, tr["mach_tip"], color=NAVY, ls="--", lw=1.3, label="tip")
-    axes[0].legend(loc="lower left", fontsize=8.5, ncol=2)
-    axes[0].axhline(AIRFOILS["SC1095"].mdd, color=RED, ls="--", lw=1)
-    axes[0].text(5, AIRFOILS["SC1095"].mdd + 0.01, "SC1095 M_dd", color=RED, fontsize=8.5)
-    axes[2].axhline(1.0, color=RED, ls="--", lw=1)
-    axes[2].set_xlabel(f"Azimuth ψ (deg), r/R = {tr['station']:.2f}, V_LRC, M1 cruise mass")
-    axes[2].set_xticks(range(0, 361, 45))
-    fig.tight_layout(h_pad=0.3)
     return save(fig, path)

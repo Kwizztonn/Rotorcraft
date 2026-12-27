@@ -232,9 +232,17 @@ def size_design(design: Design = Design(), cond: Conditions = Conditions()) -> S
         MGW from Brent's method on the M1 reserve margin (xtol 1e-7 kg); the M2
         passenger count is the largest with a non-negative margin and the tank
         holds that case's full fuel allowance.
+
+    Raises
+    ------
+    SizingError
+        No MGW inside the model range carries both the design and the Mission 1 fuel.
     """
     payload = CREW_COUNT * CREW_MEMBER_MASS_KG + M1_PAX * PAX_MASS_KG
     lower = empty_mass_kg(design, _MGW_UPPER_KG) + payload + _BRACKET_FUEL_KG
+    top = _fly(design, _MGW_UPPER_KG, M1_RADIUS_M, M1_PAX, cond, None).reserve_margin_kg
+    if lower >= _MGW_UPPER_KG or top < 0.0:
+        raise SizingError(f"Mission 1 does not close below {_MGW_UPPER_KG:.0f} kg: {top:.0f} kg")
     mgw, info = brentq(
         lambda m: _fly(design, m, M1_RADIUS_M, M1_PAX, cond, None).reserve_margin_kg,
         lower,

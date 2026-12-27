@@ -16,7 +16,8 @@ pytest                                # 184 tests, ~8 min (pytest -m "not slow":
 ```
 
 Outputs go to `output/` (git-ignored): `review.json`, `figures/*.png`,
-`Team3_Design_Review_Rev3.pptx`. Copies of the current decks are kept in `deliverables/`; the team
+`Team3_Design_Review_Rev3.pptx`. Copies of the current decks are kept in `deliverables/`, next to `PDF_Markdown.ipynb`, a Colab notebook that
+turns textbook PDFs into Markdown with LaTeX equations; the team
 deck there (`Team3_Ara_Sunum_Rev3.10.pptx`) is the team's own Rev3.9 file edited in place
 (`docs/specs/round21-team-deck-rev310.md`), not a build output. The deck uses native Office Math (OMML) equations with a PNG
 fallback; `pandoc` must be on the PATH to build it.

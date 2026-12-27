@@ -19,6 +19,7 @@ from rotorcraft.common.constants import (
     ACCESSORY_POWER_KW,
     DEFAULT_CG_X_M,
     DEFAULT_CG_Z_M,
+    DELTA_ISA_K,
     DOWNLOAD_DECAY_SPEED_M_S,
     DOWNLOAD_FRACTION,
     DRIVELINE_EFFICIENCY,
@@ -224,6 +225,7 @@ def level_flight(
     x_cg_m: float = DEFAULT_CG_X_M,
     z_cg_m: float = DEFAULT_CG_Z_M,
     retain: bool = False,
+    delta_isa_k: float = DELTA_ISA_K,
 ) -> LevelFlight:
     """Trim the aircraft and return its power budget.
 
@@ -234,7 +236,7 @@ def level_flight(
     mass_kg : float
         Aircraft mass.
     altitude_m : float
-        Pressure altitude (ISA+15).
+        Pressure altitude.
     u_m_s, v_m_s : float
         Airspeed (or wind) components, forward and to starboard.
     climb_m_s : float
@@ -243,10 +245,12 @@ def level_flight(
         CG station and height, used for the hub moments.
     retain : bool
         Keep the rotor span/azimuth fields.
+    delta_isa_k : float
+        Temperature offset from ISA (RFP: +15).
     """
     if mass_kg <= 0.0:
         raise ModelInputError(f"mass must be positive, got {mass_kg}")
-    atmos = hot_day(altitude_m)
+    atmos = hot_day(altitude_m, delta_isa_k)
     rho = atmos.density_kg_m3
     mast_m2 = mast_extension_drag_m2(aircraft.mast_extension_m)
     loads = _airloads(rho, mass_kg, u_m_s, v_m_s, mast_m2)

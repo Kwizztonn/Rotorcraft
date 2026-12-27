@@ -67,6 +67,8 @@ ban-relative-imports = "all"
 "src/rotorcraft/app/cad_doc.py" = ["E501"]  # document prose
 "src/rotorcraft/app/deck_content.py" = ["E501"]
 "src/rotorcraft/app/team_edits.py" = ["E501"]  # slide prose substitutions
+# Colab notebook: untyped cells, progress prints, imports of packages the cell above installs.
+"*.ipynb" = ["ANN", "PLC0415", "T201"]
 # Copied verbatim from Kwizztonn/Agents; print is their command-line report.
 "scripts/check_*.py" = ["T201"]
 
@@ -106,6 +108,10 @@ fail_under = 97.8  # measured baseline 97.86% on 2026-12-06; raise it, never low
 targets = [
     "src/rotorcraft/core/packaging.py",
     "src/rotorcraft/core/ditching.py",
+    "src/rotorcraft/core/door_surround.py",
+    "src/rotorcraft/core/advance_ratio.py",
+    "src/rotorcraft/core/engine_options.py",
+    "src/rotorcraft/core/sizing.py",
 ]
 legacy_targets = [
     "src/rotorcraft/common/units.py",
@@ -117,7 +123,6 @@ legacy_targets = [
     "src/rotorcraft/core/airframe_weights.py",
     "src/rotorcraft/core/mission.py",
     "src/rotorcraft/core/oei.py",
-    "src/rotorcraft/core/sizing.py",
 ]
 
 [tool.test-ratio]

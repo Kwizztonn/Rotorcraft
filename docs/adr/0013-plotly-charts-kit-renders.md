@@ -1,6 +1,6 @@
 # ADR 0013: Plotly data charts, Matplotlib schematics and Sunumatik kit renders
 
-Date: 2026-12-08 · Status: accepted
+Date: 2026-12-08 · Status: accepted; chart palette and font superseded by ADR 0026
 
 ## Context
 The team said the Matplotlib charts looked plain in the deck and asked for a nicer library in

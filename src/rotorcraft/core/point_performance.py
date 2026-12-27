@@ -27,6 +27,7 @@ from rotorcraft.common.constants import (
     CEILING_TOLERANCE_M,
     CLIMB_POWER_FACTOR,
     CRUISE_ALTITUDE_M,
+    DELTA_ISA_K,
     DRIVELINE_EFFICIENCY,
     G_M_S2,
     KNOT_M_S,
@@ -137,9 +138,11 @@ def _turn_stall_free_kt(ac: AircraftModel, mass: float, h: float) -> float:
     return float(max(clean))
 
 
-def tip_mach_speed_m_s(ac: AircraftModel, altitude_m: float) -> float:
+def tip_mach_speed_m_s(
+    ac: AircraftModel, altitude_m: float, delta_isa_k: float = DELTA_ISA_K
+) -> float:
     """Airspeed at which the advancing tip reaches the Mach limit, 0.92 a - Omega R, m/s."""
-    sound = hot_day(altitude_m).sound_speed_m_s
+    sound = hot_day(altitude_m, delta_isa_k).sound_speed_m_s
     return ADVANCING_TIP_MACH_LIMIT * sound - ac.rotor.tip_speed_m_s
 
 

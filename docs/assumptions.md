@@ -136,8 +136,8 @@ Book cross-checks (ADR 0009). Values from `output/review.json`; KE = ½ I Ω²
 | Check | Book | Rev. 3.3 | Result |
 |---|---|---|---|
 | Tip speed, noise limit | ≤ 750 ft/s (229 m/s) [Prouty1990, Ch. 10] | 213 m/s (699 ft/s) | pass |
-| Advancing-tip Mach | ≤ 0.92 [Prouty1990, Ch. 10]; 5–10 % above section M_crit tolerable [Johnson2013, §8.4] | 0.86 at V_LRC, 1,830 m ISA+15; 1.06 × tip M_dd 0.814 | pass |
-| Advance ratio | μ ≤ 0.5 [Johnson2013, §8.4; Prouty1990] | 0.38 at V_LRC | pass |
+| Advancing-tip Mach | ≤ 0.92 [Prouty1990, Ch. 10]; 5–10 % above section M_crit tolerable [Johnson2013, §8.4] | 0.87 at V_LRC, 1,830 m ISA+15; 1.07 × tip M_dd 0.814 before sweep | pass |
+| Advance ratio | μ ≤ 0.5 [Johnson2013, §8.4; Prouty1990] | 0.40 at V_LRC, 0.47 at V_max 195 kt (ADR 0023) | pass |
 | Drag area f | 0.93–4.65 m² [Leishman2006, §5.4]; f = k (W/1000 lb)^⅔ ft², k 2.5 low-drag to 9 old [Johnson2013, §8.6]; hub 25–50 % of f | 2.82 m² from the Prouty Ch. 4 build-up (k = 3.96; f/A = 0.013; hub 43 %) | adopted in Rev3.8 (ADR 0020) |
 | Forward induced factor κ | 1.15–1.25 [Leishman2006, §5.4] | 1.16 | pass |
 | Stored energy, hover time KE/P_hover | ≥ 0.75 s twin, ≥ 1.5 s single [Prouty1990, Ch. 10] | 1.68 s (P = 2,225 kW) | pass without tip masses |

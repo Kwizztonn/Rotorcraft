@@ -1,7 +1,7 @@
 """Dimensioned sponson drawing for the CAD hand-over document (geometry in m, labels in mm).
 
-Side view of one sponson with the fuel cell, the stowed float pack, the main wheel
-extended and stowed (retracting aft, ADR 0019, 0022), and a front section through the
+Side view of one sponson with the fuel cell, the stowed float pack, the gas bottles, the main
+wheel extended and stowed (retracting aft, ADR 0019, 0022, 0024), and a front section through the
 fuel-cell centre.
 Values are the ``common.constants`` layout and the ``review.json`` packaging block.
 """
@@ -17,6 +17,8 @@ from matplotlib.patches import Circle, Polygon, Rectangle
 from rotorcraft.app.figures_cad import mm, unit_note, x_ordinates, z_ordinates
 from rotorcraft.app.plotstyle import GREY, NAVY, ORANGE, TEAL, save
 from rotorcraft.common.constants import (
+    FLOAT_BOTTLE_X_M,
+    FLOAT_BOTTLE_Z_M,
     FUEL_TANK_BOX_M,
     FUEL_X_M,
     MAIN_GEAR_TRACK_M,
@@ -58,6 +60,17 @@ def _side(ax: Axes, stowed: list[float]) -> None:
     ax.text(0.5 * (tx0 + tx1), z_mid, "fuel cell", ha="center", va="center", color=ORANGE)
     ax.text(
         0.5 * (fx0 + fx1), z_mid, "float pack", rotation=90, ha="center", va="center", fontsize=8
+    )
+    bx0, bx1 = FLOAT_BOTTLE_X_M
+    bz0, bz1 = FLOAT_BOTTLE_Z_M
+    ax.add_patch(Rectangle((bx0, bz0), bx1 - bx0, bz1 - bz0, ec=GREY, fc="#E3E6EA", lw=1.0))
+    ax.annotate(
+        "gas bottles",
+        (0.5 * (bx0 + bx1), bz1),
+        (0.5 * (bx0 + bx1), sz1 + 0.12),
+        ha="center",
+        fontsize=8,
+        arrowprops={"arrowstyle": "-", "color": GREY, "lw": 0.8},
     )
     ax.add_patch(Circle((MAIN_GEAR_X_M, WHEEL_RADIUS_M), WHEEL_RADIUS_M, ec=TEAL, **_LINE))
     ax.add_patch(Rectangle((wx0, wz0), wx1 - wx0, wz1 - wz0, ec=TEAL, ls="--", **_LINE))

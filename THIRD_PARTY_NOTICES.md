@@ -22,4 +22,5 @@ Team material:
   team-annotated copies of Leishman (2006) Fig. 6.3, NDARC Theory Fig. 11-1 and
   course notes 1 p. 27 — used for course review with citation; not for redistribution.
 - Tools used at run time, not vendored: pandoc (GPL-2.0-or-later, external
-  executable), NumPy, SciPy, Matplotlib, Plotly (MIT), Kaleido (MIT), python-pptx, lxml (BSD/MIT-style licences).
+  executable), NumPy, SciPy, Matplotlib, Plotly (MIT), Kaleido (MIT), Marker (Apache-2.0 code,
+  OpenRAIL-M model weights; installed by `deliverables/PDF_Markdown.ipynb`), python-pptx, lxml (BSD/MIT-style licences).

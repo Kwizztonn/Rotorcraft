@@ -18,8 +18,7 @@ from typing import NamedTuple
 
 from rotorcraft.common.constants import (
     FLOAT_BOTTLE_PRESSURE_PA,
-    FLOAT_FABRIC_THICKNESS_M,
-    FLOAT_PACKING_FACTOR,
+    FLOAT_PACK_RATIO,
     FLOAT_PRESSURE_PA,
     FLOAT_RESERVE_BUOYANCY,
     FRESH_WATER_DENSITY_KG_M3,
@@ -28,7 +27,7 @@ from rotorcraft.common.constants import (
 )
 from rotorcraft.common.exceptions import ModelInputError
 
-__all__ = ["FloatSizing", "size_floats", "stowed_float_pack_m3"]
+__all__ = ["FloatSizing", "bottle_gas_m3", "size_floats", "stowed_float_pack_m3"]
 
 
 class FloatSizing(NamedTuple):
@@ -58,16 +57,21 @@ def size_floats(mass_kg: float, x_cg_m: float) -> FloatSizing:
     )
 
 
-def stowed_float_pack_m3(volume_m3: float, length_m: float) -> float:
-    """Stowed volume of one cylindrical float with its gas bottle, m^3.
+def stowed_float_pack_m3(volume_m3: float) -> float:
+    """Stowed volume of one float in its pod, without the bottles, m^3.
 
-    Fabric: skin area (pi D L + pi D^2 / 2) times the thickness times the packing factor.
-    Bottle: the inflation gas at bottle pressure, V p_float / p_bottle (isothermal ideal gas).
-    The thickness, packing factor and pressures are team assumptions (UNVERIFIED).
+    Inflated volume times the measured CH-46 ratio of 0.0268 [Boeing1981HEFS].
     """
-    if not (volume_m3 > 0.0 and length_m > 0.0):
-        raise ModelInputError(f"float volume and length must be positive: {volume_m3}, {length_m}")
-    d = math.sqrt(4.0 * volume_m3 / (math.pi * length_m))
-    skin = math.pi * d * length_m + math.pi * d * d / 2.0
-    fabric = skin * FLOAT_FABRIC_THICKNESS_M * FLOAT_PACKING_FACTOR
-    return fabric + volume_m3 * FLOAT_PRESSURE_PA / FLOAT_BOTTLE_PRESSURE_PA
+    if not volume_m3 > 0.0:
+        raise ModelInputError(f"float volume must be positive: {volume_m3}")
+    return volume_m3 * FLOAT_PACK_RATIO
+
+
+def bottle_gas_m3(volume_m3: float) -> float:
+    """Inflation gas of one float at bottle pressure, V p_float / p_bottle, m^3.
+
+    Isothermal ideal gas (Boyle's law).
+    """
+    if not volume_m3 > 0.0:
+        raise ModelInputError(f"float volume must be positive: {volume_m3}")
+    return volume_m3 * FLOAT_PRESSURE_PA / FLOAT_BOTTLE_PRESSURE_PA

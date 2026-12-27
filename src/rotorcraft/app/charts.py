@@ -1,4 +1,7 @@
-"""Plotly style shared by every review data chart (ITU deck palette, static PNG via Kaleido).
+"""Plotly style shared by every review data chart (MATLAB look, static PNG via Kaleido).
+
+White axes in a black box, ticks inside, grid on both axes, MATLAB line colours, bold axis
+labels and a boxed legend, as in the team's own MATLAB plots (ADR 0026).
 
 Data charts are drawn with Plotly and exported with Kaleido (headless Chromium); the
 schematic drawings stay in Matplotlib (ADR 0013). Sizes are given in inches at
@@ -14,14 +17,15 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 __all__ = [
+    "BLUE",
     "FONT",
     "GREY",
     "GRID",
+    "INK",
     "LIGHT",
-    "NAVY",
     "ORANGE",
+    "PURPLE",
     "RED",
-    "TEAL",
     "TINT",
     "line",
     "new",
@@ -32,15 +36,16 @@ __all__ = [
     "star",
 ]
 
-NAVY = "#07294E"
-TEAL = "#1C7C8C"
-ORANGE = "#D9822B"
-GREY = "#52677C"
-RED = "#B03A2E"
-LIGHT = "#9DB4C8"
-TINT = "#E8EEF4"
-GRID = "#E3E9EF"
-FONT = "Carlito, Calibri, Liberation Sans, sans-serif"
+BLUE = "#0072BD"  # MATLAB default line colours
+ORANGE = "#D95319"
+PURPLE = "#7E2F8E"
+RED = "#A2142F"
+LIGHT = "#4DBEEE"
+GREY = "#4D4D4D"
+TINT = "#DCEBF6"  # light fill under a blue line
+INK = "#262626"  # MATLAB axes colour
+GRID = "#DFDFDF"  # MATLAB grid: axes colour at 15 % opacity
+FONT = "Helvetica, Arial, Liberation Sans, sans-serif"
 _PX_PER_IN = 100
 _SCALE = 3
 _BASE_PX = 15
@@ -48,14 +53,19 @@ _BASE_PX = 15
 
 def _axis(title: str = "") -> dict[str, Any]:
     return {
-        "title": {"text": title, "font": {"color": GREY, "size": _BASE_PX}, "standoff": 8},
+        "title": {
+            "text": title,
+            "font": {"color": INK, "size": _BASE_PX, "weight": "bold"},
+            "standoff": 8,
+        },
         "showline": True,
-        "linecolor": "#9AA9B8",
+        "mirror": "ticks",
+        "linecolor": INK,
         "linewidth": 1,
-        "ticks": "outside",
-        "tickcolor": "#9AA9B8",
-        "ticklen": 4,
-        "tickfont": {"color": GREY, "size": _BASE_PX - 1},
+        "ticks": "inside",
+        "tickcolor": INK,
+        "ticklen": 5,
+        "tickfont": {"color": INK, "size": _BASE_PX - 1},
         "gridcolor": GRID,
         "zeroline": False,
         "automargin": True,
@@ -63,19 +73,19 @@ def _axis(title: str = "") -> dict[str, Any]:
 
 
 def line(x: npt.ArrayLike, y: npt.ArrayLike, name: str, color: str, **kw: object) -> go.Scatter:
-    """Line trace in one deck colour; ``width``, ``dash`` and ``mode`` override the defaults."""
+    """Line trace in one chart colour; ``width``, ``dash`` and ``mode`` override the defaults."""
     style = {"color": color, "width": kw.pop("width", 2.6), "dash": kw.pop("dash", "solid")}
     return go.Scatter(x=x, y=y, name=name, mode=kw.pop("mode", "lines"), line=style, **kw)
 
 
 def new(rows: int = 1, cols: int = 1, **subplots: object) -> go.Figure:
-    """Empty figure (optionally a subplot grid) in the deck style."""
+    """Empty figure (optionally a subplot grid) in the MATLAB style."""
     fig = make_subplots(rows=rows, cols=cols, **subplots)
     fig.update_layout(
-        font={"family": FONT, "size": _BASE_PX, "color": NAVY},
+        font={"family": FONT, "size": _BASE_PX, "color": INK},
         paper_bgcolor="white",
         plot_bgcolor="white",
-        colorway=[NAVY, TEAL, ORANGE, GREY, RED, LIGHT],
+        colorway=[BLUE, ORANGE, PURPLE, GREY, RED, LIGHT],
         margin={"l": 10, "r": 14, "t": 14, "b": 10},
         legend={
             "orientation": "h",
@@ -83,15 +93,17 @@ def new(rows: int = 1, cols: int = 1, **subplots: object) -> go.Figure:
             "y": 1.02,
             "xanchor": "left",
             "x": 0.0,
-            "font": {"size": _BASE_PX - 1, "color": NAVY},
-            "bgcolor": "rgba(255,255,255,0)",
+            "font": {"size": _BASE_PX - 1, "color": INK},
+            "bgcolor": "white",
+            "bordercolor": INK,
+            "borderwidth": 1,
         },
         hoverlabel={"font": {"family": FONT}},
     )
-    fig.update_xaxes(**_axis(), showgrid=False)
+    fig.update_xaxes(**_axis())
     fig.update_yaxes(**_axis())
     for ann in fig.layout.annotations:  # subplot titles
-        ann.font = {"family": FONT, "size": _BASE_PX, "color": NAVY}
+        ann.font = {"family": FONT, "size": _BASE_PX, "color": INK, "weight": "bold"}
     return fig
 
 

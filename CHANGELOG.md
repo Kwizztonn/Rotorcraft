@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.22.0 — 2026-12-27 (Mach and advance ratio, engine alternatives, float pack, door surround; ADR 0023-0026)
+
+The Rev3.8 sizing (masses, powers, fuel, speeds) is unchanged.
+
+### Added
+- `core/advance_ratio.py`: Mach number against M_dd over the whole disc, reverse-flow area, lift-to-drag
+  ratio, cold-day speed limit and a tip-speed trade. Deck slides "Speed of sound and M_dd", "Advance
+  ratio" and "Tip-speed trade".
+- `core/engine_options.py`: the design re-sized with ten engine options, two of them three-engine
+  layouts. Two deck slides. Screening study; the CT7-8A6 stays.
+- `core/door_surround.py`: header, sill and edge frames for frame F4 at the aft door (93.7 kg inside the
+  maturity allowance). Deck slide, CAD document section and CAD deck slide.
+- `deliverables/PDF_Markdown.ipynb`: Colab notebook, PDF to Markdown with LaTeX equations (Marker).
+
+### Changed
+- Float pack from the measured CH-46 system, 137.5 L per sponson float (was an estimate of about 90 L
+  with the bottle). Two gas bottles per sponson move beside the gear strut.
+- Data charts use a MATLAB look (ADR 0026).
+- The nose gear retracting aft is a decision, no longer a proposal (ADR 0022).
+- `size_design` raises `SizingError` when an engine is too heavy to close, instead of a numeric error.
+- `tests/test_packaging.py`: the tests of the old fabric-thickness pack model are replaced, because that
+  model is gone.
+- `[tool.critical-coverage]`: `door_surround.py`, `advance_ratio.py`, `engine_options.py` and `sizing.py`
+  (moved from the legacy list) are 100 % targets.
+
+### Fixed
+- `docs/assumptions.md`: advance ratio 0.40 (was 0.38) and advancing-tip Mach 0.87 (was 0.86) at V_LRC.
+- CAD document: the DOCX settings now pass the OOXML schema check (zoom percentage was missing).
+
 ## 0.21.0 — 2026-12-27 (instructor comments: stall chart, engine ratings, CAD layout; ADR 0022)
 
 The Rev3.8 sizing (masses, powers, fuel, speeds) is unchanged.

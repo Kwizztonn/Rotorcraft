@@ -71,8 +71,8 @@ def test_cad_document_builds(tmp_path: Path) -> None:
     assert "Mass" not in text  # geometry only; the mass pages live in the deck
     assert "Landing gear, sponsons, fuel cells and floats" in text
     assert "Fit and clearance checks" in text
-    assert len(doc.tables) == 11  # + tail shaft, sponson parts, floats, fit and clearance checks
-    assert len(doc.inline_shapes) == 10  # seven drawings and three renders
+    assert len(doc.tables) == 12  # last one: fit and clearance checks
+    assert len(doc.inline_shapes) == 11  # eight drawings and three renders
     checks = doc.tables[-1]
     assert [r.cells[4].text for r in checks.rows[1:]] == ["yes"] * (len(checks.rows) - 1)
     cells = [c.text for t in doc.tables for row in t.rows for c in row.cells]
@@ -91,12 +91,12 @@ def test_cad_deck_matches_the_document(tmp_path: Path) -> None:
     )
     prs = Presentation(str(path))
     slides = list(prs.slides)
-    assert len(slides) == 13  # title, reading, side, plan, stations, boxes, cabin x2, ...
+    assert len(slides) == 14  # title, reading, side, plan, stations, boxes, cabin x2, door, ...
     tables = [sh.table for s in slides for sh in s.shapes if sh.has_table]
     pictures = [sh for s in slides for sh in s.shapes if sh.shape_type == MSO_SHAPE_TYPE.PICTURE]
-    assert len(tables) == 11  # reading, principal, stations, boxes, cabin, sponson, floats,
+    assert len(tables) == 12  # reading, principal, stations, boxes, cabin, door, sponson, floats,
     # tail, tail shaft, blade, checks
-    assert len(pictures) >= 8  # seven drawings, the side view again on the title
+    assert len(pictures) >= 9  # eight drawings, the side view again on the title
     stations = next(t for t in tables if t.cell(0, 0).text == "x")
     assert len(stations.rows) == len(FUSELAGE_STATIONS_M) + 1  # header
     checks = tables[-1]

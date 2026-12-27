@@ -18,6 +18,7 @@ from rotorcraft.common.constants import (
     CT7_8A6_MCP_OUTPUT_RPM,
     D_VALUE_LIMIT_M,
     ENGINE_COUNT,
+    FLAPPING_STOP_DEG,
     FUEL_DENSITY_KG_L,
     KNOT_M_S,
     M1_PAX,
@@ -30,7 +31,6 @@ from rotorcraft.common.constants import (
     RESERVE_ALTITUDE_M,
     REV2_CRUISE_CAP_KT,
     REV2_MGW_KG,
-    SPONSON_FLOAT_X_M,
     TAIL_BUMPER_X_M,
     TAIL_BUMPER_Z_M,
     TAIL_RPM,
@@ -38,12 +38,15 @@ from rotorcraft.common.constants import (
     TOP_TO_MCP,
     WHEELBASE_M,
 )
+from rotorcraft.core.advance_ratio import advance_ratio_review
 from rotorcraft.core.aircraft import d_value_m, level_flight, tip_gap_m
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.blade_study import blade_study, retreating_blade
 from rotorcraft.core.closed_form import hover_cp
-from rotorcraft.core.ditching import size_floats, stowed_float_pack_m3
+from rotorcraft.core.ditching import bottle_gas_m3, size_floats, stowed_float_pack_m3
+from rotorcraft.core.door_surround import door_surround
 from rotorcraft.core.drag import drag_build_up, fineness_ratio, frontal_area_m2
+from rotorcraft.core.engine_options import engine_options_review
 from rotorcraft.core.envelope import envelope_review, power_curve
 from rotorcraft.core.fleet import ctm_maintenance_usd_per_fh, plan_fleet
 from rotorcraft.core.fuel_audit import fuel_audit
@@ -359,8 +362,9 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
     demand = max(flapping["aft_deg"], flapping["forward_deg"], flapping["lateral_deg"])
     history = closure_history(design, 9100.0, 8)
     floats = size_floats(sized.mgw_kg, cg["m1"][0]["x_min_m"])
-    float_length_m = SPONSON_FLOAT_X_M[1] - SPONSON_FLOAT_X_M[0]
-    pack_m3 = stowed_float_pack_m3(floats.sponson_m3 / 2.0, float_length_m)
+    one_float_m3 = floats.sponson_m3 / 2.0
+    point = point_performance_review(sized)
+    stop_moment = flapping["hub_stiffness_nm_deg"] * FLAPPING_STOP_DEG
     return {
         "closure_history": history,
         "mgw_kg": sized.mgw_kg,
@@ -393,7 +397,10 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "clearance": clearance_review(sized, demand),
         "yaw": yaw_review(sized, low_mass),
         "oei": oei,
-        "point": point_performance_review(sized),
+        "point": point,
+        "advance_ratio": advance_ratio_review(sized, point["sea_level"]["vmax_kt"]),
+        "engine_options": engine_options_review(design),
+        "door_surround": door_surround(sized.mgw_kg, stop_moment),
         "dynamics": dynamics_review(sized),
         "trades": _trades(sized),
         "power_curve": power_curve(sized),
@@ -409,7 +416,12 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "fleet": fleets,
         "ditching": floats._asdict(),
         "packaging": {
-            "rows": [{**r._asdict(), "fits": r.fits} for r in fit_table(tank, pack_m3)],
+            "rows": [
+                {**r._asdict(), "fits": r.fits}
+                for r in fit_table(
+                    tank, stowed_float_pack_m3(one_float_m3), bottle_gas_m3(one_float_m3)
+                )
+            ],
             "fuel_cell_usable_l": fuel_cell_usable_l(),
             "main_wheel_stowed_box_m": main_wheel_stowed_box_m(),
             "nose_wheel_stowed_box_m": nose_wheel_stowed_box_m(),

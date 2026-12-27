@@ -106,7 +106,7 @@ def m03_structure(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Systems · Structure",
         f"Ten frames take the concentrated loads into a {f0(shell)} kg semi-monocoque shell",
-        "Concept layout, members not sized · frame stations common.constants.STRUCTURE_FRAMES_M · "
+        "Concept layout, only the F4 door surround is sized (ADR 0025) · frame stations common.constants.STRUCTURE_FRAMES_M · "
         "shell mass AFDD body + crashworthiness (output/review.json)",
     )
     k.picture(s, figs["structure"], 0.83, 1.85, w=11.6)
@@ -127,10 +127,10 @@ def m03_structure(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "EN: A frame sits wherever a concentrated load enters the shell: gear trunnions, the two main lift frames "
         "under the gearbox mounts, the cabin bulkheads, the boom attachment and the tail surfaces. Keel beams "
         "under the floor carry the crash and float loads, the roof beams carry the engines and gearbox, and four "
-        "longerons run along the boom. This is a layout concept for the CAD model; no member is sized yet.\n"
+        "longerons run along the boom. This is a layout concept for the CAD model; only the members around the aft door at F4 have a preliminary size, on the next slide.\n"
         "TR: Yoğun bir yükün kabuğa girdiği her yerde bir çerçeve var: iniş takımı bağlantıları, dişli kutusu "
         "bağlantılarının altındaki iki ana taşıyıcı çerçeve, kabin perdeleri, kuyruk konisi bağlantısı ve kuyruk "
         "yüzeyleri. Taban altındaki omurga kirişleri çarpma ve yüzdürücü yüklerini, tavan kirişleri motorları ve "
         "dişli kutusunu taşıyor, kuyruk konisi boyunca dört uzun eleman var. Bu CAD modeli için bir yerleşim "
-        "konsepti; henüz hiçbir eleman boyutlandırılmadı.",
+        "konsepti; yalnızca F4'teki arka kapının çevresi ön boyutlandırıldı, sonraki slaytta.",
     )
