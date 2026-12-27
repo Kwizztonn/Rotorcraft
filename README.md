@@ -11,7 +11,7 @@ no longer updated since round 28 (27 Dec 2026).
 pip install -e ".[dev]"
 python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + geometry + CAD doc + reports + decks
 python -m rotorcraft.app.cli report   # group and individual report (PDF) + LaTeX ZIP -> output/reports
-python -m rotorcraft.app.cli cad      # CAD drawings DOCX + dimension PPTX (mm, geometry only) + CSV -> output/cad (copy: deliverables/cad)
+python -m rotorcraft.app.cli cad      # CAD drawings DOCX + dimension PPTX (mm, geometry only) + CSV -> output/cad (copy: deliverables/cad; export the PDF from the DOCX by hand)
 node viz/render/render_blocks.js      # optional: re-render assets/renders (team3_* read the geometry)
 pytest                                # all tests (pytest -m "not slow": fast subset)
 ```
