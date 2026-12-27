@@ -66,7 +66,6 @@ class EngineScreen:
     entry: EngineEntry
     mcp_aeo_kw: float
     oei30_rfp_kw: float
-    oei30_tcds_kw: float
     hover_aeo_margin_kw: float
     ldp_rfp_margin_kw: float
     heavy_rfp_margin_kw: float
@@ -105,7 +104,6 @@ def screen_engine(
         entry,
         2.0 * one,
         rfp,
-        tcds,
         2.0 * one - hover,
         rfp - ldp,
         rfp - heavy,

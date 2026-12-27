@@ -27,6 +27,7 @@ starboard, z up from the ground line).
      inside the CG band.
    - A side-to-side imbalance limit of 100 kg (automatic cross-feed balancing; team assumption)
      caps the lateral fuel moment.
+   (ADR 0022 later replaced the volume with 2,434 L and moved the float pack behind the cell.)
 2. **Bigger sponson.** `SPONSON_BOX_M` = x 5.40-9.30, y 1.40-2.15, z 0.62-1.52, so the span is
    4.30 m. It houses the fuel cell (forward), the main gear (aft) and the float packs (top).
 3. **Main gear retracts aft** into the sponson bay behind the fuel cell.

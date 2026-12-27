@@ -11,7 +11,6 @@ from rotorcraft.common.constants import (
     FUEL_LATERAL_ARM_M,
     FUEL_X_M,
     FUEL_Z_M,
-    MAIN_GEAR_TRUNNION_Z_M,
     NOSE_FLOAT_X_M,
     SEAT_BACK_HEIGHT_M,
     SEAT_CUSHION_HEIGHT_M,
@@ -29,6 +28,7 @@ __all__ = [
     "float_rows",
     "outline_rows",
     "principal_rows",
+    "shaft_rows",
     "sponson_rows",
     "station_rows",
 ]
@@ -201,11 +201,12 @@ def box_rows(geo: dict[str, Any]) -> list[list[str]]:
 
 
 def blade_rows(geo: dict[str, Any]) -> list[list[str]]:
-    """Blade stations: r/R, r, chord, pitch, aft sweep, droop."""
+    """Blade stations: r/R, r, airfoil section, chord, pitch, aft sweep, droop."""
     return [
         [
             f"{s['r'] / geo['main_rotor']['radius']:.3f}",
             _mm(s["r"]),
+            s["section"],
             _mm(s["chord"]),
             f"{s['pitch_deg']:.2f}",
             _mm(s["sweep_m"]),
@@ -224,6 +225,18 @@ def outline_rows(geo: dict[str, Any]) -> list[list[str]]:
     return rows
 
 
+def shaft_rows(geo: dict[str, Any]) -> list[list[str]]:
+    """Tail drive shaft centreline nodes in the plane y = 0: node, x, z (mm)."""
+    path = geo["tail_shaft"]["path"]
+    names = [
+        "MGB aft face",
+        *(f"hanger bearing {i}" for i in range(1, len(path) - 2)),
+        "intermediate gearbox",
+        "tail gearbox",
+    ]
+    return [[name, _mm(x), _mm(z)] for name, (x, z) in zip(names, path, strict=True)]
+
+
 def _fit(value: float, unit: str) -> tuple[str, str]:
     """Fit-table value and unit: lengths in whole mm, litres and counts whole, volumes 0.01."""
     if unit == "m":
@@ -231,12 +244,16 @@ def _fit(value: float, unit: str) -> tuple[str, str]:
     return (f"{value:.0f}" if unit in ("L", "-") else f"{value:.2f}"), unit
 
 
-def sponson_rows(geo: dict[str, Any], data: dict[str, Any]) -> list[list[str]]:
-    """Fuel cell, its centroid, the stowed main wheel and the trunnion: part, x, y, z (mm)."""
+def sponson_rows(geo: dict[str, Any]) -> list[list[str]]:
+    """Fuel cell, stowed float pack, stowed wheels and gear trunnions: part, x, y, z (mm)."""
     g = geo["gear"]
-    wx0, wx1, wz0, wz1 = data["packaging"]["main_wheel_stowed_box_m"]
     tx0, tx1, tyi, tyo, tz0, tz1 = geo["fuel_tank"]
-    rows = [
+    fx0, fx1 = geo["float_bay_x"]
+
+    def wheel(box: tuple[float, float, float, float], y: str) -> list[str]:
+        return [f"x {_mm(box[0])} to {_mm(box[1])}", y, f"{_mm(box[2])} to {_mm(box[3])}"]
+
+    return [
         [
             "Fuel cell (each side)",
             f"x {_mm(tx0)} to {_mm(tx1)}",
@@ -245,19 +262,21 @@ def sponson_rows(geo: dict[str, Any], data: dict[str, Any]) -> list[list[str]]:
         ],
         ["Fuel cell centroid", _mm(FUEL_X_M), f"±{_mm(FUEL_LATERAL_ARM_M)}", _mm(FUEL_Z_M)],
         [
-            "Main wheel stowed (box)",
-            f"x {_mm(wx0)} to {_mm(wx1)}",
-            f"±{_mm(0.5 * g['track'])}",
-            f"{_mm(wz0)} to {_mm(wz1)}",
+            "Float pack stowed (zone)",
+            f"x {_mm(fx0)} to {_mm(fx1)}",
+            f"±{_mm(tyi)} to ±{_mm(tyo)}",
+            f"{_mm(tz0)} to {_mm(tz1)}",
         ],
+        ["Main wheel stowed (box)", *wheel(g["main_stowed_box"], f"±{_mm(0.5 * g['track'])}")],
         [
             "Main-gear trunnion",
             _mm(g["main_x"]),
             f"±{_mm(0.5 * g['track'])}",
-            _mm(MAIN_GEAR_TRUNNION_Z_M),
+            _mm(g["main_trunnion_z"]),
         ],
+        ["Nose wheel stowed (box)", *wheel(g["nose_stowed_box"], "0")],
+        ["Nose-gear trunnion", _mm(g["nose_x"]), "0", _mm(g["nose_trunnion_z"])],
     ]
-    return rows
 
 
 def float_rows(data: dict[str, Any]) -> list[list[str]]:

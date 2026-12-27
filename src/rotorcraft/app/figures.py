@@ -45,6 +45,7 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "span_loading": cp.fig_span_loading,
     "dimensions": fd.fig_dimensions,
     "stall": cr.fig_stall,
+    "rbs": cr.fig_rbs,
     "yaw_wind": cr.fig_yaw_wind,
     "yaw_polar": cr.fig_yaw_polar,
     "oei_static": co.fig_oei_static,

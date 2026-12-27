@@ -103,6 +103,10 @@ fail_under = 97.8  # measured baseline 97.86% on 2026-12-06; raise it, never low
 [tool.critical-coverage]
 # Proposed in the rules rollout; confirm in review. Legacy code: 98% lines and branches per function
 # (script defaults). Move a target to `targets` (100/100) when its function changes.
+targets = [
+    "src/rotorcraft/core/packaging.py",
+    "src/rotorcraft/core/ditching.py",
+]
 legacy_targets = [
     "src/rotorcraft/common/units.py",
     "src/rotorcraft/core/atmosphere.py",

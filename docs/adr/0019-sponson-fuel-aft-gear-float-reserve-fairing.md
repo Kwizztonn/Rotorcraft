@@ -31,6 +31,9 @@ under-floor tanks to a post-crash fire.
 
 ## Decision
 
+> ADR 0022 replaces the cell volume (2,434 L from the drawn shape), the float-pack position
+> (between the cell and the main-gear strut) and the float water density (fresh water).
+
 - **Fuel cells in the sponsons (S-92 pattern).**
   - Each cell box is x 5.45-7.85, y 1.43-2.12, z 0.65-1.49 m. 90 % of it is usable: 2 % expansion
     space (14 CFR 29.969 wording UNVERIFIED) plus bladder, baffles and unusable fuel, a team

@@ -1,4 +1,4 @@
-"""Round-18 layout: sponson fuel cells, aft-retracting gear, float reserve, aft-body upsweep."""
+"""Layout: sponson fuel cells, floats, gear bays, tail shaft, aft-body upsweep (ADR 0019, 0022)."""
 
 import math
 
@@ -17,14 +17,17 @@ from rotorcraft.common.constants import (
     FUEL_X_M,
     FUSELAGE_STATIONS_M,
     MAIN_GEAR_TRACK_M,
+    MR_HUB_STATION_M,
     SEAT_DEPTH_M,
     SEAT_ROW_X_M,
     SPONSON_BOX_M,
+    TAIL_ARM_M,
+    TAIL_SHAFT_MIN_GAP_M,
     TANK_DESIGN_CAPACITY_L,
     UPSWEEP_ATTACHED_LIMIT_DEG,
 )
 from rotorcraft.common.exceptions import ModelInputError
-from rotorcraft.core.ditching import size_floats
+from rotorcraft.core.ditching import size_floats, stowed_float_pack_m3
 from rotorcraft.core.layout import belly_upsweep_deg
 from rotorcraft.core.mass import cg_envelope, empty_groups
 from rotorcraft.core.packaging import (
@@ -33,16 +36,33 @@ from rotorcraft.core.packaging import (
     fuel_burn_cg_shift_m,
     fuel_cell_usable_l,
     main_wheel_stowed_box_m,
+    nose_wheel_stowed_box_m,
+    tail_shaft_gap_m,
+    tail_shaft_path_m,
 )
 
+FLOAT_PACK_M3 = 0.09  # one sponson, close to the sized aircraft's pack
 # Trimmed fuselage attitude at 145 kt from output/review.json (flapping.cruise145_pitch_deg, Rev3.8)
 CRUISE_145_PITCH_DEG = -6.44
 
 
 def test_fuel_cell_usable_volume_by_hand() -> None:
-    # 2 x 2.40 x 0.69 x 0.84 m x 0.90 = 2.503872 m^3; rel 1e-12 is round-off only
-    assert fuel_cell_usable_l() == pytest.approx(2503.872, rel=1e-12)
+    # full section 0.69 x 0.84 - (4 - pi) 0.10^2 = 0.5710159 m^2 over 5.60-7.85 m; front face at
+    # x 5.45: w = 0.75 (0.70 + 0.30/4) - 0.06 = 0.52125, h = 0.90 (0.75 + 0.25/4) - 0.06 = 0.67125 m
+    corner = (4.0 - math.pi) * 0.10**2
+    x = np.linspace(5.45, 5.60, 2001)
+    w, h = np.interp(x, [5.45, 5.60], [0.52125, 0.69]), np.interp(x, [5.45, 5.60], [0.67125, 0.84])
+    volume = 2.25 * (0.69 * 0.84 - corner) + np.trapezoid(w * h - corner, x)
+    # rel 1e-8: trapezoid error of the 2001-point reference
+    assert fuel_cell_usable_l() == pytest.approx(2 * volume * 900.0, rel=1e-8)
+    assert fuel_cell_usable_l() < 2 * 2.40 * 0.69 * 0.84 * 900.0  # less than the plain box
     assert fuel_cell_usable_l() >= TANK_DESIGN_CAPACITY_L
+
+
+def test_a_long_sponson_nose_taper_leaves_too_little_fuel(monkeypatch: pytest.MonkeyPatch) -> None:
+    # the first 3D model tapered over 0.45 m to 45 % x 55 %: about 2,300 L, below the 2,359 L need
+    monkeypatch.setattr("rotorcraft.core.packaging.SPONSON_NOSE_TAPER", (0.45, 0.45, 0.55))
+    assert fuel_cell_usable_l() < 2359.0
 
 
 def test_fuel_cell_sits_inside_the_sponson_and_over_the_cg_band() -> None:
@@ -70,7 +90,7 @@ def test_cabin_door_opens_behind_the_last_seat_row() -> None:
 
 
 def test_every_item_fits_with_the_sized_tank() -> None:
-    rows = fit_table(1976.5)
+    rows = fit_table(1976.5, FLOAT_PACK_M3)
     assert all(r.fits for r in rows), [r for r in rows if not r.fits]
     by_item = {r.item: r for r in rows}
     # 16 x 0.08 x 1.15 = 1.472 m^3 against 1.25 x 1.70 x 0.70 = 1.4875 m^3 (round-off tolerance)
@@ -82,21 +102,31 @@ def test_every_item_fits_with_the_sized_tank() -> None:
     assert by_item["Usable fuel, sponson cells"].need == pytest.approx(1976.5 / 0.81482, rel=1e-12)
 
 
+def _row(fuel: float, pack: float, item: str) -> FitRow:
+    return next(r for r in fit_table(fuel, pack) if r.item.startswith(item))
+
+
 def test_fit_row_boundary_and_failure() -> None:
     assert FitRow("x", 1.0, 1.0, "m").fits
     assert not FitRow("x", 1.0 + 1e-9, 1.0, "m").fits
-    assert not next(r for r in fit_table(3000.0) if r.unit == "L").fits  # 3682 L > 2504 L
+    assert not _row(3000.0, FLOAT_PACK_M3, "Usable fuel").fits  # 3682 L > 2434 L
+    # bay ahead of the strut 0.24 x 0.69 x 0.84 m = 139.1 L (hand)
+    assert _row(1976.5, FLOAT_PACK_M3, "Float pack").have == pytest.approx(139.104, rel=1e-9)
+    assert _row(1976.5, 0.139, "Float pack").fits
+    assert not _row(1976.5, 0.140, "Float pack").fits
 
 
 @pytest.mark.parametrize("fuel", [0.0, -1.0, math.nan])
 def test_fit_table_rejects_non_positive_or_nan_fuel(fuel: float) -> None:
     with pytest.raises(ModelInputError):
-        fit_table(fuel)
+        fit_table(fuel, FLOAT_PACK_M3)
+    with pytest.raises(ModelInputError):
+        fit_table(1976.5, fuel)
 
 
 @given(st.floats(min_value=1.0, max_value=5000.0))
 def test_fuel_need_grows_linearly_and_fits_up_to_the_cells(fuel: float) -> None:
-    row = next(r for r in fit_table(fuel) if r.unit == "L")
+    row = _row(fuel, FLOAT_PACK_M3, "Usable fuel")
     assert row.need == pytest.approx(fuel / 0.81482, rel=1e-12)  # density, round-off only
     assert row.fits == (row.need <= fuel_cell_usable_l())
 
@@ -135,7 +165,7 @@ def test_baggage_bay_stays_inside_the_faired_tail_cone() -> None:
 @given(st.floats(min_value=1.0, max_value=20000.0), st.floats(min_value=1.80, max_value=7.30))
 def test_floats_carry_mass_plus_reserve_with_buoyancy_under_cg(mass: float, x_cg: float) -> None:
     f = size_floats(mass, x_cg)
-    assert f.total_m3 * 1025.0 == pytest.approx(1.25 * mass, rel=1e-12)  # round-off only
+    assert f.total_m3 * 1000.0 == pytest.approx(1.25 * mass, rel=1e-12)  # round-off only
     assert f.nose_m3 + f.sponson_m3 == pytest.approx(f.total_m3, rel=1e-12)
     centre = (f.nose_m3 * 1.75 + f.sponson_m3 * 7.35) / f.total_m3
     assert centre == pytest.approx(x_cg, rel=1e-9)  # moment balance, round-off
@@ -170,3 +200,50 @@ def test_fuel_burn_shift_keeps_the_moment(fuel: float, x_cg: float, x_fuel: floa
     dx = fuel_burn_cg_shift_m(mass, x_cg, fuel, x_fuel)
     # moment of the empty-fuel aircraft plus the fuel equals the full moment (statics)
     assert (mass - fuel) * (x_cg + dx) + fuel * x_fuel == pytest.approx(mass * x_cg, rel=1e-12)
+
+
+def test_nose_wheel_swings_aft_under_the_floor_but_would_not_fit_forward() -> None:
+    x0, x1, z0, z1 = nose_wheel_stowed_box_m()
+    # wheel at 8.15 - 6.20 = 1.95 m, strut 0.95 - 0.30 = 0.65 m; abs 1e-12 is round-off only
+    assert (x0, x1, z0, z1) == pytest.approx((2.30, 2.90, 0.65, 1.25), abs=1e-12)
+    xs, belly = [s[0] for s in FUSELAGE_STATIONS_M], [s[2] for s in FUSELAGE_STATIONS_M]
+    assert np.interp([x0, x1], xs, belly).max() < z0
+    # the same swing forward puts the wheel at x 1.00-1.60, below the rising nose belly
+    assert np.interp(2.0 * 1.95 - x1, xs, belly) > z0
+
+
+def test_tail_shaft_runs_from_the_main_to_the_tail_gearbox_inside_the_boom() -> None:
+    path = tail_shaft_path_m()
+    assert path[0] == (7.30, 3.28)
+    # tail hub (6.85 + 10.20, 3.10) minus the 0.20 m gearbox; round-off only
+    assert path[-1] == pytest.approx((MR_HUB_STATION_M + TAIL_ARM_M - 0.20, 3.10), abs=1e-12)
+    xs = [p[0] for p in path]
+    assert xs == sorted(xs)
+    # at every node 0.15 - 0.05 m = 0.10 m; the straight tube follows the straight skin segments
+    assert tail_shaft_gap_m(path) == pytest.approx(0.10, abs=1e-9)
+    assert tail_shaft_gap_m(path) >= TAIL_SHAFT_MIN_GAP_M
+
+
+def test_shaft_drawn_before_adr_0022_was_too_close_to_the_boom_skin() -> None:
+    # Rev3.8 model: one straight tube from 0.10 m under the cowling end to 0.08 m under the fin root
+    old = [(7.30, 3.28), (9.30, 2.968), (15.90, 2.82), (16.85, 3.10)]
+    # at x 11.70 m: boom top 2.97, tube centre 2.968 - 0.148 x 2.4 / 6.6 = 2.9142, radius 0.05
+    assert tail_shaft_gap_m(old) == pytest.approx(0.0058, abs=5e-4)  # 13 mm sampling grid
+    assert tail_shaft_gap_m(old) < TAIL_SHAFT_MIN_GAP_M
+    raised = [(x, z + 0.05) for x, z in old]
+    assert tail_shaft_gap_m(raised) < 0.0  # tube through the skin
+
+
+def test_stowed_float_pack_by_hand_and_invalid_input() -> None:
+    # V = pi/4 m^3, L = 1 m: D = 1 m, skin 1.5 pi m^2 x 1 mm x 3, gas V x 1.2 / 207 bar
+    expected = 1.5 * math.pi * 0.003 + math.pi / 4.0 * 1.2 / 207.0
+    assert stowed_float_pack_m3(math.pi / 4.0, 1.0) == pytest.approx(expected, rel=1e-12)
+    for volume, length in ((0.0, 1.0), (1.0, 0.0), (-1.0, 1.0), (math.nan, 1.0), (1.0, math.nan)):
+        with pytest.raises(ModelInputError):
+            stowed_float_pack_m3(volume, length)
+
+
+@given(st.floats(min_value=0.1, max_value=20.0), st.floats(min_value=0.5, max_value=6.0))
+def test_stowed_float_is_a_small_growing_share_of_the_inflated_volume(v: float, ln: float) -> None:
+    assert stowed_float_pack_m3(v, ln) < stowed_float_pack_m3(1.1 * v, ln)
+    assert 0.0 < stowed_float_pack_m3(v, ln) < 0.5 * v

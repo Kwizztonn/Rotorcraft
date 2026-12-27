@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.21.0 — 2026-12-27 (instructor comments: stall chart, engine ratings, CAD layout; ADR 0022)
+
+The Rev3.8 sizing (masses, powers, fuel, speeds) is unchanged.
+
+### Fixed
+- Retreating-blade-stall chart: one curve per airfoil panel. The bend near 125 kt was the critical
+  section moving between panels, not a sudden stall. The specific-range chart has a single axis.
+- Fuel-cell volume from the drawn shape: 2,434 L usable (was 2,504 L from the plain box).
+- Emergency floats sized for fresh water (AC 29-2C MG 10): 12.0 m³ (was 11.7 m³ for sea water).
+- Tail drive shaft in the 3-D model: 0.10 m from the boom skin (was about 6 mm).
+- `docs/assumptions.md`, `docs/chapter_audit.md`, `viz/README.md`: stale fleet, fuel, M_dd, one-engine
+  hover and MGW values.
+
+### Added
+- Deck slides "Retreating-Blade Stall" and "Rating Basis" (catalogue, installed, Brief 30 s and
+  type-certificate 30 s in one table).
+- `io/airfoils.py` and `assets/airfoils/`: SC1095 and SC1094 R8 coordinates (NASA/TP-2003-212265).
+- CAD: nose-gear retraction, float pack, tail-shaft path and blade-section tables and drawings.
+- `deliverables/Team3_Instructor_Comments.docx`: every comment, its cause, the fix and its report page.
+
+### Changed
+- Cost Factors slide: maintenance hours per flight hour from the H175 brochure (1.2, scheduled), as the
+  Brief asks; the CTM dollar figure stays in the notes.
+- `[tool.critical-coverage]`: `packaging.py` and `ditching.py` are 100/100 targets.
+- `core.review`: new `retreating_blade` block; `packaging` has the nose wheel, float pack and shaft.
+
 ## 0.20.1 — 2026-12-24 (engine table on one rating basis, 3-minute performance speech)
 
 ### Fixed

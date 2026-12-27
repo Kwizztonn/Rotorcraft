@@ -32,10 +32,12 @@ from rotorcraft.common.constants import (
 from rotorcraft.core.aircraft import AircraftModel, level_flight
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.blade_design import UH60A_LAYOUT, UH60A_TIP, AirfoilLayout, TipShape
+from rotorcraft.core.forward import panel_stall_ratios
+from rotorcraft.core.performance import GRID_SPEEDS_M_S
 from rotorcraft.core.rotor import RotorDesign, blade_mesh, planform_geometry
 from rotorcraft.core.sizing import SizedDesign
 
-__all__ = ["CAPABILITY", "blade_study"]
+__all__ = ["CAPABILITY", "blade_study", "retreating_blade"]
 
 CAPABILITY = {
     "resolved": (
@@ -53,6 +55,7 @@ _THIN_TIP = AirfoilLayout(
     (*UH60A_LAYOUT.segments[:2], (275.0 / 322.0, 0.93, "SC1095"), (0.95, 1.0, "Thin 8 %"))
 )
 _CRITICAL_STATION = 0.9
+_RBS_MAX_KT = 185.0  # f passes 1 at 184 kt; faster, the peak sits in the tip-loss zone
 _RADIAL = (21, 42, 84)
 _AZIMUTH = (48, 96, 192)
 
@@ -137,6 +140,40 @@ def _azimuth_trace(ac: AircraftModel, cruise: tuple[float, float]) -> dict[str, 
         "mach_tip": fields["mach"][-1].tolist(),
         "alpha_deg": fields["alpha"][i].tolist(),
         "stall_ratio": np.where(fields["vt"][i] > 0.0, fields["load"][i], 0.0).tolist(),
+    }
+
+
+def retreating_blade(sized: SizedDesign) -> dict[str, Any]:
+    """Peak C_l / C_l,max per airfoil panel against speed, and the disc map at V_LRC.
+
+    MGW, 1830 m, ISA+15, straight and level. The largest ratio on the disc moves from the
+    inner SC1095 panel to the outer one near 125 kt, so the envelope over the whole disc has
+    a kink that no single section has.
+    """
+    ac = sized.design.aircraft
+    v_lrc = next(s for s in sized.m1.segments if s.kind == "LRC").tas_m_s
+    speeds = GRID_SPEEDS_M_S[GRID_SPEEDS_M_S <= _RBS_MAX_KT * KNOT_M_S]
+    rows = [
+        panel_stall_ratios(
+            ac.rotor, level_flight(ac, sized.mgw_kg, CRUISE_ALTITUDE_M, float(v), retain=True).rotor
+        )
+        for v in speeds
+    ]
+    mesh = blade_mesh(ac.rotor)
+    at_lrc = level_flight(ac, sized.mgw_kg, CRUISE_ALTITUDE_M, v_lrc, retain=True).rotor
+    fields = at_lrc.fields
+    return {
+        "mass_kg": sized.mgw_kg,
+        "speeds_m_s": speeds.tolist(),
+        "panels": [list(p) for p in zip(*rows, strict=True)],
+        "panel_names": [name for _, _, name in UH60A_LAYOUT.segments],
+        "v_lrc_m_s": v_lrc,
+        "f_lrc": at_lrc.stall_ratio_max,
+        "map": {
+            "x": mesh.x.tolist(),
+            "psi_deg": np.degrees(mesh.psi_rad).tolist(),
+            "load": np.where(fields["vt"] > 0.0, fields["load"], 0.0).tolist(),
+        },
     }
 
 

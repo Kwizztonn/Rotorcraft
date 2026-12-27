@@ -1,7 +1,7 @@
 """Review charts (Plotly): rotor sizing, hover, forward flight, yaw, OEI and point performance."""
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import plotly.graph_objects as go
@@ -15,6 +15,7 @@ from rotorcraft.app.charts import (
     TEAL,
     line,
     new,
+    note,
     ref_h,
     save,
     star,
@@ -30,6 +31,7 @@ __all__ = [
     "fig_hover",
     "fig_power_curve",
     "fig_radius",
+    "fig_rbs",
     "fig_stall",
     "fig_yaw_polar",
     "fig_yaw_wind",
@@ -147,6 +149,62 @@ def fig_power_curve(d: Data, path: Path) -> Path:
     return save(fig, path, 6.8, 4.0)
 
 
+def _disc_map(fig: go.Figure, sm: Data, col: int) -> None:
+    """C_l / C_l,max over the disc, seen from above, nose up, in polar subplot (1, col)."""
+    psi, x, load = np.array(sm["psi_deg"]), np.array(sm["x"]), np.array(sm["load"])
+    dpsi = float(np.diff(psi).mean())
+    # The stations are not evenly spaced: each ring reaches halfway to its neighbours.
+    edges = np.concatenate(([x[0]], 0.5 * (x[1:] + x[:-1]), [x[-1]]))
+    indexing: Literal["ij", "xy"] = "ij" if load.shape == (psi.size, x.size) else "xy"
+    pp, base = np.meshgrid(psi, edges[:-1], indexing=indexing)
+    height = np.meshgrid(psi, np.diff(edges), indexing=indexing)[1]
+    fig.add_trace(
+        go.Barpolar(
+            theta=pp.ravel(),
+            r=height.ravel(),
+            base=base.ravel(),
+            width=np.full(pp.size, dpsi),
+            marker={
+                "color": load.ravel(),
+                "colorscale": "Viridis",
+                "cmin": 0.2,
+                "cmax": 1.1,
+                # Edges in the fill colour close the anti-aliasing seams between cells.
+                "line": {
+                    "width": 1,
+                    "color": load.ravel(),
+                    "colorscale": "Viridis",
+                    "cmin": 0.2,
+                    "cmax": 1.1,
+                },
+                "colorbar": {"len": 0.8, "thickness": 12, "x": 1.02, "tickfont": {"size": 12}},
+            },
+            showlegend=False,
+        ),
+        row=1,
+        col=col,
+    )
+    fig.update_polars(
+        angularaxis={
+            "rotation": 270,
+            "direction": "counterclockwise",
+            "tickvals": [0, 90, 180, 270],
+            "ticktext": ["0°", "90°", "180°", "270°"],
+            "tickfont": {"size": 12},
+        },
+        radialaxis={
+            "showticklabels": False,
+            "showline": False,
+            "ticks": "",
+            "showgrid": False,
+            "range": [0, float(x[-1])],
+        },
+        bargap=0,
+        bgcolor="white",
+    )
+    fig.update_polars(angularaxis_showgrid=False, angularaxis_showline=False)
+
+
 def fig_stall(d: Data, path: Path) -> Path:
     """Blade count / solidity stall screen and the 6-blade disc map at 135 KTAS."""
     rows = d["trades"]["count"]
@@ -177,59 +235,7 @@ def fig_stall(d: Data, path: Path) -> Path:
         col=1,
     )
     fig.add_hline(y=1.0, line={"color": RED, "width": 1.5}, row=1, col=1)
-    sm = d["trades"]["stall_map"]
-    psi, x, load = np.array(sm["psi_deg"]), np.array(sm["x"]), np.array(sm["load"])
-    dpsi, dx = float(np.diff(psi).mean()), float(np.diff(x).mean())
-    pp, xx = (
-        np.meshgrid(psi, x, indexing="ij")
-        if load.shape == (psi.size, x.size)
-        else np.meshgrid(psi, x, indexing="xy")
-    )
-    fig.add_trace(
-        go.Barpolar(
-            theta=pp.ravel(),
-            r=np.full(pp.size, dx),
-            base=xx.ravel() - dx / 2,
-            width=np.full(pp.size, dpsi),
-            marker={
-                "color": load.ravel(),
-                "colorscale": "Viridis",
-                "cmin": 0.2,
-                "cmax": 1.1,
-                # Edges in the fill colour close the anti-aliasing seams between cells.
-                "line": {
-                    "width": 1,
-                    "color": load.ravel(),
-                    "colorscale": "Viridis",
-                    "cmin": 0.2,
-                    "cmax": 1.1,
-                },
-                "colorbar": {"len": 0.8, "thickness": 12, "x": 1.02, "tickfont": {"size": 12}},
-            },
-            showlegend=False,
-        ),
-        row=1,
-        col=2,
-    )
-    fig.update_polars(
-        angularaxis={
-            "rotation": 270,
-            "direction": "counterclockwise",
-            "tickvals": [0, 90, 180, 270],
-            "ticktext": ["0°", "90°", "180°", "270°"],
-            "tickfont": {"size": 12},
-        },
-        radialaxis={
-            "showticklabels": False,
-            "showline": False,
-            "ticks": "",
-            "showgrid": False,
-            "range": [0, float(x.max() + dx / 2)],
-        },
-        bargap=0,
-        bgcolor="white",
-    )
-    fig.update_polars(angularaxis_showgrid=False, angularaxis_showline=False)
+    _disc_map(fig, d["trades"]["stall_map"], col=2)
     fig.update_layout(margin={"t": 36})
     fig.update_xaxes(title_text="N<sub>b</sub> × c (m)", tickangle=-30, row=1, col=1)
     fig.update_yaxes(
@@ -245,6 +251,34 @@ def fig_stall(d: Data, path: Path) -> Path:
         font={"size": 13},
     )
     return save(fig, path, 7.2, 3.6)
+
+
+def fig_rbs(d: Data, path: Path) -> Path:
+    """Retreating-blade stall screen: disc map at V_LRC and the peak ratio per airfoil panel."""
+    rb = d["retreating_blade"]
+    kt = [m_s_to_kt(v) for v in rb["speeds_m_s"]]
+    v_lrc = m_s_to_kt(rb["v_lrc_m_s"])
+    fig = new(1, 2, specs=[[{"type": "polar"}, {"type": "xy"}]], column_widths=[0.42, 0.58])
+    _disc_map(fig, rb["map"], col=1)
+    inner, middle, outer = rb["panels"]
+    for y, name, color, width, dash in (
+        (outer, "outer blade, SC1095 (0.84R to tip)", NAVY, 3.0, "solid"),
+        (middle, "mid-span, SC1094 R8", TEAL, 1.8, "dash"),
+        (inner, "inner blade, SC1095 (0.45-0.48R)", ORANGE, 1.8, "dot"),
+    ):
+        fig.add_trace(line(kt, y, name, color, width=width, dash=dash), row=1, col=2)
+    ref_h(fig, 1.0, "static stall", RED, dash="solid", row=1, col=2)
+    star(fig, v_lrc, rb["f_lrc"], legend=False, row=1, col=2)
+    note(
+        fig, v_lrc, rb["f_lrc"], f"V<sub>LRC</sub> {v_lrc:.0f} kt, {rb['f_lrc']:.2f}",
+        NAVY, dx=-10, dy=-12, anchor="right", row=1, col=2,
+    )  # fmt: skip
+    fig.update_xaxes(title_text="True airspeed at 1830 m, ISA+15 (kt)", row=1, col=2)
+    fig.update_yaxes(
+        title_text="peak C<sub>l</sub>/C<sub>l,max</sub>", range=[0.4, 1.1], row=1, col=2
+    )
+    fig.update_layout(margin={"t": 40}, legend={"x": 0.45, "orientation": "v"})
+    return save(fig, path, 9.6, 4.6)
 
 
 def fig_yaw_wind(d: Data, path: Path) -> Path:

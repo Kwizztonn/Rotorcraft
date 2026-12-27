@@ -9,8 +9,8 @@ SI units throughout (N, kg/m^3, m^2, m/s, kW, N m).
   test data, 1.97 v_h at -10 deg twist) [Prouty1990, Ch. 2, Fig. 2.13].
 - Tail-rotor drive designed for about twice the largest hover tail-rotor torque
   [Prouty1990, p. 116].
-- Quick maximum-speed estimate V_max ~ (P / (rho f))^(1/3): parasite power alone uses
-  the available power [Seddon2011, Ch. 7].
+- Quick maximum-speed estimate V_max ~ (P / (rho f))^(1/3): parasite power 0.5 rho V^3 f
+  taken as half of the available power [Seddon2011, Ch. 7, Eqs. 7.14-7.15].
 """
 
 import math
@@ -72,10 +72,10 @@ def ops_limits(
 
 
 def seddon_vmax_m_s(power_kw: float, density: float, drag_area_m2: float) -> float:
-    """Parasite-limited speed V = (P / (rho f))^(1/3), m/s [Seddon2011, Ch. 7].
+    """Approximate maximum speed V = (P / (rho f))^(1/3), m/s [Seddon2011, Eqs. 7.14-7.15].
 
-    It drops induced and profile power, so it is a rough check on the trimmed V_max,
-    not a replacement.
+    It takes the parasite power rho V^3 f / 2 as half of the available power, so it is a
+    rough check on the trimmed V_max, not a replacement.
     """
     for name, value in (("power", power_kw), ("density", density), ("drag area", drag_area_m2)):
         _positive(name, value)

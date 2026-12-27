@@ -35,12 +35,14 @@ from rotorcraft.common.constants import (
     HORIZONTAL_TAIL_Z_M,
     INSTRUMENT_PANEL_X_M,
     MAIN_GEAR_TRACK_M,
+    MAIN_GEAR_TRUNNION_Z_M,
     MAIN_GEAR_X_M,
     MGB_BOX_M,
     MR_HUB_HEIGHT_M,
     MR_HUB_STATION_M,
     MR_MAST_TILT_DEG,
     MR_RADIUS_M,
+    NOSE_GEAR_TRUNNION_Z_M,
     PILOT_SEAT_Y_M,
     SEAT_COLUMN_Y_M,
     SEAT_DEPTH_M,
@@ -59,7 +61,11 @@ from rotorcraft.common.constants import (
     WHEELBASE_M,
 )
 from rotorcraft.core.layout import stabiliser_planform_m, tail_down_angle_deg
-from rotorcraft.core.packaging import main_wheel_stowed_box_m
+from rotorcraft.core.packaging import (
+    main_wheel_stowed_box_m,
+    nose_wheel_stowed_box_m,
+    tail_shaft_path_m,
+)
 
 __all__ = ["fig_cabin_section", "fig_layout", "gear_side", "outline_side", "rotors_side"]
 
@@ -110,7 +116,8 @@ def outline_side(ax: Axes) -> None:
 
 
 def rotors_side(ax: Axes, radius: float, tail_radius: float) -> None:
-    """Side view of the mast, tilted main-rotor disc edge and tail-rotor disc."""
+    """Side view of the mast, tilted main-rotor disc edge, tail-rotor disc and tail shaft."""
+    ax.plot(*zip(*tail_shaft_path_m(), strict=True), color=NAVY, lw=1.6)
     tilt = math.radians(MR_MAST_TILT_DEG)
     hub = (MR_HUB_STATION_M, MR_HUB_HEIGHT_M)
     base = (hub[0] + 0.55 * math.sin(tilt), COWLING_BOX_M[4] - 0.05)
@@ -178,24 +185,26 @@ def _interior_side(ax: Axes) -> None:
 
 
 def gear_side(ax: Axes) -> None:
-    """Side view of the nose and main wheels with their struts."""
-    for x in (MAIN_GEAR_X_M - WHEELBASE_M, MAIN_GEAR_X_M):
-        ax.plot([x, x], [WHEEL_RADIUS_M, 0.75], color=NAVY, lw=2)
+    """Side view of the nose and main wheels: struts, stowed positions (dotted) and swing."""
+    for x, trunnion, (sx0, sx1, sz0, sz1) in (
+        (MAIN_GEAR_X_M - WHEELBASE_M, NOSE_GEAR_TRUNNION_Z_M, nose_wheel_stowed_box_m()),
+        (MAIN_GEAR_X_M, MAIN_GEAR_TRUNNION_Z_M, main_wheel_stowed_box_m()),
+    ):
+        ax.plot([x, x], [WHEEL_RADIUS_M, trunnion], color=NAVY, lw=2)
         ax.add_patch(Circle((x, WHEEL_RADIUS_M), WHEEL_RADIUS_M, fc="#3A4A5A", ec=NAVY))
-    sx0, sx1, sz0, sz1 = main_wheel_stowed_box_m()
-    stowed = (0.5 * (sx0 + sx1), 0.5 * (sz0 + sz1))
-    ax.add_patch(Circle(stowed, WHEEL_RADIUS_M, fill=False, ec=NAVY, lw=1.0, ls=":"))
-    ax.annotate(
-        "",
-        stowed,
-        (MAIN_GEAR_X_M, WHEEL_RADIUS_M),
-        arrowprops={
-            "arrowstyle": "->",
-            "color": NAVY,
-            "lw": 1.0,
-            "connectionstyle": "arc3,rad=0.35",
-        },
-    )
+        stowed = (0.5 * (sx0 + sx1), 0.5 * (sz0 + sz1))
+        ax.add_patch(Circle(stowed, WHEEL_RADIUS_M, fill=False, ec=NAVY, lw=1.0, ls=":"))
+        ax.annotate(
+            "",
+            stowed,
+            (x, WHEEL_RADIUS_M),
+            arrowprops={
+                "arrowstyle": "->",
+                "color": NAVY,
+                "lw": 1.0,
+                "connectionstyle": "arc3,rad=0.35",
+            },
+        )
 
 
 def _labels_side(ax: Axes, d_value: float, radius: float) -> None:
@@ -203,10 +212,11 @@ def _labels_side(ax: Axes, d_value: float, radius: float) -> None:
     for text, xy, at in (
         ("cockpit: 2 pilots, instrument panel", (1.9, 2.1), (0.2, 4.55)),
         ("cabin: 4 rows x 4 seats, 0.89 m pitch", (5.0, 2.9), (3.6, 4.85)),
-        ("2 x CT7-8A6 beside the MGB, under the cowling", (7.6, 3.5), (9.6, 4.75)),
-        ("baggage bay 1.47 m³, side door", (8.9, 1.5), (11.0, 1.35)),
+        ("2 x CT7-8A6 beside the MGB, under the cowling", (7.6, 3.5), (9.8, 4.35)),
+        ("baggage bay 1.47 m³, side door", (8.9, 1.5), (9.7, 2.2)),
         ("2 crash-resistant fuel cells in the sponsons", (6.2, 1.10), (2.6, -0.25)),
-        ("main gear retracts aft into the sponson", (9.0, 1.05), (10.4, 0.35)),
+        ("all gear legs retract aft (dotted)", (9.0, 1.05), (10.4, 0.35)),
+        ("tail drive shaft inside the boom", (12.6, 2.80), (11.2, 3.75)),
         (
             f"tail bumper: first contact at {tail_down_angle_deg():.1f}° nose-up",
             (TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M),

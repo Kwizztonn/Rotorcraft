@@ -26,7 +26,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Value | Status | Note |
 |---|---|---|
 | ISA+15 °C for every segment | RFP §2.3 | |
-| Passenger 115.6 kg with baggage; crew 2 × 90.7 kg | RFP §2.3 | |
+| Passenger 115.6 kg with baggage; crew 2 × 90.7 kg | RFP §2.3 | the Table XX footnote adds to 115.9 kg (102.3 + 13.6); we keep 115.6 and split it 102.0 + 13.6 |
 | M1 16 pax, 193 km; M2 362 km, most pax that fit | RFP §2.3 | M2 flies 10 pax |
 | Cruise 1,830 m, reserve 915 m; descent 120 KTAS at 152 m/min | RFP §2.3 | |
 | 1 min TOP per take-off/landing; 15 min at 10 % MCP on the FPSO | RFP §2.3 | |
@@ -34,7 +34,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | TOP = 1.10 MCP, OEI 30 s = 1.37 MCP, installation loss 4.5 % | RFP §6 (DDN) | overrides the lecture TOP ≈ MCP/0.86 |
 | D-value ≤ 20.88 m; deck mass ≤ 12,000 kg; OEI touchdown ≤ 0.91 m/s | RFP §2.2, §2.4 | D-value 20.10 m (tail rotor 0.45 m to port, ADR 0017); 20.80 m study costs MGW (ADR 0016) |
 | V_LRC at 99 % of the best specific range | RFP §3 | |
-| Fleet: 200 pax/day, 12 h day, 40 min airport turn | RFP §2.4 | 10 aircraft |
+| Fleet: 200 pax/day, 12 h day, 40 min airport turn | RFP §2.4 | 9 aircraft |
 
 ## 2. Atmosphere, fuel and constants
 
@@ -53,7 +53,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | MCP SFC 0.452 lb/(shp h) | Source [GE2004T700T6A] | T700/T6A1 value used as CT7-family proxy; no CT7-8A6 SFC is published |
 | Part-load shape w/w0 = 0.20 + 0.80 q, referred δ√θ | Source [Johnson2012NDARC, Fig. 18-1] | |
 | Team linear law 95 kg/h + 0.29 kg/kWh | Team | sensitivity only |
-| Driveline efficiency 0.97; accessories 45 kW | Rev2 | see sensitivities |
+| Driveline efficiency 0.97; accessories 45 kW | Rev2 | 45 kW = generators and hydraulic pumps on the gearbox accessory pads (team allowance, UNVERIFIED), 2 % of the hover power; see sensitivities |
 
 ## 4. Main rotor and aerodynamics
 
@@ -64,7 +64,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | UH-60A airfoil layout, SC1095 / SC1094 R8 Clmax | Source [Bousman2003] | NACA 0012 [Leishman2006, Fig. 7.47] and a thin 8 % tip section (Prouty Figs. 6.18, 6.28, UNVERIFIED reading) evaluated and rejected (ADR 0012) |
 | Tip: 20° sweep and 20° anhedral from 0.929R | Source [Guillet1984; Robinson2008BERPIV] | ADR 0012; M_n at V_LRC 165 kt 0.819 vs M_dd 0.814 (+0.6 %, inside Johnson §8.4 5–10 %; ADR 0020) |
 | Anhedral hover credit: induced power × (1.02)^-1.5 | Source [Sikorsky1987RD] | UH-60A flight test, +2 % GW; hover only (bib authors/year UNVERIFIED) |
-| Drag-divergence Mach 0.85 in the polar | Rev2 | Bousman gives 0.81 / 0.80; with the swept tip M_n 0.819 at V_LRC |
+| Drag-divergence Mach 0.814 (SC1095) / 0.798 (SC1094 R8) | Bousman (2003) | replaces the Rev2 value 0.85; with the swept tip M_n 0.819 at V_LRC |
 | CD0 0.0095, CD2 0.011 | Rev2 | |
 | κ hover 1.055, κ forward 1.16, wake skew 0.46 | Rev2 | |
 | Flap/lag hinge 0.382 m (UH-60A scaled), mast tilt 4.5° fwd | Team | |
@@ -95,7 +95,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Crash 0.06, gear retraction 0.08 / crash 0.14, air induction 0.3, hydraulics 0.4 | Source [Johnson2012NDARC] | NDARC typical values |
 | Fixed items at the middle of NDARC Table 19-20 ranges | Team | cockpit controls 112.5 lb, AFCS 117.5 lb, hydraulic equipment 175 lb |
 | Plumbing K0 150 lb (pressure refuelling) | Team | offshore |
-| Fuel tank design capacity 2,430 L | Team | needs 2,426 L |
+| Fuel tank design capacity 2,430 L | Team | needs 2,359 L (Rev3.8) |
 | Body, cabin and seat stations | Team | CG band 6.515–6.710 m |
 | Seat 0.44 × 0.46 m, 0.89 m pitch, aisle ≥ 0.51 m | Team; CS 29.815 [EASACS29] | aisle 0.52 m, 4 seats 2.32 m of 2.55 m (ADR 0016) |
 | Empty/MGW 0.66 vs fleet | Web (manufacturer) | H175 O&G 4,701/7,800 kg = 0.60; S-92A 0.57–0.60 (7,104 kg base empty on 12,564 kg GW-kit MTOW; 7,212 kg offshore on 12,020 kg); heavier than the fleet |
@@ -107,7 +107,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 
 | Value | Status | Note |
 |---|---|---|
-| Static OEI hover limit | RFP §2.4 | 9,265 kg at 0 kt vs M1 FPSO 9,199 kg |
+| Static OEI hover limit | RFP §2.4 | 9,439 kg at 0 kt vs M1 approach 9,202 kg (DDN 6 rating); 8,620 kg with the type-certificate rating |
 | Pilot recognition 1.0 s; NR floor 0.90 (CAT A energy screen) | Team | values from the struck §2.5; NR min 1.0 at both FPSO masses |
 
 ## 8. Out of scope (ADR 0008)
@@ -213,7 +213,8 @@ The GE part-power SFC case is the largest single risk: MGW +1.8 % and M2 loses a
 - CT7-8A6 SFC is a T700 proxy; GE's part-power value for the class is 11.7 % above the model's
   cruise SFC [Donohie1986ERF]. Re-closed at that SFC: MGW 9,825 kg, M2 9 pax (section 10).
 - Maintenance: CTM model gives $933 per flight hour (1994 $) [Johnson2012NDARC; HarrisScully1998];
-  MH/FH has no source and stays open.
+  MH/FH from comparable types: H175 1.2, scheduled tasks only [AirbusH175Brochure, p. 11]; S-92 fleet
+  average 2.5, wider scope [Sikorsky2006CSARX]. Neither is a figure for our design.
 - Ground resonance: regressive lag mode 3.0 Hz computed, the gear/damper check is not done; mast
   bending not checked. CAD and renders still show the 4.05 m hub and a straight tip.
 - Ditching: float volumes from `core/ditching.py`; anti-inversion floats (40 kg), raft mass

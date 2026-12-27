@@ -139,34 +139,43 @@ def _cabin(k: DeckKit, geo: dict[str, Any], figs: Path) -> None:
 def _sponson(k: DeckKit, geo: dict[str, Any], data: dict[str, Any], figs: Path) -> None:
     s = k.slide(
         "CAD · Sponson, Fuel and Gear",
-        "Each sponson holds one fuel cell ahead of the aft-retracting main wheel",
+        "Each sponson holds the fuel cell, the float pack and the aft-retracting main wheel",
         _SOURCE,
     )
-    k.picture(s, figs / "cad_sponson.png", 0.83, 1.95, w=7.7)
+    k.picture(s, figs / "cad_sponson.png", 0.83, 1.95, w=11.9)
+    s = k.slide(
+        "CAD · Gear, Fuel and Float Table",
+        "All three legs swing 90° aft; floats stow between the fuel cell and the strut",
+        f"{_SOURCE} · floats: deployed cylinders",
+    )
     k.table(
         s,
         0.83,
-        5.25,
-        [3.2, 1.5, 1.5, 1.5],
-        [["Part", "x", "y", "z"], *cad_tables.sponson_rows(geo, data)],
-        size=11,
-        row_h=0.3,
+        1.95,
+        [4.0, 2.6, 2.8, 2.4],
+        [["Part", "x", "y", "z"], *cad_tables.sponson_rows(geo)],
+        size=13,
+        row_h=0.36,
         right_cols=(),
     )
     k.table(
         s,
-        8.85,
-        1.95,
-        [1.3, 0.8, 0.8, 1.0],
-        [["Float", "x", "Ø", "m³"], *cad_tables.float_rows(data)],
-        size=11,
-        row_h=0.34,
+        0.83,
+        5.2,
+        [4.0, 2.6, 2.8, 2.4],
+        [["Deployed float", "x", "Ø", "Volume (m³)"], *cad_tables.float_rows(data)],
+        size=13,
+        row_h=0.36,
         right_cols=(),
     )
 
 
 def _tail(k: DeckKit, geo: dict[str, Any], figs: Path) -> None:
-    s = k.slide("CAD · Tail Surfaces", "Fin and tailplane outlines with the tail rotor", _SOURCE)
+    s = k.slide(
+        "CAD · Tail Surfaces",
+        "Fin and tailplane outlines, tail rotor and the drive shaft inside the boom",
+        _SOURCE,
+    )
     k.picture(s, figs / "cad_tail.png", 0.83, 1.95, w=6.3)
     k.table(
         s,
@@ -174,27 +183,36 @@ def _tail(k: DeckKit, geo: dict[str, Any], figs: Path) -> None:
         1.95,
         [2.0, 1.0, 1.1, 1.1],
         [["Surface", "Vertex", "x", "z"], *cad_tables.outline_rows(geo)],
-        size=12,
-        row_h=0.38,
+        size=11,
+        row_h=0.29,
+    )
+    k.table(
+        s,
+        7.45,
+        4.7,
+        [3.0, 1.1, 1.1],
+        [["Tail shaft node", "x", "z"], *cad_tables.shaft_rows(geo)],
+        size=11,
+        row_h=0.29,
     )
 
 
 def _blade(k: DeckKit, geo: dict[str, Any], figs: Path) -> None:
     s = k.slide(
         "CAD · Main-Rotor Blade",
-        "Blade planform, twist and the swept anhedral tip",
+        "Blade planform, airfoil sections, twist and the swept anhedral tip",
         f"{_SOURCE} · pitch axis at the quarter chord",
     )
     k.picture(s, figs / "cad_blade.png", 0.83, 1.95, w=6.2)
-    head = ["r/R", "r", "chord", "pitch °", "sweep", "droop"]
+    head = ["r/R", "r", "section", "chord", "pitch °", "sweep", "droop"]
     k.table(
         s,
         7.25,
         1.95,
-        [0.8, 0.9, 0.9, 0.9, 0.9, 0.9],
+        [0.7, 0.7, 1.1, 0.75, 0.8, 0.7, 0.7],
         [head, *cad_tables.blade_rows(geo)],
         size=11,
-        row_h=0.37,
+        row_h=0.29,
     )
 
 
@@ -209,8 +227,8 @@ def _checks(k: DeckKit, data: dict[str, Any], figs: Path) -> None:
         1.95,
         [5.6, 1.6, 1.6, 1.4, 1.6],
         [head, *cad_tables.check_rows(data)],
-        size=12,
-        row_h=0.36,
+        size=11,
+        row_h=0.27,
     )
 
 

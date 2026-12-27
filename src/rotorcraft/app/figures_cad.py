@@ -58,7 +58,9 @@ from rotorcraft.common.constants import (
     WHEELBASE_M,
 )
 from rotorcraft.common.units import m_to_mm
+from rotorcraft.core.blade_design import UH60A_LAYOUT
 from rotorcraft.core.layout import stabiliser_planform_m
+from rotorcraft.core.packaging import tail_shaft_path_m
 
 __all__ = [
     "UNITS_NOTE",
@@ -82,6 +84,7 @@ UNITS_NOTE = (
 _ST = np.asarray(FUSELAGE_STATIONS_M)
 _TR_X = MR_HUB_STATION_M + TAIL_ARM_M
 _LEAD = {"color": GREY, "lw": 0.6, "ls": ":"}
+_CHORD_LABELS = (MR_ROOT_CUT, 0.60, MR_TAPER_START, MR_TIP_START, 1.0)  # r/R with a chord label
 _WHEEL_W = 0.20  # tyre width, drawing only (same as the render model)
 # label offset (dx, dz) per fin and ventral vertex, m
 _FIN_OFFSETS = ((-0.12, 0.15), (-0.08, 0.12), (0.08, 0.12), (0.14, 0.05))
@@ -382,6 +385,15 @@ def fig_cad_tail(data: dict[str, Any], path: Path) -> Path:
         ec=NAVY,
         lw=1.0,
     )
+    ax.plot(*zip(*tail_shaft_path_m(), strict=True), color=TEAL, lw=2.0, marker="o", ms=4)
+    ax.annotate(
+        "tail drive shaft (nodes in the table)",
+        (12.6, 2.80),
+        (10.4, 3.55),
+        fontsize=8.5,
+        color=TEAL,
+        arrowprops={"arrowstyle": "-", "color": TEAL, "lw": 0.8},
+    )
     for outline, offsets in (
         (FIN_OUTLINE_M, _FIN_OFFSETS),
         (VENTRAL_FIN_OUTLINE_M, _VENTRAL_OFFSETS),
@@ -416,8 +428,8 @@ def fig_cad_tail(data: dict[str, Any], path: Path) -> Path:
     ax.text(
         _TR_X + 0.1,
         TAIL_HUB_HEIGHT_M - 0.25,
-        f"TR hub ({mm(_TR_X)}, y {mm(-TAIL_LATERAL_OFFSET_M)}, {mm(TAIL_HUB_HEIGHT_M)})"
-        f"\nØ {mm(TAIL_DIAMETER_M)}",
+        f"TR hub ({mm(_TR_X)}, {mm(TAIL_HUB_HEIGHT_M)})"
+        f"\ny {mm(-TAIL_LATERAL_OFFSET_M)}, Ø {mm(TAIL_DIAMETER_M)}",
         fontsize=8.5,
         color=NAVY,
     )
@@ -463,7 +475,10 @@ def fig_cad_blade(data: dict[str, Any], path: Path) -> Path:
         pl.text(
             rr, 0.32, f"{name}\nr = {mm(rr)} mm", ha="center", va="bottom", fontsize=8.5, color=NAVY
         )
-    for row in [*(q for q in rows[1::2] if q["r"] < MR_TIP_START * MR_RADIUS_M), rows[-1]]:
+    for x0, x1, name in UH60A_LAYOUT.segments:
+        x_mid = 0.5 * (max(x0, MR_ROOT_CUT) + min(x1, MR_TIP_START)) * MR_RADIUS_M
+        pl.text(x_mid, -0.12, name, ha="center", va="center", fontsize=9, color=TEAL)
+    for row in (q for q in rows if q["r"] / MR_RADIUS_M in _CHORD_LABELS):
         pl.text(
             row["r"],
             -row["sweep_m"] - 0.85 * row["chord"],

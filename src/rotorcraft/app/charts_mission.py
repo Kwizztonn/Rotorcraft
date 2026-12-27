@@ -299,19 +299,13 @@ def fig_fuel_scenarios(d: Data, path: Path) -> Path:
 
 
 def fig_specific_range(d: Data, path: Path) -> Path:
-    """Specific range and retreating-blade stall ratio at 1830 m."""
+    """Specific range against speed at 1830 m; blade stall has its own chart (``fig_rbs``)."""
     sp = d["speeds"]
     kt = np.array([m_s_to_kt(v) for v in sp["speeds_m_s"]])
     sr = np.array(sp["sr_m_kg"]) / 1000.0
-    fig = new(specs=[[{"secondary_y": True}]])
-    fig.add_trace(line(kt, sr, "specific range SR = V / fuel flow", NAVY), secondary_y=False)
-    fig.add_trace(
-        line(kt, sp["stall"], "peak C_l / C_l,max (right axis)", ORANGE, width=2.0),
-        secondary_y=True,
-    )
-    fig.add_hline(
-        y=0.99 * sr.max(), line={"color": GREY, "dash": "dot", "width": 1.3}, secondary_y=False
-    )
+    fig = new()
+    fig.add_trace(line(kt, sr, "specific range SR = V / fuel flow", NAVY))
+    fig.add_hline(y=0.99 * sr.max(), line={"color": GREY, "dash": "dot", "width": 1.3})
     note(fig, 62, 0.99 * sr.max(), "0.99 SR<sub>max</sub>", dx=0, dy=-10)
     for label, v_kt, c in (
         ("V<sub>BR</sub>", m_s_to_kt(sp["vbr_m_s"]), TEAL),
@@ -319,19 +313,9 @@ def fig_specific_range(d: Data, path: Path) -> Path:
         ("Rev2 cap 135 KTAS", 135.0, ORANGE),
     ):
         ref_v(fig, v_kt, label, c, pos="bottom left")
-    fig.add_hline(y=1.0, line={"color": RED, "width": 1}, secondary_y=True)
     fig.update_xaxes(title_text="True airspeed at 1830 m, ISA+15 (kt)")
-    fig.update_yaxes(
-        title_text="Specific range (km/kg)", range=[0.2, 1.05 * sr.max()], secondary_y=False
-    )
-    fig.update_yaxes(
-        title_text="Retreating-blade C_l / C_l,max",
-        range=[0.6, 1.1],
-        dtick=0.1,
-        showgrid=False,
-        secondary_y=True,
-        title_font_color=ORANGE,
-    )
+    fig.update_yaxes(title_text="Specific range (km/kg)", range=[0.2, 1.05 * sr.max()])
+    fig.update_layout(showlegend=False)
     return save(fig, path, 6.8, 4.0)
 
 

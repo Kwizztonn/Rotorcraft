@@ -10,7 +10,7 @@ import {
 } from '../sunumatik/presets/rotorcraft_blocks/heli-geometri.mjs';
 
 export const RENK = Object.freeze({
-  yakit: 0xe07a1f, guc: 0x1f8a8a, aktarma: 0x23395b, inis: 0x5a6570, bagaj: 0xc9a27e, zemin: 0x8b939c,
+  yakit: 0xe07a1f, guc: 0x1f8a8a, aktarma: 0x23395b, inis: 0x5a6570, bagaj: 0xc9a27e, zemin: 0x8b939c, samandira: 0xe3c02c,
 });
 
 const malzeme = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.1, ...o });
@@ -43,13 +43,23 @@ function govde(G) {
   return superElipsGovde(G.fuselage.map(s => ({ x: s.x, zt: s.zt, zb: s.zb, zc: (s.zt + s.zb) / 2, w: Math.max(s.hw, 0.03), nt: n, nb: n })));
 }
 
-/** Rounded box along x (sponson, cowling) as a superellipse loft with closed ends. */
-function yuvarlakKutu({ x0, x1, w, zb, zt, zc = (zb + zt) / 2, n = 4, burun = 0.45, kuyruk = 0.3 }) {
-  const ist = [
-    { x: x0, w: 0.45 * w, zt: zc + 0.55 * (zt - zc), zb: zc - 0.55 * (zc - zb) },
-    { x: x0 + burun, w, zt, zb }, { x: x1 - kuyruk, w, zt, zb },
-    { x: x1, w: 0.6 * w, zt: zc + 0.7 * (zt - zc), zb: zc - 0.7 * (zc - zb) },
-  ].map(s => ({ ...s, zc, nt: n, nb: n }));
+/** Rounded box along x (sponson, cowling) as a superellipse loft with closed ends.
+ *  burun, kuyruk: end tapers [length (m), width ratio, height ratio of the end face]. */
+function yuvarlakKutu({ x0, x1, w, zb, zt, zc = (zb + zt) / 2, n, burun, kuyruk }) {
+  const uc = (x, [, a, b]) => ({ x, w: a * w, zt: zc + b * (zt - zc), zb: zc - b * (zc - zb) });
+  const ist = [uc(x0, burun), { x: x0 + burun[0], w, zt, zb }, { x: x1 - kuyruk[0], w, zt, zb }, uc(x1, kuyruk)];
+  return superElipsGovde(ist.map(s => ({ ...s, zc, nt: n, nb: n })));
+}
+
+/** Fuel cell: follows the sponson nose taper, one wall gap inside it (core/packaging.py). */
+function yakitHucresi(G) {
+  const [sx0, , sy0, sy1, sz0, sz1] = G.sponson, [x0, x1, y0, y1, z0, z1] = G.fuel_tank, [L, a, b] = G.sponson_taper.nose;
+  const zc = (z0 + z1) / 2, n = 8;
+  const ist = [x0, sx0 + L, x1].map((x) => {
+    const t = Math.min((x - sx0) / L, 1);
+    const w = ((sy1 - sy0) * (a + (1 - a) * t) - (sy1 - sy0 - y1 + y0)) / 2, h = ((sz1 - sz0) * (b + (1 - b) * t) - (sz1 - sz0 - z1 + z0)) / 2;
+    return { x, w, zt: zc + h, zb: zc - h, zc, nt: n, nb: n };
+  });
   return superElipsGovde(ist);
 }
 
@@ -66,7 +76,7 @@ function koltuk(x, y, zFloor, w, d, mat, name) {
 
 /** Main-rotor blade along +X from the hub centre: cuff to the swept, drooped tip. */
 function anaPala(G, mat) {
-  const R = G.main_rotor, t = R.thickness;
+  const R = G.main_rotor;
   const p0 = R.stations[0].pitch_deg * Math.PI / 180;
   const kok = [
     { r: R.hinge_offset, veter: 0.16, burulma: p0, profil: nacaProfil(0, 0.4, 0.9, 24) },
@@ -74,7 +84,7 @@ function anaPala(G, mat) {
     { r: 0.75 * R.stations[0].r, veter: 0.42, burulma: p0, profil: nacaProfil(0, 0.4, 0.2, 24) },
   ];
   const ist = R.stations.map(s => ({
-    r: s.r, veter: s.chord, burulma: s.pitch_deg * Math.PI / 180, profil: nacaProfil(0, 0.4, t, 24),
+    r: s.r, veter: s.chord, burulma: s.pitch_deg * Math.PI / 180, profil: R.sections[s.section],
     ileri: -s.sweep_m, yukari: -s.droop_m,
   }));
   return mesh(kanatLoft([...kok, ...ist]), mat, 'pala');
@@ -125,13 +135,19 @@ function inisTakimi(G, mat, lastik) {
     const w = mesh(new THREE.CylinderGeometry(T.wheel_r, T.wheel_r, 0.2, 32), lastik, 'teker');
     w.position.set(x, y, T.wheel_r); return w;      // cylinder axis is y by default
   };
-  g.add(teker(T.nose_x, 0), cubuk([T.nose_x, 0, T.wheel_r], [T.nose_x - 0.08, 0, 0.95], 0.05, mat, 'burun-dikme'));
+  g.add(teker(T.nose_x, 0), cubuk([T.nose_x, 0, T.wheel_r], [T.nose_x, 0, T.nose_trunnion_z], 0.05, mat, 'burun-dikme'));
   for (const s of [-1, 1]) {
     const y = s * T.track / 2;
-    g.add(teker(T.main_x, y), cubuk([T.main_x, y, T.wheel_r], [T.main_x, s * (T.track / 2 - 0.15), 0.85], 0.06, mat, 'ana-dikme'));
+    g.add(teker(T.main_x, y), cubuk([T.main_x, y, T.wheel_r], [T.main_x, y, T.main_trunnion_z], 0.06, mat, 'ana-dikme'));
   }
   g.add(kutu(G.bumper[0] - 0.18, G.bumper[0] + 0.08, -0.05, 0.05, G.bumper[1], G.bumper[1] + 0.06, mat, 'takoz'));
   return g;
+}
+
+/** Retracted wheel (see-through) at the centre of its stowed box [x0, x1, z0, z1]. */
+function tekerYeri([x0, x1, z0, z1], y, mat) {
+  const w = mesh(new THREE.CylinderGeometry((x1 - x0) / 2, (x1 - x0) / 2, 0.2, 32), mat, 'teker-yeri');
+  w.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); return w;
 }
 
 function sistemler(G, M, kesit) {
@@ -139,13 +155,17 @@ function sistemler(G, M, kesit) {
   const C = kesit ? {
     yakit: malzeme(RENK.yakit), guc: malzeme(RENK.guc, { metalness: 0.4 }), aktarma: malzeme(RENK.aktarma, { metalness: 0.4 }),
     bagaj: malzeme(RENK.bagaj), zemin: malzeme(RENK.zemin), koltuk: M.koltuk,
-  } : { yakit: M.dokum, guc: M.metalKoyu, aktarma: M.dokum, bagaj: M.doseme, zemin: M.doseme, koltuk: M.koltuk };
-  const [tx0, tx1, ty0, ty1, tz0, tz1] = G.fuel_tank;
-  // bladder cell conforming to the sponson: rounded like it, nose taper ending where the sponson is full
-  const cell = yuvarlakKutu({ x0: tx0, x1: tx1, w: (ty1 - ty0) / 2, zb: tz0, zt: tz1, n: 8, burun: 0.45 });
+    samandira: malzeme(RENK.samandira), inis: malzeme(RENK.inis, { transparent: true, opacity: 0.45 }),
+  } : { yakit: M.dokum, guc: M.metalKoyu, aktarma: M.dokum, bagaj: M.doseme, zemin: M.doseme, koltuk: M.koltuk, samandira: M.doseme };
+  const [, , ty0, ty1, tz0, tz1] = G.fuel_tank, [fx0, fx1] = G.float_bay_x;
+  const cell = yakitHucresi(G);
   for (const s of [-1, 1]) {
     const m = mesh(loftDelikli(cell, { dx: 0.08, kapak: { bas: true, son: true } }), C.yakit, 'yakit-tanki'); m.position.y = s * (ty0 + ty1) / 2; g.add(m);
+    const a = s > 0 ? ty0 : -ty1, b = s > 0 ? ty1 : -ty0;
+    g.add(kutu(fx0 + 0.02, fx1 - 0.02, a, b, tz0 + 0.02, tz1 - 0.02, C.samandira, 'samandira'));   // stowed float pack
+    if (kesit) g.add(tekerYeri(G.gear.main_stowed_box, s * G.gear.track / 2, C.inis));
   }
+  if (kesit) g.add(tekerYeri(G.gear.nose_stowed_box, 0, C.inis));
   const [bx0, bx1, bhw, bz0, bz1] = G.baggage;
   g.add(kutu(bx0, bx1, -bhw, bhw, bz0, bz1, C.bagaj, 'bagaj'));
   const K = G.cabin, f = K.floor_z;
@@ -172,10 +192,9 @@ function sistemler(G, M, kesit) {
   g.add(cubuk([hub[0] - 0.9 * ax[0], 0, hub[2] - 0.9 * ax[2]], hub, 0.12, M.metal, 'mil'));
   for (const s of [-1, 1]) g.add(cubuk([E.x[0], s * E.y, E.z], [mx1 - 0.2, s * 0.3, E.z], 0.06, C.aktarma, 'motor-mili'));
   const T = G.tail_rotor.hub;
-  // tail shaft runs inside the boom top, then up the fin to the tail gearbox
-  const zTop = (x) => { const F = G.fuselage, i = F.findIndex((s) => s.x >= x); return F[i - 1].zt + (F[i].zt - F[i - 1].zt) * (x - F[i - 1].x) / (F[i].x - F[i - 1].x); };
-  const finX = G.fin[0][0], yol = [[mx1, 3.28], [G.cowling[1] - 0.1, zTop(G.cowling[1] - 0.1) - 0.1], [finX, zTop(finX) - 0.08], [T[0] - 0.2, T[2]]];
-  for (let i = 1; i < yol.length; i++) g.add(cubuk([yol[i - 1][0], 0, yol[i - 1][1]], [yol[i][0], 0, yol[i][1]], 0.05, C.aktarma, 'kuyruk-mili'));
+  // tail shaft: constant depth under the boom top, then up the fin (core/packaging.py)
+  const yol = G.tail_shaft.path;
+  for (let i = 1; i < yol.length; i++) g.add(cubuk([yol[i - 1][0], 0, yol[i - 1][1]], [yol[i][0], 0, yol[i][1]], G.tail_shaft.radius, C.aktarma, 'kuyruk-mili'));
   g.add(kutu(T[0] - 0.2, T[0] + 0.12, T[1] + 0.1, 0.06, T[2] - 0.14, T[2] + 0.14, C.aktarma, 'kuyruk-sanzimani'));
   return g;
 }
@@ -201,11 +220,11 @@ export function team3Kur(G, { kesit = false } = {}) {
   const Y = govde(G), yari = kesit ? [0, Math.PI] : null;   // theta in [0, pi] is the starboard half
   grup.add(mesh(loftDelikli(Y, { dx: 0.07, dt: TAU / 144, tAralik: yari, kapak: { bas: !kesit } }), boya, 'govde'));
   const [cx0, cx1, chw, cz0, cz1] = G.cowling;
-  const kap = yuvarlakKutu({ x0: cx0, x1: cx1, w: chw, zb: cz0 - 0.25, zt: cz1, zc: cz0, n: 2.6, burun: 0.6, kuyruk: 0.5 });
+  const kap = yuvarlakKutu({ x0: cx0, x1: cx1, w: chw, zb: cz0 - 0.25, zt: cz1, zc: cz0, n: 2.6, burun: [0.6, 0.45, 0.55], kuyruk: [0.5, 0.6, 0.7] });
   grup.add(mesh(loftDelikli(kap, { dx: 0.08, tAralik: yari, kapak: { bas: !kesit, son: !kesit } }), boya, 'kaporta'));
   const [sx0, sx1, yi, yo, sz0, sz1] = G.sponson;
   for (const s of kesit ? [1] : [-1, 1]) {
-    const sp = mesh(loftDelikli(yuvarlakKutu({ x0: sx0, x1: sx1, w: (yo - yi) / 2 + 0.04, zb: sz0, zt: sz1, n: 8 }), { dx: 0.08, kapak: { bas: true, son: true } }), boya, 'sponson');
+    const sp = mesh(loftDelikli(yuvarlakKutu({ x0: sx0, x1: sx1, w: (yo - yi) / 2 + 0.04, zb: sz0, zt: sz1, n: 8, burun: G.sponson_taper.nose, kuyruk: G.sponson_taper.tail }), { dx: 0.08, kapak: { bas: true, son: true } }), boya, 'sponson');
     sp.position.y = s * ((yi + yo) / 2 - 0.04); grup.add(sp);   // 4 cm into the skin, outer face on yo
   }
   grup.add(dikey(G.fin, 0.18, boya, 'dikey-kuyruk'), dikey(G.ventral_fin, 0.10, boya, 'ventral'));
@@ -214,15 +233,16 @@ export function team3Kur(G, { kesit = false } = {}) {
   if (!kesit) grup.add(cam(G, Y, M));
   const K = G.cabin, E = G.engine, T = G.tail_rotor.hub, [tx0, tx1, , ty1, tz0] = G.fuel_tank;
   const etiketler = kesit ? [
-    { ad: 'Fuel cells, 2 × in the sponsons', p: [(tx0 + tx1) / 2, -ty1, tz0], d: [-40, 120] },
+    { ad: 'Fuel cells, 2 × in the sponsons', p: [(tx0 + tx1) / 2, -ty1, tz0], d: [-190, 90] },
     { ad: '16 passenger seats', p: [K.x[0] + 0.5, -0.94, K.floor_z + 0.9], d: [-170, 40] },
     { ad: 'Cockpit, 2 crew', p: [G.crew.x, -G.crew.y, K.floor_z + 1.0], d: [-120, -70] },
     { ad: '2 × CT7-8A6 turboshaft', p: [(E.x[0] + E.x[1]) / 2, -E.y, E.z], d: [60, -120] },
     { ad: 'Main gearbox and mast', p: [G.mgb[0], 0, G.mgb[3]], d: [-120, -110] },
-    { ad: 'Baggage bay 1.47 m³', p: [(G.baggage[0] + G.baggage[1]) / 2, -G.baggage[2], G.baggage[4]], d: [70, 110] },
-    { ad: 'Tail drive shaft', p: [12.0, 0, 2.9], d: [0, -90] },
+    { ad: 'Baggage bay 1.47 m³', p: [(G.baggage[0] + G.baggage[1]) / 2, -G.baggage[2], G.baggage[4]], d: [170, 60] },
+    { ad: 'Tail drive shaft, inside the boom', p: [12.0, 0, 2.81], d: [0, -110] },
     { ad: 'Tail rotor, 4 blades', p: [T[0], T[1], T[2] + 1.2], d: [60, -60] },
-    { ad: 'Tricycle gear, mains retract aft', p: [G.gear.main_x, -G.gear.track / 2, G.gear.wheel_r], d: [140, 70] },
+    { ad: 'Tricycle gear, all legs retract aft', p: [G.gear.main_x, -G.gear.track / 2, G.gear.wheel_r], d: [140, 70] },
+    { ad: 'Stowed float pack', p: [(G.float_bay_x[0] + G.float_bay_x[1]) / 2, -ty1, tz0 + 0.5], d: [-90, 190] },
   ] : [];
   return { grup, etiketler, M };
 }
@@ -234,10 +254,13 @@ export function palaKur(G) {
   grup.add(cubuk([0, 0, -0.16], [0, 0, 0.14], 0.42, M.dokum, 'gobek', 32));
   const at = (x) => st.reduce((a, b) => (Math.abs(b.r - x * R.radius) < Math.abs(a.r - x * R.radius) ? b : a));
   const f2 = (v) => v.toFixed(2), r0 = st[0], t75 = at(0.75), tip = st[st.length - 1], ts = at(0.93);
+  // stations where the section changes: end of one panel, start of the next (linear blend between)
+  const kenar = st.flatMap((s, i) => (i && s.section !== st[i - 1].section ? [st[i - 1].r, s.r] : [])), xR = (r) => `${f2(r / R.radius)}R`;
   const etiketler = [
     { ad: `root cut-out ${f2(r0.r)} m (0.20R), chord ${f2(r0.chord)} m`, p: [r0.r, 0, 0], d: [0, -110] },
     { ad: `taper starts ${f2(t75.r)} m (0.75R)`, p: [t75.r, 0, 0], d: [-40, -110] },
-    { ad: `SC1095 (t/c 9.5 %), twist ${(r0.pitch_deg - tip.pitch_deg).toFixed(1)}° washout`, p: [0.5 * R.radius, 0, 0], d: [0, 110] },
+    { ad: `SC1095 to ${xR(kenar[0])}, SC1094 R8 ${xR(kenar[1])}–${xR(kenar[2])}, SC1095 from ${xR(kenar[3])}`, p: [0.55 * R.radius, 0, 0], d: [-40, 110] },
+    { ad: `twist ${(r0.pitch_deg - tip.pitch_deg).toFixed(1)}° washout`, p: [0.3 * R.radius, 0, 0], d: [-40, 70] },
     { ad: `tip ${f2(tip.chord)} m: 20° sweep, 20° anhedral from ${f2(ts.r)} m`, p: [tip.r - 0.1, -tip.sweep_m, -tip.droop_m], d: [-60, 110] },
   ];
   return { grup, etiketler, M };

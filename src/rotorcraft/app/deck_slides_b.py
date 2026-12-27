@@ -24,8 +24,10 @@ from rotorcraft.common.constants import (
     TAIL_RPM,
 )
 from rotorcraft.common.units import M_PER_FT, kg_to_lb, kgh_to_lbh, kw_to_hp, rpm_to_rad_s
+from rotorcraft.core.aircraft import AircraftModel
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.engine import Powerplant
+from rotorcraft.core.oei import static_oei_mass_limit
 
 __all__: list[str] = []  # builders are listed in deck.ORDER
 
@@ -394,6 +396,44 @@ def s18_stall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
 
 
+def s18_rbs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
+    """Retreating-blade stall per airfoil panel: why the disc maximum bends near 125 kt."""
+    rb = d["retreating_blade"]
+    s = k.slide(
+        "Aerodynamics · Retreating-Blade Stall",
+        f"Stall margin shrinks smoothly on every panel; at V_LRC the outer blade works at {f2(rb['f_lrc'])} of C_l,max",
+        "Bousman (2003) NASA/TP-2003-212265, Table 3 · Leishman (2006) Ch. 4 · MGW, 1830 m, ISA+15",
+    )
+    k.picture(s, figs["rbs"], 0.83, 1.9, w=8.2)
+    k.text(
+        s,
+        9.3,
+        1.95,
+        3.3,
+        4.6,
+        [
+            ("Interpretation", {"size": 13, "color": GREY}),
+            (
+                "The blade has three airfoil panels. A single curve of the disc maximum bends near 125 kt because "
+                "the critical section moves from the inner SC1095 panel to the outer one, not because the flow "
+                "stalls suddenly. Read per panel, the outer curve is smooth and sets the speed limit. The "
+                "yellow ring inboard is the edge of the reverse flow, where the local speed is near zero; the "
+                "screen leaves it out. Static C_l,max; dynamic stall is not modelled.",
+                {"bold": False, "size": 13},
+            ),
+        ],
+    )
+    k.notes(
+        s,
+        "EN: The earlier chart showed one number per speed, the largest ratio anywhere on the disc. Below about 125 "
+        "knots that is the inner panel, which levels off; above it the outer panel takes over and rises steadily. The "
+        "bend was the change of location. All quoted limits come from the outer panel and are unchanged.\n"
+        "TR: Önceki grafik her hız için diskteki en büyük oranı tek sayı olarak veriyordu. Yaklaşık 125 knot altında bu iç "
+        "panel ve eğrisi düzleşiyor; üstünde dış panel öne geçip düzenli artıyor. Kırılma, kritik kesitin yer "
+        "değiştirmesiydi. Verdiğimiz sınırların hepsi dış panelden geliyor ve değişmedi.",
+    )
+
+
 def s19_yaw(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Yaw authority at minimum and maximum weight."""
     y = d["yaw"]
@@ -622,4 +662,86 @@ def s22_powerplant(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "OEM lapse verisi olmadığından her rating dersin theta-delta yasasıyla düşüyor: deniz seviyesi ISA+15'te 0,930, "
         "1.830 m'de 0,772. DDN her rating ve V_LRC, V_BR, V_BE için yakıt debisi istiyor; yasa CT7 "
         "ailesinin MCP debisinden başlıyor, OEI satırlarında rölanti kısmı motor başına bölündü.",
+    )
+
+
+def s22_rating_basis(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
+    """DDN 6: from the catalogue rating to the installed rating, and which 30 s value is used."""
+    ac, pp = AircraftModel(), Powerplant()
+    land = d["oei"]["landing"]
+    lapse = d["ratings"]["mcp_aeo_kw"] / 2 / pp.engine.mcp_kw
+    tcds = next(e for e in d["rev3"]["engines"] if e["name"] == pp.engine.name)["oei30_tcds_kw"]
+    brief = d["ratings"]["oei30_kw"]
+    s = k.slide(
+        "DDN 6 · Rating Basis",
+        f"One basis everywhere: installed, SL ISA+15, 30 s = 1.37 MCP = {f0(brief)} kW per engine",
+        "RFP DDN 6 (110 % / 126.3 % / 137 % MCP, 4.5 % installation) · EASA TCDS IM.E.010 (CT7-8A6) · lecture lapse",
+    )
+
+    def oei(name: str, catalogue: str, kw: float, use: str) -> list[str]:
+        limit = static_oei_mass_limit(ac, kw, 0.0)
+        margins = [f"{kw - land[m]['hover_kw']:+.0f}" for m in ("m1", "m2")]
+        return [name, catalogue, f0(kw), *margins, "> 12,000" if limit is None else f0(limit), use]
+
+    mcp = pp.engine.mcp_kw
+    rows = [
+        [
+            "Per engine, kW",
+            "Catalogue",
+            "Installed",
+            "M1 margin",
+            "M2 margin",
+            "1-eng hover kg",
+            "Use",
+        ],
+        ["MCP", f0(mcp), f0(mcp * lapse), "", "", "", "cruise, climb, hover (two engines)"],
+        [
+            "5-min TOP = 1.10 MCP",
+            f0(1.10 * mcp),
+            f0(1.10 * mcp * lapse),
+            "",
+            "",
+            "",
+            "take-off, landing",
+        ],
+        oei("2-min OEI = 1.263 MCP", f0(1.263 * mcp), 1.263 * mcp * lapse, "listed only"),
+        oei("30-s OEI = 1.37 MCP (Brief)", f0(1.37 * mcp), brief, "DESIGN BASIS, one engine out"),
+        oei("30-s OEI, type certificate", f0(tcds), tcds * lapse, "sensitivity check only"),
+    ]
+    k.table(
+        s,
+        0.83,
+        1.95,
+        [2.75, 1.0, 1.0, 1.05, 1.05, 1.4, 3.3],
+        rows,
+        size=12,
+        row_h=0.42,
+        right_cols=(1, 2, 3, 4, 5),
+        tint_rows=(4,),
+    )
+    k.text(
+        s,
+        0.83,
+        4.75,
+        11.5,
+        1.8,
+        [
+            ("Interpretation", {"size": 13, "color": GREY}),
+            (
+                f"Installed = catalogue × 0.955 (installation) × {lapse / 0.955:.3f} (lapse at SL ISA+15). Margin = installed "
+                f"power minus the one-engine hover need at the FPSO approach mass ({f0(land['m1']['mass_kg'])} / "
+                f"{f0(land['m2']['mass_kg'])} kg), no wind, out of ground effect. The Brief fixes 1.37 MCP, so every slide uses "
+                "it. The real certificate rating is lower: with it the aircraft could not hold a one-engine hover at the "
+                "approach mass and would need a running landing or less weight.",
+                {"bold": False, "size": 13},
+            ),
+        ],
+    )
+    k.notes(
+        s,
+        "EN: Three things were mixed in the talk: catalogue against installed power, one engine against two, and the "
+        "Brief's thirty-second rule against the type certificate. This table separates them. The Brief value is the "
+        "design basis; the certificate value is an honest sensitivity.\n"
+        "TR: Sunumda üç şey karışmıştı: katalog ve kurulu güç, tek ve çift motor, Brief'in 30 saniye kuralı ve tip "
+        "sertifikası. Bu tablo onları ayırıyor. Tasarım temeli Brief değeri; sertifika değeri yalnız duyarlılık kontrolü.",
     )

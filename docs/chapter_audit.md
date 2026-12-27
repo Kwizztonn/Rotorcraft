@@ -13,9 +13,9 @@ Date: 2026-12-19 (round 20, ADR 0021). Numbers from `output/review.json` at the 
 | §2.3 profile: 1 min TOP at each take-off and landing, cruise at 1,830 m at V_LRC, descent 120 KTAS and 500 ft/min, 15 min at 10 % MCP on deck, reserve 50 km V_BR + 30 min V_BE at 915 m | ledger | every segment in `core.mission` | met |
 | §2.4 yaw: 35 kt any direction, min and max GW | margin ≥ 0 | positive at every wind | met |
 | §2.4 cyclic authority over the CG range | show | 6.1° aft flapping, ±10° stops | met |
-| §2.4 OEI at the LDP, 30-s power, touchdown sink ≤ 0.9144 m/s | safe | NR ≥ 100 %, touchdown 0.75 m/s | met (screen) |
-| §2.4 ditching: floats, two rafts, upright and inverted egress | describe | 11.7 m³ floats, roof floats | met (notional) |
-| §2.4 fleet and cost factors | table | 9 aircraft, CTM MH/FH | met |
+| §2.4 OEI at the LDP, 30-s power, touchdown sink ≤ 0.9144 m/s | safe | NR ≥ 100 % with the DDN 6 rating; 0.75 m/s is the chosen touchdown sink, an input | met (screen) |
+| §2.4 ditching: floats, two rafts, upright and inverted egress | describe | 12.0 m³ floats (fresh water, AC 29-2C MG 10), roof floats | met (notional) |
+| §2.4 fleet and cost factors | table | 9 aircraft; CTM 934 USD(1994)/FH; MH/FH from comparable types | met |
 | DDN 6 ratings: TOP = 110 % MCP, 30-s OEI = 137 % MCP, 4.5 % installation loss | rule | 3,390.8 / 3,082.6 kW AEO; 2,111.5 kW one engine | met |
 | DDN 1-6 bullets | covered | slides DDN 1-6; fuelling ports, boost pumps and cross-feed on the fuel-location slide (r01) | met |
 | Table XX, SI and US units | 15 items | slide Table XX incl. blade inertia and c_e | met |

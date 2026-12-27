@@ -51,6 +51,7 @@ FINAL_RESERVE_S = 30.0 * 60.0  # reserve hold at V_BE
 CTM_MAINTENANCE_COEFF = 0.49885
 CTM_MAINTENANCE_EMPTY_EXP = 0.3746
 CTM_MAINTENANCE_POWER_EXP = 0.4635
+H175_SCHEDULED_MH_PER_FH = 1.2  # comparable type, scheduled tasks only [AirbusH175Brochure, p. 11]
 TOP_TO_MCP = 1.10  # 5-min take-off power = 110 % MCP (DDN 6)
 OEI30_TO_MCP = 1.37  # 30-s OEI power = 137 % MCP (DDN 6)
 INSTALLATION_LOSS = 0.045  # 4.5 % of rated power (DDN 6)
@@ -243,19 +244,30 @@ CABIN_X_M = (3.30, 7.70)
 CABIN_WIDTH_M = 2.55
 CABIN_HEIGHT_M = 1.78
 CABIN_FLOOR_Z_M = 1.33
-# Emergency floats (notional, team layout): inflated cylinders stowed in the nose fairing and
-# the sponson tops; the floats carry MGW plus a reserve, the hull buoyancy comes on top.
-SEAWATER_DENSITY_KG_M3 = 1025.0  # surface seawater, nominal (UNVERIFIED citation)
+# Emergency floats (notional, team layout): inflated cylinders stowed in the nose fairing and in
+# the sponson between the fuel cell and the gear strut (only 30 mm is free above the cell).
+# The floats carry MGW plus a reserve, the hull buoyancy comes on top.
+FRESH_WATER_DENSITY_KG_M3 = 1000.0  # 62.42 lb/ft^3 in [FAAAC29-2C, MG 10-4, item 5]
+# Stowed float pack: coated fabric thickness, packed over net fabric volume, inflation and bottle
+# pressure (absolute). Team assumptions, no supplier data (UNVERIFIED)
+FLOAT_FABRIC_THICKNESS_M = 1.0e-3
+FLOAT_PACKING_FACTOR = 3.0
+FLOAT_PRESSURE_PA = 1.2e5
+FLOAT_BOTTLE_PRESSURE_PA = 207.0e5  # 3,000 psi class bottle
 LIFE_RAFT_PACKED_KG = 48.0  # 18-person raft, packed; team-cited Survitec 18R (UNVERIFIED)
 # Two roof-edge inversion-prevention floats: team allowance booked inside the 165 kg maturity
 # allowance (no sourced float mass found; UNVERIFIED), so MGW does not change.
 ANTI_INVERSION_FLOAT_KG = 40.0
-# 25 % excess buoyancy at maximum weight for emergency flotation: FAA AC 29-2C guidance as quoted
-# in a GAMA comment (secondary; UNVERIFIED)
+# Excess buoyancy at maximum weight for emergency flotation [FAAAC29-2C, MG 10-4, item 5]
 FLOAT_RESERVE_BUOYANCY = 0.25
 NOSE_FLOAT_X_M = (0.90, 2.60)  # x0, x1 of each nose float
-# Sponsons (S-92-like, ADR 0019): fuel cell forward, main gear bay aft, float pack on top
+# Sponsons (S-92-like, ADR 0019): fuel cell forward, float pack, main gear bay aft
 SPONSON_BOX_M = (5.40, 9.30, 1.40, 2.15, 0.62, 1.52)  # x0, x1, y_in, y_out, z0, z1 (each side)
+# Sponson end tapers: length (m), width and height of the end face over the full section. The
+# section is symmetric about mid-height (no camber, so no lift at zero incidence). A longer nose
+# taper would cut into the fuel cell (ADR 0022).
+SPONSON_NOSE_TAPER = (0.20, 0.70, 0.75)
+SPONSON_TAIL_TAPER = (0.30, 0.60, 0.70)
 SPONSON_FLOAT_X_M = (SPONSON_BOX_M[0], SPONSON_BOX_M[1])  # each sponson float spans the sponson
 COWLING_BOX_M = (5.70, 9.40, 0.95, 3.20, 3.85)  # x0, x1, half-width, z_roof, z_top
 # x0, x1, half-width, z0, z1 (1.49 m^3); sized to fit inside the tapering tail-cone section,
@@ -265,6 +277,7 @@ BAG_VOLUME_M3 = 0.08  # one passenger bag (team allowance)
 BAG_PACKING_FACTOR = 1.15  # +15 % for packing losses (team allowance)
 # Crash-resistant fuel cell in each sponson, x0, x1, y_in, y_out, z0, z1 (ADR 0019), m
 FUEL_TANK_BOX_M = (5.45, 7.85, 1.43, 2.12, 0.65, 1.49)
+FUEL_CELL_CORNER_RADIUS_M = 0.10  # rounded section edges of the bladder cell (team layout)
 # Usable share of the cell envelope: 2 % expansion space (14 CFR 29.969, UNVERIFIED wording) plus
 # bladder, baffles and unusable fuel (team allowance)
 FUEL_CELL_USABLE_FRACTION = 0.90
@@ -275,6 +288,18 @@ FUEL_Z_M = 0.5 * (FUEL_TANK_BOX_M[4] + FUEL_TANK_BOX_M[5])
 FUEL_IMBALANCE_LIMIT_KG = 100.0
 # Main gear retracts aft about a trunnion in the sponson, behind the fuel cell (ADR 0019)
 MAIN_GEAR_TRUNNION_Z_M = 1.05
+MAIN_GEAR_STRUT_RADIUS_M = 0.06  # strut tube as drawn
+# Nose gear retracts aft into the bay under the cockpit floor: forward, the wheel would cut the
+# rising nose belly (ADR 0022)
+NOSE_GEAR_TRUNNION_Z_M = 0.95
+CABIN_FLOOR_DEPTH_M = 0.05  # floor panel and beam caps (drawing concept)
+# Tail drive shaft, team layout (ADR 0022): tube radius, centreline depth below the boom top and
+# the gap the tube surface must keep to the skin for couplings, hangers and frames
+TAIL_SHAFT_RADIUS_M = 0.05
+TAIL_SHAFT_DEPTH_M = 0.15
+TAIL_SHAFT_MIN_GAP_M = 0.08
+TAIL_SHAFT_START_M = (7.30, 3.28)  # MGB aft face (x, z)
+TAIL_GEARBOX_FORWARD_M = 0.20  # tail-gearbox input flange ahead of the tail-rotor hub
 HORIZONTAL_TAIL_AREA_M2 = 3.0  # team sizing, AR 4
 HORIZONTAL_TAIL_ASPECT = 4.0
 VERTICAL_TAIL_AREA_M2 = 3.2  # tail rotor mounted on the fin, AR 1.5

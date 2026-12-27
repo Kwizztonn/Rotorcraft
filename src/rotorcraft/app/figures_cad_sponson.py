@@ -1,7 +1,8 @@
 """Dimensioned sponson drawing for the CAD hand-over document (geometry in m, labels in mm).
 
-Side view of one sponson with the fuel cell, the main wheel extended and stowed
-(retracting aft, ADR 0019), and a front section through the fuel-cell centre.
+Side view of one sponson with the fuel cell, the stowed float pack, the main wheel
+extended and stowed (retracting aft, ADR 0019, 0022), and a front section through the
+fuel-cell centre.
 Values are the ``common.constants`` layout and the ``review.json`` packaging block.
 """
 
@@ -9,8 +10,9 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.axes import Axes
-from matplotlib.patches import Circle, Rectangle
+from matplotlib.patches import Circle, Polygon, Rectangle
 
 from rotorcraft.app.figures_cad import mm, unit_note, x_ordinates, z_ordinates
 from rotorcraft.app.plotstyle import GREY, NAVY, ORANGE, TEAL, save
@@ -21,8 +23,11 @@ from rotorcraft.common.constants import (
     MAIN_GEAR_TRUNNION_Z_M,
     MAIN_GEAR_X_M,
     SPONSON_BOX_M,
+    SPONSON_NOSE_TAPER,
+    SPONSON_TAIL_TAPER,
     WHEEL_RADIUS_M,
 )
+from rotorcraft.core.packaging import float_bay_x_m
 
 __all__ = ["fig_cad_sponson"]
 
@@ -33,9 +38,27 @@ def _side(ax: Axes, stowed: list[float]) -> None:
     sx0, sx1, _, _, sz0, sz1 = SPONSON_BOX_M
     tx0, tx1, _, _, tz0, tz1 = FUEL_TANK_BOX_M
     wx0, wx1, wz0, wz1 = stowed
-    ax.add_patch(Rectangle((sx0, sz0), sx1 - sx0, sz1 - sz0, ec=NAVY, **_LINE))
-    ax.add_patch(Rectangle((tx0, tz0), tx1 - tx0, tz1 - tz0, ec=ORANGE, fc="#FBE3CF", lw=1.0))
-    ax.text(0.5 * (tx0 + tx1), 0.5 * (tz0 + tz1), "fuel cell", ha="center", color=ORANGE)
+    fx0, fx1 = float_bay_x_m()
+    z_mid, x_full = 0.5 * (sz0 + sz1), sx0 + SPONSON_NOSE_TAPER[0]
+
+    def half_height(x: float) -> float:
+        nose = (x_full, SPONSON_NOSE_TAPER[2]), (sx1 - SPONSON_TAIL_TAPER[0], SPONSON_TAIL_TAPER[2])
+        ratio = np.interp(x, [sx0, nose[0][0], nose[1][0], sx1], [nose[0][1], 1.0, 1.0, nose[1][1]])
+        return float(0.5 * (sz1 - sz0) * ratio)
+
+    def profile(xs: tuple[float, ...], gap: float) -> list[tuple[float, float]]:
+        up = [(x, z_mid + half_height(x) - gap) for x in xs]
+        return up + [(x, 2 * z_mid - z) for x, z in reversed(up)]
+
+    skin = (sx0, x_full, sx1 - SPONSON_TAIL_TAPER[0], sx1)
+    ax.add_patch(Polygon(profile(skin, 0.0), closed=True, ec=NAVY, **_LINE))
+    cell = profile((tx0, x_full, tx1), tz0 - sz0)
+    ax.add_patch(Polygon(cell, closed=True, ec=ORANGE, fc="#FBE3CF", lw=1.0))
+    ax.add_patch(Rectangle((fx0, tz0), fx1 - fx0, tz1 - tz0, ec=GREY, fc="#F5E6A8", lw=1.0))
+    ax.text(0.5 * (tx0 + tx1), z_mid, "fuel cell", ha="center", va="center", color=ORANGE)
+    ax.text(
+        0.5 * (fx0 + fx1), z_mid, "float pack", rotation=90, ha="center", va="center", fontsize=8
+    )
     ax.add_patch(Circle((MAIN_GEAR_X_M, WHEEL_RADIUS_M), WHEEL_RADIUS_M, ec=TEAL, **_LINE))
     ax.add_patch(Rectangle((wx0, wz0), wx1 - wx0, wz1 - wz0, ec=TEAL, ls="--", **_LINE))
     ax.add_patch(Circle((0.5 * (wx0 + wx1), 0.5 * (wz0 + wz1)), WHEEL_RADIUS_M, ec=TEAL, **_LINE))
@@ -57,7 +80,8 @@ def _side(ax: Axes, stowed: list[float]) -> None:
         [
             (sx0, sz0, "sponson fwd"),
             (tx0, tz0, "cell fwd"),
-            (tx1, tz0, "cell aft"),
+            (tx1, tz0, "cell aft / floats fwd"),
+            (fx1, tz0, "floats aft"),
             (MAIN_GEAR_X_M, 0.0, "wheel down"),
             (wx0, wz0, "stowed fwd"),
             (wx1, wz0, "stowed aft"),

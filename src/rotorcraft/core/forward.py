@@ -13,18 +13,21 @@ the H-force work, which gives P_0 ~ (1 + 3 mu^2) for constant C_d
 """
 
 import math
+from itertools import pairwise
 
 import numpy as np
+import numpy.typing as npt
 from scipy.optimize import brentq, root
 
 from rotorcraft.common.constants import REVERSE_FLOW_DRAG_COEFF
+from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.common.types import FloatArray
 from rotorcraft.core.airfoil import Sections, section_polar
 from rotorcraft.core.atmosphere import Atmosphere
 from rotorcraft.core.hover import RotorState, hover_bemt
 from rotorcraft.core.rotor import RotorDesign, blade_mesh
 
-__all__ = ["forward_bet", "momentum_inflow"]
+__all__ = ["forward_bet", "momentum_inflow", "panel_stall_ratios"]
 
 _HOVER_SPEED_M_S = 1e-4
 _HOVER_AXIAL_M_S = 1e-3
@@ -155,6 +158,44 @@ def _trim(disc: _Disc, u: float, v: float) -> FloatArray:
     return np.asarray(best, dtype=np.float64)
 
 
+def _retreating_lift(
+    x: FloatArray, vt: FloatArray, omega_r: FloatArray, dt: FloatArray
+) -> npt.NDArray[np.bool_]:
+    """Disc points of the stall screen: retreating side, outboard, carrying lift.
+
+    Beside the reverse-flow region U_T is a few m/s and C_l means nothing.
+    """
+    return (vt > 0.0) & (dt > 0.0) & (vt < omega_r) & (x >= _STALL_SCREEN_STATION)
+
+
+def panel_stall_ratios(design: RotorDesign, state: RotorState) -> tuple[float, ...]:
+    """Peak C_l / C_l,max on the retreating side of each airfoil panel, inboard to outboard.
+
+    ``RotorState.stall_ratio_max`` is the largest of these, so its curve against speed bends
+    where the governing panel changes. A panel ends halfway across the blended joint to the
+    next airfoil; a panel without a screened point returns 0.
+
+    Parameters
+    ----------
+    design : RotorDesign
+        Rotor with an airfoil layout.
+    state : RotorState
+        Forward-flight trim of that rotor made with ``retain=True``.
+    """
+    if design.airfoils is None:
+        raise ModelInputError("panel stall ratios need a rotor with an airfoil layout")
+    if "vt" not in state.fields or "load" not in state.fields:
+        raise ModelInputError("panel stall ratios need a trim made with retain=True")
+    x = blade_mesh(design).x[:, None]
+    fields = state.fields
+    screened = _retreating_lift(x, fields["vt"], design.tip_speed_m_s * x, fields["dt"])
+    load = np.where(screened, fields["load"], 0.0)
+    segments = design.airfoils.segments
+    joints = [0.5 * (a[1] + b[0]) for a, b in pairwise(segments)]
+    panel = np.searchsorted(joints, x[:, 0])
+    return tuple(float(np.max(load[panel == i], initial=0.0)) for i in range(len(segments)))
+
+
 def forward_bet(
     design: RotorDesign,
     atmos: Atmosphere,
@@ -190,9 +231,7 @@ def forward_bet(
     out = disc.loads(control)
     dt, load = out["dt"], out["load"]
     weights = disc.w[:, None] * np.maximum(dt, 0.0)
-    # Lifting sections only: beside the reverse-flow region U_T is a few m/s and C_l means nothing.
-    lifting = (disc.vt > 0.0) & (dt > 0.0)
-    retreat = lifting & (disc.vt < disc.omega_r) & (disc.rx >= _STALL_SCREEN_STATION)
+    retreat = _retreating_lift(disc.rx, disc.vt, disc.omega_r, dt)
     outboard = disc.rx[:, 0] >= _STALL_SCREEN_STATION
     peak = float(np.max(load[retreat])) if np.any(retreat) else float(np.max(load[outboard, :]))
     x = blade_mesh(design).x

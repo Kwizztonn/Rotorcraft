@@ -11,6 +11,7 @@ from rotorcraft.common.constants import (
     DECK_MASS_LIMIT_KG,
     FUEL_FLOW_INTERCEPT_KG_H,
     FUEL_FLOW_SLOPE_KG_KWH,
+    H175_SCHEDULED_MH_PER_FH,
     KNOT_M_S,
 )
 from rotorcraft.common.units import rpm_to_rad_s
@@ -141,7 +142,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     yc = d["rev3"]["yaw_candidates"]["cases"]["Rev3 rotor, Ø3.38"]
     s = k.slide(
         "Design Brief · Compliance Matrix",
-        "RFP met: the swept anhedral tip is at M_dd at V_LRC; MH/FH given as CTM cost; §2.5 out of scope",
+        "RFP met: the swept anhedral tip is at M_dd at V_LRC; MH/FH from the H175; §2.5 out of scope",
         "Bell/VFS 44th SDC RFP Rev. 2 §§2.2-2.5, DDN 1-6, Table XX",
     )
     rows = [
@@ -220,8 +221,8 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "Fleet and mission cost factors (§2.4)",
             "table",
             f"{d['fleet']['calm']['aircraft']} aircraft, {f0(d['fleet']['calm']['fuel_per_day_kg'])} kg fuel/day, "
-            f"${f0(d['maintenance_usd_1994_per_fh'])}/FH (1994)",
-            "Met; MH/FH open",
+            f"{f1(H175_SCHEDULED_MH_PER_FH)} MH/FH",
+            "Met; MH/FH from H175",
             pg(d, "s27_fleet"),
         ],
         [
@@ -248,12 +249,12 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "so the yaw margins are comfortable. The course version of the brief strikes the graduate rotor task (§2.5), "
         "so the droop tip masses are gone and the elastic modes are not analysed. The 20 degree swept, 20 degree "
         "anhedral tip brings the normal Mach number at V_LRC to the drag-divergence Mach of the SC1095 (0.819 against 0.814). Maintenance "
-        "is given as the NASA CTM cost per flight hour; a man-hour figure has no verified source.\n"
+        "is given as the NASA CTM cost per flight hour, and as man-hours from a comparable type (H175, 1.2 scheduled).\n"
         "TR: Matris RFP'deki her 'shall' maddesini sayımızla eşleştiriyor. AFDD kütleleriyle uçak hafifledi, yaw "
         "payları rahat. Ders sürümündeki brief §2.5 rotor görevini çıkarıyor; droop için konan uç kütleleri kalktı, "
         "elastik modlar incelenmiyor. 20 derece süpürmeli, 20 derece anhedrallı uç V_LRC'de normal Mach'ı SC1095'in "
         "sürükleme ıraksama Mach'ına indiriyor (0,819'a karşı 0,814). Bakım, NASA CTM modelinin uçuş saati başına maliyetiyle "
-        "veriliyor; adam-saat için doğrulanmış kaynak yok.",
+        "ve benzer uçağın adam-saatiyle (H175, planlı bakım 1,2) veriliyor.",
     )
 
 

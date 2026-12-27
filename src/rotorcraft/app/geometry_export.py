@@ -32,6 +32,7 @@ from rotorcraft.common.constants import (
     HORIZONTAL_TAIL_Z_M,
     INSTRUMENT_PANEL_X_M,
     MAIN_GEAR_TRACK_M,
+    MAIN_GEAR_TRUNNION_Z_M,
     MAIN_GEAR_X_M,
     MGB_BOX_M,
     MR_BLADES,
@@ -48,6 +49,7 @@ from rotorcraft.common.constants import (
     MR_TIP_SWEEP_DEG,
     MR_TWIST_DEG,
     NOSE_FLOAT_X_M,
+    NOSE_GEAR_TRUNNION_Z_M,
     PILOT_SEAT_Y_M,
     SEAT_COLUMN_Y_M,
     SEAT_DEPTH_M,
@@ -55,6 +57,8 @@ from rotorcraft.common.constants import (
     SEAT_WIDTH_M,
     SECTION_CORNER_RATIO,
     SPONSON_BOX_M,
+    SPONSON_NOSE_TAPER,
+    SPONSON_TAIL_TAPER,
     TAIL_ARM_M,
     TAIL_BLADES,
     TAIL_BUMPER_X_M,
@@ -63,18 +67,27 @@ from rotorcraft.common.constants import (
     TAIL_DIAMETER_M,
     TAIL_HUB_HEIGHT_M,
     TAIL_LATERAL_OFFSET_M,
+    TAIL_SHAFT_RADIUS_M,
     VENTRAL_FIN_OUTLINE_M,
     WHEEL_RADIUS_M,
     WHEELBASE_M,
 )
+from rotorcraft.core.blade_design import UH60A_LAYOUT
 from rotorcraft.core.layout import stabiliser_planform_m
+from rotorcraft.core.packaging import (
+    float_bay_x_m,
+    main_wheel_stowed_box_m,
+    nose_wheel_stowed_box_m,
+    tail_shaft_path_m,
+)
+from rotorcraft.io.airfoils import airfoil_loop
 from rotorcraft.io.results import write_json
 
 __all__ = ["blade_stations", "geometry_dict", "superellipse_exponent", "write_geometry"]
 
 _TWIST_REFERENCE = 0.75  # r/R where the blade pitch equals the hover collective
-_SC1095_THICKNESS = 0.095  # t/c of the SC1095 section [Bousman2003, Table 3]
-_STATIONS = (0.30, 0.45, 0.60, 0.70, 0.80, 0.88, 0.95, 0.975, 1.0)
+_STATIONS = (0.30, 0.60, 0.70, MR_TAPER_START, 0.95, 0.975, 1.0)
+_SECTION_POINTS = 24  # points per surface of an exported section
 
 
 def superellipse_exponent(corner_ratio: float = SECTION_CORNER_RATIO) -> float:
@@ -87,15 +100,21 @@ def superellipse_exponent(corner_ratio: float = SECTION_CORNER_RATIO) -> float:
     return math.log(2.0) / -math.log(diagonal)
 
 
-def blade_stations(root_chord_m: float, collective_deg: float) -> list[dict[str, float]]:
-    """Blade loft stations: r (m), chord (m), pitch (deg), aft sweep offset and droop (m)."""
+def blade_stations(root_chord_m: float, collective_deg: float) -> list[dict[str, Any]]:
+    """Blade loft stations: r (m), section, chord (m), pitch (deg), aft sweep and droop (m).
+
+    Between two sections the loft blends linearly [Bousman2003, Table 3].
+    """
     rows = []
-    for x in sorted({MR_ROOT_CUT, *_STATIONS, MR_TIP_START}):
+    segments = UH60A_LAYOUT.segments
+    edges = {x for seg in segments for x in seg[:2]} - {segments[0][0]}
+    for x in sorted({MR_ROOT_CUT, *_STATIONS, MR_TIP_START, *edges}):
         taper = np.clip((x - MR_TAPER_START) / (1.0 - MR_TAPER_START), 0.0, 1.0)
         outboard = max(0.0, x - MR_TIP_START) * MR_RADIUS_M
         rows.append(
             {
                 "r": x * MR_RADIUS_M,
+                "section": next(name for x0, x1, name in segments if x0 <= x <= x1),
                 "chord": root_chord_m * (1.0 - (1.0 - MR_TAPER_RATIO) * float(taper)),
                 "pitch_deg": collective_deg + MR_TWIST_DEG * (x - _TWIST_REFERENCE),
                 "sweep_m": outboard * math.tan(math.radians(MR_TIP_SWEEP_DEG)),
@@ -115,10 +134,12 @@ def geometry_dict(data: dict[str, Any]) -> dict[str, Any]:
         ],
         "section_exponent": superellipse_exponent(),
         "sponson": SPONSON_BOX_M,
+        "sponson_taper": {"nose": SPONSON_NOSE_TAPER, "tail": SPONSON_TAIL_TAPER},
         "cowling": COWLING_BOX_M,
         "baggage": BAGGAGE_BAY_M,
         "fuel_tank": FUEL_TANK_BOX_M,
         "nose_float_x": NOSE_FLOAT_X_M,
+        "float_bay_x": float_bay_x_m(),
         "cabin": {
             "x": CABIN_X_M,
             "floor_z": CABIN_FLOOR_Z_M,
@@ -141,7 +162,10 @@ def geometry_dict(data: dict[str, Any]) -> dict[str, Any]:
             "tilt_deg": MR_MAST_TILT_DEG,
             "radius": MR_RADIUS_M,
             "hinge_offset": MR_HINGE_OFFSET_M,
-            "thickness": _SC1095_THICKNESS,
+            "sections": {
+                name: airfoil_loop(name, _SECTION_POINTS)
+                for name in sorted({seg[2] for seg in UH60A_LAYOUT.segments})
+            },
             "stations": blade_stations(hover["root_chord_m"], hover["collective_deg"]),
         },
         "tail_rotor": {
@@ -163,7 +187,12 @@ def geometry_dict(data: dict[str, Any]) -> dict[str, Any]:
             "main_x": MAIN_GEAR_X_M,
             "track": MAIN_GEAR_TRACK_M,
             "wheel_r": WHEEL_RADIUS_M,
+            "main_trunnion_z": MAIN_GEAR_TRUNNION_Z_M,
+            "nose_trunnion_z": NOSE_GEAR_TRUNNION_Z_M,
+            "main_stowed_box": main_wheel_stowed_box_m(),
+            "nose_stowed_box": nose_wheel_stowed_box_m(),
         },
+        "tail_shaft": {"path": tail_shaft_path_m(), "radius": TAIL_SHAFT_RADIUS_M},
         "bumper": [TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M],
     }
 

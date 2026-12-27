@@ -9,14 +9,18 @@ from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, TEAL, DeckKit
 from rotorcraft.common.constants import (
     FUEL_DENSITY_KG_L,
     G_M_S2,
+    H175_SCHEDULED_MH_PER_FH,
     MR_BLADES,
     MR_HUB_HEIGHT_M,
     MR_RADIUS_M,
     PAX_MASS_KG,
+    REV31_HUB_HEIGHT_M,
     TAIL_BLADES,
+    TAIL_CHORD_M,
     TAIL_DIAMETER_M,
 )
 from rotorcraft.common.units import kg_m2_to_slug_ft2, kg_to_lb, kw_to_hp, m_to_ft
+from rotorcraft.core.layout import mast_extension_drag_m2
 
 __all__: list[str] = []  # builders are listed in deck.ORDER
 
@@ -131,7 +135,7 @@ def s27_fleet(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Cost Factors",
         f"{fc['aircraft']} aircraft carry 400 passengers a day on {f0(fc['fuel_per_day_kg'] / 1000)} t of fuel",
-        "RFP §2.4 mission cost factors (not dollarised) · 12 h/day, 40 min airport turn · Harris & Scully (1998)",
+        "RFP §2.4 mission cost factors (not dollarised) · 12 h/day, 40 min airport turn · Airbus H175 brochure (2016) p. 11",
     )
     rows = [
         ["Mission cost factor", "SI", "US"],
@@ -155,8 +159,8 @@ def s27_fleet(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ],
         ["Flight hours per day, all aircraft", f"{f1(fc['flight_hours_per_day'])} h", ""],
         [
-            "Maintenance per flight hour (CTM, 1994 $)",
-            f"${f0(d['maintenance_usd_1994_per_fh'])}/FH; MH/FH open",
+            "Maintenance hours per flight hour, H175 scheduled",
+            f"{f1(H175_SCHEDULED_MH_PER_FH)} MH/FH ({f0(H175_SCHEDULED_MH_PER_FH * fc['flight_hours_per_day'])} h/day)",
             "",
         ],
         ["Aircraft empty weight", f"{f0(d['empty_kg'])} kg", f"{f0(kg_to_lb(d['empty_kg']))} lb"],
@@ -193,13 +197,15 @@ def s27_fleet(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"including the 40 min airport turn, which gives {d['fleet']['calm']['aircraft']} aircraft. "
         "For maintenance we use the NASA CTM statistical model, which gives cost per flight hour from empty weight and "
         f"take-off power: about {f0(d['maintenance_usd_1994_per_fh'])} 1994 dollars per flight hour. It is a cost, not "
-        "man-hours; we found no verified man-hour figure and do not convert with a guessed labour rate.\n"
+        "man-hours. For man-hours we quote a comparable type, the H175: 1.2 per flight hour, scheduled tasks only. "
+        "Sikorsky quoted 2.5 for the S-92 fleet average, with a wider scope.\n"
         "TR: RFP dolar yerine görev maliyet faktörleri istiyor. Görev başına günde 200 yolcu için "
         f"{d['fleet']['calm']['sorties'][0]} M1 ve {d['fleet']['calm']['sorties'][1]} M2 uçuşu gerekiyor; her uçak 40 dk havalimanı "
         f"dönüşü dahil en çok 12 saat uçuyor, sonuç {d['fleet']['calm']['aircraft']} uçak. Bakım için NASA CTM "
         "istatistik modelini kullanıyoruz: boş ağırlık ve kalkış gücünden uçuş saati başına yaklaşık "
-        f"{f0(d['maintenance_usd_1994_per_fh'])} dolar (1994). Bu bir maliyet, adam-saat değil; doğrulanmış adam-saat "
-        "verisi bulamadık, tahmini bir işçilik ücretiyle dönüştürmüyoruz.",
+        f"{f0(d['maintenance_usd_1994_per_fh'])} dolar (1994). Bu bir maliyet, adam-saat değil. Adam-saat "
+        "için benzer uçak H175'in değerini veriyoruz: uçuş saati başına 1,2, yalnız planlı bakım. Sikorsky S-92 "
+        "filosu için daha geniş kapsamlı 2,5 değerini açıklamıştı.",
     )
 
 
@@ -251,9 +257,9 @@ def s28_table_xx(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ["14", "Hover figure of merit, SL ISA+15", f"{h['fm']:.3f}", ""],
         [
             "15",
-            "Thrust-weighted chord, main rotor",
-            f"{f2(h['c_e_m'])} m",
-            f"{m_to_ft(h['c_e_m']) * 12:.1f} in",
+            "Thrust-weighted chord, main / tail rotor",
+            f"{f2(h['c_e_m'])} / {f2(TAIL_CHORD_M)} m",
+            f"{m_to_ft(h['c_e_m']) * 12:.1f} / {m_to_ft(TAIL_CHORD_M) * 12:.1f} in",
         ],
     ]
     k.table(s, 0.83, 1.9, [0.45, 4.6, 2.2, 2.2], rows, size=12, row_h=0.305, right_cols=(2, 3))
@@ -274,7 +280,7 @@ def s28_table_xx(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 11},
             ),
             (
-                f"Rev3.8: −18° / 0.68 blade, swept anhedral tip, Ø3.38 m tail, CT7 fuel law, lecture lapse, AFDD masses, hub {MR_HUB_HEIGHT_M} m, sponson fuel, f {d['drag']['total_m2']:.2f} m².",
+                f"Rev3.8: −18° / 0.68 blade, swept anhedral tip, Ø3.38 m tail, CT7 fuel law, lecture lapse, AFDD masses, hub {MR_HUB_HEIGHT_M} m, sponson fuel, f {d['drag']['total_m2']:.2f} m² + {mast_extension_drag_m2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M):.2f} m² taller mast.",
                 {"bold": False, "size": 11},
             ),
         ],

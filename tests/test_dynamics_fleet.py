@@ -61,8 +61,8 @@ def test_ctm_maintenance_cost_by_hand():
 
 def test_floats_carry_the_mass_with_buoyancy_under_the_cg():
     f = size_floats(9650.0, 6.6)
-    # Archimedes with 25 % excess buoyancy; rel 1e-12 is round-off only
-    assert f.total_m3 * 1025.0 == pytest.approx(1.25 * 9650.0, rel=1e-12)
+    # Archimedes, 25 % excess in fresh water (AC 29-2C MG 10-4 item 5); rel 1e-12 is round-off
+    assert f.total_m3 * 1000.0 == pytest.approx(1.25 * 9650.0, rel=1e-12)
     moment = f.nose_m3 * 1.75 + f.sponson_m3 * 7.35  # float-centre stations
     assert moment / f.total_m3 == pytest.approx(6.6, rel=1e-12)  # buoyancy centre under CG
     assert 2 * math.pi * f.sponson_diameter_m**2 / 4 * 3.9 == pytest.approx(f.sponson_m3, rel=1e-12)

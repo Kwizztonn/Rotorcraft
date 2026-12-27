@@ -7,6 +7,7 @@ use) and ``review.json``, so the document follows the design when it changes.
 """
 
 import csv
+import shutil
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
@@ -23,9 +24,11 @@ from rotorcraft.app.figures_cad_cabin import fig_cad_cabin
 from rotorcraft.app.figures_cad_sponson import fig_cad_sponson
 from rotorcraft.app.geometry_export import geometry_dict
 from rotorcraft.common.constants import (
-    MAIN_GEAR_TRUNNION_Z_M,
     SECTION_CORNER_RATIO,
+    TAIL_SHAFT_DEPTH_M,
+    TAIL_SHAFT_MIN_GAP_M,
 )
+from rotorcraft.io.airfoils import AIRFOIL_DIR
 
 __all__ = ["build_cad_doc"]
 
@@ -41,7 +44,16 @@ _FIGURES: tuple[Callable[[dict[str, Any], Path], Path], ...] = (
 )
 _STATION_HEAD = ("x (mm)", "W (mm)", "z_b (mm)", "z_t (mm)", "corner r (mm)")
 _BOX_HEAD = ("Part", "x0 (mm)", "x1 (mm)", "y (mm)", "z0 (mm)", "z1 (mm)")
-_BLADE_HEAD = ("r/R (-)", "r (mm)", "chord (mm)", "pitch (deg)", "aft sweep (mm)", "droop (mm)")
+_BLADE_HEAD = (
+    "r/R (-)",
+    "r (mm)",
+    "section",
+    "chord (mm)",
+    "pitch (deg)",
+    "aft sweep (mm)",
+    "droop (mm)",
+)
+_SHAFT_HEAD = ("Node", "x (mm)", "z (mm)")
 _OUTLINE_HEAD = ("Surface", "Vertex", "x (mm)", "z (mm)")
 
 
@@ -58,10 +70,11 @@ def _table(doc: DocumentType, header: Sequence[str], rows: _Rows) -> None:
     for row in rows:
         for cell, text in zip(table.add_row().cells, row, strict=True):
             cell.text = text
-    for row in table.rows:
+    for i, row in enumerate(table.rows, start=1):
         for cell in row.cells:
             for par in cell.paragraphs:
                 par.runs[0].font.size = Pt(9)
+                par.paragraph_format.keep_with_next = i < len(table.rows)  # no split over a page
     doc.add_paragraph()
 
 
@@ -172,12 +185,23 @@ def _gear_sponsons(doc: DocumentType, geo: dict[str, Any], data: dict[str, Any],
     doc.add_paragraph(
         f"Retractable tricycle gear. Nose wheel at x = {_u(g['nose_x'])}, main wheels at "
         f"x = {_u(g['main_x'])}, track {_u(g['track'])}, wheel radius {_u(g['wheel_r'])} (axle at "
-        f"z = {_u(g['wheel_r'])}). Each main leg pivots at the trunnion z = "
-        f"{_u(MAIN_GEAR_TRUNNION_Z_M)} and retracts aft into the sponson. Tail bumper heel at "
-        f"x = {_u(geo['bumper'][0])}, z = {_u(geo['bumper'][1])}. The fuel sits in one crash-"
-        "resistant cell per sponson, ahead of the stowed wheel (Figure 5)."
+        f"z = {_u(g['wheel_r'])}). All three legs swing 90° aft about their trunnions: the main legs "
+        f"(trunnion z = {_u(g['main_trunnion_z'])}) into the sponsons, the nose leg (trunnion "
+        f"z = {_u(g['nose_trunnion_z'])}) into a bay under the cockpit floor. Tail bumper heel at "
+        f"x = {_u(geo['bumper'][0])}, z = {_u(geo['bumper'][1])}. From front to rear each sponson "
+        "holds one crash-resistant fuel cell, the stowed float pack, the gear strut and the stowed "
+        "wheel (Figure 5)."
     )
-    _table(doc, ["Part", "x (mm)", "y (mm)", "z (mm)"], cad_tables.sponson_rows(geo, data))
+    _table(doc, ["Part", "x (mm)", "y (mm)", "z (mm)"], cad_tables.sponson_rows(geo))
+    (nose_l, nose_w, nose_h), (tail_l, tail_w, tail_h) = geo["sponson_taper"].values()
+    doc.add_paragraph(
+        "Sponson shape: a rounded rectangle, symmetric about its mid-height (no camber, so no "
+        "'upside-down aerofoil' section). The section is constant except for the end tapers: over "
+        f"the first {_u(nose_l)} it grows from {100 * nose_w:.0f} % width and {100 * nose_h:.0f} % "
+        f"height, over the last {_u(tail_l)} it shrinks to {100 * tail_w:.0f} % width and "
+        f"{100 * tail_h:.0f} % height. Do not lengthen the nose taper: it would cut into the fuel "
+        "cell, which follows the taper at a constant gap."
+    )
     doc.add_paragraph(
         f"Usable cell volume {pack['fuel_cell_usable_l'] / 2:.0f} L per side "
         f"({pack['fuel_cell_usable_l']:.0f} L total; the missions need {data['tank_l']:.0f} L)."
@@ -186,12 +210,16 @@ def _gear_sponsons(doc: DocumentType, geo: dict[str, Any], data: dict[str, Any],
     _table(doc, ["Float", "x (mm)", "Ø (mm)", "Volume (m³)"], cad_tables.float_rows(data))
     doc.add_paragraph(
         f"Total {dit['total_m3']:.1f} m³, sized for MGW plus 25 % reserve buoyancy. Model each "
-        "float as a cylinder with hemispherical ends packed in the nose fairing or the sponson "
-        "bottom; the deployed attachment line is not fixed yet."
+        "deployed float as a cylinder with hemispherical ends. Stowed, the nose floats sit in the "
+        "nose fairing and the sponson floats between the fuel cell and the gear strut; the pack "
+        "size is a team estimate and the deployed attachment line is not fixed yet."
     )
     _page(doc, landscape=True)
     _figure(
-        doc, out / "cad_sponson.png", "Figure 5. Sponson: fuel cell and main wheel, in mm.", 25.0
+        doc,
+        out / "cad_sponson.png",
+        "Figure 5. Sponson: fuel cell, float pack, main wheel, in mm.",
+        25.0,
     )
     _page(doc, landscape=False)
 
@@ -212,7 +240,9 @@ def _rotors(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
     doc.add_paragraph(
         f"{mr['blades']} blades, radius {_u(mr['radius'])}. Hub centre at x = {_u(mr['hub'][0])}, "
         f"z = {_u(mr['hub'][1])}; shaft tilted {mr['tilt_deg']:.1f}° forward. Flap/lag hinge offset "
-        f"{_u(mr['hinge_offset'])}. Section SC1095, t/c {100 * mr['thickness']:.1f} %. Pitch axis at "
+        f"{_u(mr['hinge_offset'])}. Sections SC1095 and SC1094 R8 as in the table; between two "
+        "stations with different sections loft linearly. The section coordinates (x/c, y/c) are in "
+        "SC1095.csv and SC1094_R8.csv, copied from NASA/TP-2003-212265, Tables 1 and 2. Pitch axis at "
         "25 % chord; pitch shown at the hover collective (blade in the plane of the hub); sweep is "
         "the aft offset of the quarter-chord line, droop the downward tip offset."
     )
@@ -227,7 +257,15 @@ def _rotors(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
         "(vertices in order, plane y = 0)."
     )
     _table(doc, _OUTLINE_HEAD, cad_tables.outline_rows(geo))
-    _figure(doc, out / "cad_tail.png", "Figure 7. Tail surfaces with vertex coordinates.")
+    _figure(doc, out / "cad_tail.png", "Figure 7. Tail surfaces and shaft with coordinates.")
+    doc.add_heading("Tail drive shaft", 2)
+    doc.add_paragraph(
+        f"Tube Ø {_u(2 * geo['tail_shaft']['radius'])} on straight lines between the nodes below, all "
+        "inside the skin. Between the cowling and the fin the centreline stays "
+        f"{_u(TAIL_SHAFT_DEPTH_M)} under the boom top line; the smallest gap to the skin must be at "
+        f"least {_u(TAIL_SHAFT_MIN_GAP_M)}."
+    )
+    _table(doc, _SHAFT_HEAD, cad_tables.shaft_rows(geo))
 
 
 def _renders(doc: DocumentType, renders: Path) -> None:
@@ -257,7 +295,7 @@ def _csv_files(geo: dict[str, Any], out: Path) -> list[Path]:
         ),
         _write_csv(
             out / "blade_stations_mm.csv",
-            ["r_R", "r_mm", "chord_mm", "pitch_deg", "aft_sweep_mm", "droop_mm"],
+            ["r_R", "r_mm", "section", "chord_mm", "pitch_deg", "aft_sweep_mm", "droop_mm"],
             cad_tables.blade_rows(geo),
         ),
         _write_csv(
@@ -270,6 +308,8 @@ def _csv_files(geo: dict[str, Any], out: Path) -> list[Path]:
             ["part", "x0_mm", "x1_mm", "y_mm", "z0_mm", "z1_mm"],
             cad_tables.box_rows(geo),
         ),
+        _write_csv(out / "tail_shaft_mm.csv", ["node", "x_mm", "z_mm"], cad_tables.shaft_rows(geo)),
+        *(Path(shutil.copy(table, out)) for table in sorted(AIRFOIL_DIR.glob("*.csv"))),
     ]
 
 

@@ -78,7 +78,7 @@ function samples(m) {
   return pts;
 }
 // exhaust stubs, mast and tail gearbox leave the skin by design
-const housed = ['yakit-tanki', 'bagaj', 'kabin-tabani', 'kokpit-tabani', 'oturak', 'sirt', 'baslik', 'panel', 'motor', 'motor-mili', 'mgb', 'kuyruk-mili'];
+const housed = ['yakit-tanki', 'bagaj', 'kabin-tabani', 'kokpit-tabani', 'oturak', 'sirt', 'baslik', 'panel', 'motor', 'motor-mili', 'mgb', 'kuyruk-mili', 'samandira'];
 const outside = {};
 for (const n of housed) for (const m of byName(n)) outside[n] = (outside[n] ?? 0) + samples(m).filter((p) => !inside(p)).length;
 
@@ -108,5 +108,15 @@ for (const [q, m, d, tol, why] of rows) {
 for (const [n, k] of Object.entries(outside)) if (k) { console.log(`${n}: ${k} points outside the skin`); bad += 1; }
 console.log(`systems inside the skin: ${housed.length - Object.values(outside).filter(Boolean).length}/${housed.length}`);
 console.log(`TR blade face to boom/fin skin: ${bladeGap.toFixed(3)} m (hub and blade thickness included)`);
+// tail shaft: rays across the shaft axis (y-z plane) to the body skin, from the cowling end to the fin
+const boom = byName('govde').map((m) => skins.find((k) => k.name === m.name)), dir = new THREE.Vector3();
+let shaftGap = Infinity;
+for (const m of byName('kuyruk-mili').slice(1, -1)) for (let t = -0.5; t <= 0.5; t += 0.05) for (let a = 0; a < 24; a++) {
+  ray.set(new THREE.Vector3(0, t, 0).applyMatrix4(m.matrixWorld), dir.set(0, Math.cos(a * Math.PI / 12), Math.sin(a * Math.PI / 12)));
+  const hit = ray.intersectObjects(boom, false)[0];
+  shaftGap = Math.min(shaftGap, hit ? hit.distance - G.tail_shaft.radius : 0);
+}
+console.log(`tail shaft to boom skin: ${shaftGap.toFixed(3)} m`);
+if (shaftGap < 0.05) { console.log('tail shaft too close to the skin'); bad += 1; }
 if (bladeGap <= 0 || stabGap <= 0) { console.log('tail-rotor disc clashes with the airframe'); bad += 1; }
 process.exit(bad ? 1 : 0);

@@ -1,0 +1,19 @@
+"""Engine screen: one rating basis with the installed power plant (Design Brief DDN 6)."""
+
+import pytest
+
+from rotorcraft.core.engine import Powerplant
+from rotorcraft.core.selection import ENGINES, K_LOSS, screen_engine
+from rotorcraft.core.sizing import Design
+
+
+def test_selected_engine_screen_matches_the_installed_ratings() -> None:
+    entry = next(e for e in ENGINES if e.name == "CT7-8A6")
+    screen = screen_engine(entry, Design().aircraft, 9600.0, 9200.0, 8900.0, 15.0)
+    ratings = Powerplant().ratings(0.0)
+    # same losses and rating rule in both paths: round-off only
+    assert screen.mcp_aeo_kw == pytest.approx(ratings.mcp_aeo_kw, rel=1e-9)
+    assert screen.oei30_rfp_kw == pytest.approx(ratings.oei30_kw, rel=1e-9)
+    # the certificate case differs from the brief case only by the 30 s power available
+    gap = screen.oei30_rfp_kw - entry.oei30_tcds_kw * K_LOSS
+    assert screen.heavy_rfp_margin_kw - screen.heavy_tcds_margin_kw == pytest.approx(gap, rel=1e-9)

@@ -12,6 +12,7 @@ from typing import Any
 
 from rotorcraft.app.deck_content import f0, f1
 from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, DeckKit
+from rotorcraft.common.constants import H175_SCHEDULED_MH_PER_FH
 
 __all__ = ["SECTIONS", "agenda", "dividers"]
 
@@ -108,7 +109,7 @@ SECTIONS: tuple[Section, ...] = (
         "l07_powerplant",
         "p06_speed_altitude",
         lambda d: [
-            ("2 × CT7-8A6", f"{f0(_ct7(d)['mcp_kw'])} kW MCP each"),
+            ("2 × CT7-8A6", f"{f0(_ct7(d)['mcp_aeo_kw'] / 2)} kW installed MCP each"),
             (f"{f0(_ct7(d)['hover_oei_mass_kg'])} kg", "one-engine hover mass (30 s)"),
             ("88.5 : 1", "main gearbox ratio, three gearboxes"),
         ],
@@ -131,12 +132,12 @@ SECTIONS: tuple[Section, ...] = (
     Section(
         "Cost and closure",
         "What does the fleet cost to run, and what is still open?",
-        "AFDD cost factors give the maintenance cost per flight hour; the open items are listed with the check that closes each.",
+        "Mission cost factors replace dollars, as the RFP asks; the open items are listed with the check that closes each.",
         "s27_fleet",
         "s31_summary",
         lambda d: [
             (str(d["fleet"]["calm"]["aircraft"]), "aircraft in the fleet"),
-            (f"${f0(d['maintenance_usd_1994_per_fh'])}", "maintenance per flight hour (1994 $)"),
+            (f1(H175_SCHEDULED_MH_PER_FH), "maintenance hours per flight hour (H175)"),
             ("Table XX", "SI and US units"),
         ],
     ),

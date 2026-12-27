@@ -9,7 +9,7 @@ first search over aircraft count [Team3Rev2].
 Maintenance cost per flight hour from the CTM statistical model,
 c_maint = 0.49885 W_E^0.3746 P^0.4635 in 1994 dollars, W_E empty weight in lb
 and P the rated take-off power of all engines in hp [Johnson2012NDARC, §6-1;
-HarrisScully1998]. It is a cost, not man-hours: no verified MH/FH source.
+HarrisScully1998]. It is a cost, not man-hours; MH/FH is a comparable-type figure (H175).
 """
 
 import math

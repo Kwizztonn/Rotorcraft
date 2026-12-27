@@ -6,6 +6,11 @@ Third-party source code copied into this repository:
   `three.core.min.js`, `controls/OrbitControls.js`), https://github.com/mrdoob/three.js,
   MIT licence (copy in that folder). Copied unchanged from the team's Sunumatik kit.
 
+Third-party data:
+
+- `assets/airfoils/SC1095.csv`, `SC1094_R8.csv`: airfoil coordinates from Bousman (2003),
+  NASA/TP-2003-212265, Tables 1-2, typed as printed. US Government work, no copyright in the US.
+
 Team material:
 
 - `viz/sunumatik/`: rotorcraft part of the team's own Sunumatik presentation kit

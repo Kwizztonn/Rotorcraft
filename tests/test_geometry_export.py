@@ -36,6 +36,25 @@ def test_blade_stations_follow_the_planform() -> None:
     assert all(r["sweep_m"] == 0.0 for r in rows if r["r"] <= MR_TIP_START * MR_RADIUS_M)
 
 
+def test_blade_sections_follow_the_uh60a_layout() -> None:
+    # SC1094 R8 from 0.497R to 0.823R, SC1095 inboard of 0.466R and outboard of 0.854R, with the
+    # panel edges as stations [Bousman2003, Table 3]; abs 1e-3 is the rounding of the quoted ratios
+    rows = blade_stations(0.55, 9.0)
+    middle = [r["r"] / MR_RADIUS_M for r in rows if r["section"] == "SC1094 R8"]
+    outer = [r["r"] / MR_RADIUS_M for r in rows if r["section"] == "SC1095"]
+    assert (min(middle), max(middle)) == pytest.approx((0.497, 0.823), abs=1e-3)
+    assert max(x for x in outer if x < 0.5) == pytest.approx(0.466, abs=1e-3)
+    assert min(x for x in outer if x > 0.5) == pytest.approx(0.854, abs=1e-3)
+
+
+def test_exported_sections_share_one_point_count_for_the_loft() -> None:
+    data = {"hover": {"root_chord_m": 0.55, "collective_deg": 9.0}}
+    sections = geometry_dict(data)["main_rotor"]["sections"]
+    assert {len(loop) for loop in sections.values()} == {47}  # 2 x 24 - 1, as nacaProfil(…, 24)
+    used = {r["section"] for r in blade_stations(0.55, 9.0)}
+    assert used == set(sections)
+
+
 def test_geometry_puts_the_tail_rotor_to_port() -> None:
     data = {"hover": {"root_chord_m": 0.55, "collective_deg": 9.0}}
     assert geometry_dict(data)["tail_rotor"]["hub"][1] == -TAIL_LATERAL_OFFSET_M

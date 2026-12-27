@@ -30,6 +30,7 @@ from rotorcraft.common.constants import (
     RESERVE_ALTITUDE_M,
     REV2_CRUISE_CAP_KT,
     REV2_MGW_KG,
+    SPONSON_FLOAT_X_M,
     TAIL_BUMPER_X_M,
     TAIL_BUMPER_Z_M,
     TAIL_RPM,
@@ -39,9 +40,9 @@ from rotorcraft.common.constants import (
 )
 from rotorcraft.core.aircraft import d_value_m, level_flight, tip_gap_m
 from rotorcraft.core.atmosphere import hot_day
-from rotorcraft.core.blade_study import blade_study
+from rotorcraft.core.blade_study import blade_study, retreating_blade
 from rotorcraft.core.closed_form import hover_cp
-from rotorcraft.core.ditching import size_floats
+from rotorcraft.core.ditching import size_floats, stowed_float_pack_m3
 from rotorcraft.core.drag import drag_build_up, fineness_ratio, frontal_area_m2
 from rotorcraft.core.envelope import envelope_review, power_curve
 from rotorcraft.core.fleet import ctm_maintenance_usd_per_fh, plan_fleet
@@ -61,7 +62,13 @@ from rotorcraft.core.oei import (
     net_shaft_kw,
 )
 from rotorcraft.core.ops_limits import hover_induced_velocity_m_s, ops_limits
-from rotorcraft.core.packaging import fit_table, fuel_cell_usable_l, main_wheel_stowed_box_m
+from rotorcraft.core.packaging import (
+    fit_table,
+    fuel_cell_usable_l,
+    main_wheel_stowed_box_m,
+    nose_wheel_stowed_box_m,
+    tail_shaft_path_m,
+)
 from rotorcraft.core.performance import GRID_SPEEDS_M_S, SpeedSchedule, power_grid
 from rotorcraft.core.point_performance import point_performance_review
 from rotorcraft.core.reference_rotors import PROUTY_CARDS
@@ -351,6 +358,9 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
     flapping = flapping_review(sized, flap_cases)
     demand = max(flapping["aft_deg"], flapping["forward_deg"], flapping["lateral_deg"])
     history = closure_history(design, 9100.0, 8)
+    floats = size_floats(sized.mgw_kg, cg["m1"][0]["x_min_m"])
+    float_length_m = SPONSON_FLOAT_X_M[1] - SPONSON_FLOAT_X_M[0]
+    pack_m3 = stowed_float_pack_m3(floats.sponson_m3 / 2.0, float_length_m)
     return {
         "closure_history": history,
         "mgw_kg": sized.mgw_kg,
@@ -369,6 +379,7 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "fuel_study": _fuel_study(sized),
         "fuel_audit": fuel_audit(sized),
         "blade_study": blade_study(sized),
+        "retreating_blade": retreating_blade(sized),
         "prouty_cards": [
             {**c._asdict(), "mto_kg": c.mto_kg, "radius_m": c.radius_m, "ratio": c.inertia_ratio}
             for c in PROUTY_CARDS
@@ -396,11 +407,13 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         },
         "gear_options": _gear_options((x_band[0], x_band[1]), cg["m1"][0]["z_m"]),
         "fleet": fleets,
-        "ditching": size_floats(sized.mgw_kg, cg["m1"][0]["x_min_m"])._asdict(),
+        "ditching": floats._asdict(),
         "packaging": {
-            "rows": [{**r._asdict(), "fits": r.fits} for r in fit_table(tank)],
+            "rows": [{**r._asdict(), "fits": r.fits} for r in fit_table(tank, pack_m3)],
             "fuel_cell_usable_l": fuel_cell_usable_l(),
             "main_wheel_stowed_box_m": main_wheel_stowed_box_m(),
+            "nose_wheel_stowed_box_m": nose_wheel_stowed_box_m(),
+            "tail_shaft_path_m": tail_shaft_path_m(),
             "belly_upsweep_deg": belly_upsweep_deg(),
         },
         "maintenance_usd_1994_per_fh": ctm_maintenance_usd_per_fh(

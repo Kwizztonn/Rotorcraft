@@ -625,8 +625,8 @@ def f09_engines(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         1.5,
         [
             "Installed ratings per engine, 30 s = 1.37 MCP (RFP DDN 6). Margins in kW (MGW hover on two engines at "
-            "MCP; one engine at the M1 approach mass, 46.65 kt). RTM322 "
-            "has the higher 30-s TCDS rating and stays the alternative; the lighter engines lose up to 4 t of "
+            "MCP; one engine at the M1 approach mass, 46.65 kt). "
+            "The RTM322 stays the alternative; the lighter engines lose up to 4 t of "
             "one-engine hover capability for 20-30 kg."
         ],
         size=11,
@@ -870,7 +870,8 @@ def f13_gear_systems(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Open checks", {"size": 13, "color": GREY}),
             (
                 "Dynamic landing loads and the 0.9144 m/s OEI touchdown; tail clearance with the gear compressed; float "
-                "and exit clearance. Retraction saves cruise drag in M2 but needs bay volume in the sponsons.",
+                "and exit clearance; emergency extension. All three legs swing 90° aft: the main wheels stow in the sponsons "
+                "behind the float packs, the nose wheel under the cockpit floor.",
                 {"bold": False, "size": 13},
             ),
         ],

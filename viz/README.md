@@ -46,4 +46,4 @@ no camber). They show layout and proportions, not surface detail; `check_model.m
 the meshes against the design values. The kit is a **light-twin class** model (main rotor Ø 11.0 m, skids, 3,000 kg teaching
 point; sources and assumptions in `rotorcraft_blocks/README.md`). The deck uses its renders
 only to illustrate system architecture (cockpit, engines, MGB, swashplate). They are not
-Team 3 geometry: our aircraft has a 16.40 m rotor, retractable tricycle gear and 9,650 kg MGW.
+Team 3 geometry: our aircraft has a 16.40 m rotor, retractable tricycle gear and 9,614 kg MGW.
