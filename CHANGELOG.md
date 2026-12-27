@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.24.0 — 2026-12-27 (Category A take-off paths, corrected one-engine landing)
+
+The Rev3.8 sizing (masses, powers, fuel, speeds) is unchanged.
+
+### Added
+- `core/cat_a_takeoff.py` (ADR 0028): continued and rejected take-off after an engine failure at the TDP, runway
+  and helideck, and the flight after a failure at the LDP. Results under `cat_a` in `output/review.json`, figure
+  `takeoff`, Table and Figure in Appendix F of the group report. The one-engine mass-limit chart moved to Appendix F as well.
+- `selection.certificate_oei30_kw`; `nr_min_certificate` for the landing.
+
+### Changed
+- Compliance table of the group report: 8 met, 12 by analysis, none open. The fuel-cell drop row and the row for
+  flight after a failure at the LDP were stricter than the Brief.
+- `core/oei.py` moved to the 100/100 critical-coverage targets; `core/cat_a_takeoff.py` added.
+- `test_rejected_landing_profile`: the superseded mass of 9,916 kg now has to fall below 90 % rotor speed; the
+  Rev3.8 mass has to stay above it.
+
+### Fixed
+- One-engine landing: the power model gave too much credit for the descent and had no load factor. Lowest rotor
+  speed 97 % (M1) and 99 % (M2) with the Brief rating (was 100 %), 87 % and 92 % with the certificate rating.
+- Smooth curves showed corners in the charts, because Plotly drops points (`line.simplify`); it is now off.
+
 ## 0.23.0 — 2026-12-27 (group and individual report in LaTeX, corrected charts, CAD document layout)
 
 The Rev3.8 sizing (masses, powers, fuel, speeds) is unchanged. The slide decks are no longer updated from

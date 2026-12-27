@@ -18,6 +18,7 @@ import math
 from dataclasses import dataclass
 
 from rotorcraft.common.constants import INSTALLATION_LOSS, OEI30_TO_MCP
+from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.aircraft import AircraftModel, level_flight
 from rotorcraft.core.engine import power_lapse
 from rotorcraft.core.oei import static_oei_mass_limit
@@ -28,6 +29,7 @@ __all__ = [
     "EngineEntry",
     "EngineScreen",
     "Helicopter",
+    "certificate_oei30_kw",
     "screen_engine",
 ]
 
@@ -57,6 +59,14 @@ ENGINES = (
     EngineEntry("PT6C-67E", 217.0, 900.0, 1485.0),
     EngineEntry("Aneto-1K (E.009)", 260.0, 914.0, 1572.0),
 )
+
+
+def certificate_oei30_kw(name: str) -> float:
+    """Installed 30-s OEI power of the type certificate at sea level, ISA+15, kW."""
+    for entry in ENGINES:
+        if entry.name == name:
+            return entry.oei30_tcds_kw * K_LOSS
+    raise ModelInputError(f"no engine {name!r} in the catalogue")
 
 
 @dataclass(frozen=True)

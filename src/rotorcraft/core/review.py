@@ -77,6 +77,7 @@ from rotorcraft.core.point_performance import point_performance_review
 from rotorcraft.core.reference_rotors import PROUTY_CARDS
 from rotorcraft.core.rotor import blade_mesh, planform_geometry
 from rotorcraft.core.rotor_review import (
+    cat_a_review,
     clearance_review,
     dynamics_review,
     flapping_review,
@@ -397,6 +398,7 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "clearance": clearance_review(sized, demand),
         "yaw": yaw_review(sized, low_mass),
         "oei": oei,
+        "cat_a": cat_a_review(sized),
         "point": point,
         "advance_ratio": advance_ratio_review(
             sized, point["sea_level"]["vmax_kt"], point["cruise"]["vmax_kt"]

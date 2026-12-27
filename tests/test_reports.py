@@ -64,6 +64,25 @@ def test_headline_numbers_match_the_results_file(kind: str) -> None:
     assert not missing
 
 
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+def test_category_a_numbers_match_the_results_file() -> None:
+    d = read_json(REVIEW)
+    cat, landing = d["cat_a"], d["oei"]["landing"]
+    text = _text("group")
+    runway, deck = cat["runway"]["brief"], cat["deck"]["m1"]
+    expected = {
+        "runway TDP speed": f"{runway['tdp_speed_m_s']:.1f} m/s",
+        "runway lowest height": f"sinks to {runway['continued']['height_min_m']:.1f} m",
+        "rejected distance": f"stops {runway['rejected_distance_m']:.0f} m",
+        "deck TDP": f"{deck['brief']['tdp_height_m']:.1f} m above the deck",
+        "certificate descent": f"{-deck['certificate']['continued']['height_min_m']:.0f} m below",
+        "balked landing": f"{cat['balked']['m1']['brief']['height_min_m']:.1f} m above",
+        "landing power M1": f"{max(landing['m1']['required_kw']):,.0f} kW",
+        "landing rotor speed, certificate": f"{100 * landing['m1']['nr_min_certificate']:.0f} \\%",
+    }
+    assert {name: value for name, value in expected.items() if value not in text} == {}
+
+
 @pytest.mark.parametrize("kind", ["group", "individual"])
 def test_no_internal_or_superseded_wording(kind: str) -> None:
     # Rev2/Rev3.x and ADR are repository names; the numbers belong to the December review draft.

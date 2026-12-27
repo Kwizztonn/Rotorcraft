@@ -105,7 +105,7 @@ SECTIONS: tuple[Section, ...] = (
     Section(
         "Powerplant, OEI and performance",
         "Which engine, is the aircraft safe when one fails at the deck, and how far and high can it fly?",
-        "Two CT7-8A6 engines give a one-engine margin at the FPSO; the Category A landing keeps rotor speed at 100 %.",
+        "Two CT7-8A6 engines give a one-engine margin at the FPSO; the Category A landing keeps rotor speed above 90 %.",
         "l07_powerplant",
         "p06_speed_altitude",
         lambda d: [

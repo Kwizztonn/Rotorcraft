@@ -13,7 +13,7 @@ Date: 2026-12-19 (round 20, ADR 0021). Numbers from `output/review.json` at the 
 | §2.3 profile: 1 min TOP at each take-off and landing, cruise at 1,830 m at V_LRC, descent 120 KTAS and 500 ft/min, 15 min at 10 % MCP on deck, reserve 50 km V_BR + 30 min V_BE at 915 m | ledger | every segment in `core.mission` | met |
 | §2.4 yaw: 35 kt any direction, min and max GW | margin ≥ 0 | positive at every wind | met |
 | §2.4 cyclic authority over the CG range | show | 6.1° aft flapping, ±10° stops | met |
-| §2.4 OEI at the LDP, 30-s power, touchdown sink ≤ 0.9144 m/s | safe | NR ≥ 100 % with the DDN 6 rating; 0.75 m/s is the chosen touchdown sink, an input | met (screen) |
+| §2.4 OEI at the LDP, 30-s power, touchdown sink ≤ 0.9144 m/s | safe | NR ≥ 97 % (M1) and 99 % (M2) with the DDN 6 rating (ADR 0028); 0.75 m/s is the chosen touchdown sink, an input | met (screen) |
 | §2.4 ditching: floats, two rafts, upright and inverted egress | describe | 12.0 m³ floats (fresh water, AC 29-2C MG 10), roof floats | met (notional) |
 | §2.4 fleet and cost factors | table | 9 aircraft; CTM 934 USD(1994)/FH; MH/FH from comparable types | met |
 | DDN 6 ratings: TOP = 110 % MCP, 30-s OEI = 137 % MCP, 4.5 % installation loss | rule | 3,390.8 / 3,082.6 kW AEO; 2,111.5 kW one engine | met |
@@ -56,7 +56,7 @@ notes, and keyword passes over the chapters listed above for the values below.
 | Vortex-ring band (Prouty Ch. 2) | 0.23-1.25 v_h | 3.2-17.6 m/s descent | operating limit |
 | Vertical autorotation descent (Prouty Fig. 2.13) | ≈ 2 v_h | 28 m/s; forward 12.2 m/s at 85 kt | operating limit |
 | Tail-rotor drive torque (Prouty p. 116) | 2 × hover TR torque | 3,045 N·m (hover 1,523) | design value |
-| Rotor-speed limits (Prouty Ch. 2) | +10-20 % / −20-30 % | OEI landing NR ≥ 100 % | inside |
+| Rotor-speed limits (Prouty Ch. 2) | +10-20 % / −20-30 % | OEI landing NR ≥ 97 % (DDN 6 rating) | inside |
 | Shipborne touchdown sink (Seddon Ch. 7) | about 2 × land value | RFP 0.9144 m/s used | Brief governs |
 | Blade twist (Prouty Ch. 1, 10) | usual −5° to −16°; −20° closest to ideal in hover | −18° | outside the usual range, chosen for hover |
 | Maximum hover figure of merit (Prouty Ch. 1) | 0.75-0.80 | 0.74 | just below, conservative |

@@ -56,7 +56,7 @@ src/rotorcraft/
   common/  units (NIST SP 811), constants (SI, RFP values, team assumptions), exceptions, types
   core/    atmosphere, airfoil, rotor, hover (BEMT), forward (BET trim), aircraft (power balance),
            engine, performance (power grid, V_BE/V_BR/V_LRC), mission, sizing, mass/CG,
-           weights (AFDD/NDARC, lecture regression), yaw, oei, dynamics (flapping trim), fleet,
+           weights (AFDD/NDARC, lecture regression), yaw, oei, cat_a_takeoff (Category A take-off paths), dynamics (flapping trim), fleet,
            closed_form, fuel_audit, point_performance (climb, ceilings, V_max, autorotation),
            envelope (radius-payload, WAT, V-h, power curve, span loading), rotor_sweep, selection, trade_studies, review,
            layout (wetted areas, principal dimensions), airframe_weights (AFDD build-up), mass_review,

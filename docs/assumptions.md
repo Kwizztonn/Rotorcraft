@@ -109,7 +109,10 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Value | Status | Note |
 |---|---|---|
 | Static OEI hover limit | RFP §2.4 | 9,439 kg at 0 kt vs M1 approach 9,202 kg (DDN 6 rating); 8,620 kg with the type-certificate rating |
-| Pilot recognition 1.0 s; NR floor 0.90 (CAT A energy screen) | Team | values from the struck §2.5; NR min 1.0 at both FPSO masses |
+| Pilot recognition 1.0 s; NR floor 0.90 (CAT A energy screen) | Team | values from the struck §2.5; landing NR min 0.966 (M1) and 0.990 (M2) with the DDN 6 rating, 0.875 and 0.921 with the certificate rating (ADR 0028) |
+| Category A take-off: V_TOSS 24 m/s, forward acceleration 1.5 m/s² (1.2 m/s² on the 200 ft segment), climb-rate change ≤ 1.5 m/s², runway TDP height 10 m, vertical climb 1.5 m/s, rejected sink ≤ 2.5 m/s, run-on ≤ 10 m/s | Team | `core/cat_a_takeoff.py`; the TDP is the lowest one that meets 14 CFR 29.59-29.62 |
+| Power after the 30 s: 110 % MCP of one engine | Team | the Brief gives no 2-min rating |
+| No wind, no ground effect, no gear drag, point mass, controls held for 1.0 s | Team | H-V diagram not calculated |
 
 ## 8. Out of scope (ADR 0008)
 

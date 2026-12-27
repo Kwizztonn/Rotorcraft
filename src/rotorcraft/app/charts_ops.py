@@ -9,6 +9,7 @@ import plotly.graph_objects as go
 from rotorcraft.app.charts import (
     BLUE,
     GREY,
+    LIGHT,
     ORANGE,
     PURPLE,
     RED,
@@ -22,8 +23,11 @@ from rotorcraft.app.charts import (
     save,
 )
 from rotorcraft.common.constants import (
+    CAT_A_CLEARANCE_M,
     CAT_A_NR_FLOOR,
+    D_VALUE_LIMIT_M,
     DECK_MASS_LIMIT_KG,
+    HELIDECK_HEIGHT_M,
     OEI_RECOGNITION_S,
     OEI_SINK_LIMIT_M_S,
 )
@@ -34,6 +38,7 @@ __all__ = [
     "fig_landing",
     "fig_oei_static",
     "fig_point",
+    "fig_takeoff",
 ]
 
 Data = dict[str, Any]
@@ -81,7 +86,7 @@ def fig_landing(d: Data, path: Path) -> Path:
     t = ld["time_s"]
     floor = 100 * CAT_A_NR_FLOOR
     fig = new(3, 1, shared_xaxes=True, vertical_spacing=0.05, row_heights=[0.46, 0.27, 0.27])
-    power = "required: level flight + k m g w + m V dV/dt"
+    power = "required: P(V, w) + load factor + m V dV/dt"
     fig.add_trace(line(t, ld["required_kw"], power, BLUE), row=1, col=1)
     available = [ld["available_kw"]] * len(t)
     fig.add_trace(
@@ -97,6 +102,47 @@ def fig_landing(d: Data, path: Path) -> Path:
     fig.update_yaxes(title_text="Height (m)", range=[-1, 18], dtick=5, row=3, col=1)
     fig.update_xaxes(title_text="Time after engine failure at the LDP (s)", row=3, col=1)
     return save(fig, path, 7.2, 5.4)
+
+
+def _takeoff_panel(fig: go.Figure, cases: Data, row: int, title: str) -> None:
+    """Continued and rejected paths of one take-off, Brief rating solid, certificate dashed."""
+    show = row == 1
+    for key, dash, label in (("brief", "solid", "Brief"), ("certificate", "dash", "certificate")):
+        case = cases[key]
+        x0 = case["normal"]["distance_m"][-1] if "normal" in case else 0.0
+        for part, color in (("continued", BLUE), ("rejected", ORANGE)):
+            x = x0 + np.array(case[part]["distance_m"])
+            name = f"{part}, {label}"
+            trace = line(x, case[part]["height_m"], name, color, dash=dash, showlegend=show)
+            fig.add_trace(trace, row=row, col=1)
+        up = case.get("normal", {"distance_m": [0, 0], "height_m": [0, case["tdp_height_m"]]})
+        name = "both engines"
+        trace = line(up["distance_m"], up["height_m"], name, GREY, dash=dash)
+        fig.add_trace(trace.update(showlegend=show and key == "brief"), row=row, col=1)
+        mark = {"size": 9, "color": RED, "symbol": "circle"}
+        trace = go.Scatter(x=[x0], y=[case["tdp_height_m"]], mode="markers", marker=mark)
+        trace.update(name="decision point (TDP)", showlegend=show and key == "brief")
+        fig.add_trace(trace, row=row, col=1)
+    fig.update_yaxes(title_text=title, row=row, col=1)
+
+
+def fig_takeoff(d: Data, path: Path) -> Path:
+    """Category A take-off paths after an engine failure at the TDP: runway and helideck (M1)."""
+    c = d["cat_a"]
+    fig = new(2, 1, shared_xaxes=True, vertical_spacing=0.07, row_heights=[0.45, 0.55])
+    _takeoff_panel(fig, c["runway"], 1, "Height above<br>the runway (m)")
+    _takeoff_panel(fig, c["deck"]["m1"], 2, "Height above<br>the helideck (m)")
+    ref_h(fig, CAT_A_CLEARANCE_M, "15 ft", PURPLE, dash="dot", pos="bottom right", row=1, col=1)
+    ref_h(fig, -HELIDECK_HEIGHT_M, "sea", LIGHT, dash="solid", pos="top right", row=2, col=1)
+    half = D_VALUE_LIMIT_M / 2.0
+    deck = {"type": "rect", "x0": -half, "x1": half, "y0": -2.0, "y1": 0.0}
+    fig.add_shape(deck | {"fillcolor": GREY, "line": {"width": 0}}, row=2, col=1)
+    fig.update_yaxes(range=[0, 40], dtick=10, row=1, col=1)
+    fig.update_yaxes(range=[-38, 40], dtick=10, row=2, col=1)
+    title = "Distance from the start of the take-off (m)"
+    fig.update_xaxes(range=[-15, 400])
+    fig.update_xaxes(title_text=title, row=2, col=1)
+    return save(fig, path, 7.2, 5.5)
 
 
 def _point_mark(fig: go.Figure, x: float, y: float, color: str, row: int, symbol: str) -> None:

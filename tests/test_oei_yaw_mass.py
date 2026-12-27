@@ -37,7 +37,10 @@ def test_rejected_landing_profile():
     assert res.ldp_height_m == pytest.approx(16.425, rel=1e-3)
     assert res.ldp_distance_m == pytest.approx(132.0, rel=1e-3)
     assert res.height_m[-1] == pytest.approx(0.0, abs=1e-9)
-    assert 0.9 < res.nr_min <= 1.0
+    # 9,916 kg (Rev2) is above the 9,439 kg hover limit of one engine: the rotor slows below
+    # the 90 % floor. The Rev3.8 arrival mass stays above it.
+    assert res.nr_min < 0.9
+    assert rejected_landing(AircraftModel(), 9202.0, OEI, 11_101.0, LandingProfile()).nr_min > 0.9
 
 
 def test_yaw_sweep_any_direction():

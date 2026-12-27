@@ -112,6 +112,8 @@ targets = [
     "src/rotorcraft/core/advance_ratio.py",
     "src/rotorcraft/core/engine_options.py",
     "src/rotorcraft/core/sizing.py",
+    "src/rotorcraft/core/oei.py",
+    "src/rotorcraft/core/cat_a_takeoff.py",
 ]
 legacy_targets = [
     "src/rotorcraft/common/units.py",
@@ -122,7 +124,6 @@ legacy_targets = [
     "src/rotorcraft/core/engine.py",
     "src/rotorcraft/core/airframe_weights.py",
     "src/rotorcraft/core/mission.py",
-    "src/rotorcraft/core/oei.py",
 ]
 
 [tool.test-ratio]

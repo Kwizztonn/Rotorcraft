@@ -2,8 +2,9 @@
 
 import pytest
 
+from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.engine import Powerplant
-from rotorcraft.core.selection import ENGINES, K_LOSS, screen_engine
+from rotorcraft.core.selection import ENGINES, K_LOSS, certificate_oei30_kw, screen_engine
 from rotorcraft.core.sizing import Design
 
 
@@ -17,3 +18,10 @@ def test_selected_engine_screen_matches_the_installed_ratings() -> None:
     # the certificate case differs from the brief case only by the 30 s power available
     gap = screen.oei30_rfp_kw - entry.oei30_tcds_kw * K_LOSS
     assert screen.heavy_rfp_margin_kw - screen.heavy_tcds_margin_kw == pytest.approx(gap, rel=1e-9)
+
+
+def test_certificate_rating_of_the_selected_engine() -> None:
+    # catalogue rating 2,122 kW with the K_LOSS factor; 0.1 kW is the rounding of the report value
+    assert certificate_oei30_kw("CT7-8A6") == pytest.approx(1883.98, abs=0.1)
+    with pytest.raises(ModelInputError, match="no engine 'X'"):
+        certificate_oei30_kw("X")

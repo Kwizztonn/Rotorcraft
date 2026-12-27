@@ -84,26 +84,26 @@ Landing at the airport & 8,715 & +202 & \textminus26 & 8,074 & +371 & +144\\\bot
 \end{tabularx}\end{table}
 
 The largest mass for this hover is 9,439~kg with the Brief rule and 8,620~kg with the certificate. At 9,614~kg the aircraft cannot hover on one engine, so it
-leaves the airport from the runway: from 20~kt the limit is 9,777~kg (Figure~\ref{fig:6-oei}). At 10~kt the calculated limit
-is 9,188~kg, 14~kg below the arrival mass of M1. Part of this dip comes from the change between the hover model and the forward-flight model, so we read it as zero margin. This
-check of Category~A covers power and energy; the take-off path and the rejected take-off are open items.
+leaves the airport from the runway: from 20~kt the limit is 9,777~kg (Figure~\ref{fig:F-oei}). At 10~kt it is 9,188~kg, 14~kg below the arrival mass of M1.
+Part of this dip comes from the change between two power models, so we read it as zero margin.
 
-\fig[0.72]{oei_static}{6-oei}{Largest mass for level flight on one engine at sea level, ISA+15, with the 30-second power of the Brief. LDP: landing decision point.}
+\textbf{Take-off paths.} After an engine failure at the take-off decision point (TDP) the aircraft must be able to fly on or to land again. With the Brief rating both work under
+14~CFR Part~29 \cite{CFR14Part29} (Table~\ref{tab:F-takeoff}, Figure~\ref{fig:F-takeoff}). On the runway the TDP is at 10~m and 9.5~m/s. In continued flight the aircraft sinks to 5.1~m (rule: 4.6~m,
+15~ft); in a rejected take-off it stops 119~m after the start. On the helideck the TDP is 9.5~m above the deck in M1 and 5.5~m in M2, and all parts clear the deck edge by at least 4.8~m. The rotor keeps at least
+90~\% of its speed, our limit. With the certificate rating the aircraft can fly on, but in M1 it sinks 22~m below the deck, and some landings slow the rotor to less than 90~\%.
 
 \subsection{Landing Decision Point and Landing Profile}\label{sec:6.8}
 The landing decision point (LDP) is 16.4~m above the helideck, or 51~m above the sea, at 24~m/s (47~kt) and 132~m before the touchdown point. If an engine fails there, the
 aircraft can land or fly away. The landing has 1~s of pilot reaction at a sink rate of 1.8~m/s and then 9~s of deceleration to zero speed. A flare in the last
 3~s reduces the sink rate to 0.75~m/s; the Brief allows 0.91~m/s. We chose these values. The result is the power that the rotors need:
 \begin{equation}
-P_{req}=P_{level}(m,V)+k\,m\,g\,\dot h+m\,V\,\dot V,\label{eq:6-landing}
+P_{req}=P(m,V,\dot h)+S\,(n-1)+m\,V\,\dot V+m\,\dot h\,\ddot h,\label{eq:6-landing}
 \end{equation}
-where $\dot h$ is the vertical speed (negative in descent) and $\dot V$ the change of speed (negative when slowing down). The highest value is 1,942~kW in M1 and 1,851~kW in M2, 8.9~s after the
-failure. One engine gives 2,005~kW after the losses with the Brief rule, so the rotor speed stays at 100~\%. With the certificate rating it gives 1,784~kW. The rotor then uses its stored
-energy and slows to 97~\% in M1 and 99~\% in M2, above our limit of 90~\%. So the helicopter can land with both ratings, but it can hover only with the Brief rule.
+where $P$ is the power of steady flight at the vertical speed $\dot h$, $n$ the load factor and $S$ the extra power for one unit of load factor. The highest value is 2,188~kW in M1 and 2,083~kW in M2, 8.7~s after the
+failure. One engine gives 2,005~kW after the losses with the Brief rule. The rotor covers the difference with its stored energy and slows to 97~\% in M1 and 99~\% in M2, above our limit of 90~\%.
+With the certificate rating (1,784~kW) it slows to 92~\% in M2 but to 87~\% in M1, so the M1 landing is shown only for the Brief rule.
 
-\textbf{Continued flight.} At the LDP speed one engine gives a steady climb of 6.9~m/s in M1 and 7.8~m/s in M2 (certificate rating: 4.7 and 5.5~m/s).
-After the 30~seconds, the MCP of one engine still gives 3.5~m/s at 80~kt in M1. The reaction second costs 1.8~m of the 51~m above the sea; the
-change from descent to climb is not modelled. Figure~\ref{fig:F-landing} shows the landing over time.
+\textbf{Continued flight.} The aircraft can also fly on after a failure at the LDP. With both ratings it stays 13.5~m above the deck (rule: 4.6~m), and in M1 it reaches 305~m (1,000~ft) after 56~s with the Brief rating. Figure~\ref{fig:F-landing} shows the landing over time.
 
 \subsection{Daily Operations and Fleet Sizing}\label{sec:6.9}
 Nine active aircraft move 200 passengers per day to each ring. The demand needs $\lceil200/16\rceil=13$ flights of M1 and $\lceil200/10\rceil=20$ flights of M2. One flight with 40~minutes at the

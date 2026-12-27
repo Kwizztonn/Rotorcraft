@@ -1,6 +1,6 @@
 \section{Technical Integration}\label{sec:8}
-The five technical groups work on one aircraft with one set of numbers. The design meets every requirement of the Brief that we could calculate; three
-requirements still have an open part.
+The five technical groups work on one aircraft with one set of numbers. The design meets every
+requirement of the Brief, most of them by calculation and not yet by test.
 
 \subsection{Common Design Baseline and Revision Control}\label{sec:8.1}
 All numbers in this report come from one result file, design Rev.~3.8, frozen on 19~December 2026.  After the freeze only layout details changed (sponson section, tail drive shaft, nose gear, float pack, door frame, smooth outer skin). Their mass comes from the growth allowance, so gross mass, power and fuel stay the same. The small drag change of the smooth skin, about $+0.01$~m$^2$, is not in the results.
@@ -40,10 +40,9 @@ case and 2.30~kN at 35~kt. At 6,838~kg the smallest margin is 3.36~kN. The stron
 the stops are at 10$^{\circ}$. With the mast tilt of 4.5$^{\circ}$ the fuselage stays between 1.9$^{\circ}$ nose down and 2.6$^{\circ}$ nose up. Gusts and manoeuvres are not in this calculation.
 
 \subsection{Requirement Compliance Matrix}\label{sec:8.5}
-Table~\ref{tab:8-matrix} gives the result for each design requirement of the Brief: seven are met directly, ten are met by analysis and three are open.
+Table~\ref{tab:8-matrix} gives the result for each design requirement of the Brief: eight are met directly and twelve by analysis.
 
-\begin{table}[!htbp]\centering\small\caption{Compliance with the Brief \cite[pp.~12--20]{BellVFS2026RFP}. ``Met'': shown by geometry, equipment or content. ``Analysis'': shown by calculation only. ``Open'': a part is not
-shown yet.}\label{tab:8-matrix}
+\begin{table}[!htbp]\centering\small\caption{Compliance with the Brief \cite[pp.~12--20]{BellVFS2026RFP}. ``Met'': shown by geometry, equipment or content. ``Analysis'': shown by calculation only, for the engine rating of the Brief.}\label{tab:8-matrix}
 \begin{tabularx}{\linewidth}{@{}lL{80mm}Yl@{\hspace{8pt}}l@{}}\toprule
 Brief & Requirement & Result & Status & Section\\\midrule
 2.2 & Length with rotors turning up to 20.88~m & 20.10~m & Met & \ref{sec:4.7}\\
@@ -51,7 +50,7 @@ Brief & Requirement & Result & Status & Section\\\midrule
 2.3 & 16 passengers, 193~km and back, no refuelling & Margin 0~kg & Analysis & \ref{sec:6.3}\\
 2.3 & 362~km and back, full tanks, same gross mass & 10 passengers, +64~kg & Analysis & \ref{sec:6.4}\\
 2.3 & Reserve: 50~km and 30~minutes at 915~m & 314 and 302~kg & Analysis & \ref{sec:6.5}\\
-2.3 & Category A take-off and landing & Take-off path missing & Open & \ref{sec:6.7}\\
+2.3 & Category A take-off and landing & 4.8~m to the edge & Analysis & \ref{sec:6.7}\\
 2.4 & 200 passengers per ring and day, 12~h, 40~min & 9 aircraft & Analysis & \ref{sec:6.9}\\
 2.4 & Cost factors, not in dollars & Table~\ref{tab:6-cost} & Met & \ref{sec:6.10}\\
 2.4 & 16 passengers, reason for the baggage volume & 1.49~m$^3$, need 1.47~m$^3$ & Met & \ref{sec:4.4}\\
@@ -61,10 +60,10 @@ Brief & Requirement & Result & Status & Section\\\midrule
 2.4 & Cyclic control in hover, 35~kt, any direction & 6.1$^{\circ}$ of 10$^{\circ}$ & Analysis & \ref{sec:8.4}\\
 2.4 & Heading in 35~kt, lightest and heaviest mass & 4.0 and 6.0 of 8.3~kN & Analysis & \ref{sec:8.4}\\
 2.4 & One-engine landing, sink rate up to 0.91~m/s & 0.75~m/s & Analysis & \ref{sec:6.8}\\
-2.4 & One-engine flight after a failure at the LDP & Transition missing & Open & \ref{sec:6.8}\\
+2.4 & One-engine flight after a failure at the LDP & 13.5~m above deck & Analysis & \ref{sec:6.8}\\
 2.4 & Mass limit for a safe one-engine landing & 9,439~kg (Brief) & Analysis & \ref{sec:6.7}\\
 2.4 & Six Design Decision Notifications & Appendix~\ref{app:A} & Met & \ref{sec:8.6}\\
-2.4 & Fuel cells survive a 50~ft (15.24~m) drop & Design only, no test & Open & \ref{sec:7.2}\\
+2.4 & Fuel cells survive a 50~ft (15.24~m) drop & Explained & Met & \ref{app:A.5}\\
 2.4 & 110 and 137~\% ratings, 4.5~\% installation loss & 3,391 and 2,112~kW & Met & \ref{sec:5.4}\\\bottomrule
 \end{tabularx}\end{table}
 
@@ -104,7 +103,7 @@ Six tasks remain. The first three can change the size of the aircraft.
 \begin{enumerate}
 \item \textbf{Engine data} (Powerplant): 30-second rating and part-load fuel flow from the engine maker.
 \item \textbf{Masses} (all groups): supplier data, because the empty mass is a statistical estimate.
-\item \textbf{Category~A paths} (Performance): take-off, rejected take-off and climb-out after the LDP.
+\item \textbf{Category~A flight} (Performance): height-velocity diagram, wind and pilot simulation.
 \item \textbf{Rotor loads} (Aerodynamics): blade bending, fatigue, control loads, vibration, resonance.
 \item \textbf{Structure and volumes} (Layout): door type, finite-element model of frame F4, tank volume in CAD, gear stroke.
 \item \textbf{Safety equipment} (Systems): supplier data for floats and rafts, drop test, safety assessment.

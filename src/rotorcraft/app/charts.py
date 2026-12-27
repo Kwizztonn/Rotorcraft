@@ -81,6 +81,7 @@ def _axis(title: str = "") -> dict[str, Any]:
 def line(x: npt.ArrayLike, y: npt.ArrayLike, name: str, color: str, **kw: object) -> go.Scatter:
     """Line trace in one chart colour; ``width``, ``dash`` and ``mode`` override the defaults."""
     style = {"color": color, "width": kw.pop("width", 2.6), "dash": kw.pop("dash", "solid")}
+    style["simplify"] = False  # plotly drops points otherwise, and smooth curves show corners
     return go.Scatter(x=x, y=y, name=name, mode=kw.pop("mode", "lines"), line=style, **kw)
 
 

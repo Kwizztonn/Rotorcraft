@@ -53,6 +53,7 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "yaw_polar": cr.fig_yaw_polar,
     "oei_static": co.fig_oei_static,
     "landing": co.fig_landing,
+    "takeoff": co.fig_takeoff,
     "point": co.fig_point,
     "fuel_laws": c3.fig_fuel_laws,
     "waterfall": c3.fig_waterfall,

@@ -12,19 +12,39 @@ from typing import Any
 import numpy as np
 
 from rotorcraft.common.constants import (
+    CAT_A_SCREEN_M,
     CLIMB_POWER_FACTOR,
     CRUISE_ALTITUDE_M,
     DRIVELINE_EFFICIENCY,
     FLAPPING_STOP_DEG,
     G_M_S2,
+    HELIDECK_HEIGHT_M,
     KNOT_M_S,
     MR_HINGE_OFFSET_M,
     MR_MAST_TILT_DEG,
     POLAR_LIFT_SLOPE_PER_RAD,
     REV31_HUB_HEIGHT_M,
+    TOP_TO_MCP,
 )
 from rotorcraft.core.aircraft import TailRotor, d_value_m, level_flight, tip_gap_m
 from rotorcraft.core.atmosphere import hot_day
+from rotorcraft.core.cat_a_takeoff import (
+    ACCEL_M_S2,
+    DECK_CLIMB_M_S,
+    RUNWAY_TDP_HEIGHT_M,
+    TOUCHDOWN_SPEED_M_S,
+    V_CLIMB_M_S,
+    V_TOSS_M_S,
+    EnginePower,
+    FlightState,
+    Path,
+    deck_clearance_m,
+    deck_decision_height_m,
+    fly_away,
+    normal_takeoff,
+    rejected_takeoff,
+    runway_decision_speed_m_s,
+)
 from rotorcraft.core.dynamics import (
     BladeMoments,
     blade_mass_moments,
@@ -42,10 +62,15 @@ from rotorcraft.core.layout import (
 )
 from rotorcraft.core.oei import (
     LandingProfile,
+    PowerMap,
+    net_shaft_kw,
+    power_map,
     rejected_landing,
+    rotor_energy_kj,
     static_oei_mass_limit,
 )
 from rotorcraft.core.rotor import RotorDesign
+from rotorcraft.core.selection import certificate_oei30_kw
 from rotorcraft.core.sizing import (
     SizedDesign,
     blade_mass_kg,
@@ -54,6 +79,7 @@ from rotorcraft.core.yaw import ndarc_tail_diameter_m, worst_heading, yaw_sweep
 
 __all__ = [
     "blade_model",
+    "cat_a_review",
     "clearance_review",
     "dynamics_review",
     "flapping_review",
@@ -61,6 +87,7 @@ __all__ = [
     "yaw_review",
 ]
 
+_DECK_LOADING = 5  # ledger row of the FPSO idle; its end mass is the FPSO take-off mass
 _MAST_TILTS_DEG = (0.0, 1.0, 2.0, 3.0, 4.0, 4.5, 5.0, 6.0)
 _YAW_WINDS_KT = (0.0, 0.5, 1.0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 20.0, 25.0, 30.0, 35.0)
 _HUB_SCAN_M = tuple(REV31_HUB_HEIGHT_M + 0.05 * i for i in range(13))  # 4.05-4.65 m
@@ -208,13 +235,16 @@ def oei_review(sized: SizedDesign) -> dict[str, Any]:
     limits = [static_oei_mass_limit(ac, rate.oei30_kw, v * KNOT_M_S) for v in _OEI_SPEEDS_KT]
     r = ac.rotor
     inertia = r.blades * blade_model(r).axis_inertia_kg_m2
+    tcds_kw = certificate_oei30_kw(pp.engine.name)
     landing = {}
     for name, res in (("m1", sized.m1), ("m2", sized.m2)):
         lr = rejected_landing(ac, res.approach_mass_kg, rate.oei30_kw, inertia, LandingProfile())
         hover = level_flight(ac, res.approach_mass_kg, 0.0, 0.0).installed_kw
+        cert = rejected_landing(ac, res.approach_mass_kg, tcds_kw, inertia, LandingProfile())
         landing[name] = {
             "mass_kg": res.approach_mass_kg,
             "nr_min": lr.nr_min,
+            "nr_min_certificate": cert.nr_min,
             "ldp_height_m": lr.ldp_height_m,
             "ldp_distance_m": lr.ldp_distance_m,
             "hover_kw": hover,
@@ -238,11 +268,88 @@ def oei_review(sized: SizedDesign) -> dict[str, Any]:
         "speeds_kt": list(_OEI_SPEEDS_KT),
         "mass_limit_kg": limits,
         "oei30_kw": rate.oei30_kw,
+        "certificate_oei30_kw": tcds_kw,
         "inertia_kg_m2": inertia,
         "landing": landing,
         "oei_climb_80kt_m_s": climb,
         "ldp_speed_m_s": LandingProfile().speed_m_s,
     }
+
+
+def _path_data(path: Path) -> dict[str, Any]:
+    """Time history of a path for the figures, with its lowest height and rotor speed."""
+    out: dict[str, Any] = {key: value.tolist() for key, value in vars(path).items()}
+    return out | {"nr_min": path.nr_min, "height_min_m": path.height_min_m}
+
+
+def _runway_case(table: PowerMap, power: EnginePower) -> dict[str, Any]:
+    """Runway take-off: TDP, accelerate-stop and take-off distances (29.61, 29.62)."""
+    speed, all_safe = runway_decision_speed_m_s(table, power)
+    start = FlightState(speed, RUNWAY_TDP_HEIGHT_M, 0.0)
+    normal, height, _ = normal_takeoff(speed)
+    go = fly_away(table, start, power)
+    stop = rejected_takeoff(table, start, power, min(speed, TOUCHDOWN_SPEED_M_S))
+    # 1 % of V_TOSS: the speed control reaches it asymptotically.
+    fast = go.speed_m_s >= 0.99 * V_TOSS_M_S
+    end = go.index_where(fast & (go.height_m >= CAT_A_SCREEN_M) & (go.climb_m_s > 0.0))
+    roll = float(stop.speed_m_s[-1]) ** 2 / (2.0 * ACCEL_M_S2)
+    return {
+        "tdp_speed_m_s": speed,
+        "tdp_height_m": RUNWAY_TDP_HEIGHT_M,
+        "all_rejections_safe": all_safe,
+        "normal": {"distance_m": normal.tolist(), "height_m": height.tolist()},
+        "continued": _path_data(go),
+        "rejected": _path_data(stop),
+        "takeoff_distance_m": float(normal[-1] + go.distance_m[end]),
+        "rejected_distance_m": float(normal[-1] + stop.distance_m[-1]) + roll,
+    }
+
+
+def _deck_case(table: PowerMap, power: EnginePower) -> dict[str, Any]:
+    """Vertical take-off from the helideck: TDP height, deck-edge and water clearance (29.60)."""
+    height, all_safe = deck_decision_height_m(table, power)
+    start = FlightState(0.0, height, DECK_CLIMB_M_S)
+    go = fly_away(table, start, power)
+    return {
+        "tdp_height_m": height,
+        "all_rejections_safe": all_safe,
+        "continued": _path_data(go),
+        "rejected": _path_data(rejected_takeoff(table, start, power, 0.0)),
+        "deck_clearance_m": deck_clearance_m(go),
+        "water_clearance_m": HELIDECK_HEIGHT_M + go.height_min_m,
+    }
+
+
+def cat_a_review(sized: SizedDesign) -> dict[str, Any]:
+    """Category A take-offs and the balked landing for the Brief and the certificate rating."""
+    ac, pp = sized.design.aircraft, sized.design.powerplant
+    rate, mcp_one = pp.ratings(0.0), pp.installed_mcp_one_kw(0.0)
+    inertia = ac.rotor.blades * blade_model(ac.rotor).axis_inertia_kg_m2
+    energy = rotor_energy_kj(ac, inertia)
+    sustained = net_shaft_kw(mcp_one * TOP_TO_MCP)
+    ratings = {"brief": rate.oei30_kw, "certificate": certificate_oei30_kw(pp.engine.name)}
+    power = {k: EnginePower(net_shaft_kw(kw), sustained, energy) for k, kw in ratings.items()}
+    airport = power_map(ac, sized.mgw_kg)
+    out: dict[str, Any] = {
+        "v_toss_m_s": V_TOSS_M_S,
+        "airport_mass_kg": sized.mgw_kg,
+        "climb_200ft_m_s": airport.climb_m_s(V_TOSS_M_S, sustained),
+        "climb_1000ft_m_s": airport.climb_m_s(V_CLIMB_M_S, net_shaft_kw(mcp_one)),
+        "runway": {k: _runway_case(airport, p) for k, p in power.items()},
+        "deck": {},
+        "balked": {},
+    }
+    ldp = LandingProfile()
+    ldp_height = float(ldp.sink_m_s * (ldp.recognition_s + ldp.decel_s))
+    ldp_height -= (ldp.sink_m_s - ldp.touchdown_sink_m_s) * ldp.flare_s / 2.0
+    for name, res in (("m1", sized.m1), ("m2", sized.m2)):
+        deck = power_map(ac, res.segments[_DECK_LOADING].mass_end_kg)
+        out["deck"][name] = {k: _deck_case(deck, p) for k, p in power.items()}
+        out["deck"][name]["mass_kg"] = deck.mass_kg
+        arrival = power_map(ac, res.approach_mass_kg)
+        start = FlightState(ldp.speed_m_s, ldp_height, -ldp.sink_m_s)
+        out["balked"][name] = {k: _path_data(fly_away(arrival, start, p)) for k, p in power.items()}
+    return out
 
 
 def dynamics_review(sized: SizedDesign) -> dict[str, float]:

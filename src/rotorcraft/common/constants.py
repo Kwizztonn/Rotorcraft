@@ -57,6 +57,7 @@ OEI30_TO_MCP = 1.37  # 30-s OEI power = 137 % MCP (DDN 6)
 INSTALLATION_LOSS = 0.045  # 4.5 % of rated power (DDN 6)
 D_VALUE_LIMIT_M = 20.88  # rotors-turning overall length (§2.2)
 DECK_MASS_LIMIT_KG = 12_000.0  # FPSO helideck (§2.2)
+HELIDECK_HEIGHT_M = 35.0  # FPSO helideck above the water (§2.2)
 OEI_SINK_LIMIT_M_S = 0.9144  # 3 ft/s at OEI touchdown (§2.4)
 VLRC_SPECIFIC_RANGE_RATIO = 0.99  # V_LRC: 1 % less fuel efficiency than V_BR (§3)
 DAILY_PAX_PER_MISSION = 200  # §2.4
@@ -209,6 +210,10 @@ SEAT_ROW_X_M = (3.80, 4.69, 5.58, 6.47)
 SEAT_COLUMN_Y_M = (-0.94, -0.48, 0.48, 0.94)
 SEAT_WIDTH_M = 0.44  # 17.3 in, crashworthy offshore seat envelope (team)
 SEAT_DEPTH_M = 0.46
+CAT_A_CLEARANCE_M = 4.572  # 15 ft: lowest continued take-off, deck edge [CFR14Part29, 29.59-60]
+CAT_A_SCREEN_M = 10.668  # 35 ft: end of the runway take-off distance [CFR14Part29, 29.61(a)]
+CAT_A_CLIMB_200FT_M_S = 0.508  # 100 ft/min at V_TOSS [CFR14Part29, 29.67(a)(1)]
+CAT_A_CLIMB_1000FT_M_S = 0.762  # 150 ft/min at 1,000 ft, MCP [CFR14Part29, 29.67(a)(2)]
 MIN_AISLE_WIDTH_M = 0.51  # 20 in at >= 25 in above the floor, 11-19 seats [EASACS29, CS 29.815]
 SEAT_Z_M = 1.84
 SEAT_CUSHION_HEIGHT_M = 0.40  # cushion top above the cabin floor (drawing concept)
