@@ -1,4 +1,4 @@
-"""Review charts (Plotly) of the Rev3 studies: fuel audit, MGW history, tail, mast, fleet."""
+"""Review charts (Plotly) of the design studies: fuel audit, MGW history, tail, mast, fleet."""
 
 from pathlib import Path
 from typing import Any
@@ -9,10 +9,13 @@ import plotly.graph_objects as go
 from rotorcraft.app.charts import (
     BLUE,
     GREY,
-    LIGHT,
+    INK,
+    NOTE_PX,
     ORANGE,
     PURPLE,
     RED,
+    hover_key,
+    hover_line,
     line,
     new,
     ref_h,
@@ -36,12 +39,32 @@ __all__ = [
 
 Data = dict[str, Any]
 _LAW_STYLE = {
-    "ct7_family": (BLUE, "CT7 MCP flow + NDARC shape (adopted)"),
-    "team": (GREY, "team law (Rev3)"),
-    "lecture_rtm322": (PURPLE, "lecture RTM322 chart"),
-    "ndarc_typical": (ORANGE, "NDARC RPTEM typical"),
+    "ct7_family": (BLUE, "CT7 flow at MCP, NDARC shape (adopted)"),
+    "team": (GREY, "linear law of the November sizing"),
+    "lecture_rtm322": (PURPLE, "RTM322 chart of the lecture"),
+    "ndarc_typical": (ORANGE, "NDARC typical turboshaft"),
 }
-_DASH = {"-": "solid", "--": "dash", ":": "dot"}
+_STEPS = (  # one label per entry of review["rev3"]["waterfall"], between the two totals
+    "November sizing",
+    "fuel law, f = 2.82 m²",
+    "tail rotor Ø3.38 m",
+    "blade −18° / 0.68",
+    "cruise at V<sub>LRC</sub>",
+    "CT7 fuel flow",
+    "airfoil data (Bousman)",
+    "AFDD mass equations",
+    "hub raised 0.50 m",
+    "swept tip, 20° anhedral",
+    "Rev. 3.8",
+)
+_LOADING_LABEL = {"H160": "top center", "S-92A": "bottom left"}  # keeps the labels apart
+_YAW_CASES = (  # key of review["rev3"]["yaw_candidates"]["cases"], label, colour, dash
+    ("Rev2 rotor, Ø3.30", "earlier blade, Ø3.30 m", ORANGE, "dash"),
+    ("Rev3 rotor, Ø3.30", "adopted blade, Ø3.30 m", ORANGE, "solid"),
+    ("Rev3 rotor, Ø3.38", "adopted, Ø3.38 m, 248 rpm", BLUE, "solid"),
+    ("Rev3 244 rpm, Ø3.38", "244 rpm, Ø3.38 m", PURPLE, "dash"),
+    ("Rev3 238 rpm, Ø3.38", "238 rpm, Ø3.38 m", PURPLE, "dot"),
+)
 
 
 def fig_fuel_laws(d: Data, path: Path) -> Path:
@@ -77,84 +100,56 @@ def fig_fuel_laws(d: Data, path: Path) -> Path:
     seg = d["m1"]["segments"]
     for i, label in ((2, "cruise V<sub>LRC</sub>"), (12, "final reserve")):
         ref_v(fig, seg[i]["power_kw"], label, GREY, pos="bottom right")
-    fig.update_xaxes(title_text="Installed power, both engines (kW)", range=[p[0], p[-1]])
-    fig.update_yaxes(title_text="Fuel flow at 1830 m (kg/h)")
-    fig.update_layout(
-        legend={"orientation": "v", "x": 0.01, "y": 0.99, "yanchor": "top", "font": {"size": 12}}
-    )
-    return save(fig, path, 6.4, 3.9)
+    title = "Installed power, both engines (kW)"
+    fig.update_xaxes(title_text=title, range=[p[0], p[-1]], tickformat=",.0f")
+    fig.update_yaxes(title_text="Fuel flow at 1,830 m (kg/h)", tickformat=",.0f")
+    return save(fig, path, 7.2, 4.9)
 
 
 def fig_waterfall(d: Data, path: Path) -> Path:
-    """MGW from Rev2 through Rev3, Rev3.1, Rev3.2 and Rev3.3 to the Rev3.8 closure step by step."""
-    steps = d["rev3"]["waterfall"]
-    labels = [
-        "Rev2",
-        "fuel law,<br>f = 2.82 m²",
-        "tail<br>Ø3.38 m",
-        "blade<br>−18°/0.68",
-        "cruise<br>V<sub>LRC</sub>",
-        "CT7 MCP<br>fuel flow",
-        "Bousman<br>airfoils",
-        "AFDD<br>masses",
-        "hub<br>+0.50 m",
-        "Rev3.4<br>tip",
-        "Rev3.8",
-    ]
-    values = [d["rev2_mgw_kg"], *(s["mgw_kg"] for s in steps)]
+    """MGW from the November sizing to the Rev. 3.8 closure, one design step per bar."""
+    values = [d["rev2_mgw_kg"], *(s["mgw_kg"] for s in d["rev3"]["waterfall"])]
     deltas = [values[0], *np.diff(values), values[-1]]
     fig = new()
     fig.add_trace(
         go.Waterfall(
-            x=labels,
-            y=deltas,
+            y=_STEPS,
+            x=deltas,
+            orientation="h",
             measure=["absolute", *["relative"] * (len(values) - 1), "total"],
-            text=[f"{values[0]:,.1f}", *(f"{v:+.1f}" for v in deltas[1:-1]), f"{values[-1]:,.1f}"],
+            text=[f"{values[0]:,.0f}", *(f"{v:+,.1f}" for v in deltas[1:-1]), f"{values[-1]:,.0f}"],
             textposition="outside",
-            textfont={"size": 12, "color": BLUE},
+            textfont={"size": NOTE_PX, "color": INK},
             cliponaxis=False,
             increasing={"marker": {"color": ORANGE}},
             decreasing={"marker": {"color": PURPLE}},
             totals={"marker": {"color": BLUE}},
-            connector={"line": {"color": LIGHT, "width": 1, "dash": "dot"}},
+            connector={"line": {"color": GREY, "width": 1, "dash": "dot"}},
             showlegend=False,
         )
     )
-    fig.update_yaxes(
-        title_text="MGW (kg)", range=[min(values) - 120, max(values) + 70], tickformat=",.0f"
+    fig.update_xaxes(
+        title_text="MGW (kg), axis from 9,400 kg", range=[9400, 10520], tickformat=",.0f"
     )
-    fig.update_xaxes(tickfont={"size": 11})
-    return save(fig, path, 7.2, 3.6)
+    fig.update_yaxes(autorange="reversed", showgrid=False)
+    return save(fig, path, 7.2, 4.9)
 
 
 def fig_yaw_candidates(d: Data, path: Path) -> Path:
     """Worst-heading tail thrust margin over wind for the tail / rpm candidates."""
     yc = d["rev3"]["yaw_candidates"]
-    styles = {
-        "Rev2 rotor, Ø3.30": (ORANGE, "--"),
-        "Rev3 rotor, Ø3.30": (ORANGE, "-"),
-        "Rev3 rotor, Ø3.38": (BLUE, "-"),
-        "Rev3 244 rpm, Ø3.38": (PURPLE, "--"),
-        "Rev3 238 rpm, Ø3.38": (PURPLE, ":"),
-    }
     fig = new()
-    for name, (color, ls) in styles.items():
-        fig.add_trace(
-            line(
-                yc["winds_kt"],
-                np.array(yc["cases"][name][0]) / 1000.0,
-                name,
-                color,
-                dash=_DASH[ls],
-                mode="lines+markers",
-                marker={"size": 5},
-            )
+    for key, label, color, dash in _YAW_CASES:
+        margin = np.array(yc["cases"][key][0]) / 1000.0
+        marks = {"size": 6}
+        hover_line(
+            fig, yc["winds_kt"], margin, label, color, dash=dash, mode="lines+markers", marker=marks
         )
-    fig.add_hline(y=0.0, line={"color": RED, "width": 1.4})
+    hover_key(fig)
+    ref_h(fig, 0.0, "no margin", RED, dash="solid", pos="bottom right")
     fig.update_xaxes(title_text="Wind speed, worst heading (kt)")
     fig.update_yaxes(title_text="0.75 T<sub>max</sub> − T<sub>TR</sub> at MGW (kN)")
-    fig.update_layout(legend={"font": {"size": 12}})
-    return save(fig, path, 6.0, 3.8)
+    return save(fig, path, 7.2, 4.6)
 
 
 def fig_mast(d: Data, path: Path) -> Path:
@@ -166,7 +161,7 @@ def fig_mast(d: Data, path: Path) -> Path:
         line(
             tau,
             [r["aft_deg"] for r in st],
-            "hover/35 kt aft flapping",
+            "hover in 35 kt wind, aft flapping",
             BLUE,
             mode="lines+markers",
             marker={"size": 6},
@@ -176,7 +171,7 @@ def fig_mast(d: Data, path: Path) -> Path:
         line(
             tau,
             [r["cruise145_flap_aft_deg"] for r in st],
-            "145 KTAS aft flapping",
+            "145 kt, aft flapping",
             PURPLE,
             mode="lines+markers",
             marker={"size": 6, "symbol": "square"},
@@ -186,13 +181,13 @@ def fig_mast(d: Data, path: Path) -> Path:
         line(
             tau,
             [r["hover_pitch_max_deg"] for r in st],
-            "hover nose-up attitude (max)",
+            "hover, nose-up attitude (max)",
             ORANGE,
             dash="dash",
         )
     )
     fig.add_trace(
-        line(tau, [r["cruise135_pitch_deg"] for r in st], "135 KTAS attitude", ORANGE, dash="dot")
+        line(tau, [r["cruise135_pitch_deg"] for r in st], "135 kt, attitude", ORANGE, dash="dot")
     )
     ref_v(
         fig,
@@ -204,8 +199,7 @@ def fig_mast(d: Data, path: Path) -> Path:
     fig.add_hline(y=0.0, line={"color": GREY, "width": 1})
     fig.update_xaxes(title_text="Forward mast tilt τ (°)")
     fig.update_yaxes(title_text="Angle (°)")
-    fig.update_layout(legend={"font": {"size": 12}})
-    return save(fig, path, 6.4, 3.8)
+    return save(fig, path, 7.2, 4.6)
 
 
 def fig_helicopters(d: Data, path: Path) -> Path:
@@ -220,7 +214,7 @@ def fig_helicopters(d: Data, path: Path) -> Path:
     ref_h(fig, D_VALUE_LIMIT_M, "RFP 20.88 m", RED, dash="solid", pos="top left", row=1, col=1)
     text = {
         "textposition": "bottom right",
-        "textfont": {"size": 11, "color": GREY},
+        "textfont": {"size": NOTE_PX, "color": GREY},
         "marker": {"size": 9, "color": PURPLE},
         "showlegend": False,
     }
@@ -244,7 +238,7 @@ def fig_helicopters(d: Data, path: Path) -> Path:
             text=names,
             **{
                 **text,
-                "textposition": ["top right" if n == "AW139" else "bottom right" for n in names],
+                "textposition": [_LOADING_LABEL.get(n, "bottom right") for n in names],
             },
         ),
         row=1,
@@ -255,5 +249,5 @@ def fig_helicopters(d: Data, path: Path) -> Path:
     fig.update_xaxes(title_text="Main rotor diameter (m)", range=[13.0, 18.0], row=1, col=1)
     fig.update_xaxes(title_text="MTOW (t)", range=[5.5, 13.0], row=1, col=2)
     fig.update_yaxes(title_text="D-value (m)", row=1, col=1)
-    fig.update_yaxes(title_text="Disk loading (kg/m²)", row=1, col=2)
-    return save(fig, path, 7.2, 3.5)
+    fig.update_yaxes(title_text="Disk loading (kg/m²)", range=[41.2, 55], row=1, col=2)
+    return save(fig, path, 7.4, 4.6)

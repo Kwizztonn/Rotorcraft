@@ -7,6 +7,7 @@ F4A is the door-edge frame of ADR 0025.
 """
 
 import math
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +31,6 @@ from rotorcraft.common.constants import (
     ENGINE_Z_M,
     FIN_OUTLINE_M,
     FUEL_TANK_BOX_M,
-    FUSELAGE_STATIONS_M,
     MASS_ZONES_M,
     MGB_BOX_M,
     MR_HUB_HEIGHT_M,
@@ -45,10 +45,12 @@ from rotorcraft.common.constants import (
     TAIL_DIAMETER_M,
     TAIL_HUB_HEIGHT_M,
 )
+from rotorcraft.core.skin import SMOOTH_STATIONS_M
 
 __all__ = ["CATEGORIES", "fig_mass_allocation", "fig_mass_zones", "fig_structure", "mgw_categories"]
 
-_ST = np.asarray(FUSELAGE_STATIONS_M)
+_ST = np.asarray(SMOOTH_STATIONS_M)
+_TEXT_PT = 9.5  # 8 pt on paper when a 7.4 in wide figure is printed 160 mm wide
 # (label, colour, weight-model group names); useful-load entries carry no group
 CATEGORIES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("Airframe structure", "#23395B", ("Fuselage, sponsons, tail boom and empennage",)),
@@ -106,12 +108,12 @@ def _donut(ax: Axes, cats: list[tuple[str, str, float]]) -> None:
         wedges,
         [f"{label}: {kg:,.0f} kg ({100 * kg / total:.1f} %)" for label, _, kg in cats],
         loc="center left",
-        bbox_to_anchor=(1.0, 0.5),
-        fontsize=12.5,
+        bbox_to_anchor=(1.05, 0.5),
+        fontsize=10,
         frameon=False,
     )
-    ax.text(0, 0.08, f"{total:,.0f} kg", ha="center", fontsize=20, color=NAVY, weight="bold")
-    ax.text(0, -0.14, "M1 take-off", ha="center", fontsize=10, color=GREY)
+    ax.text(0, 0.08, f"{total:,.0f} kg", ha="center", fontsize=15, color=NAVY, weight="bold")
+    ax.text(0, -0.16, "M1 take-off", ha="center", fontsize=10, color=GREY)
     ax.set_aspect("equal")
 
 
@@ -160,9 +162,9 @@ def _coloured_side(ax: Axes, data: dict[str, Any]) -> None:
         ax.add_patch(
             Rectangle((xr + 0.16, CABIN_FLOOR_Z_M + 0.40), 0.1, 0.7, fc=_colour("Cabin furnishing"))
         )
-    for g in data["mass"]["groups"]:
+    for g in sorted(data["mass"]["groups"], key=lambda g: g["mass_kg"]):  # heaviest dot on top
         label = next(n for n, _, names in CATEGORIES if g["name"] in names)
-        ax.plot(g["x_m"], g["z_m"], "o", ms=9, mfc=_colour(label), mec="white", mew=1.2)
+        ax.plot(g["x_m"], g["z_m"], "o", ms=7, mfc=_colour(label), mec="white", mew=1.0)
     ax.set_xlim(-1.6, 19.0)
     ax.set_ylim(-0.2, 5.4)
     ax.set_aspect("equal")
@@ -171,27 +173,35 @@ def _coloured_side(ax: Axes, data: dict[str, Any]) -> None:
 
 def fig_mass_allocation(data: dict[str, Any], path: Path) -> Path:
     """Donut of the M1 take-off mass by subsystem and the side view coloured to match."""
-    fig, (pie, side) = plt.subplots(1, 2, figsize=(16.0, 6.4))
+    fig = plt.figure(figsize=(7.4, 5.4))
+    pie, side = fig.add_axes((0.02, 0.44, 0.40, 0.55)), fig.add_axes((0.0, 0.0, 1.0, 0.38))
     _donut(pie, mgw_categories(data))
-    pie.set_position((0.0, 0.06, 0.27, 0.88))
-    side.set_position((0.5, 0.02, 0.5, 0.9))
     _coloured_side(side, data)
     side.set_title(
-        "Same colours on the side view; dots: weight-model group CG",
-        loc="left",
+        "Same colours on the side view; dots: centres of gravity of the weight groups",
         color=GREY,
-        fontsize=12,
+        fontsize=10,
     )
     return save(fig, path)
 
 
+# Frames whose label goes under the belly, because the next frame is too close
+_LABEL_BELOW = (5, 9)
+
+
 def fig_structure(data: dict[str, Any], path: Path) -> Path:
     """Concept primary structure: load frames, floor, keel, engine deck, boom longerons, spars."""
-    fig, ax = plt.subplots(figsize=(13.0, 5.4))
+    fig, ax = plt.subplots(figsize=(7.4, 3.7))
     outline_side(ax)
     xs = np.linspace(_ST[0, 0], _ST[-1, 0], 300)
     zb, zt = np.interp(xs, _ST[:, 0], _ST[:, 2]), np.interp(xs, _ST[:, 0], _ST[:, 3])
     frame = "#B8452E"
+    label: dict[str, Any] = {
+        "ha": "center",
+        "fontsize": _TEXT_PT,
+        "color": frame,
+        "weight": "bold",
+    }
     for i, (x, _) in enumerate(STRUCTURE_FRAMES_M, start=1):
         lo, hi = (
             float(np.interp(x, _ST[:, 0], _ST[:, 2])),
@@ -199,13 +209,14 @@ def fig_structure(data: dict[str, Any], path: Path) -> Path:
         )
         if x > _ST[-1, 0] - 0.5:  # aft frames sit in the fin root
             lo, hi = 2.55, 3.3
-        ax.plot([x, x], [lo, hi], color=frame, lw=2.6)
-        ax.text(x, hi + 0.12, f"F{i}", ha="center", fontsize=9, color=frame, weight="bold")
-    x = DOOR_EDGE_FRAME_X_M
-    ax.plot([x, x], [np.interp(x, xs, zb), np.interp(x, xs, zt)], color=frame, lw=1.8, ls="--")
-    ax.text(x, np.interp(x, xs, zt) + 0.34, "F4A", ha="center", fontsize=9, color=frame)
+        ax.plot([x, x], [lo, hi], color=frame, lw=2.0)
+        z = lo - 0.55 if i in _LABEL_BELOW else hi + 0.12
+        ax.text(x, z, f"F{i}", bbox={"fc": "white", "ec": "none", "pad": 0.6}, **label)
+    x, bottom = DOOR_EDGE_FRAME_X_M, float(np.interp(DOOR_EDGE_FRAME_X_M, xs, zb))
+    ax.plot([x, x], [bottom, np.interp(x, xs, zt)], color=frame, lw=1.8, ls="--")
+    ax.text(x, bottom - 0.55, "F4A", **label)
     keel = (xs >= 1.0) & (xs <= 9.3)
-    ax.plot(xs[keel], zb[keel] + 0.1, color=NAVY, lw=2.2, label="keel beams (under the floor)")
+    ax.plot(xs[keel], zb[keel] + 0.1, color=NAVY, lw=2.0, label="keel beams (under the floor)")
     ax.plot(
         [0.9, CABIN_X_M[1]],
         [CABIN_FLOOR_Z_M] * 2,
@@ -231,15 +242,11 @@ def fig_structure(data: dict[str, Any], path: Path) -> Path:
         color="#8E5BA8",
         lw=2,
     )
-    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.02), ncol=3, fontsize=9)
-    ax.set_title(
-        "Concept primary structure (frames at load inputs; F4A: new door-edge frame)",
-        loc="left",
-        color=NAVY,
-        pad=34,
-    )
-    ax.set_xlim(-0.5, 18.2)
-    ax.set_ylim(0.3, 5.6)
+    ax.plot([], [], color=frame, lw=2.0, label="frames F1 to F10")
+    ax.plot([], [], color=frame, lw=1.8, ls="--", label="door-edge frame F4A")
+    ax.legend(loc="lower left", bbox_to_anchor=(0.0, 0.98), ncol=2, fontsize=_TEXT_PT)
+    ax.set_xlim(-0.2, 17.8)
+    ax.set_ylim(-0.1, 4.8)
     ax.set_aspect("equal")
     ax.axis("off")
     return save(fig, path)
@@ -248,7 +255,7 @@ def fig_structure(data: dict[str, Any], path: Path) -> Path:
 def fig_mass_zones(data: dict[str, Any], path: Path) -> Path:
     """Body cut into zones like a puzzle, each with its empty and useful mass at M1 take-off."""
     zones, cg_zone, cg_model = zone_masses(data)
-    fig, ax = plt.subplots(figsize=(13.0, 5.6))
+    fig, ax = plt.subplots(figsize=(7.4, 3.3), layout="constrained")
     palette = ("#7FB7BE", "#A7C7E7", "#F4D35E", "#9AA5B1", "#C97B84")
     for (name, x0, x1), colour, z in zip(MASS_ZONES_M, palette, zones, strict=False):
         xs = np.linspace(x0, min(x1, _ST[-1, 0]), 80)
@@ -260,12 +267,12 @@ def fig_mass_zones(data: dict[str, Any], path: Path) -> Path:
         )
         ax.text(
             xm,
-            zm - (1.45 if x0 >= FIN_OUTLINE_M[0][0] else 0.05),
-            f"{name}\nempty {z.empty_kg:,.0f} kg"
+            zm - (1.75 if x0 >= FIN_OUTLINE_M[0][0] else 0.05),
+            f"{textwrap.fill(name, 14)}\nempty {z.empty_kg:,.0f} kg"
             + (f"\nload {z.useful_kg:,.0f} kg" if z.useful_kg else ""),
             ha="center",
             va="center",
-            fontsize=9,
+            fontsize=_TEXT_PT,
             color=NAVY,
         )
     for outline in (FIN_OUTLINE_M,):
@@ -279,31 +286,31 @@ def fig_mass_zones(data: dict[str, Any], path: Path) -> Path:
     )
     ax.text(
         0.5 * (cx0 + cx1),
-        MR_HUB_HEIGHT_M + 0.45,
-        f"{deck.name}\n{deck.empty_kg:,.0f} kg",
+        0.5 * (cz0 + MR_HUB_HEIGHT_M + 0.2),
+        f"{textwrap.fill(deck.name, 18)}\n{deck.empty_kg:,.0f} kg",
         ha="center",
-        va="bottom",
-        fontsize=9,
+        va="center",
+        fontsize=_TEXT_PT,
         color=NAVY,
     )
     total = sum(z.empty_kg + z.useful_kg for z in zones)
-    for x, colour, lab in (
-        (cg_model, NAVY, "weight-model CG"),
-        (cg_zone, "#B8452E", "zone-picture CG"),
+    for x, colour, lab, side in (
+        (cg_model, NAVY, "CG of the weight model", "right" if cg_model < cg_zone else "left"),
+        (cg_zone, "#B8452E", "CG of the zones", "left" if cg_model < cg_zone else "right"),
     ):
         ax.plot([x, x], [0.15, 0.55], color=colour, lw=2)
         ax.plot(x, 0.1, "^", color=colour, ms=6)
         ax.text(
-            x + (0.35 if colour == NAVY else -0.35),
-            -0.35,
+            x + (0.35 if side == "left" else -0.35),
+            -0.8,
             f"{lab}\nx = {x:.3f} m",
-            ha="left" if colour == NAVY else "right",
-            fontsize=9,
+            ha=side,
+            fontsize=_TEXT_PT,
             color=colour,
         )
-    ax.set_title(f"Mass by zone at M1 take-off, {total:,.0f} kg", loc="left", color=NAVY)
-    ax.set_xlim(-0.5, 18.2)
-    ax.set_ylim(-0.9, 5.6)
+    ax.set_title(f"Mass by zone at M1 take-off, {total:,.0f} kg", fontsize=10, color=NAVY)
+    ax.set_xlim(-0.2, 17.8)
+    ax.set_ylim(-1.25, 5.75)
     ax.set_aspect("equal")
     ax.axis("off")
     return save(fig, path)

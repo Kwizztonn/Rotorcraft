@@ -150,7 +150,11 @@ def test_review_answers_the_sound_speed_question(baseline: SizedDesign) -> None:
     assert d["days"]["Sea level, -40 °C"]["vmax"]["tip_mach"] > 1.0
     lrc = next(r for r in d["sweep"] if r["speed_kt"] == pytest.approx(d["v_lrc_kt"]))
     assert lrc["mu"] == pytest.approx(0.40, abs=0.005)  # printed value on the slide
-    assert lrc["margin"] == pytest.approx(0.0127, abs=5e-4)  # just past M_dd at V_LRC
+    # just past M_dd at V_LRC, read at the start of the swept tip (r/R 0.9286). By hand from the
+    # in-plane speed alone: (0.9286 + 0.3995) x 0.8711 / 1.3995 - 0.814 = 0.0127; the flow
+    # through the disc adds 0.0006, hence the tolerance below 0.001.
+    assert lrc["radius_ratio"] == pytest.approx(0.9286, abs=1e-4)
+    assert lrc["margin"] == pytest.approx(0.0133, abs=5e-4)
     # each day is flown at its own V_max, and the sweep ends at V_max of the cruise altitude
     cruise_day = d["days"]["Cruise 1830 m, ISA+15"]
     assert cruise_day["vmax"]["speed_kt"] == pytest.approx(189.7)

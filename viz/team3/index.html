@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Team 3 offshore helicopter: interactive model</title>
+  <link rel="icon" href="data:,">
+  <script type="importmap">{ "imports": { "three": "../sunumatik/presets/moon_advanced/vendor/three.module.min.js" } }</script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <h1>Team 3 offshore helicopter</h1>
+  <nav aria-label="View">
+    <button type="button" data-view="exterior">Exterior</button>
+    <button type="button" data-view="cutaway">Cutaway</button>
+    <button type="button" data-view="exploded">Exploded</button>
+    <button type="button" data-view="flow">Rotor flow</button>
+  </nav>
+</header>
+<main>
+  <section id="stage" tabindex="0" role="group" aria-label="3-D model. Arrow keys turn it, plus and minus zoom.">
+    <button type="button" id="play" hidden></button>
+    <p id="status" role="status">Loading the model. If this text stays, serve the folder: run
+      <code>python -m http.server</code> in <code>viz/</code> and open <code>http://localhost:8000/team3/</code>.</p>
+  </section>
+
+  <aside>
+    <h2 id="title"></h2>
+    <p id="text"></p>
+
+    <section data-for="exterior" aria-label="Main data">
+      <dl id="facts"></dl>
+    </section>
+
+    <section data-for="exploded" aria-label="Exploded view control">
+      <label for="explode">Distance between the blocks <output id="explode-out" for="explode"></output></label>
+      <input type="range" id="explode" min="0" max="100" step="1" value="100">
+    </section>
+
+    <section data-for="flow" aria-label="Flight condition">
+      <label for="speed">Airspeed <output id="speed-out" for="speed"></output></label>
+      <input type="range" id="speed" min="0" step="1">
+      <dl id="readout"></dl>
+      <fieldset>
+        <legend>Shown</legend>
+        <label><input type="checkbox" data-layer="air" checked> Air through the rotor disc</label>
+        <label><input type="checkbox" data-layer="tips" checked> Tip vortices</label>
+        <label><input type="checkbox" data-layer="disc" checked> Blade speed and reverse flow</label>
+        <label id="body-layer"><input type="checkbox" data-layer="body" checked> <span>Body streamlines, C<sub>p</sub></span></label>
+      </fieldset>
+      <div class="key" id="disc-key"><i class="reverse"></i> reverse flow
+        <i class="ramp speed"></i> <span>0 to <b id="speed-max"></b> m/s</span></div>
+      <div class="key" id="cp-key"><i class="ramp cp"></i> <span>C<sub>p</sub> −0.5 (fast air) to +0.5 (slow air)</span></div>
+      <p class="note" id="body-note"></p>
+      <p class="note">Rotor flow is momentum theory with a uniform induced velocity and a skewed vortex
+        tube, not CFD. Rotor, air and vortices run at 1/8 of real time. Between two calculated speeds the
+        numbers are interpolated. The rotor is drawn square to its mast, without blade flapping, so at
+        165 kt the air through it runs about 5° flatter than the body streamlines.</p>
+    </section>
+
+    <ol id="names"></ol>
+  </aside>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

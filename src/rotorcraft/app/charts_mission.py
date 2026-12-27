@@ -9,7 +9,9 @@ import plotly.graph_objects as go
 from rotorcraft.app.charts import (
     BLUE,
     GREY,
+    INK,
     LIGHT,
+    NOTE_PX,
     ORANGE,
     PURPLE,
     RED,
@@ -86,9 +88,9 @@ def fig_closure(d: Data, path: Path) -> Path:
             dy=14 if i < 2 else -14,
         )
     fig.update_xaxes(title_text="Iteration k", dtick=1)
-    fig.update_yaxes(title_text="Gross mass (t)")
+    fig.update_yaxes(title_text="Gross mass (t)", range=[8.28, 9.72])
     fig.update_layout(showlegend=False)
-    return save(fig, path, 6.6, 3.8)
+    return save(fig, path, 7.0, 4.3)
 
 
 def _profile(segments: list[Data]) -> tuple[list[float], list[float], list[float]]:
@@ -103,9 +105,9 @@ def _profile(segments: list[Data]) -> tuple[list[float], list[float], list[float
 def fig_mission(d: Data, path: Path) -> Path:
     """Altitude and mass against time for both missions."""
     fig = new(2, 1, shared_xaxes=True, row_heights=[0.33, 0.67], vertical_spacing=0.06)
-    for key, color, label in (
-        ("m1", BLUE, "M1: 16 pax, 193 km"),
-        ("m2", ORANGE, "M2: 10 pax, 362 km"),
+    for key, color, label, side, anchor in (
+        ("m1", BLUE, "M1: 16 pax, 193 km", 10, "left"),
+        ("m2", ORANGE, "M2: 10 pax, 362 km", -10, "right"),
     ):
         t, h, m = _profile(d[key]["segments"])
         fig.add_trace(line(t, h, label, color, showlegend=False, line_shape="linear"), row=1, col=1)
@@ -122,8 +124,11 @@ def fig_mission(d: Data, path: Path) -> Path:
             row=2,
             col=1,
         )
-        note(fig, t[5], deck, f"FPSO {deck * 1000:,.0f} kg", color, dy=-12, row=2)
-    fig.update_yaxes(title_text="Altitude (m)", tickvals=[0, 915, 1830], row=1, col=1)
+        text = f"FPSO {deck * 1000:,.0f} kg"
+        note(fig, t[5], deck, text, color, dx=side, dy=-side - 4, anchor=anchor, row=2)
+    fig.update_yaxes(
+        title_text="Altitude (m)", tickvals=[0, 915, 1830], tickformat=",.0f", row=1, col=1
+    )
     fig.update_yaxes(title_text="Mass (t)", row=2, col=1)
     fig.update_xaxes(title_text="Time from take-off (min)", row=2, col=1)
     fig.add_annotation(
@@ -134,9 +139,9 @@ def fig_mission(d: Data, path: Path) -> Path:
         y=0.04,
         showarrow=False,
         xanchor="left",
-        font={"color": RED, "size": 13},
+        font={"color": RED, "size": NOTE_PX},
     )
-    return save(fig, path, 6.8, 4.2)
+    return save(fig, path, 7.0, 4.8)
 
 
 def fig_propulsion(d: Data, path: Path) -> Path:
@@ -170,18 +175,18 @@ def fig_propulsion(d: Data, path: Path) -> Path:
                 marker_color=color,
                 text=[f"{v:.1f}" for v in vals],
                 textposition="outside",
-                textfont={"size": 12, "color": GREY},
+                textfont={"size": NOTE_PX, "color": GREY},
                 cliponaxis=False,
             )
         )
     ref_h(fig, 25.0, "lecture average ~25 % (engines + transmission)", RED, pos="top left")
     fig.update_layout(barmode="group", bargap=0.28)
     fig.update_yaxes(title_text="Mass fraction (%)", range=[0, 32])
-    return save(fig, path, 6.8, 3.9)
+    return save(fig, path, 7.2, 4.4)
 
 
 def fig_group_weights(d: Data, path: Path) -> Path:
-    """Group-weight shares of gross weight: Mi-8, UH-60A, Rev3 team budget and AFDD."""
+    """Group-weight shares of gross weight: Mi-8, UH-60A, November mass groups and AFDD."""
     names = {
         "Main rotor": "Main rotor blades",
         "Fuselage + empennage": "Fuselage",
@@ -198,7 +203,10 @@ def fig_group_weights(d: Data, path: Path) -> Path:
     dry = [0.0] * 7 + [d["mass"]["items"]["engines"]]  # CR-3580 lists the engines separately
     shares = {name: [100.0 * w / row[-1] for w in row[:-1]] for name, row in _CR3580_LB.items()} | {
         name: [100.0 * (g[key] - e) / d["mgw_kg"] for g, e in zip(groups, dry, strict=True)]
-        for name, key in (("Team 3 budget (Rev3)", "team_kg"), ("Team 3 AFDD (adopted)", "mass_kg"))
+        for name, key in (
+            ("Team 3, November mass groups", "team_kg"),
+            ("Team 3, AFDD (adopted)", "mass_kg"),
+        )
     }
     fig = new()
     for (name, vals), color in zip(shares.items(), (LIGHT, BLUE, ORANGE, PURPLE), strict=True):
@@ -211,7 +219,7 @@ def fig_group_weights(d: Data, path: Path) -> Path:
                 marker_color=color,
                 text=[f"{v:.1f}" for v in vals],
                 textposition="outside",
-                textfont={"size": 10, "color": GREY},
+                textfont={"size": NOTE_PX, "color": INK},
                 constraintext="none",
                 cliponaxis=False,
             )
@@ -219,7 +227,7 @@ def fig_group_weights(d: Data, path: Path) -> Path:
     fig.update_layout(barmode="group", bargap=0.14)
     fig.update_xaxes(title_text="Group weight (% of design gross weight)", range=[0, 25])
     fig.update_yaxes(autorange="reversed")
-    return save(fig, path, 7.0, 5.2)
+    return save(fig, path, 7.2, 5.5)
 
 
 def fig_psfc(d: Data, path: Path) -> Path:
@@ -230,7 +238,7 @@ def fig_psfc(d: Data, path: Path) -> Path:
     per_engine = p_inst / (pp.count * install)
     sfc = np.array([pp.fuel_flow_kg_h(p, 0.0) for p in p_inst]) / pp.count / per_engine
     fig = new()
-    fig.add_hrect(y0=0.24, y1=0.36, fillcolor=LIGHT, opacity=0.25, line_width=0)
+    fig.add_hrect(y0=0.24, y1=0.36, fillcolor=LIGHT, opacity=0.25, line_width=0, layer="below")
     note(fig, 250, 0.24, "lecture turboshaft SFC band 0.24-0.36", dx=0, dy=12)
     fig.add_trace(line(per_engine, sfc, "fuel flow per engine / catalogue-equivalent power", BLUE))
     seg = d["m1"]["segments"]
@@ -249,18 +257,14 @@ def fig_psfc(d: Data, path: Path) -> Path:
                 x=[x], y=[y], mode="markers", showlegend=False, marker={"size": 10, "color": ORANGE}
             )
         )
-        note(
-            fig,
-            x,
-            y,
-            label,
-            dx=-8 if label == "AEO TOP" else 8,
-            dy=16 if label == "AEO TOP" else -10,
-            anchor="right" if label == "AEO TOP" else "left",
-        )
-    fig.update_xaxes(title_text="Power per engine, catalogue equivalent (kW)")
-    fig.update_yaxes(title_text="SFC (kg/kWh)", range=[0.2, 0.65])
-    return save(fig, path, 6.4, 3.8)
+        rating = {"AEO MCP": -16, "AEO TOP": 18}.get(label)  # the two ratings lie close together
+        if rating:
+            note(fig, x, y, label, dx=0, dy=rating, anchor="center")
+        else:
+            note(fig, x, y, label)
+    fig.update_xaxes(title_text="Power per engine, catalogue equivalent (kW)", tickformat=",.0f")
+    fig.update_yaxes(title_text="SFC (kg/kWh)", range=[0.15, 0.85])
+    return save(fig, path, 7.0, 4.4)
 
 
 def fig_fuel_scenarios(d: Data, path: Path) -> Path:
@@ -268,11 +272,11 @@ def fig_fuel_scenarios(d: Data, path: Path) -> Path:
     fs = d["fuel_study"]
     rows = [
         ("Reference", fs["reference"]),
-        ("+8 kg kit", fs["kit_plus_8kg"]),
-        ("135 KTAS cap", fs["cruise_cap_135"]),
+        ("+8 kg equipment", fs["kit_plus_8kg"]),
+        ("Cruise cap 135 kt", fs["cruise_cap_135"]),
         ("Flow +1 %", fs["flow_plus_1pct"]),
-        ("35 kt cross, 9 pax", fs["cross35_9pax"]),
-        ("35 kt cross", fs["cross35_10pax"]),
+        ("35 kt crosswind, 9 pax", fs["cross35_9pax"]),
+        ("35 kt crosswind", fs["cross35_10pax"]),
         ("Flow +5 %", fs["flow_plus_5pct"]),
     ][::-1]
     vals = [r[1]["margin_kg"] for r in rows]
@@ -286,16 +290,14 @@ def fig_fuel_scenarios(d: Data, path: Path) -> Path:
             text=[f"{v:+.1f} kg" for v in vals],
             textposition="outside",
             cliponaxis=False,
-            textfont={"size": 13, "color": BLUE},
+            textfont={"size": NOTE_PX, "color": INK},
         )
     )
     fig.add_vline(x=0.0, line={"color": GREY, "width": 1})
-    fig.update_xaxes(
-        title_text="M2 reserve margin after 50 km + 30 min (kg)", range=[-60, 100], showgrid=True
-    )
+    fig.update_xaxes(title_text="M2 reserve margin after 50 km + 30 min (kg)", range=[-60, 100])
     fig.update_yaxes(showgrid=False)
     fig.update_layout(showlegend=False, bargap=0.35)
-    return save(fig, path, 5.6, 3.8)
+    return save(fig, path, 7.0, 4.2)
 
 
 def fig_specific_range(d: Data, path: Path) -> Path:
@@ -310,13 +312,13 @@ def fig_specific_range(d: Data, path: Path) -> Path:
     for label, v_kt, c in (
         ("V<sub>BR</sub>", m_s_to_kt(sp["vbr_m_s"]), PURPLE),
         ("V<sub>LRC</sub>", m_s_to_kt(sp["vlrc_m_s"]), RED),
-        ("Rev2 cap 135 KTAS", 135.0, ORANGE),
+        ("earlier cruise cap, 135 kt", 135.0, ORANGE),
     ):
         ref_v(fig, v_kt, label, c, pos="bottom left")
-    fig.update_xaxes(title_text="True airspeed at 1830 m, ISA+15 (kt)")
+    fig.update_xaxes(title_text="True airspeed at 1,830 m, ISA+15 (kt)")
     fig.update_yaxes(title_text="Specific range (km/kg)", range=[0.2, 1.05 * sr.max()])
     fig.update_layout(showlegend=False)
-    return save(fig, path, 6.8, 4.0)
+    return save(fig, path, 7.0, 4.3)
 
 
 def fig_cg(d: Data, path: Path) -> Path:
@@ -349,8 +351,6 @@ def fig_cg(d: Data, path: Path) -> Path:
         dash="solid",
         pos="top left",
     )
-    fig.update_xaxes(
-        title_text="Longitudinal CG x from the nose (m)", range=[6.50, 6.90], showgrid=True
-    )
+    fig.update_xaxes(title_text="Longitudinal CG x from the nose (m)", range=[6.50, 6.90])
     fig.update_yaxes(title_text="Aircraft mass (t)")
-    return save(fig, path, 6.4, 3.9)
+    return save(fig, path, 7.0, 4.3)

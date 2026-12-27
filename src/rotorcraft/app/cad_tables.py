@@ -1,14 +1,17 @@
 """Row builders for the CAD hand-over document: SI metres in, whole-millimetre strings out.
 
-Lengths go through ``figures_cad.mm`` (no thousands separator), the CAD output boundary.
+Lengths go through ``figures_cad_sheet.mm`` (no thousands separator), the CAD output boundary.
 """
 
 from typing import Any
 
-from rotorcraft.app.figures_cad import mm as _mm
+from rotorcraft.app.cad_tables_skin import body_rows
+from rotorcraft.app.figures_cad_sheet import mm as _mm
 from rotorcraft.common.constants import (
     CABIN_DOOR_M,
     CABIN_FLOOR_Z_M,
+    COWLING_BOX_M,
+    COWLING_SKIN_X_M,
     DOOR_EDGE_FRAME_X_M,
     DOOR_FRAME_LEG_Y_M,
     DOOR_HEAD_GAP_M,
@@ -21,11 +24,12 @@ from rotorcraft.common.constants import (
     FUEL_LATERAL_ARM_M,
     FUEL_X_M,
     FUEL_Z_M,
+    FUSELAGE_STATIONS_M,
     NOSE_FLOAT_X_M,
     SEAT_BACK_HEIGHT_M,
     SEAT_CUSHION_HEIGHT_M,
-    SECTION_CORNER_RATIO,
     SPONSON_FLOAT_X_M,
+    SPONSON_SKIN_X_M,
     STRUCTURE_FRAMES_M,
 )
 
@@ -104,11 +108,11 @@ def cabin_rows(geo: dict[str, Any]) -> list[list[str]]:
         [
             "Frame cut by the door",
             ", ".join(cut),
-            "header, sill and edge frames: door-surround table",
+            "replaced there by the door surround",
         ],
         ["Passenger seat rows", "4", "x " + ", ".join(_mm(x) for x in rows)],
         ["Seat pitch", _mm(rows[1] - rows[0]), "row to row"],
-        ["Seat columns", "4", "y " + ", ".join(_mm(y) for y in cols)],
+        ["Seat columns", "4", "y " + ", ".join(_mm(y).replace("-", "−") for y in cols)],
         [
             "Seat footprint",
             f"{_mm(seats['width'])} wide × {_mm(seats['depth'])} deep",
@@ -128,33 +132,24 @@ def cabin_rows(geo: dict[str, Any]) -> list[list[str]]:
         [
             "Crew seats",
             "2",
-            f"x {_mm(crew['x'])}, y ±{_mm(crew['y'])}, seat reference z {_mm(crew['z'])}",
+            f"x {_mm(crew['x'])}, y ±{_mm(crew['y'])}, heights as the passenger seats",
         ],
         ["Instrument panel", "-", f"x {_mm(geo['panel_x'])}"],
     ]
 
 
-def station_rows(geo: dict[str, Any]) -> list[list[str]]:
-    """Fuselage stations: x, full width, bottom, top, corner radius (mm)."""
-    rows = []
-    for s in geo["fuselage"]:
-        a, b = s["hw"], 0.5 * (s["zt"] - s["zb"])
-        rows.append(
-            [
-                _mm(s["x"]),
-                _mm(2 * a),
-                _mm(s["zb"]),
-                _mm(s["zt"]),
-                _mm(SECTION_CORNER_RATIO * min(a, b)),
-            ]
-        )
-    return rows
+def station_rows(_geo: dict[str, Any]) -> list[list[str]]:
+    """Skin at the main fuselage stations: x, full width, bottom, top, corner radius (mm).
+
+    The slides call every row builder with the geometry; the stations come from the constants.
+    """
+    return body_rows([s[0] for s in FUSELAGE_STATIONS_M])
 
 
 def box_rows(geo: dict[str, Any]) -> list[list[str]]:
     """Equipment envelopes: name, x0, x1, y range, z0, z1 (mm)."""
-    sx0, sx1, syi, syo, sz0, sz1 = geo["sponson"]
-    cx0, cx1, chw, czr, czt = geo["cowling"]
+    _, _, syi, syo, sz0, sz1 = geo["sponson"]
+    _, _, chw, czr, czt = COWLING_BOX_M
     bx0, bx1, bhw, bz0, bz1 = geo["baggage"]
     tx0, tx1, tyi, tyo, tz0, tz1 = geo["fuel_tank"]
     mx0, mx1, mz0, mz1 = geo["mgb"]
@@ -163,13 +158,20 @@ def box_rows(geo: dict[str, Any]) -> list[list[str]]:
     return [
         [
             "Sponson (each side)",
-            _mm(sx0),
-            _mm(sx1),
+            _mm(SPONSON_SKIN_X_M[0]),
+            _mm(SPONSON_SKIN_X_M[3]),
             f"±{_mm(syi)} to ±{_mm(syo)}",
             _mm(sz0),
             _mm(sz1),
         ],
-        ["Engine/MGB cowling", _mm(cx0), _mm(cx1), f"±{_mm(chw)}", _mm(czr), _mm(czt)],
+        [
+            "Engine/MGB cowling",
+            _mm(COWLING_SKIN_X_M[0]),
+            _mm(COWLING_SKIN_X_M[3]),
+            f"±{_mm(chw)}",
+            _mm(czr),
+            _mm(czt),
+        ],
         [
             "Cabin (inside)",
             _mm(cab["x"][0]),
@@ -188,7 +190,7 @@ def box_rows(geo: dict[str, Any]) -> list[list[str]]:
         ],
         ["Baggage bay", _mm(bx0), _mm(bx1), f"±{_mm(bhw)}", _mm(bz0), _mm(bz1)],
         [
-            "Fuel tank (each side)",
+            "Fuel cell (each side)",
             _mm(tx0),
             _mm(tx1),
             f"±{_mm(tyi)} to ±{_mm(tyo)}",
@@ -256,7 +258,7 @@ def _fit(value: float, unit: str) -> tuple[str, str]:
     """Fit-table value and unit: lengths in whole mm, litres and counts whole, volumes 0.01."""
     if unit == "m":
         return _mm(value), "mm"
-    return (f"{value:.0f}" if unit in ("L", "-") else f"{value:.2f}"), unit
+    return (f"{value:.0f}" if unit in ("L", "-") else f"{value:.2f}"), unit.replace("^3", "³")
 
 
 def sponson_rows(geo: dict[str, Any]) -> list[list[str]]:
@@ -266,25 +268,25 @@ def sponson_rows(geo: dict[str, Any]) -> list[list[str]]:
     fx0, fx1 = geo["float_bay_x"]
 
     def wheel(box: tuple[float, float, float, float], y: str) -> list[str]:
-        return [f"x {_mm(box[0])} to {_mm(box[1])}", y, f"{_mm(box[2])} to {_mm(box[3])}"]
+        return [f"{_mm(box[0])} to {_mm(box[1])}", y, f"{_mm(box[2])} to {_mm(box[3])}"]
 
     return [
         [
             "Fuel cell (each side)",
-            f"x {_mm(tx0)} to {_mm(tx1)}",
+            f"{_mm(tx0)} to {_mm(tx1)}",
             f"±{_mm(tyi)} to ±{_mm(tyo)}",
             f"{_mm(tz0)} to {_mm(tz1)}",
         ],
         ["Fuel cell centroid", _mm(FUEL_X_M), f"±{_mm(FUEL_LATERAL_ARM_M)}", _mm(FUEL_Z_M)],
         [
             "Float pack stowed (zone)",
-            f"x {_mm(fx0)} to {_mm(fx1)}",
+            f"{_mm(fx0)} to {_mm(fx1)}",
             f"±{_mm(tyi)} to ±{_mm(tyo)}",
             f"{_mm(tz0)} to {_mm(tz1)}",
         ],
         [
             f"Gas bottle Ø{_mm(FLOAT_BOTTLE_X_M[1] - FLOAT_BOTTLE_X_M[0])}, axis along y",
-            f"x {_mm(FLOAT_BOTTLE_X_M[0])} to {_mm(FLOAT_BOTTLE_X_M[1])}",
+            f"{_mm(FLOAT_BOTTLE_X_M[0])} to {_mm(FLOAT_BOTTLE_X_M[1])}",
             f"±{_mm(FLOAT_BOTTLE_Y_M[0])} to ±{_mm(FLOAT_BOTTLE_Y_M[1])}",
             f"{_mm(FLOAT_BOTTLE_Z_M[0])} to {_mm(FLOAT_BOTTLE_Z_M[1])}",
         ],
@@ -301,7 +303,7 @@ def sponson_rows(geo: dict[str, Any]) -> list[list[str]]:
 
 
 def door_rows(data: dict[str, Any]) -> list[list[str]]:
-    """Members around the aft door (ADR 0025): name, count, I-section and position (mm)."""
+    """Members around the aft door: name, count, I-section and position (mm)."""
     f4, f5 = (f"x {_mm(STRUCTURE_FRAMES_M[i][0])}" for i in (3, 4))
     f4a = f"x {_mm(DOOR_EDGE_FRAME_X_M)}"
     head = CABIN_FLOOR_Z_M + CABIN_DOOR_M[2] + DOOR_HEAD_GAP_M
@@ -332,7 +334,7 @@ def door_rows(data: dict[str, Any]) -> list[list[str]]:
 
 
 def float_rows(data: dict[str, Any]) -> list[list[str]]:
-    """Deployed floats: name, x span, diameter (mm), volume (m^3) of each float."""
+    """Deployed floats: name, x span, diameter (mm), volume (m³) of each float."""
     dit = data["ditching"]
     floats = [
         [

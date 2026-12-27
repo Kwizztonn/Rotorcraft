@@ -64,23 +64,37 @@ const stabGap = box(stab).min.y <= trHub.y
   ? Math.min(...verts(stab).map((p) => Math.hypot(p.x - trHub.x, p.z - trHub.z))) - trTip : Infinity;
 
 // systems inside the closed skins: a +y ray from an inside point crosses a skin an odd number of times
+// each skin in slices of 300 triangles: three skips a slice whose bounding sphere the ray misses
 const skins = ['govde', 'kaporta', 'dikey-kuyruk', 'sponson'].flatMap(byName).map((m) => {
-  const c = m.clone(); c.material = m.material.clone(); c.material.side = THREE.DoubleSide; return c;
+  const xyz = m.geometry.toNonIndexed().attributes.position.array, mat = m.material.clone(), parts = [];
+  mat.side = THREE.DoubleSide;
+  for (let i = 0; i < xyz.length; i += 2700) {
+    const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(xyz.slice(i, i + 2700), 3));
+    const part = new THREE.Mesh(geo, mat); part.matrixWorld.copy(m.matrixWorld); parts.push(part);
+  }
+  return { name: m.name, parts };
 });
 const ray = new THREE.Raycaster(), UP_Y = new THREE.Vector3(0, 1, 0);
-const inside = (p) => skins.some((s) => { ray.set(p, UP_Y); return ray.intersectObject(s, false).length % 2 === 1; });
+// a ray through an edge hits both of its triangles: count distinct distances (0.1 mm), not triangles
+// and 2 mm lower as well: the body roof and the cowling edge share one line, but not their facets
+const LOW = new THREE.Vector3(0, 0, -0.002);
+const inside = (q) => [q, q.clone().add(LOW)].some((p) => skins.some((s) => { ray.set(p, UP_Y); return new Set(ray.intersectObjects(s.parts, false).map((h) => h.distance.toFixed(4))).size % 2 === 1; }));
 /** Vertices plus points along each cylinder axis (cylinders only have end rings). */
 function samples(m) {
   const pts = verts([m]);
   if (m.geometry.type === 'CylinderGeometry') {
     for (let t = -0.5; t <= 0.5; t += 0.05) pts.push(new THREE.Vector3(0, t, 0).applyMatrix4(m.matrixWorld));
   }
-  return pts;
+  return [...new Map(pts.map((p) => [p.toArray().map((v) => v.toFixed(4)).join(), p])).values()];   // shared corners once
 }
 // exhaust stubs, mast and tail gearbox leave the skin by design
-const housed = ['yakit-tanki', 'bagaj', 'kabin-tabani', 'kokpit-tabani', 'oturak', 'sirt', 'baslik', 'panel', 'motor', 'motor-mili', 'mgb', 'kuyruk-mili', 'samandira'];
-const outside = {};
-for (const n of housed) for (const m of byName(n)) outside[n] = (outside[n] ?? 0) + samples(m).filter((p) => !inside(p)).length;
+const housed = ['yakit-tanki', 'bagaj', 'kabin-tabani', 'kokpit-tabani', 'oturak', 'sirt', 'baslik', 'panel', 'motor', 'motor-mili', 'mgb', 'kuyruk-mili', 'samandira', 'azot-tupu'];
+const outside = {}, where = {};
+for (const n of housed) for (const m of byName(n)) {
+  const out = samples(m).filter((p) => !inside(p));
+  outside[n] = (outside[n] ?? 0) + out.length;
+  if (out.length) where[n] = out[0].toArray().map((v) => v.toFixed(3)).join(', ');
+}
 
 // [quantity, model, design, tolerance, why the tolerance]
 const rows = [
@@ -105,11 +119,11 @@ for (const [q, m, d, tol, why] of rows) {
   const ok = Math.abs(m - d) <= tol; bad += !ok;
   console.log(q.padEnd(28), m.toFixed(3).padStart(9), d.toFixed(3).padStart(9), (m - d).toFixed(3).padStart(8), ` ${String(tol).padEnd(5)} ${ok ? 'OK  ' : 'FAIL'} ${why}`);
 }
-for (const [n, k] of Object.entries(outside)) if (k) { console.log(`${n}: ${k} points outside the skin`); bad += 1; }
+for (const [n, k] of Object.entries(outside)) if (k) { console.log(`${n}: ${k} points outside the skin, e.g. (${where[n]})`); bad += 1; }
 console.log(`systems inside the skin: ${housed.length - Object.values(outside).filter(Boolean).length}/${housed.length}`);
 console.log(`TR blade face to boom/fin skin: ${bladeGap.toFixed(3)} m (hub and blade thickness included)`);
 // tail shaft: rays across the shaft axis (y-z plane) to the body skin, from the cowling end to the fin
-const boom = byName('govde').map((m) => skins.find((k) => k.name === m.name)), dir = new THREE.Vector3();
+const boom = skins.find((s) => s.name === 'govde').parts, dir = new THREE.Vector3();
 let shaftGap = Infinity;
 for (const m of byName('kuyruk-mili').slice(1, -1)) for (let t = -0.5; t <= 0.5; t += 0.05) for (let a = 0; a < 24; a++) {
   ray.set(new THREE.Vector3(0, t, 0).applyMatrix4(m.matrixWorld), dir.set(0, Math.cos(a * Math.PI / 12), Math.sin(a * Math.PI / 12)));

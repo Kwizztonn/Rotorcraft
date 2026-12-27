@@ -45,39 +45,33 @@ def _strip(ax: Axes) -> None:
 
 def fig_tip_shapes(d: dict[str, Any], path: Path) -> Path:
     """Unscaled top views of the tip families and a side view of anhedral."""
-    fig, axes = plt.subplots(2, 4, figsize=(10.0, 3.6))
+    fig, axes = plt.subplots(3, 3, figsize=(7.4, 3.6))
     for ax, (name, pts) in zip(axes.flat, _TIPS, strict=False):
         ax.add_patch(Polygon(pts, closed=True, fc="#DCE6EE", ec=NAVY, lw=1.3))
-        ax.plot([-0.2, 3.3], [-0.25, -0.25], color=GREY, lw=0.7, ls="--")  # quarter-chord line
+        ax.plot([-0.2, 3.3], [-0.25, -0.25], color=GREY, lw=0.8, ls="--")  # quarter-chord line
         ax.set_xlim(-0.3, 3.4)
-        ax.set_ylim(-1.6, 0.5)
-        ax.set_title(name, fontsize=10, color=NAVY)
+        ax.set_ylim(-1.5, 0.35)
+        ax.set_title(name, fontsize=11, color=NAVY)
         _strip(ax)
-    side = axes.flat[6]
-    x0 = 2.0
-    side.plot([0, x0], [0, 0], color=NAVY, lw=3)
-    side.plot(
-        [x0, x0 + 1.0 * math.cos(math.radians(20))],
-        [0, -math.sin(math.radians(20))],
-        color=NAVY,
-        lw=3,
-    )
+    side = axes[2, 0]
+    x0, droop = 2.0, math.radians(20)
+    side.plot([0, x0, x0 + math.cos(droop)], [0, 0, -math.sin(droop)], color=NAVY, lw=3)
     side.plot([x0, 3.2], [0, 0], color=GREY, lw=0.8, ls="--")
-    side.text(2.45, -0.55, "20°", color=ORANGE, fontsize=10)
-    side.set_title("Anhedral (side view)", fontsize=10, color=NAVY)
+    side.text(3.1, -0.24, "20°", color=ORANGE, fontsize=11, va="center")
+    side.set_title("Anhedral (side view)", fontsize=11, color=NAVY)
     side.set_xlim(-0.3, 3.4)
-    side.set_ylim(-1.0, 0.5)
+    side.set_ylim(-1.0, 0.85)
     _strip(side)
-    note = axes.flat[7]
-    note.text(
-        0.0,
+    axes[2, 1].text(
+        -0.1,
         0.5,
-        "Top views, leading edge up,\ninboard to the left; not to scale.\n"
-        "Dashed: quarter-chord line.",
-        fontsize=9,
+        "Top views: leading edge up, inboard end left,\n"
+        "not to scale. Dashed: quarter-chord line of\nthe inboard blade.",
+        fontsize=10.5,
         color=GREY,
         va="center",
     )
-    note.axis("off")
+    for ax in axes[2, 1:]:
+        ax.axis("off")
     fig.tight_layout()
     return save(fig, path)

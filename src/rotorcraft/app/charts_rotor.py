@@ -12,9 +12,13 @@ from rotorcraft.app.charts import (
     GRID,
     INK,
     LIGHT,
+    NOTE_PX,
     ORANGE,
     PURPLE,
     RED,
+    hover_key,
+    hover_line,
+    legend_box,
     line,
     new,
     note,
@@ -56,7 +60,7 @@ def fig_radius(d: Data, path: Path) -> Path:
             marker={"size": 9},
             text=[f"{r['margin_m'] + 0.0:.2f}".replace("-0.00", "0.00") for r in rows],
             textposition="bottom right",
-            textfont={"size": 12, "color": GREY},
+            textfont={"size": NOTE_PX, "color": GREY},
             showlegend=False,
         ),
         row=1,
@@ -70,6 +74,7 @@ def fig_radius(d: Data, path: Path) -> Path:
             "",
             PURPLE,
             mode="lines+markers",
+            line_shape="spline",
             marker={"size": 9},
             showlegend=False,
         ),
@@ -77,10 +82,10 @@ def fig_radius(d: Data, path: Path) -> Path:
         col=2,
     )
     star(fig, 16.4, rows[2]["hover_kw"], legend=False, row=1, col=2)
-    fig.update_xaxes(title_text="Main rotor diameter (m)", range=[15.4, 17.6])
-    fig.update_yaxes(title_text="D-value (m)", row=1, col=1)
-    fig.update_yaxes(title_text="Installed OGE hover power (kW)", row=1, col=2)
-    return save(fig, path, 7.0, 3.6)
+    fig.update_xaxes(title_text="Main rotor diameter (m)", range=[15.4, 17.7])
+    fig.update_yaxes(title_text="D-value (m), margin in grey", row=1, col=1)
+    fig.update_yaxes(title_text="OGE hover power (kW)", tickformat=",.0f", row=1, col=2)
+    return save(fig, path, 7.2, 3.9)
 
 
 def fig_hover(d: Data, path: Path) -> Path:
@@ -124,7 +129,7 @@ def fig_hover(d: Data, path: Path) -> Path:
     fig.update_xaxes(title_text="C<sub>T</sub> × 10<sup>3</sup>")
     fig.update_yaxes(title_text="C<sub>P</sub> × 10<sup>3</sup>", row=1, col=1)
     fig.update_yaxes(title_text="Figure of merit FM", range=[0.6, 0.8], row=1, col=2)
-    return save(fig, path, 7.0, 3.6)
+    return save(fig, path, 7.2, 3.9)
 
 
 def fig_power_curve(d: Data, path: Path) -> Path:
@@ -134,7 +139,7 @@ def fig_power_curve(d: Data, path: Path) -> Path:
     notes = d["power_curve"]["notes"]
     fig = new()
     for key, color in (("induced", BLUE), ("profile", PURPLE), ("parasite", ORANGE)):
-        fig.add_trace(line(kt, [r[key] for r in rows], key, color))
+        hover_line(fig, kt, [r[key] for r in rows], key, color)
         fig.add_trace(line(kt, notes[key], "", color, width=1.6, dash="dash", showlegend=False))
     total_notes = (
         np.array(notes["induced"])
@@ -142,16 +147,17 @@ def fig_power_curve(d: Data, path: Path) -> Path:
         + np.array(notes["parasite"])
         + np.array([r["tail"] for r in rows])
     ) / 0.97 + 45.0
-    fig.add_trace(
-        line(kt, [r["installed"] for r in rows], "installed (tail, η 0.97, 45 kW)", GREY, width=3.4)
-    )
+    installed = [r["installed"] for r in rows]
+    hover_line(fig, kt, installed, "installed (tail, η 0.97, 45 kW)", GREY, width=3.4)
+    hover_key(fig)
     fig.add_trace(line(kt, total_notes, "lecture equation (dashed)", GREY, width=1.8, dash="dash"))
-    fig.update_xaxes(title_text="True airspeed, sea level ISA+15, MGW (kt)")
-    fig.update_yaxes(title_text="Power (kW)", range=[0, 2800])
-    return save(fig, path, 6.8, 4.0)
+    fig.update_xaxes(title_text="True airspeed, sea level ISA+15 (kt)", range=[-3, 157])
+    fig.update_yaxes(title_text="Power (kW)", range=[0, 3300], tickformat=",.0f")
+    fig.update_layout(legend=legend_box(0.99, 0.98, xanchor="right"))
+    return save(fig, path, 7.0, 4.6)
 
 
-def _disc_map(fig: go.Figure, sm: Data, col: int) -> None:
+def _disc_map(fig: go.Figure, sm: Data, col: int, bar_x: float) -> None:
     """C_l / C_l,max over the disc, seen from above, nose up, in polar subplot (1, col)."""
     psi, x, load = np.array(sm["psi_deg"]), np.array(sm["x"]), np.array(sm["load"])
     dpsi = float(np.diff(psi).mean())
@@ -179,7 +185,13 @@ def _disc_map(fig: go.Figure, sm: Data, col: int) -> None:
                     "cmin": 0.2,
                     "cmax": 1.1,
                 },
-                "colorbar": {"len": 0.8, "thickness": 12, "x": 1.02, "tickfont": {"size": 12}},
+                "colorbar": {
+                    "title": {"text": "C<sub>l</sub> / C<sub>l,max</sub>"},
+                    "len": 0.8,
+                    "thickness": 12,
+                    "x": bar_x,
+                    "tickfont": {"size": NOTE_PX},
+                },
             },
             showlegend=False,
         ),
@@ -192,7 +204,7 @@ def _disc_map(fig: go.Figure, sm: Data, col: int) -> None:
             "direction": "counterclockwise",
             "tickvals": [0, 90, 180, 270],
             "ticktext": ["0°", "90°", "180°", "270°"],
-            "tickfont": {"size": 12},
+            "tickfont": {"size": NOTE_PX},
         },
         radialaxis={
             "showticklabels": False,
@@ -229,7 +241,7 @@ def fig_stall(d: Data, path: Path) -> Path:
             marker_color=colors,
             text=["no trim" if not r["trim"] else f"{r['stall']:.2f}" for r in rows],
             textposition="outside",
-            textfont={"size": 12, "color": BLUE},
+            textfont={"size": NOTE_PX, "color": INK},
             cliponaxis=False,
             showlegend=False,
         ),
@@ -237,22 +249,22 @@ def fig_stall(d: Data, path: Path) -> Path:
         col=1,
     )
     fig.add_hline(y=1.0, line={"color": RED, "width": 1.5}, row=1, col=1)
-    _disc_map(fig, d["trades"]["stall_map"], col=2)
-    fig.update_layout(margin={"t": 36})
+    _disc_map(fig, d["trades"]["stall_map"], col=2, bar_x=1.04)
     fig.update_xaxes(title_text="N<sub>b</sub> × c (m)", tickangle=-30, row=1, col=1)
     fig.update_yaxes(
-        title_text="peak C<sub>l</sub>/C<sub>l,max</sub>, 135 KTAS", range=[0, 1.75], row=1, col=1
+        title_text="Peak C<sub>l</sub> / C<sub>l,max</sub>, 135 kt", range=[0, 1.75], row=1, col=1
     )
     fig.add_annotation(
-        text="6 blades, C<sub>l</sub>/C<sub>l,max</sub> (advancing side right)",
+        text="6 blades, advancing side right",
         xref="paper",
         yref="paper",
-        x=0.82,
-        y=1.1,
+        x=0.8,
+        xanchor="center",
+        y=0.0,
         showarrow=False,
-        font={"size": 13},
+        font={"size": NOTE_PX},
     )
-    return save(fig, path, 7.2, 3.6)
+    return save(fig, path, 7.4, 4.0)
 
 
 def fig_rbs(d: Data, path: Path) -> Path:
@@ -260,27 +272,41 @@ def fig_rbs(d: Data, path: Path) -> Path:
     rb = d["retreating_blade"]
     kt = [m_s_to_kt(v) for v in rb["speeds_m_s"]]
     v_lrc = m_s_to_kt(rb["v_lrc_m_s"])
-    fig = new(1, 2, specs=[[{"type": "polar"}, {"type": "xy"}]], column_widths=[0.42, 0.58])
-    _disc_map(fig, rb["map"], col=1)
+    fig = new(
+        1,
+        2,
+        specs=[[{"type": "polar"}, {"type": "xy"}]],
+        column_widths=[0.4, 0.6],
+        horizontal_spacing=0.27,
+    )
+    _disc_map(fig, rb["map"], col=1, bar_x=0.34)
     inner, middle, outer = rb["panels"]
     for y, name, color, width, dash in (
-        (outer, "outer blade, SC1095 (0.84R to tip)", BLUE, 3.0, "solid"),
-        (middle, "mid-span, SC1094 R8", PURPLE, 1.8, "dash"),
-        (inner, "inner blade, SC1095 (0.45-0.48R)", ORANGE, 1.8, "dot"),
+        (outer, "outer, SC1095 (0.84R to tip)", BLUE, 3.0, "solid"),
+        (middle, "mid-span, SC1094 R8", PURPLE, 2.2, "dash"),
+        (inner, "inner, SC1095 (0.45-0.48R)", ORANGE, 2.2, "dot"),
     ):
         fig.add_trace(line(kt, y, name, color, width=width, dash=dash), row=1, col=2)
     ref_h(fig, 1.0, "static stall", RED, dash="solid", row=1, col=2)
     star(fig, v_lrc, rb["f_lrc"], legend=False, row=1, col=2)
     note(
         fig, v_lrc, rb["f_lrc"], f"V<sub>LRC</sub> {v_lrc:.0f} kt, {rb['f_lrc']:.2f}",
-        BLUE, dx=-10, dy=-12, anchor="right", row=1, col=2,
+        BLUE, dx=-12, dy=-12, anchor="right", row=1, col=2,
     )  # fmt: skip
-    fig.update_xaxes(title_text="True airspeed at 1830 m, ISA+15 (kt)", row=1, col=2)
-    fig.update_yaxes(
-        title_text="peak C<sub>l</sub>/C<sub>l,max</sub>", range=[0.4, 1.1], row=1, col=2
+    # The peak of a panel jumps between stations: at 122 kt the mid-span one goes 0.58R -> 0.84R.
+    text = "bend at 122 kt: the mid-span<br>peak moves from 0.58R to 0.84R"
+    note(fig, 140.0, 0.55, text, PURPLE, dx=0, dy=0, anchor="center", row=1, col=2)
+    fig.update_xaxes(
+        title_text="True airspeed at 1,830 m (kt)", range=[60, 188], dtick=20, row=1, col=2
     )
-    fig.update_layout(margin={"t": 40}, legend={"x": 0.45, "orientation": "v"})
-    return save(fig, path, 9.6, 4.6)
+    fig.update_yaxes(
+        title_text="Peak C<sub>l</sub> / C<sub>l,max</sub>", range=[0.4, 1.08], row=1, col=2
+    )
+    fig.update_layout(
+        margin={"l": 44},  # room for the 270 deg label of the disc map
+        legend=legend_box(1.0, 1.02, xanchor="right", yanchor="bottom"),
+    )
+    return save(fig, path, 7.4, 4.6)
 
 
 def fig_yaw_wind(d: Data, path: Path) -> Path:
@@ -288,26 +314,14 @@ def fig_yaw_wind(d: Data, path: Path) -> Path:
     y = d["yaw"]
     kt = [m_s_to_kt(w) for w in y["winds_m_s"]]
     fig = new()
-    fig.add_trace(
-        line(
-            kt,
-            np.array(y["mgw"]["worst_n"]) / 1000.0,
-            f"MGW {d['mgw_kg']:,.0f} kg",
-            BLUE,
-            mode="lines+markers",
-            marker={"size": 6},
-        )
-    )
-    fig.add_trace(
-        line(
-            kt,
-            np.array(y["low"]["worst_n"]) / 1000.0,
-            f"low weight {y['low_mass_kg']:,.0f} kg",
-            PURPLE,
-            mode="lines+markers",
-            marker={"size": 6, "symbol": "square"},
-        )
-    )
+    for key, name, color, symbol in (
+        ("mgw", f"MGW {d['mgw_kg']:,.0f} kg", BLUE, "circle"),
+        ("low", f"low weight {y['low_mass_kg']:,.0f} kg", PURPLE, "square"),
+    ):
+        thrust = np.array(y[key]["worst_n"]) / 1000.0
+        marks = {"size": 6, "symbol": symbol}
+        hover_line(fig, kt, thrust, name, color, mode="lines+markers", marker=marks)
+    hover_key(fig)
     for tail, color in zip(y["tails"][1:3], (RED, ORANGE), strict=True):
         ref_h(
             fig,
@@ -318,7 +332,7 @@ def fig_yaw_wind(d: Data, path: Path) -> Path:
         )
     fig.update_xaxes(title_text="Wind speed, worst heading (kt)")
     fig.update_yaxes(title_text="Required tail thrust (kN)")
-    return save(fig, path, 6.6, 3.9)
+    return save(fig, path, 7.0, 4.2)
 
 
 def fig_yaw_polar(d: Data, path: Path) -> Path:
@@ -353,29 +367,21 @@ def fig_yaw_polar(d: Data, path: Path) -> Path:
         angularaxis={
             "rotation": 90,
             "direction": "clockwise",
-            "tickfont": {"size": 12},
+            "tickfont": {"size": NOTE_PX},
             "gridcolor": GRID,
             "linecolor": INK,
         },
         radialaxis={
             "range": [0, 9],
-            "tickfont": {"size": 11, "color": GREY},
+            "tickfont": {"size": NOTE_PX, "color": GREY},
             "gridcolor": GRID,
             "angle": 22.5,
             "tickangle": 22.5,
         },
     )
-    fig.update_layout(
-        legend={"orientation": "h", "y": -0.08, "yanchor": "top", "font": {"size": 12}},
-        margin={"t": 52},
-    )
+    fig.update_layout(legend=legend_box(1.02, 0.5, yanchor="middle"), margin={"t": 30, "b": 30})
+    note = {"xref": "paper", "yref": "paper", "showarrow": False, "font": {"size": NOTE_PX}}
     fig.add_annotation(
-        text="35 kt wind from bearing (kN)",
-        xref="paper",
-        yref="paper",
-        x=0.5,
-        y=1.16,
-        showarrow=False,
-        font={"size": 13},
+        text="tail thrust (kN) for a<br>35 kt wind from", x=1.02, y=0.9, xanchor="left", **note
     )
-    return save(fig, path, 4.0, 4.0)
+    return save(fig, path, 5.6, 4.0)

@@ -15,7 +15,7 @@ from typing import Any
 
 from rotorcraft.common.constants import AFDD_FURNISHING_RANGE_LB, AFDD_SYSTEMS_RANGE_LB, TAIL_ARM_M
 from rotorcraft.common.units import KG_PER_LB
-from rotorcraft.core.airframe_weights import afdd_group_errors_kg, afdd_items
+from rotorcraft.core.airframe_weights import afdd_group_errors_kg, afdd_items, skin_extra_kg
 from rotorcraft.core.layout import (
     body_length_m,
     body_wetted_area_m2,
@@ -24,6 +24,7 @@ from rotorcraft.core.layout import (
 )
 from rotorcraft.core.mass import TEAM_GROUPS
 from rotorcraft.core.sizing import SizedDesign, airframe_inputs, mass_groups
+from rotorcraft.core.skin import body_skin_area_m2, cowling_skin_area_m2, sponson_skin_area_m2
 from rotorcraft.core.weights import DriveInputs, drive_weights, lecture_transmission_kg
 
 __all__ = ["mass_review"]
@@ -110,6 +111,10 @@ def mass_review(sized: SizedDesign) -> dict[str, Any]:
             "body_wetted_m2": body_wetted_area_m2(),
             "sponson_wetted_m2": sponson_wetted_area_m2(),
             "cowling_wetted_m2": cowling_wetted_area_m2(),
+            "body_skin_m2": body_skin_area_m2(),
+            "sponson_skin_m2": sponson_skin_area_m2(),
+            "cowling_skin_m2": cowling_skin_area_m2(),
+            "skin_extra_kg": skin_extra_kg(items["body"] + items["body_crash"], items["cowling"]),
             "body_length_m": body_length_m(),
             "mean_chord_m": inp.mean_chord_m,
             "drive_power_kw": inp.drive_power_kw,

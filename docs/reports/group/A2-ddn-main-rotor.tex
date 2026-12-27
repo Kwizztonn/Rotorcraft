@@ -1,0 +1,61 @@
+\subsection{DDN 2: Main Rotor}\label{app:A.2}
+\textbf{Decided by.} The aerodynamics group, together with the powerplant, layout and technical integration groups.
+
+\textbf{Trigger.} The aircraft must hover above a ship deck with 16~passengers and then fly far and fast. The Brief limits the size with turning rotors
+to 20.88~m. Engine, gearbox and tail rotor could not be sized before the main rotor was fixed.
+
+\textbf{Decision.} One main rotor with six blades and a diameter of 16.40~m. Table~\ref{tab:A2-rotor} gives the values for the other groups and
+Figure~\ref{fig:A2-blade} shows the blade.
+
+\begin{table}[!htbp]\centering\small
+\caption{Main rotor decision. Loads and powers are for 9,614~kg at sea level on the ISA$+15\,^{\circ}$C day.}\label{tab:A2-rotor}
+\begin{tabularx}{\linewidth}{L{58mm}Y}\toprule
+Item & Value\\\midrule
+Number of rotors, blades & 1 main rotor, 6 blades\\
+Diameter, disc area & 16.40~m, 211.2~m$^2$\\
+Blade shape & Straight to 0.75 of the radius, then tapered to 68~\% of the chord; swept and drooped tip\\
+Blade chord & 0.550~m inboard, 0.374~m at the tip; mean value for thrust 0.49~m\\
+Twist, tip shape & $-18^{\circ}$ linear; 20$^{\circ}$ sweep and 20$^{\circ}$ droop over the last 7~\% of the radius\\
+Airfoils & SC1095 inboard and at the tip, SC1094~R8 between 0.50 and 0.82 of the radius\\
+Solidity, disc loading & 0.114; 45.5~kg/m$^2$\\
+Rotor speed, tip speed & 248~rpm, 213~m/s, the same in all flight phases\\
+Direction of rotation & Counter-clockwise seen from above\\
+Hub & Articulated with elastomeric bearings; hinge offset 0.382~m\\
+Flapping relative to the mast & Needed: 6.1$^{\circ}$ aft, 0$^{\circ}$ forward, 0.9$^{\circ}$ to the side; stops at 10$^{\circ}$ in every direction\\
+Mast tilt & 4.5$^{\circ}$ forward, 0$^{\circ}$ to the side\\
+Power and torque at the mast in hover & 1,862~kW, 71.7~kN\,m\\
+Mast torque for the gearbox design & 113.5~kN\,m\\\bottomrule
+\end{tabularx}\end{table}
+
+\fig[0.92]{team3_blade}{A2-blade}{Main rotor blade: root cut-out, start of the taper, airfoil zones and tip. Twist between the root cut-out and the tip is 14.4$^{\circ}$.}
+
+\textbf{Criteria and requirements.} (1)~Fit the deck limit of 20.88~m \cite{BellVFS2026RFP}. (2)~Hover at full mass on a hot day with low power. (3)~No stall of the retreating blade
+in cruise at 1,830~m. (4)~No strong drag rise at the advancing blade tip. (5)~Low mass and moderate vibration.
+
+\textbf{Options considered.} Table~\ref{tab:A2-options} and Figure~\ref{fig:A2-stall} show the main trade studies. We changed one value at a time and kept the other values. Appendix~\ref{app:D} gives the blade study.
+
+\begin{table}[!htbp]\centering\small
+\caption{Options for the main rotor. The stall number is the used part of the maximum lift on the retreating blade; 1 means stall.}\label{tab:A2-options}
+\begin{tabularx}{\linewidth}{L{27mm}L{41mm}Y}\toprule
+Choice & Options & Result\\\midrule
+Diameter & 15.6 / 16.4 / 17.2~m & Hover power 2,185 / 2,162 / 2,175~kW; the last one is 8~mm over the deck limit\\
+Blades, chord 0.49~m & 4 / 5 / 6 / 7 & Stall number at 135~kt: no balance / 0.99 / 0.78 / 0.67\\
+Rotor speed & 230 / 240 / 248 / 260~rpm & Stall number at 165~kt: 1.16 / 0.99 / 0.90 / 0.79; drag rise grows with rpm\\
+Twist & $-8^{\circ}$ / $-14^{\circ}$ / $-18^{\circ}$ / $-20^{\circ}$ & Hover power 2,197 / 2,165 / 2,162 / 2,166~kW\\
+Tip & Straight / swept and drooped & Hover power 2,214 / 2,162~kW\\\bottomrule
+\end{tabularx}\end{table}
+
+\fig[0.95]{stall}{A2-stall}{Left: stall number for the blade options at 135~kt, 1,830~m, 9,614~kg. Right: stall number over the disc for the selected six blades.}
+
+\textbf{Reasons.} \emph{What sized the diameter?} Hover power. Below 16.4~m the rotor needs more power to push the air down; above it the friction of the longer blades costs more, and the
+deck limit is near. \emph{Why six blades?} At cruise speed the blade that moves backward sees slow air and needs area to carry its share. Five blades would need a chord of 0.59~m
+for the same margin. Six narrower blades carry less load each and move the vibration to a higher frequency; the price is a larger hub.
+\emph{Why 213~m/s at the tip?} A slower rotor stalls at 165~kt, and a faster one is noisier and reaches the drag rise of high Mach numbers. 248~rpm keeps 10~\% distance to stall.
+\emph{Why this shape?} The wide inner part carries the lift, the taper and the twist lower the hover power, the sweep delays the drag rise at the advancing tip, and the
+droop moves the tip vortex away from the next blade. The airfoils are those of the UH-60A, because their test data are published \cite{Bousman2003}.
+
+\textbf{Effect on other groups.} \emph{Powerplant:} the 88.5:1 reduction and the high torque set the gearbox mass. \emph{Layout:} the hub is 4.55~m above the ground to keep the blades clear of the roof
+(Section~\ref{sec:4.8}). \emph{Tail rotor:} it must balance 71.7~kN\,m in hover. \emph{Performance:} the maximum speed at 1,830~m is limited by stall at 184~kt, before the power limit of 190~kt.
+
+\textbf{Open items.} Blade bending, vibration above an advance ratio of 0.40, ground resonance and fatigue are not calculated. The gain of the drooped tip comes from a test on another helicopter.
+The twist is larger than on most helicopters, so its effect on vibration needs an elastic blade model.

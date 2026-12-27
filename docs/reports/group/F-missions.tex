@@ -1,0 +1,92 @@
+\section{Mission Calculations}\label{app:F}
+This appendix gives the full data behind Chapter~\ref{sec:6}. All values are for ISA+15 and for the frozen design Rev.~3.8.
+
+\textbf{Segments.} Tables~\ref{tab:F-m1} and~\ref{tab:F-m2} show each step of the two missions. Both start with 9,613.7~kg and use the mean altitude in climb and descent. The speed of a climb is
+$V_{BE}$. Segments 12 and 13 are the reserve. Mission~1 uses all of its 1,228.6~kg of fuel. Mission~2 has 1,922.2~kg and keeps 64.1~kg.
+
+\begin{table}[!htbp]\centering\small\caption{Mission~1: 16~passengers, 193~km and back, 1,228.6~kg of fuel.}\label{tab:F-m1}
+\begin{tabularx}{\linewidth}{rYrrrrrrrr}\toprule
+ & Segment & Altitude & Time & Speed & Distance & Power & Fuel flow & Fuel & Mass at\\
+ & & (m) & (s) & (kt) & (km) & (kW) & (kg/h) & (kg) & end (kg)\\\midrule
+1 & Airport take-off & 0 & 60 & -- & -- & 3,391 & 976.8 & 16.3 & 9,597.4\\
+2 & Climb to 1,830~m & 915 & 126 & 87.5 & 5.7 & 2,816 & 822.4 & 28.7 & 9,568.7\\
+3 & Cruise out & 1,830 & 1,678 & 165.4 & 142.8 & 1,959 & 604.9 & 282.0 & 9,286.6\\
+4 & Descent & 915 & 722 & 119.9 & 44.5 & 1,087 & 424.2 & 85.1 & 9,201.5\\
+5 & Helideck landing & 0 & 60 & -- & -- & 3,391 & 976.8 & 16.3 & 9,185.3\\
+6 & Passenger exchange & 0 & 900 & -- & -- & 308 & 266.8 & 66.7 & 9,118.5\\
+7 & Helideck take-off & 0 & 60 & -- & -- & 3,391 & 976.8 & 16.3 & 9,102.3\\
+8 & Climb to 1,830~m & 915 & 114 & 85.0 & 5.0 & 2,816 & 822.4 & 26.1 & 9,076.2\\
+9 & Cruise back & 1,830 & 1,706 & 163.5 & 143.5 & 1,876 & 585.8 & 277.6 & 8,798.6\\
+10 & Descent & 915 & 722 & 119.9 & 44.5 & 1,052 & 416.1 & 83.5 & 8,715.1\\
+11 & Airport landing & 0 & 60 & -- & -- & 3,391 & 976.8 & 16.3 & 8,698.8\\\midrule
+12 & Diversion & 915 & 670 & 145.0 & 50.0 & 1,610 & 544.7 & 101.4 & 8,597.4\\
+13 & Hold & 915 & 1,800 & 80.0 & -- & 1,089 & 424.6 & 212.3 & 8,385.1\\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{table}[!htbp]\centering\small\caption{Mission~2: 10~passengers, 362~km and back, 1,922.2~kg of fuel.}\label{tab:F-m2}
+\begin{tabularx}{\linewidth}{rYrrrrrrrr}\toprule
+ & Segment & Altitude & Time & Speed & Distance & Power & Fuel flow & Fuel & Mass at\\
+ & & (m) & (s) & (kt) & (km) & (kW) & (kg/h) & (kg) & end (kg)\\\midrule
+1 & Airport take-off & 0 & 60 & -- & -- & 3,391 & 976.8 & 16.3 & 9,597.4\\
+2 & Climb to 1,830~m & 915 & 126 & 87.5 & 5.7 & 2,816 & 822.4 & 28.7 & 9,568.7\\
+3 & Cruise out & 1,830 & 3,678 & 164.8 & 311.8 & 1,931 & 598.6 & 611.6 & 8,957.1\\
+4 & Descent & 915 & 722 & 119.9 & 44.5 & 1,063 & 418.7 & 84.0 & 8,873.1\\
+5 & Helideck landing & 0 & 60 & -- & -- & 3,391 & 976.8 & 16.3 & 8,856.8\\
+6 & Passenger exchange & 0 & 900 & -- & -- & 308 & 266.8 & 66.7 & 8,790.1\\
+7 & Helideck take-off & 0 & 60 & -- & -- & 3,391 & 976.8 & 16.3 & 8,773.8\\
+8 & Climb to 1,830~m & 915 & 107 & 82.5 & 4.6 & 2,816 & 822.4 & 24.5 & 8,749.3\\
+9 & Cruise back & 1,830 & 3,763 & 161.6 & 312.9 & 1,798 & 567.8 & 593.6 & 8,155.7\\
+10 & Descent & 915 & 722 & 119.9 & 44.5 & 1,010 & 406.5 & 81.6 & 8,074.2\\
+11 & Airport landing & 0 & 60 & -- & -- & 3,391 & 976.8 & 16.3 & 8,057.9\\\midrule
+12 & Diversion & 915 & 670 & 145.0 & 50.0 & 1,558 & 532.6 & 99.2 & 7,958.7\\
+13 & Hold & 915 & 1,800 & 77.5 & -- & 1,009 & 406.2 & 203.1 & 7,755.6\\
+\bottomrule\end{tabularx}\end{table}
+
+\textbf{Speeds.} Table~\ref{tab:F-speeds} lists the three speeds of Section~\ref{sec:6.1} with their fuel flow. A lighter aircraft flies slower at the best speeds and burns less. The search uses steps
+of 2.5~kt for $V_{BE}$ and $V_{BR}$; the chapters write 152.5~kt as 152~kt. Figure~\ref{fig:F-range} shows the flat top of the curve: between 139 and 165~kt the specific range stays within 1~\% of its maximum.
+
+\begin{table}[!htbp]\centering\small\caption{Best endurance, best range and long-range cruise speeds, with the fuel flow of both engines.}\label{tab:F-speeds}
+\begin{tabularx}{\linewidth}{rr*{6}{>{\raggedleft\arraybackslash}X}}\toprule
+ & & \multicolumn{2}{c}{$V_{BE}$} & \multicolumn{2}{c}{$V_{BR}$} & \multicolumn{2}{c}{$V_{LRC}$}\\\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Altitude (m) & Mass (kg) & (kt) & (kg/h) & (kt) & (kg/h) & (kt) & (kg/h)\\\midrule
+0 & 6,838 & 70.0 & 403 & 140.0 & 536 & 153.1 & 592\\
+ & 8,000 & 75.0 & 433 & 142.5 & 564 & 156.2 & 625\\
+ & 9,000 & 80.0 & 461 & 145.0 & 592 & 159.2 & 656\\
+ & 9,614 & 82.5 & 479 & 147.5 & 614 & 161.0 & 677\\\addlinespace
+915 & 6,838 & 72.5 & 379 & 140.0 & 495 & 154.2 & 550\\
+ & 8,000 & 80.0 & 410 & 145.0 & 532 & 157.9 & 586\\
+ & 9,000 & 82.5 & 440 & 147.5 & 561 & 161.2 & 619\\
+ & 9,614 & 87.5 & 459 & 150.0 & 583 & 163.3 & 642\\\addlinespace
+1,830 & 6,838 & 75.0 & 358 & 142.5 & 466 & 155.7 & 514\\
+ & 8,000 & 82.5 & 391 & 147.5 & 504 & 160.0 & 552\\
+ & 9,000 & 87.5 & 423 & 150.0 & 534 & 163.7 & 588\\
+ & 9,614 & 90.0 & 443 & 152.5 & 557 & 166.0 & 612\\
+\bottomrule\end{tabularx}\end{table}
+
+\fig[0.85]{specific_range}{F-range}{Specific range at 1,830~m and 9,428~kg.}
+
+\textbf{Limits.} Figure~\ref{fig:F-speed} compares the speed limits at the maximum gross mass. Power sets the limit near sea level, 195~kt, and blade stall sets it at cruise altitude, 184~kt.
+Figure~\ref{fig:F-radius} shows how passengers and radius trade against each other. Above ten passengers, fuel must leave the aircraft for each extra seat. Below ten the tank is full, so the radius hardly grows.
+
+\fig[0.85]{speed_altitude}{F-speed}{Speed limits at 9,614~kg. MCP: maximum continuous power.}
+
+\fig[0.85]{radius_payload}{F-radius}{Radius with the full reserve for each number of passengers.}
+
+\textbf{Landing.} Figure~\ref{fig:F-landing} shows the landing of Section~\ref{sec:6.8} in Mission~1 with the 30-second power of the Brief. The required power never reaches the power of one
+engine, so the rotor keeps its speed.
+
+\fig[0.85]{landing}{F-landing}{Landing on the helideck after an engine failure at the landing decision point (LDP), 9,202~kg. $N_R$: rotor speed.}
+
+\textbf{Fleet.} One Mission~1 flight takes 2~h~23~min~29~s and one Mission~2 flight 3~h~30~min~59~s, both with 40~minutes at the airport. Table~\ref{tab:F-fleet} is the plan with the fewest aircraft. It covers 13 flights
+of Mission~1 and 20 of Mission~2. A 35~kt side wind raises the fuel per day to 43,758~kg, and nine aircraft are still enough.
+
+\begin{table}[!htbp]\centering\small\caption{Daily plan of the nine aircraft.}\label{tab:F-fleet}
+\begin{tabularx}{\linewidth}{Yrrrrr}\toprule
+Aircraft & Mission~1 flights & Mission~2 flights & Passengers & Time used & Time left (min)\\\midrule
+No.~1 to 4, each & 0 & 3 & 30 & 10~h~33~min & 87\\
+No.~5 to 8, each & 2 & 2 & 52 & 11~h~49~min & 11\\
+No.~9 & 5 & 0 & 80 & 11~h~57~min & 2.6\\\midrule
+\textbf{Sum} & \textbf{13} & \textbf{20} & \textbf{408} & & \\\bottomrule
+\end{tabularx}\end{table}
+
+The plan has 408~seats for 400~passengers, because 13 flights of Mission~1 offer 208~seats.

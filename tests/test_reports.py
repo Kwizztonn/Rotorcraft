@@ -1,0 +1,90 @@
+"""LaTeX reports: template headings, headline numbers against the results file, figure lookup."""
+
+import re
+from pathlib import Path
+
+import pytest
+
+from rotorcraft.app.report import build_reports, figure_names
+from rotorcraft.io.results import read_json
+
+ROOT = Path(__file__).resolve().parents[1]
+REVIEW = ROOT / "output" / "review.json"
+REPORTS = ROOT / "docs" / "reports"
+
+# Headings of the course templates (Grup_Raporu.docx, Bireysel_Rapor.docx), in order.
+GROUP = """Introduction|Project Overview|Operating Concept|Team Roles and Responsibilities
+Design Requirements and Configuration Selection|Mission One Requirements|Mission Two Requirements|Hard Requirements and Soft Objectives|Reference Aircraft and Benchmarking|Alternative Configurations|Configuration Decision Matrix|Rationale for the Selected Configuration
+Aerodynamics|Aerodynamic Design Inputs and Assumptions|Main Rotor Sizing|Blade Geometry and Airfoil Selection|Hover Power Analysis|Climb and Forward Flight Power Analysis|Tail Rotor Aerodynamics|Rotor Structural and Dynamic Assessment
+Configuration and Layout|Layout Requirements and Design Inputs|Reference Coordinate System|Cockpit and Passenger Cabin Arrangement|Baggage Compartment Sizing|Placement of Major Components|General Arrangement Drawings|Rotating Envelope and Helideck Compatibility|Geometric Clearances and Maintenance Access|Mass Estimation and Component Mass Breakdown|Centre of Gravity and Loading Analysis|Fuel Tank and Offshore Equipment Placement|Structural Attachment and Emergency Access
+Powerplant and Transmission|Powerplant Requirements|Reference Engines and Comparison|Engine Selection and Number of Engines|Power Ratings and Installation Losses|Available Power at Operating Conditions|Fuel Flow Model|Main Gearbox and Transmission Architecture|Rotor Speed and Torque Compatibility|Engine Isolation and Failure Interfaces
+Performance|Performance Analysis Inputs and Method|Hover Climb and Cruise Performance|Mission One Analysis|Mission Two Analysis|Reserve Fuel Analysis|Fuel Capacity and Passenger Capacity|Category A and One Engine Inoperative Performance|Landing Decision Point and Landing Profile|Daily Operations and Fleet Sizing|Mission Cost Factors
+Systems|System Requirements and Architecture|Fuel Supply and Management System|Electrical System|Hydraulic System|Flight Control System|Offshore Safety Equipment|Equipment Mass and Power Budgets|Redundancy and Failure Separation|Ditching and Emergency Egress
+Technical Integration|Common Design Baseline and Revision Control|Interfaces Between Technical Groups|Mass Power and Fuel Iteration|Integrated Wind Control and CG Assessment|Requirement Compliance Matrix|Design Decision Notifications|Sensitivity Studies and Critical Margins|Open Issues and Remaining Verification Tasks
+Final Configuration and Conclusions|Final Aircraft Parameters|Mission Capability Summary|Main Design Findings|Limitations and Future Work"""  # noqa: E501
+INDIVIDUAL = """Introduction and Scope|Project Overview|Scope of Individual Contribution|Interfaces with Other Team Members
+Design Requirements and Inputs|Mission Requirements Affecting the Layout|Hard Requirements and Soft Objectives|Technical Inputs Received from the Team|Assumptions and Open Issues
+Concept Evaluation and Configuration Selection|Reference Aircraft|Alternative Configurations|Layout Based Configuration Comparison|Decision Matrix|Rationale for the Selected Configuration
+Aircraft Configuration and General Arrangement|Reference Coordinate System|Cockpit Arrangement|Passenger Seating and Cabin Dimensions|Baggage Compartment Sizing|Placement of Major Components|General Arrangement Drawings|Rotating Envelope and Helideck Compatibility|Geometric Clearances and Maintenance Access
+Mass Estimation and Centre of Gravity|Mass Definitions and Estimation Methods|Component Mass Breakdown|Empty Mass and Fixed Mass Centre of Gravity|Passenger and Baggage Loading Cases|Fuel Burn and Tank Loading Cases|Critical Loading Conditions|Centre of Gravity Envelope|Uncertainty and Mass Growth Allowance
+Subsystem Design and Integration|Main Rotor and Mast Integration|Engine and Transmission Installation|Tail Rotor and Empennage Integration|Fuel Tank Sizing and Placement|Landing Gear Arrangement|Offshore Equipment Placement|Structural Attachment Concept|Doors and Emergency Egress
+Mission Performance and Operational Assessment|Mission Data Used in the Layout Analysis|Mission One Mass and Loading Conditions|Mission Two Mass and Loading Conditions|Mission Dependent Layout Constraints|Operational Access and Turnaround Considerations
+Requirement Verification and Design Trade Studies|Layout Alternatives and Design Iterations|Cabin and Baggage Trade Studies|Tank Placement and Centre of Gravity Trade Studies|Geometric Requirement Verification|Comparison with Control Related Centre of Gravity Limits|Layout Requirement Compliance Matrix|Remaining Verification Tasks
+Final Configuration and Conclusions|Final Layout Parameters|Summary of Individual Technical Contribution|Main Findings and Design Limitations|Future Work"""  # noqa: E501
+CASES = [("group", GROUP), ("individual", INDIVIDUAL)]
+
+
+def _text(kind: str, pattern: str = "*.tex") -> str:
+    files = sorted((REPORTS / kind).glob(pattern))
+    assert files, f"no LaTeX sources for {kind} {pattern}"
+    text = "\n".join(re.sub(r"(?<!\\)%.*", "", f.read_text(encoding="utf-8")) for f in files)
+    return re.sub(r"\s+", " ", text.replace("{,}", ",").replace("~", " ").replace(r"\,", " "))
+
+
+@pytest.mark.parametrize(("kind", "headings"), CASES)
+def test_main_chapters_have_exactly_the_template_headings(kind: str, headings: str) -> None:
+    found = re.findall(r"\\(?:sub)?section\{([^}]*)\}", _text(kind, "0[1-9]-*.tex"))
+    assert found == headings.replace("\n", "|").split("|")
+
+
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+@pytest.mark.parametrize("kind", ["group", "individual"])
+def test_headline_numbers_match_the_results_file(kind: str) -> None:
+    d = read_json(REVIEW)
+    text = _text(kind)
+    expected = {
+        "gross mass": f"{d['mgw_kg']:,.0f} kg",
+        "empty mass": f"{d['empty_kg']:,.0f} kg",
+        "fuel mass": f"{d['tank_kg']:,.0f} kg",
+        "fuel volume": f"{d['tank_l']:,.0f} L",
+        "size with rotors turning": f"{d['turning_d_value_m']:.2f} m",
+        "door surround mass": f"{d['door_surround']['mass_kg']:.1f} kg",
+    }
+    missing = {name: value for name, value in expected.items() if value not in text}
+    assert not missing
+
+
+@pytest.mark.parametrize("kind", ["group", "individual"])
+def test_no_internal_or_superseded_wording(kind: str) -> None:
+    # Rev2/Rev3.x and ADR are repository names; the numbers belong to the December review draft.
+    banned = r"Rev2|Rev3|\bADR\b|sliding door|9,650|1,976\.5|2,434|review\.json|TODO|Claude|Codex"
+    assert re.findall(banned, _text(kind)) == []
+
+
+def test_figure_names_reads_every_figure_command_and_skips_comments(tmp_path: Path) -> None:
+    source = tmp_path / "a.tex"
+    source.write_text(
+        "\\fig[0.85]{stall}{3-stall}{Text.}\n% \\fig{old}{x}{y}\n"
+        "50\\% \\includegraphics[width=1in]{cg} \\sheet{cad_side}{a}{b}"
+    )
+    assert figure_names([source]) == {"stall", "cg", "cad_side"}
+
+
+def test_build_stops_on_a_missing_figure(tmp_path: Path) -> None:
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "Team3_X.tex").write_text(r"\fig{nowhere}{a}{b}")
+    bib = tmp_path / "references.bib"
+    bib.write_text("")
+    with pytest.raises(FileNotFoundError, match="nowhere"):
+        build_reports(source, bib, [tmp_path], tmp_path / "out")

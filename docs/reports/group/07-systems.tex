@@ -1,0 +1,82 @@
+\section{Systems}\label{sec:7}
+
+\subsection{System Requirements and Architecture}\label{sec:7.1}
+Every system that the aircraft needs for safe flight has two separate paths, so one failure never removes a complete function. The Brief asks for
+Category~A safety and for a fixed list of offshore equipment \cite[pp.~14--16]{BellVFS2026RFP}. The architecture follows the two engines: each
+side has its own engine, fuel cell and generator, and the main gearbox (MGB) drives two hydraulic pumps.  Suppliers are not selected.
+
+\subsection{Fuel Supply and Management System}\label{sec:7.2}
+Each sponson cell feeds the engine on its own side through a boost pump and a shut-off valve at the firewall. A cross-feed line connects the two sides.
+Its valve is normally closed. It opens after a failure or to balance the cells: both engines then burn from the heavy side, so no transfer pump is
+necessary. The limit for the difference between the sides is 100~kg, a team value, which moves the CG by less than 0.03~m. A pressure connector on the starboard sponson fills both cells, and each cell also has a gravity filler.
+Appendix~\ref{app:A.5} describes the crash protection.
+
+\subsection{Electrical System}\label{sec:7.3}
+The system uses 28~V direct current from two starter-generators of 300~A (8.4~kW), one on each engine. Each generator supplies its own bus, and both can supply the
+essential bus, which also has the battery. The normal peak load is 8.89~kW. After the loss of one generator the system disconnects the air conditioning
+and other comfort loads, and the peak falls to 5.33~kW, or 63~\% of the other generator. The load list is a team estimate with
+25~\% growth and 5~\% distribution loss. The battery is not sized yet.
+
+\subsection{Hydraulic System}\label{sec:7.4}
+Two independent hydraulic systems move the flight controls. Both pumps are on the MGB, so they also deliver pressure after an engine failure and in
+autorotation. Every flight servo has two stages, one on each system. System~2 also supplies the landing gear, the wheel brakes and the
+rotor brake through a priority valve, which serves the flight controls first. If one system fails, every servo keeps one working stage; the remaining
+force and speed must still be calculated. Figure~\ref{fig:B-hydraulics} in Appendix~\ref{app:B} shows the diagram.
+
+\subsection{Flight Control System}\label{sec:7.5}
+The pilots fly through mechanical rods with hydraulic servos, a mature solution that needs no electrical power. An automatic flight control system in
+four axes can hold the hover, and the pilot can always override it. Three servos move the swashplate, which sets the blade pitch
+\begin{equation}
+\theta(\psi)=\theta_0+\theta_{1c}\cos\psi+\theta_{1s}\sin\psi ,\label{eq:7-pitch}
+\end{equation}
+where $\psi$ is the azimuth of the blade, $\theta_0$ the collective pitch and $\theta_{1c}$ and $\theta_{1s}$ the lateral and longitudinal cyclic pitch
+\cite{Johnson2013}. The pedals set the tail rotor pitch through a fourth servo.
+
+\subsection{Offshore Safety Equipment}\label{sec:7.6}
+The aircraft carries everything on the list of the Brief: emergency exit lighting, floats, two life rafts for 18~persons, an automatically deployed
+emergency locator transmitter (ELT), weather radar and air conditioning \cite[p.~16]{BellVFS2026RFP}. The allowance for this equipment is 385~kg. It contains
+96~kg for the two rafts, a mass that no supplier has confirmed. Two inversion-prevention floats at the roof edges are our own addition. Their
+40~kg is a team estimate inside the growth allowance.
+
+\subsection{Equipment Mass and Power Budgets}\label{sec:7.7}
+The system groups have a mass of 2,311~kg, or 36~\% of the empty mass (Table~\ref{tab:7-budget}). The hover power balance of Section~\ref{sec:3.4}
+contains 45~kW for generators and pumps. With both generators at full load (16.8~kW), 28~kW remain for the pumps. 
+
+\begin{table}[!htbp]\centering\small\caption{Mass and power budgets of the systems.}\label{tab:7-budget}
+\begin{tabularx}{\linewidth}{L{59mm}rrY}\toprule
+Group & Mass (kg) & Share (\%) & Power source or supply\\\midrule
+Cabin, seats, doors, furnishing & 570 & 9.0 & Comfort loads are disconnected first\\
+Avionics, electrical, auxiliary power & 490 & 7.7 & 2 $\times$ 8.4~kW; peak load 8.89~kW\\
+Flight controls and hydraulics & 391 & 6.1 & Two pumps on the MGB\\
+Offshore equipment & 385 & 6.1 & Buses; nitrogen for the floats\\
+Landing gear & 308 & 4.8 & Hydraulic system~2\\
+Fuel system & 168 & 2.6 & Boost pumps on the essential bus\\\midrule
+\textbf{Sum} & \textbf{2,311} & \textbf{36.4} & \\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Redundancy and Failure Separation}\label{sec:7.8}
+One event must not damage both halves of a double system, so we separate them:
+\begin{itemize}
+\item \textbf{Electrical:} bus~1 runs under the floor on the port side, bus~2 on the starboard side.
+\item \textbf{Fuel and wires:} they never share a bay; the fuel riser is 0.35~m outboard of the wires.
+\item \textbf{Fire:} the control rods run outside the fire zones of the engines.
+\end{itemize}
+The MGB is a single item and needs health monitoring. A formal safety assessment is still open.
+
+\subsection{Ditching and Emergency Egress}\label{sec:7.9}
+Floats keep the aircraft upright, and roof floats stop a full inversion if it rolls over. The floats carry 125~\% of the gross mass $m$ in fresh water of
+density $\rho_\mathrm{w}$ \cite[MG~10]{FAAAC29-2C}:
+\begin{equation}
+V_\mathrm{float}=\frac{1.25\,m}{\rho_\mathrm{w}}=\frac{1.25\times9{,}614}{1{,}000}=12.0~\mathrm{m^3}.\label{eq:7-float}
+\end{equation}
+Two nose floats (1.8~m$^3$) and two sponson floats (10.3~m$^3$) share it so that the centre of buoyancy is under the CG. The hull gives an extra reserve.
+Figure~\ref{fig:7-ditching} shows both cases in calm sea.
+
+\fig[0.72]{ditching}{7-ditching}{Concept for ditching in calm sea: floats in side view (top), upright case (bottom left) and rolled case (bottom right). The waterline is notional.}
+
+\textbf{Upright case.} (1)~Water contact or the pilot fires the nitrogen bottles and the floats fill. (2)~The crew stops the rotor with the brake, and
+the ELT starts. (3)~The crew opens the doors and releases a raft at each door. (4)~The passengers step over the floats into the rafts. One raft
+holds all 18~persons, so one side can be blocked.
+
+\textbf{Rolled case.} If the aircraft turns over, a roof float holds it on its side and not fully upside down. The push-out windows and the door of one side then stay above
+water. The passengers leave there and the crew releases that raft. The stability in this position, the exit times and the motion in waves are not calculated.

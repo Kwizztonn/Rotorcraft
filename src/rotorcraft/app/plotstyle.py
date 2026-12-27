@@ -37,15 +37,17 @@ def setup() -> None:
             "legend.frameon": False,
             "legend.fontsize": 10,
             "lines.linewidth": 2.0,
-            "savefig.dpi": 220,
+            "savefig.dpi": 300,
+            "pdf.fonttype": 42,
             "mathtext.fontset": "dejavusans",
         }
     )
 
 
 def save(fig: plt.Figure, path: Path) -> Path:
-    """Save a figure tightly and close it."""
+    """Save a figure tightly as PNG and as vector PDF next to it, and close it."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, bbox_inches="tight", pad_inches=0.04, facecolor="white")
+    for file in (path, path.with_suffix(".pdf")):
+        fig.savefig(file, bbox_inches="tight", pad_inches=0.04, facecolor="white")
     plt.close(fig)
     return path

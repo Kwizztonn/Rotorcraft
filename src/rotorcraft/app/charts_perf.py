@@ -1,4 +1,4 @@
-"""Performance-envelope and rotor-aero charts (Plotly, deck palette; ADR 0013).
+"""Performance-envelope and rotor-aero charts (Plotly, MATLAB look; ADR 0013, ADR 0026).
 
 Data come from ``review["envelope"]`` and ``review["power_curve"]`` (core.envelope).
 """
@@ -6,16 +6,21 @@ Data come from ``review["envelope"]`` and ``review["power_curve"]`` (core.envelo
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import plotly.graph_objects as go
 
 from rotorcraft.app.charts import (
     BLUE,
     GREY,
-    LIGHT,
+    GRID,
+    INK,
     ORANGE,
     PURPLE,
     RED,
     TINT,
+    hover_key,
+    hover_line,
+    legend_box,
     line,
     new,
     note,
@@ -29,8 +34,11 @@ from rotorcraft.common.constants import (
     KNOT_M_S,
     M1_RADIUS_M,
     M2_RADIUS_M,
+    MR_TAPER_START,
+    MR_TIP_START,
     PAX_MASS_KG,
 )
+from rotorcraft.core.blade_design import UH60A_LAYOUT
 
 __all__ = [
     "fig_lift_drag",
@@ -81,7 +89,7 @@ def fig_radius_payload(d: Data, path: Path) -> Path:
     )
     fig.update_xaxes(title_text="Mission radius with RFP reserves (km)", range=[0, 420])
     fig.update_yaxes(title_text=f"Passengers ({PAX_MASS_KG:.1f} kg each)", range=[0, 17.5], dtick=2)
-    return save(fig, path, 6.6, 4.2)
+    return save(fig, path, 7.0, 4.4)
 
 
 def fig_wat(d: Data, path: Path) -> Path:
@@ -89,93 +97,100 @@ def fig_wat(d: Data, path: Path) -> Path:
     rows = sorted(d["envelope"]["wat"], key=lambda r: r["mass_kg"])
     mass = [r["mass_kg"] for r in rows]
     fig = new()
-    fig.add_trace(line(mass, [r["top_m"] for r in rows], "TOP (2 engines, 5 min)", BLUE))
-    fig.add_trace(line(mass, [r["mcp_m"] for r in rows], "MCP (2 engines)", PURPLE, dash="dash"))
+    fig.add_trace(
+        line(mass, [r["top_m"] for r in rows], "take-off power (both engines, 5 min)", BLUE)
+    )
+    fig.add_trace(
+        line(
+            mass,
+            [r["mcp_m"] for r in rows],
+            "maximum continuous power (both engines)",
+            PURPLE,
+            dash="dash",
+        )
+    )
     ref_v(fig, d["mgw_kg"], f"MGW {d['mgw_kg']:,.0f} kg", ORANGE, pos="top right")
     ref_h(fig, CRUISE_ALTITUDE_M, "1,830 m cruise", GREY, dash="dot", pos="bottom left")
-    fig.update_xaxes(title_text="Gross mass (kg)")
-    fig.update_yaxes(title_text="OGE hover ceiling, ISA+15 (m)", range=[0, 5600])
-    return save(fig, path, 6.6, 4.2)
+    fig.update_xaxes(title_text="Gross mass (kg)", tickformat=",.0f")
+    fig.update_yaxes(title_text="OGE hover ceiling, ISA+15 (m)", range=[0, 5600], tickformat=",.0f")
+    return save(fig, path, 7.0, 4.4)
 
 
 def fig_speed_altitude(d: Data, path: Path) -> Path:
     """Altitude against the three speed limits at MGW: power, tip Mach and retreating stall."""
     rows = d["envelope"]["speed_altitude"]
-    h = [r["altitude_m"] for r in rows]
+    h, power, tip, stall = (
+        np.array([r[key] for r in rows])
+        for key in ("altitude_m", "vmax_power_kt", "tip_mach_kt", "stall_kt")
+    )
+    # The search stores the last stall-free speed on a 2 kt grid: the limit lies 1 kt higher on
+    # average, and a parabola through the points removes the steps (residual below 1.2 kt).
+    fine = np.linspace(h[0], h[-1], 200)
+    stall_fit = np.polyval(np.polyfit(h, stall + 1.0, 2), fine)
+    power_fine = np.interp(fine, h, power)
+    usable = power_fine <= stall_fit
     fig = new()
-    for key, name, color, dash in (
-        ("vmax_power_kt", "power: MCP = required", BLUE, "solid"),
-        ("tip_mach_kt", "advancing tip M 0.92", RED, "dash"),
-        ("stall_kt", "retreating-blade stall, 1 g", ORANGE, "dot"),
-    ):
-        fig.add_trace(line([r[key] for r in rows], h, name, color, dash=dash))
+    fig.add_trace(line(power_fine[usable], fine[usable], "power: required = MCP", BLUE))
+    beyond = "power, blade already stalled"
+    fig.add_trace(line(power_fine[~usable], fine[~usable], beyond, BLUE, width=1.6, dash="dash"))
+    fig.add_trace(line(stall_fit, fine, "retreating-blade stall, 1 g", ORANGE))
+    fig.add_trace(line(tip, h, "advancing tip Mach 0.92", RED, dash="dashdot"))
     ref_h(fig, CRUISE_ALTITUDE_M, "cruise 1,830 m", GREY, dash="dot", pos="bottom left")
     vlrc = d["speeds"]["vlrc_m_s"] / KNOT_M_S
-    ref_v(fig, vlrc, f"V<sub>LRC</sub> {vlrc:.0f} kt", LIGHT, dash="dot", pos="bottom right")
-    fig.update_xaxes(title_text="True airspeed, MGW, ISA+15 (kt)", range=[80, 220])
-    fig.update_yaxes(title_text="Pressure altitude (m)", range=[0, 4600])
-    return save(fig, path, 6.6, 4.2)
+    ref_v(fig, vlrc, f"V<sub>LRC</sub> {vlrc:.0f} kt", GREY, dash="dot", pos="bottom left")
+    fig.update_xaxes(title_text="True airspeed, MGW, ISA+15 (kt)", range=[100, 220])
+    fig.update_yaxes(title_text="Pressure altitude (m)", range=[0, 4600], tickformat=",.0f")
+    fig.update_layout(legend=legend_box(0.02, 0.66))
+    return save(fig, path, 7.0, 4.4)
 
 
 def fig_lift_drag(d: Data, path: Path) -> Path:
     """Stacked main-rotor power and the effective lift-to-drag ratio at 1,830 m."""
     rows = [r for r in d["power_curve"]["rows"] if r["h"] == CRUISE_ALTITUDE_M]
     kt = [r["kt"] for r in rows]
-    fig = new(1, 2, horizontal_spacing=0.12, column_widths=[0.55, 0.45])
-    for key, color in (
-        ("induced", BLUE),
-        ("profile", PURPLE),
-        ("parasite", ORANGE),
-        ("tail", GREY),
-    ):
-        fig.add_trace(
-            go.Scatter(
-                x=kt,
-                y=[r[key] for r in rows],
-                name=key,
-                stackgroup="p",
-                line={"color": color, "width": 0.8},
-            ),
-            row=1,
-            col=1,
+    fig = new(1, 2, horizontal_spacing=0.14, column_widths=[0.55, 0.45])
+    parts = (("induced", BLUE), ("profile", PURPLE), ("parasite", ORANGE), ("tail", GREY))
+    for key, color in parts:
+        area = go.Scatter(
+            x=kt[1:],
+            y=[r[key] for r in rows[1:]],
+            name=key,
+            stackgroup="p",
+            line={"color": color, "width": 0.8},
         )
+        fig.add_trace(area, row=1, col=1)
+    hover_line(fig, kt[:1], [sum(rows[0][key] for key, _ in parts)], "", INK, showlegend=False)
+    hover_key(fig)
     ld = [r["lift_drag_e"] for r in rows]
     best = max(range(len(ld)), key=ld.__getitem__)
     fig.add_trace(line(kt, ld, "", BLUE, showlegend=False), row=1, col=2)
-    note(
-        fig,
-        kt[best],
-        ld[best],
-        f"max {ld[best]:.1f} at {kt[best]} kt",
-        BLUE,
-        dx=0,
-        dy=-14,
-        row=1,
-        anchor="right",
-        col=2,
-    )
-    fig.update_xaxes(title_text="True airspeed, 1,830 m, MGW (kt)", range=[kt[0], kt[-1]])
-    fig.update_yaxes(title_text="Shaft power (kW)", row=1, col=1)
+    text = f"max {ld[best]:.1f} at {kt[best]} kt"
+    note(fig, kt[best], ld[best], text, BLUE, dx=0, dy=-14, anchor="right", col=2)
+    fig.update_xaxes(title_text="True airspeed at 1,830 m (kt)", range=[-6, kt[-1]])
+    fig.update_yaxes(title_text="Shaft power (kW)", tickformat=",.0f", row=1, col=1)
     title = "L/D<sub>e</sub> = m g V / P<sub>MR</sub>"
     fig.update_yaxes(title_text=title, range=[0.0, 1.15 * ld[best]], row=1, col=2)
-    return save(fig, path, 7.4, 4.0)
+    return save(fig, path, 7.4, 4.2)
 
 
 def fig_span_loading(d: Data, path: Path) -> Path:
     """Hover thrust per span and C_l/C_l,max against r/R at MGW, sea level."""
     s = d["envelope"]["span_loading"]
-    fig = new(1, 2, horizontal_spacing=0.12)
-    fig.add_trace(
-        line(s["x"], [t / 1e3 for t in s["thrust_n_per_m"]], "", BLUE, showlegend=False),
-        row=1,
-        col=1,
-    )
-    fig.add_trace(line(s["x"], s["load"], "", PURPLE, showlegend=False), row=1, col=2)
-    ref_h(fig, 1.0, "stall", RED, dash="solid", pos="top left", row=1, col=2)
-    for col in (1, 2):
-        ref_v(fig, 0.75, "taper", GREY, dash="dot", pos="bottom left", row=1, col=col)
-        ref_v(fig, 0.929, "tip", GREY, dash="dot", pos="bottom left", row=1, col=col)
-    fig.update_xaxes(title_text="r/R", range=[0.15, 1.0])
-    fig.update_yaxes(title_text="dT/dr, all blades (kN/m)", row=1, col=1)
-    fig.update_yaxes(title_text="C<sub>l</sub> / C<sub>l,max</sub>", range=[0, 1.1], row=1, col=2)
-    return save(fig, path, 7.4, 3.8)
+    fig = new(2, 1, shared_xaxes=True, vertical_spacing=0.06)
+    thrust = [t / 1e3 for t in s["thrust_n_per_m"]]
+    fig.add_trace(line(s["x"], thrust, "", BLUE, showlegend=False), row=1, col=1)
+    fig.add_trace(line(s["x"], s["load"], "", PURPLE, showlegend=False), row=2, col=1)
+    ref_h(fig, 1.0, "static stall", RED, dash="solid", pos="top left", row=2, col=1)
+    # The steps of the load ratio are changes of C_l,max between the airfoil segments.
+    segments = UH60A_LAYOUT.segments
+    for (inner, end, name), (start, *_) in zip(segments, (*segments[1:], (1.0,)), strict=True):
+        middle = 0.5 * (max(inner, s["x"][0]) + end)
+        note(fig, middle, 0.12, name, INK, dx=0, dy=0, anchor="center", row=2)
+        fig.add_vrect(x0=end, x1=start, fillcolor=GRID, line_width=0, layer="below", row=2, col=1)
+    ref_v(fig, MR_TAPER_START, "taper starts", GREY, dash="dash", pos="bottom left", row=1, col=1)
+    ref_v(fig, MR_TIP_START, "swept tip", GREY, dash="dash", pos="bottom left", row=1, col=1)
+    fig.update_xaxes(range=[0.15, 1.0])
+    fig.update_xaxes(title_text="Radial station r/R", row=2, col=1)
+    fig.update_yaxes(title_text="dT/dr, 6 blades (kN/m)", range=[0, 25], row=1, col=1)
+    fig.update_yaxes(title_text="C<sub>l</sub> / C<sub>l,max</sub>", range=[0, 1.15], row=2, col=1)
+    return save(fig, path, 7.0, 5.0)

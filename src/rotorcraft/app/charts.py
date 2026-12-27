@@ -5,13 +5,14 @@ labels and a boxed legend, as in the team's own MATLAB plots (ADR 0026).
 
 Data charts are drawn with Plotly and exported with Kaleido (headless Chromium); the
 schematic drawings stay in Matplotlib (ADR 0013). Sizes are given in inches at
-100 px/in and written at 3x scale (300 dpi), so a chart keeps the aspect ratio of the
-Matplotlib figure it replaced and the deck layout does not move.
+100 px/in and written at 3x scale (300 dpi). The reports print a chart 160 mm wide, so a
+chart is at most 7.4 in wide and its smallest text is ``NOTE_PX`` (14 px at 720 px = 8.8 pt).
 """
 
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import numpy.typing as npt
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -23,10 +24,14 @@ __all__ = [
     "GRID",
     "INK",
     "LIGHT",
+    "NOTE_PX",
     "ORANGE",
     "PURPLE",
     "RED",
     "TINT",
+    "hover_key",
+    "hover_line",
+    "legend_box",
     "line",
     "new",
     "note",
@@ -48,7 +53,8 @@ GRID = "#DFDFDF"  # MATLAB grid: axes colour at 15 % opacity
 FONT = "Helvetica, Arial, Liberation Sans, sans-serif"
 _PX_PER_IN = 100
 _SCALE = 3
-_BASE_PX = 15
+_BASE_PX = 16
+NOTE_PX = _BASE_PX - 2  # smallest text: data labels, notes and bar values
 
 
 def _axis(title: str = "") -> dict[str, Any]:
@@ -78,6 +84,13 @@ def line(x: npt.ArrayLike, y: npt.ArrayLike, name: str, color: str, **kw: object
     return go.Scatter(x=x, y=y, name=name, mode=kw.pop("mode", "lines"), line=style, **kw)
 
 
+def legend_box(x: float, y: float, xanchor: str = "left", yanchor: str = "top") -> dict[str, Any]:
+    """Vertical boxed legend inside the axes, at paper coordinates (x, y)."""
+    font = {"size": NOTE_PX, "color": INK}
+    box = {"bgcolor": "white", "bordercolor": INK, "borderwidth": 1, "font": font}
+    return {"orientation": "v", "x": x, "y": y, "xanchor": xanchor, "yanchor": yanchor, **box}
+
+
 def new(rows: int = 1, cols: int = 1, **subplots: object) -> go.Figure:
     """Empty figure (optionally a subplot grid) in the MATLAB style."""
     fig = make_subplots(rows=rows, cols=cols, **subplots)
@@ -93,7 +106,7 @@ def new(rows: int = 1, cols: int = 1, **subplots: object) -> go.Figure:
             "y": 1.02,
             "xanchor": "left",
             "x": 0.0,
-            "font": {"size": _BASE_PX - 1, "color": INK},
+            "font": {"size": NOTE_PX, "color": INK},
             "bgcolor": "white",
             "bordercolor": INK,
             "borderwidth": 1,
@@ -108,11 +121,11 @@ def new(rows: int = 1, cols: int = 1, **subplots: object) -> go.Figure:
 
 
 def save(fig: go.Figure, path: Path, w_in: float, h_in: float) -> Path:
-    """Write the chart as a 300 dpi PNG of ``w_in`` x ``h_in`` inches."""
+    """Write the chart as a 300 dpi PNG of ``w_in`` x ``h_in`` inches and as a vector PDF."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.write_image(
-        path, width=round(w_in * _PX_PER_IN), height=round(h_in * _PX_PER_IN), scale=_SCALE
-    )
+    size = {"width": round(w_in * _PX_PER_IN), "height": round(h_in * _PX_PER_IN)}
+    fig.write_image(path, scale=_SCALE, **size)
+    fig.write_image(path.with_suffix(".pdf"), **size)
     return path
 
 
@@ -131,7 +144,7 @@ def ref_h(
     fig.add_hline(
         y=y,
         line={"color": color, "width": 1.5, "dash": dash},
-        annotation={"text": text, "font": {"color": color, "size": _BASE_PX - 1}},
+        annotation={"text": text, "font": {"color": color, "size": NOTE_PX}},
         annotation_position=pos,
         row=row,
         col=col,
@@ -153,7 +166,11 @@ def ref_v(
     fig.add_vline(
         x=x,
         line={"color": color, "width": 1.5, "dash": dash},
-        annotation={"text": text, "font": {"color": color, "size": _BASE_PX - 1}},
+        annotation={
+            "text": text,
+            "font": {"color": color, "size": NOTE_PX},
+            "xshift": 4 if "right" in pos else -4,
+        },
         annotation_position=pos,
         row=row,
         col=col,
@@ -182,11 +199,34 @@ def note(
         xshift=dx,
         yshift=-dy,
         xanchor=anchor,
-        bgcolor="rgba(255,255,255,0.75)",
-        font={"color": color, "size": _BASE_PX - 2},
+        bgcolor="rgba(255,255,255,0.9)",
+        font={"color": color, "size": NOTE_PX},
         row=row,
         col=col,
     )
+
+
+def hover_line(
+    fig: go.Figure, x: npt.ArrayLike, y: npt.ArrayLike, name: str, color: str, **kw: object
+) -> None:
+    """Forward-flight curve plus a separate open marker for its first point, the hover point.
+
+    Hover (blade-element momentum, own induced-power factor) and forward flight (Glauert inflow)
+    are two models with different results at 0 kt, so a joined line would show a false peak.
+    """
+    at, value = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    fig.add_trace(line(at[1:], value[1:], name, color, **kw))
+    fig.add_trace(_hover_marker(at[:1], value[:1], color, showlegend=False))
+
+
+def hover_key(fig: go.Figure) -> None:
+    """Legend entry of the open markers drawn by ``hover_line``."""
+    fig.add_trace(_hover_marker([None], [None], GREY, name="hover, own inflow model"))
+
+
+def _hover_marker(x: npt.ArrayLike, y: npt.ArrayLike, color: str, **kw: object) -> go.Scatter:
+    mark = {"symbol": "circle-open", "size": 10, "color": color, "line": {"width": 2.5}}
+    return go.Scatter(x=x, y=y, mode="markers", marker=mark, cliponaxis=False, **kw)
 
 
 def star(

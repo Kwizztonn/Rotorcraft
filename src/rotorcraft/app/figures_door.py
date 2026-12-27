@@ -1,12 +1,27 @@
-"""Aft-door surround (ADR 0025): side view of the reinforced opening and frame F4 from aft."""
+"""Aft-door surround: side view of the reinforced opening and frame F4 seen from aft.
+
+Geometry in m, labels in mm. Members and frame stations come from ``common.constants``, the loads
+from the ``door_surround`` block of ``review.json``.
+"""
 
 from pathlib import Path
 from typing import Any
 
-import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
 
+from rotorcraft.app.figures_cad_sheet import (
+    LABEL_PT,
+    dim,
+    mm,
+    note,
+    sheet,
+    unit_note,
+    view,
+    x_ordinates,
+    z_ordinates,
+)
 from rotorcraft.app.plotstyle import GREY, NAVY, ORANGE, RED, TEAL, save
 from rotorcraft.common.constants import (
     CABIN_DOOR_M,
@@ -23,64 +38,49 @@ from rotorcraft.common.constants import (
     STRUCTURE_FRAMES_M,
 )
 
-__all__ = ["fig_door_surround"]
+__all__ = ["DOOR_SCALE", "fig_door_surround"]
 
+DOOR_SCALE = 35  # drawing scale 1:n on paper
 _X = {f"F{i}": x for i, (x, _) in enumerate(STRUCTURE_FRAMES_M, 1)}
+_SIZE = {name: [v / 1000.0 for v in size] for name, size in DOOR_MEMBERS_MM.items()}  # m
+_FLOOR = CABIN_FLOOR_Z_M
+_HEAD = _FLOOR + CABIN_DOOR_M[2] + DOOR_HEAD_GAP_M  # underside of the header
+_BELOW = 0.42  # drawn length of the lower part of F4 below the floor
+_COUNT = {10: "Ten"}[len(STRUCTURE_FRAMES_M)]  # number of main frames in words
 
 
-def _box(ax: plt.Axes, x: float, z: float, w: float, h: float, color: str) -> None:
+def _box(ax: Axes, x: float, z: float, w: float, h: float, color: str) -> None:
     ax.add_patch(Rectangle((x, z), w, h, fc=color, ec=NAVY, lw=1.0, alpha=0.85))
 
 
-def _dim(ax: plt.Axes, a: tuple[float, float], b: tuple[float, float], text: str) -> None:
-    ax.annotate("", a, b, arrowprops={"arrowstyle": "<->", "color": GREY, "lw": 1.1})
-    vertical = a[0] == b[0]
-    ax.text(
-        (a[0] + b[0]) / 2 + (0.02 if vertical else 0.0),
-        (a[1] + b[1]) / 2 + (0.0 if vertical else 0.02),
-        text,
-        ha="left" if vertical else "center",
-        va="center" if vertical else "bottom",
-        fontsize=10,
-        color=GREY,
-    )
-
-
-def _side(ax: plt.Axes, d: dict[str, Any]) -> None:
+def _side(ax: Axes, loads: dict[str, Any]) -> None:
+    """Door opening with edge frames F4A and F5, header, sill, F4 and the loads per side."""
     x0, x1, clear = CABIN_DOOR_M
-    size = {name: [v / 1000.0 for v in mm] for name, mm in DOOR_MEMBERS_MM.items()}
-    floor, xa, xb = CABIN_FLOOR_Z_M, DOOR_EDGE_FRAME_X_M, _X["F5"]
-    head = floor + clear + DOOR_HEAD_GAP_M
-    leg = size["edge_leg"][0]  # depth along x
-    ax.add_patch(Rectangle((x0, floor), x1 - x0, clear, fc="#EAF1F6", ec=GREY, ls="--"))
-    ax.text((x0 + x1) / 2, floor + 1.3, "door\nopening", ha="center", fontsize=11, color=GREY)
+    xa, xb, leg = DOOR_EDGE_FRAME_X_M, _X["F5"], _SIZE["edge_leg"][0]  # leg depth along x
+    depth = _SIZE["header"][0]
+    ax.add_patch(Rectangle((x0, _FLOOR), x1 - x0, clear, fc="#EAF1F6", ec=GREY, ls="--"))
     for x in (xa, xb):
-        _box(ax, x - leg / 2, floor - 0.2, leg, head + size["header"][0] - floor + 0.2, TEAL)
-    _box(ax, xa, head, xb - xa, size["header"][0], ORANGE)
-    _box(ax, xa, floor - size["sill"][0], xb - xa, size["sill"][0], ORANGE)
-    f4 = size["f4_roof"][1]
-    _box(ax, _X["F4"] - f4 / 2, F4_ROOF_BEAM_Z_M[0], f4, size["f4_roof"][0], RED)
-    ax.plot([_X["F4"]] * 2, [floor - 0.2, floor - 0.42], color=RED, lw=4)
-    side_kn = d["f4_load_n"] / 2000.0
-    for x, value, up in (
-        (_X["F4"], side_kn, True),
-        (xa, d["forward_reaction_n"] / 1000.0, False),
-        (xb, d["aft_reaction_n"] / 1000.0, False),
+        _box(ax, x - leg / 2, _FLOOR - 0.2, leg, _HEAD + depth - _FLOOR + 0.2, TEAL)
+    _box(ax, xa, _HEAD, xb - xa, depth, ORANGE)
+    _box(ax, xa, _FLOOR - _SIZE["sill"][0], xb - xa, _SIZE["sill"][0], ORANGE)
+    f4 = _SIZE["f4_roof"][1]
+    _box(ax, _X["F4"] - f4 / 2, F4_ROOF_BEAM_Z_M[0], f4, _SIZE["f4_roof"][0], RED)
+    _box(ax, _X["F4"] - f4 / 2, _FLOOR - _BELOW, f4, _BELOW - _SIZE["sill"][0], RED)
+    for x, newton, up in (
+        (_X["F4"], loads["f4_load_n"] / 2.0, True),
+        (xa, loads["forward_reaction_n"], False),
+        (xb, loads["aft_reaction_n"], False),
     ):
-        z = head + size["header"][0] + 0.02
-        ends = ((x, z + 0.3), (x, z)) if up else ((x, z), (x, z + 0.3))
-        ax.annotate("", *ends, arrowprops={"arrowstyle": "-|>", "color": NAVY, "lw": 2.2})
-        ax.text(x, z + 0.33, f"{value:.0f} kN", ha="center", fontsize=11, color=NAVY)
-    for x, name in ((xa, "F4A (new)"), (xb, "F5")):
-        ax.text(
-            x, floor - 0.5, f"{name}\nx {x:.2f}", ha="center", va="top", fontsize=10, color=TEAL
-        )
-    ax.text(_X["F4"], floor - 0.5, f"F4\nx {_X['F4']:.2f}", ha="center", va="top", color=RED)
-    _dim(ax, (x0, floor + 0.35), (x1, floor + 0.35), f"{1000 * (x1 - x0):.0f}")
-    _dim(ax, (x0 + 0.1, floor), (x0 + 0.1, floor + clear), f"{1000 * clear:.0f}")
-    ax.set_xlim(6.35, 8.05)
-    ax.set_ylim(0.45, 3.65)
-    ax.set_title("Side view, port and starboard alike (mm; x in m)", fontsize=11, color=NAVY)
+        ends = ((x, 3.4), (x, 3.2)) if up else ((x, 3.2), (x, 3.4))
+        ax.annotate("", *ends, arrowprops={"arrowstyle": "-|>", "color": NAVY, "lw": 1.2})
+        ax.text(x, 3.43, f"{newton / 1000.0:.0f} kN", ha="center", fontsize=LABEL_PT, color=NAVY)
+    dim(ax, (x0, 1.75), (x1, 1.75), f"door {mm(x1 - x0)}")
+    dim(ax, (x0 + 0.13, _FLOOR), (x0 + 0.13, _FLOOR + clear), mm(clear), at=0.6)
+    low = _FLOOR - 0.2
+    marks = [(xa, low, "F4A"), (x0, _FLOOR, "door front"), (_X["F4"], _FLOOR - _BELOW, "F4")]
+    x_ordinates(ax, [*marks, (x1, _FLOOR, "door aft"), (xb, low, "F5")], base=0.85)
+    heights = [(xa, _FLOOR, "floor"), (x0, _FLOOR + clear, "door top"), (xa, _HEAD, "header")]
+    z_ordinates(ax, heights, base=6.55, left=True)
 
 
 def _roof_line(inset: float) -> tuple[np.ndarray, np.ndarray]:
@@ -93,50 +93,51 @@ def _roof_line(inset: float) -> tuple[np.ndarray, np.ndarray]:
     return np.concatenate((-y, y[::-1])), np.concatenate((z, z[::-1]))
 
 
-def _front(ax: plt.Axes) -> None:
-    size = {name: [v / 1000.0 for v in mm] for name, mm in DOOR_MEMBERS_MM.items()}
-    floor = CABIN_FLOOR_Z_M
-    head = floor + CABIN_DOOR_M[2] + DOOR_HEAD_GAP_M
+def _front(ax: Axes) -> None:
+    """Frame F4 from aft: roof beam, headers, lower part; edge frames dashed, skin grey."""
     lo, hi = F4_ROOF_BEAM_Z_M
     skin_y, skin_z = _roof_line(0.0)
     corner = float(skin_z[0])  # where the rounded roof corner starts
-    ax.plot([skin_y[0], *skin_y, skin_y[-1]], [floor - 0.42, *skin_z, floor - 0.42], color=GREY)
+    low = _FLOOR - _BELOW
+    ax.plot([skin_y[0], *skin_y, skin_y[-1]], [low, *skin_z, low], color=GREY)
     _box(ax, -DOOR_HEADER_Y_M, lo, 2 * DOOR_HEADER_Y_M, hi - lo, RED)
+    width, leg = _SIZE["header"][1], _SIZE["edge_leg"][1]
     for sign in (-1.0, 1.0):
-        y = sign * DOOR_HEADER_Y_M
-        width, leg = size["header"][1], size["edge_leg"][1]
-        _box(ax, y - width / 2, head, width, size["header"][0], ORANGE)
+        _box(ax, sign * DOOR_HEADER_Y_M - width / 2, _HEAD, width, _SIZE["header"][0], ORANGE)
         y_leg = sign * DOOR_FRAME_LEG_Y_M
         ax.add_patch(
-            Rectangle((y_leg - leg / 2, floor), leg, corner - floor, fc="none", ec=TEAL, ls="--")
+            Rectangle((y_leg - leg / 2, _FLOOR), leg, corner - _FLOOR, fc="none", ec=TEAL, ls="--")
         )
         mount = (sign * MGB_MOUNT_Y_M, hi)
-        ax.annotate(
-            "",
-            (mount[0], hi + 0.3),
-            mount,
-            arrowprops={"arrowstyle": "-|>", "color": NAVY, "lw": 2},
-        )
-        _box(ax, y_leg - leg / 2, floor - 0.42, leg, 0.42, RED)
-    ax.plot(*_roof_line(size["edge_roof"][0]), color=TEAL, ls="--", lw=1.0)
-    ax.plot([-DOOR_FRAME_LEG_Y_M, DOOR_FRAME_LEG_Y_M], [floor] * 2, color=NAVY, lw=2)
-    ax.text(0, hi + 0.12, "gearbox mounts", ha="center", fontsize=10, color=NAVY)
-    ax.text(0, lo - 0.12, "F4 roof beam", ha="center", va="top", fontsize=11, color=RED)
-    ax.text(0, floor + 0.55, "F4 has no side legs here:\nthe door is open", ha="center", color=GREY)
-    ax.text(0, floor - 0.25, "F4 lower part", ha="center", color=RED)
-    _dim(ax, (0.55, floor), (0.55, lo), f"{1000 * (lo - floor):.0f}")
-    ax.set_xlim(-1.6, 1.6)
-    ax.set_ylim(0.45, 3.65)
-    ax.set_title("Frame F4 from aft (dashed: F4A and F5; grey: skin)", fontsize=11, color=NAVY)
+        ax.annotate("", (mount[0], hi + 0.23), mount,
+                    arrowprops={"arrowstyle": "-|>", "color": NAVY, "lw": 1.2})  # fmt: skip
+        _box(ax, y_leg - leg / 2, low, leg, _BELOW, RED)
+    ax.plot(*_roof_line(_SIZE["edge_roof"][0]), color=TEAL, ls="--", lw=1.0)
+    ax.plot([-DOOR_FRAME_LEG_Y_M, DOOR_FRAME_LEG_Y_M], [_FLOOR] * 2, color=NAVY, lw=2)
+    note(ax, 0, 3.47, "gearbox mounts", bbox=None)
+    note(ax, 0, lo - 0.1, "F4 roof beam", RED, bbox=None)
+    note(ax, 0, 2.1, "no F4\nside legs:\nopen door", GREY, bbox=None)
+    note(ax, 0, _FLOOR - 0.22, "F4 lower part", RED, bbox=None)
+    dim(ax, (0.6, _FLOOR), (0.6, lo), mm(lo - _FLOOR))
+    parts = ((MGB_MOUNT_Y_M, hi), (DOOR_HEADER_Y_M, _HEAD), (DOOR_FRAME_LEG_Y_M, low))
+    x_ordinates(ax, [(s * y, z, "y") for s in (-1, 1) for y, z in parts], base=0.85)
 
 
 def fig_door_surround(data: dict[str, Any], path: Path) -> Path:
-    """Side view with the load path and the F4 section, both to scale."""
-    fig, axes = plt.subplots(1, 2, figsize=(9.6, 5.4), gridspec_kw={"width_ratios": (1.7, 3.2)})
-    _side(axes[0], data["door_surround"])
-    _front(axes[1])
-    for ax in axes:
-        ax.set_aspect("equal")
-        ax.axis("off")
-    fig.tight_layout()
+    """Door surround 1:35: side view with the loads per side and the F4 section from aft."""
+    fig = sheet(165.0, 118.0)
+    heights = (0.85, 3.5)
+    side = view(fig, (23.0, 31.0), DOOR_SCALE, (6.55, 7.8), heights, "Side view, either side")
+    _side(side, data["door_surround"])
+    front = view(fig, (69.0, 31.0), DOOR_SCALE, (-1.5, 1.5), heights, "Frame F4, from aft")
+    _front(front)
+    fig.text(
+        0.0,
+        0.05,
+        f"{_COUNT} main frames plus door edge frame F4A. "
+        "Teal: F4A and F5. Orange: header and sill. Red: F4. Grey: skin.",
+        fontsize=LABEL_PT,
+        color=GREY,
+    )
+    unit_note(fig)
     return save(fig, path)

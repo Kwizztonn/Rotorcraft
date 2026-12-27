@@ -1,0 +1,187 @@
+\section{Aircraft Configuration and General Arrangement}\label{sec:4}
+The layout puts the machinery above the cabin, the fuel beside it and the baggage behind it. All parts fit, but three margins are small: the volume of the baggage bay, the
+distance between the rotor discs and the blade clearance above the cockpit.
+
+\subsection{Reference Coordinate System}\label{sec:4.1}
+All positions use one frame. The $x$ axis starts at the nose and points aft, $y$ points to starboard from the plane of symmetry, and $z$ points up from the
+ground. The aircraft stands level on extended landing gear. The rotor hub, for example, is at $x=6.85$~m, $y=0$ and $z=4.55$~m. Parts on the port side
+have a negative $y$. Pitch angles are positive nose-up. Dimensions in the text are in metres; the drawings in Appendix~\ref{app:A} use millimetres.
+
+\subsection{Cockpit Arrangement}\label{sec:4.2}
+Two pilots sit side by side, as the Brief requires a crew of two. The seat reference points are at $x=2.10$~m, $y=\pm0.55$~m and $z=1.82$~m. The instrument panel
+is 0.80~m ahead of them at $x=1.30$~m, and the cabin starts at the bulkhead at $x=3.30$~m.
+
+The fuselage is 2.60~m wide at the pilot seats. With seats 0.44~m wide, 0.66~m remain between them for a centre console and 0.53~m on each side up to the skin.
+Behind the seats, 0.97~m remain up to the bulkhead for crew access and avionics racks. The nose wheel retracts into the space under the
+cockpit floor (Section~\ref{sec:6.5}).
+
+The cockpit is a space reservation only. The pilot's eye point, the view over the nose during a steep approach, the reach to the controls and the crew
+exits were not analysed. The view matters most, because the pilot must see the helideck edge until touchdown.
+
+\subsection{Passenger Seating and Cabin Dimensions}\label{sec:4.3}
+The cabin is 4.40~m long, 2.55~m wide and 1.78~m high, and holds four rows of four seats facing forward. This gives 1.25~m$^3$ for each passenger.
+Figure~\ref{fig:4-section} shows a cross-section, and Table~\ref{tab:4-cabin} lists the seat geometry.
+
+\begin{figure}[!htbp]
+\begin{minipage}[c]{.42\linewidth}\centering\includegraphics[width=\linewidth]{cabin_section}
+\caption{Section through a seat row, looking along the fuselage. Hatched: fuel cells; circles in the cowling: engines.}\label{fig:4-section}\end{minipage}\hfill
+\begin{minipage}[c]{.55\linewidth}\small
+\captionof{table}{Seat and cabin geometry.}\label{tab:4-cabin}
+\begin{tabularx}{\linewidth}{Yr}\toprule
+Quantity & Value (m)\\\midrule
+Cabin, $x$ from--to & 3.30--7.70\\
+Floor and ceiling, $z$ & 1.33 and 3.11\\
+Seat rows, $x$ of the seat centre & 3.80, 4.69, 5.58, 6.47\\
+Seat pitch & 0.89\\
+Seat columns, $y$ & $\pm$0.48, $\pm$0.94\\
+Seat width $\times$ depth & 0.44 $\times$ 0.46\\
+Cushion and headrest top above the floor & 0.40 and 1.26\\
+Free length to the seat ahead & 0.43\\
+Outer seat to the wall & 0.115\\
+Door zone behind row 4 & 1.00\\
+Door width $\times$ height & 0.75 $\times$ 1.62\\\bottomrule
+\end{tabularx}\end{minipage}
+\end{figure}
+
+\textbf{Aisle.} The aisle decides the cabin width. With the inner seat columns at $y_1=0.48$~m and a seat width $b_s=0.44$~m the clear width is
+\begin{equation}
+w_a=2y_1-b_s=2\times0.48-0.44=0.52~\mathrm{m}\;\geq\;0.51~\mathrm{m}\quad\text{(CS~29.815 \cite{EASACS29})}.\label{eq:4-aisle}
+\end{equation}
+The margin is 0.01~m. An earlier arrangement had its columns 0.01~m closer to the centre and an aisle of 0.50~m, so it failed. The outer edge of the seats is at
+$0.94+0.22=1.16$~m, which leaves 0.115~m to the cabin wall. The seats therefore cannot become wider without a wider fuselage. This is a real limit offshore:
+passengers with broad shoulders need a seat beside a large enough exit \cite{CAACAP1145}. The exits are not yet sized for them.
+
+\textbf{Doors.} One door on each side is behind row~4, at $x=6.80$ to 7.55~m. All passengers walk along the aisle to a free zone of 1.00~m length, so nobody
+climbs over a seat. The doors are 0.10~m behind the last seat row and clear of the wheel bays. They cut one main frame of the gearbox, which needs a reinforced
+door surround (Section~\ref{sec:6.7}).
+
+This door position has a cost. The door opens above the sponson, whose top is at $z=1.52$~m and is 0.75~m wide. The door sill is at $z=1.33$~m, 0.19~m below it. Passengers
+must step over the sponson, and an outside door panel cannot slide aft below that level. The door type and the steps are open. In a ditching the door is
+only one part of the exit plan; Section~\ref{sec:6.8} describes it.
+
+\textbf{Roof corners.} The fuselage section has rounded corners with a radius of 0.45~m. At the ceiling height, the skin is 1.22~m from the centreline, but the
+rectangular cabin outline reaches 1.275~m. The real ceiling must therefore bend down by about 0.05~m at its outer edges. The seats are not affected, because the headrests end 0.52~m
+below the ceiling.
+
+\subsection{Baggage Compartment Sizing}\label{sec:4.4}
+The bay is sized by the volume of soft bags, not by their mass. Each of the $n=16$ passengers of M1 brings a 13.6~kg bag. The team allows a volume $V_{\mathrm{bag}}=80$~L for
+one bag, which is a density of 170~kg/m$^3$, and a packing factor $k_p=1.15$. The need and the available volume are
+\begin{align}
+V_{\mathrm{need}}&=n\,V_{\mathrm{bag}}\,k_p=16\times0.080\times1.15=1.472~\mathrm{m^3},\label{eq:4-need}\\
+V_b&=L_b\,B_b\,H_b=1.25\times1.70\times0.70=1.488~\mathrm{m^3}.\label{eq:4-bay}
+\end{align}
+The margin is 16~L, or 1~\%. The bay carries $16\times13.6=217.6$~kg, which gives a floor load of 102~kg/m$^2$. In M2 ten bags need only 0.92~m$^3$.
+
+The result depends directly on the bag allowance: at 81~L per bag the bay is full. With 100~L bags the need is 1.84~m$^3$, and the bay height would have to grow from 0.70 to
+0.87~m. The fuselage top is more than 1.1~m above the bay, so this growth is possible, but it is not part of Rev.~3.8.
+
+The bay is behind the cabin wall, at $x=7.85$ to 9.10~m and $z=1.24$ to 1.94~m. Ground staff can load it from outside while passengers use the
+cabin doors. The sponson also passes the bay and covers its lower 0.28~m, so a side door has about 0.42~m of clear height above the sponson. The bay door is not
+designed yet. The bay is behind the rotor hub, so baggage moves the CG aft (Section~\ref{sec:5.4}).
+
+\subsection{Placement of Major Components}\label{sec:4.5}
+Each component has its place for a load, balance or clearance reason. The order of decisions was: rotor hub above the payload, fuel close to the hub, engines beside the gearbox, landing
+gear around the CG, and the tail last. Figure~\ref{fig:4-layout} shows the result and Table~\ref{tab:4-place} gives the positions and reasons.
+
+\fig[0.86]{layout}{4-layout}{Inboard profile and plan view, drawn to scale from the design dimensions.}
+
+\begin{table}[!htbp]\centering\small\caption{Position of the major components and the main reason for it.}\label{tab:4-place}
+\begin{tabularx}{\linewidth}{L{38mm}R{22mm}R{19mm}Y}\toprule
+Component & $x$ (m) & $z$ (m) & Reason\\\midrule
+Main rotor hub & 6.85 & 4.55 & Close to the CG; height set by the blade clearance\\
+Main gearbox & 6.35--7.30 & 3.20--3.80 & Under the hub, on two frames\\
+Engines, $y=\pm0.62$ & 6.75--7.95 & 3.27--3.67 & Short drive into the gearbox; exhaust behind the cabin\\
+Fuel cells, $y=\pm1.78$ & 5.45--7.82 & 0.65--1.49 & Outside the cabin; centre 0.2~m ahead of the hub\\
+Float packs & 7.82--8.09 & 0.65--1.49 & Between the fuel cell and the wheel bay\\
+Main wheels, retracted & 8.60--9.20 & 0.75--1.35 & Legs swing aft, away from fuel and floats\\
+Nose wheel, retracted & 2.30--2.90 & 0.65--1.25 & Under the cockpit floor\\
+Baggage bay & 7.85--9.10 & 1.24--1.94 & Separate from the passengers\\
+Stabiliser & 14.40--15.27 & 2.62 & On the boom, 0.16~m ahead of the tail-rotor disc\\
+Tail rotor hub, $y=-0.45$ & 17.05 & 3.10 & Behind the main disc, beside the fin\\\bottomrule
+\end{tabularx}\end{table}
+
+The sponson is the most crowded zone. Behind the fuel cell it holds the float pack, the gas bottle of the floats and the main wheel, one after the other. A longer
+fuel cell would push the wheel into the tapered tail of the sponson, where the section becomes too small for it. Section~\ref{sec:6.4} describes the cells, and
+Section~\ref{sec:8.4} lists all space checks.
+
+The space under the cabin floor, 0.71~m deep, holds no fuel. It is free for structure that absorbs energy in a hard landing. The engines sit above the
+door zone. The effect of a burst engine part on the doors, the fuel and the second engine is not studied; the certification rules ask for this \cite{EASACS29}.
+
+\subsection{General Arrangement Drawings}\label{sec:4.6}
+Figure~\ref{fig:4-ga} gives the three views with the main dimensions. The parked height is set by the tail rotor (4.79~m), not by the main hub (4.55~m). The width over the sponsons is 4.30~m
+and the wheel track is 3.70~m. Appendix~\ref{app:A} contains the dimensioned drawings for the CAD model.
+
+\fig[0.86]{dimensions}{4-ga}{General arrangement with the main dimensions.}
+
+Three choices define the outer shape. The body is 2.80~m wide along all seat rows, so the rows are equal. Its lines are blended over $\pm$0.40~m at every corner, and the cowling and the sponsons have rounded noses and long, tapered tails, so the air meets no step. A potential-flow calculation with source panels \cite{KatzPlotkin2001} shows smooth streamlines (Figure~\ref{fig:body_flow}). The pressure rises steeply over the last 2~m of the sponsons and the cowling, where the boundary layer is thickest, so separation must be checked there first, in a wind tunnel or with a viscous flow simulation. Behind the cabin the belly rises at 12.2$^\circ$
+to the boom. This gives ground clearance in the flare and stays below 20$^\circ$, the guide value for attached flow \cite[Sect.~6.6]{Seddon2011}. The
+mast leans 4.5$^\circ$ forward, so the cabin stays closer to level: at 135~kt it is 4.8$^\circ$ nose-down, against 7.1$^\circ$ with a vertical mast.
+
+\subsection{Rotating Envelope and Helideck Compatibility}\label{sec:4.7}
+The aircraft fits the helideck: its D-value is 20.10~m against a limit of 20.88~m. The D-value $D$ is the longest line across both turning rotors. The tail rotor is offset to port, so
+the line runs at a small angle to the fuselage. With the main-rotor radius $R=8.20$~m, the tail arm $l_T=10.20$~m, the tail-rotor radius $R_T=1.69$~m and the lateral offset
+$y_T=0.45$~m,
+\begin{equation}
+D=R+\sqrt{(l_T+R_T)^2+y_T^2}=8.20+\sqrt{11.89^2+0.45^2}=20.10~\mathrm{m}.\label{eq:4-d}
+\end{equation}
+Without the offset the length is 20.09~m, so the offset costs only 0.01~m. The margin is 0.78~m, or 3.7~\% of the limit. The distance between the two discs is
+\begin{equation}
+\Delta_{\mathrm{disc}}=l_T-R-R_T=10.20-8.20-1.69=0.31~\mathrm{m},\label{eq:4-gap}
+\end{equation}
+0.01~m above the team rule of 0.30~m. Equations~\eqref{eq:4-d} and~\eqref{eq:4-gap} show the coupling: every metre of tail arm costs one metre of D-value,
+and these rotors do not allow a shorter tail arm.
+
+The margin of 0.78~m stays unused on purpose. A larger rotor with a D-value of 20.80~m was studied on an earlier mass state. It added 112~kg of gross mass, gave only about 22~kW more hover
+margin with one engine, and did not add a passenger in M2.
+
+The mass limit is less critical. The aircraft arrives with 9,185~kg in M1 and 8,857~kg in M2, and even the maximum gross mass is below 12,000~kg. The middle of the D-value line is at
+$x\approx8.70$~m, 0.55~m behind the main wheels. If the pilot puts the main wheels slightly ahead of the deck centre, the rotors are centred on the deck.
+
+People on the deck must stay away from the tail. The lowest tip of the tail rotor is $3.10-1.69=1.41$~m above the deck, below head height. Its disc
+starts 7.8~m behind the doors, so passengers should approach and leave from the side. The main-rotor tip in front of the nose is 3.7~m above the deck without flapping, but only
+2.3~m with a blade at its flapping stop. The area ahead of the nose should therefore also stay closed while the rotor turns.
+
+\subsection{Geometric Clearances and Maintenance Access}\label{sec:4.8}
+All clearances are positive. Table~\ref{tab:4-clear} collects them; the two that shaped the design are explained below.
+
+\begin{table}[!htbp]\centering\small\caption{Geometric clearances of the rigid model.}\label{tab:4-clear}
+\begin{tabularx}{\linewidth}{Yrr}\toprule
+Clearance & Value & Limit or guide\\\midrule
+Main-rotor disc to tail-rotor disc, plan view & 0.31~m & $\geq$ 0.30~m (team)\\
+Main blade to cowling, no flapping & 0.66~m & no contact \cite{EASACS29}\\
+Main blade to cockpit roof, largest trim flapping 6.1$^\circ$ & 0.58~m & no contact\\
+Main blade to cockpit roof, flapping stop 10$^\circ$ & 0.27~m & no contact\\
+Tail-rotor plane to tail boom, no flapping & 0.10~m & no contact\\
+Tail-rotor disc to stabiliser & 0.16~m & no contact\\
+Nose-up angle at tail-bumper contact & 8.3$^\circ$ & $\geq$ 8$^\circ$ \cite[Ch.~10]{Prouty1990}\\
+Nose-up angle at tail-rotor contact & 8.9$^\circ$ & after the bumper\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Blade to cabin.} The worst case is a blade that points almost straight ahead and rests on its lower flapping stop. The height of a blade point at radius $r$ is
+\begin{equation}
+z_{\mathrm{blade}}=z_H+a\sin\tau-(r-e)\sin\beta,\label{eq:4-blade}
+\end{equation}
+where $z_H=4.55$~m is the hub height, $a$ is the position along the disc (negative ahead of the hub), $\tau=4.5^\circ$ is the mast tilt, $e=0.382$~m is the hinge offset and $\beta$ is
+the downward flapping angle. The critical point is above the cockpit at $x=1.99$~m and $y=0.86$~m, with $a=-4.87$~m and $r=5.02$~m:
+\begin{equation}
+z_{\mathrm{blade}}=4.55-4.87\sin4.5^\circ-4.64\sin10^\circ=4.55-0.38-0.81=3.36~\mathrm{m}.
+\end{equation}
+The roof is at 3.10~m there, so the gap is 0.27~m (0.268~m before rounding). With the first hub height of 4.05~m the same calculation gives $-0.23$~m: the blade would hit the cockpit.
+Figure~\ref{fig:4-clear} shows that the gap at the stop becomes zero at a hub height of about 4.28~m. The team raised the hub by 0.50~m and accepted a mast part of 27.8~kg and 0.10~m$^2$
+of drag area. Elastic blade bending and gusts are not included, so the 0.27~m must be checked again with a blade model.
+
+\fig[0.96]{clearance}{4-clear}{Blade height above the airframe along the critical blade (top) and smallest gap against hub height for three flapping angles (bottom).}
+
+\textbf{Tail in the flare.} The aircraft rotates about the main wheels at $x_g=8.15$~m. The bumper under the lower fin is at $x_b=17.30$~m and $z_b=1.33$~m. The contact angles of the bumper
+($\theta_b$) and of the tail-rotor disc ($\theta_T$) are
+\begin{align}
+\theta_b&=\arctan\frac{z_b}{x_b-x_g}=\arctan\frac{1.33}{9.15}=8.3^\circ,\label{eq:4-bumper}\\
+\theta_T&=\arctan\frac{z_T}{x_T-x_g}-\arcsin\frac{R_T}{\sqrt{(x_T-x_g)^2+z_T^2}}=19.2^\circ-10.3^\circ=8.9^\circ,\label{eq:4-strike}
+\end{align}
+with the tail-rotor hub at $x_T=17.05$~m and $z_T=3.10$~m. The bumper protects the tail rotor by only 0.6$^\circ$. Gear compression makes the angle smaller: each 0.10~m at the main wheels takes away about
+0.6$^\circ$. The landing technique must respect this limit.
+
+\textbf{Maintenance access.} The layout keeps the machinery reachable from outside the cabin, but an access study does not exist. Gearbox and engines are on the roof under one
+cowling, and the intention is to lift out an engine without entering the cabin. The cowling is 3.20 to 3.85~m above the ground, so the crew needs platforms. Fuel cells, float packs and gas bottles are behind the
+sponson skin at working height. The tail shaft is inside the boom; it will need an inspection panel at every bearing. Panel sizes, engine
+removal paths and tool space are open points.

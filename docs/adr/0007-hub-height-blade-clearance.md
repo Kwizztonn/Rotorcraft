@@ -34,3 +34,7 @@ the gap at the stop crossing zero near 4.31 m; 4.55 m keeps about 0.24 m.
   moment arm for the hub moment and a higher rotor CG.
 - Not checked: mast bending under hub moment, ground resonance with the
   longer mast, and the team CAD and 3D render, which still show the 4.05 m hub.
+
+**Note 2026-12-27 (ADR 0027):** with the smooth skin the gaps are larger. At 4.55 m: 0.66 m, 0.58 m at trim
+flapping (6.13°) and 0.27 m at the 10° stop. At 4.05 m: 0.16 m, 0.08 m and −0.23 m. The gap at the stop is
+zero at a hub height of 4.28 m. The decision does not change.

@@ -8,6 +8,7 @@ import pytest
 from rotorcraft.common.constants import (
     CABIN_WIDTH_M,
     COWLING_BOX_M,
+    COWLING_SKIN_X_M,
     FLAPPING_STOP_DEG,
     MAIN_GEAR_X_M,
     MIN_AISLE_WIDTH_M,
@@ -42,18 +43,24 @@ from rotorcraft.core.layout import (
 from rotorcraft.core.sizing import Design, airframe_inputs
 
 
-def test_level_blade_clears_the_cowling_front_edge_by_hand():
-    # beta = 0: the forward blade (y = 0) crosses the cowling front x0 at a disc
-    # distance (x_hub - x0) / cos(tau) ahead of the hub, z = h - that * sin(tau).
-    x0, z_top = COWLING_BOX_M[0], COWLING_BOX_M[4]
-    tau = math.radians(MR_MAST_TILT_DEG)
-    ahead = (MR_HUB_STATION_M - x0) / math.cos(tau)
-    gap = REV31_HUB_HEIGHT_M - ahead * math.sin(tau) - z_top
+def test_level_blade_clears_the_cowling_nose_by_hand():
+    # beta = 0: the forward blade (y = 0) is the line z = h - (x_hub - x) tan(tau). The cowling nose
+    # is an ellipse of length L and height H above the roof, so the gap is least where the slopes
+    # agree: (H / L) xi / sqrt(1 - xi^2) = tan(tau), xi the distance ahead of the full section / L.
+    roof, z_top = COWLING_BOX_M[3], COWLING_BOX_M[4]
+    length, height = COWLING_SKIN_X_M[1] - COWLING_SKIN_X_M[0], z_top - roof
+    slope = math.tan(math.radians(MR_MAST_TILT_DEG))
+    t = slope * length / height
+    xi = t / math.sqrt(1.0 + t * t)
+    x0 = COWLING_SKIN_X_M[1] - xi * length
+    top = roof + height * math.sqrt(1.0 - xi * xi)
+    gap = REV31_HUB_HEIGHT_M - (MR_HUB_STATION_M - x0) * slope - top
     c = blade_clearance(REV31_HUB_HEIGHT_M, 0.0)
     # Span grid 7.8 m / 199 = 0.039 m times the disc slope tan 4.5 deg = 0.003 m.
     assert c.gap_m == pytest.approx(gap, abs=0.005)
     assert c.x_m == pytest.approx(x0, abs=0.05)  # one span station
-    assert c.y_m == pytest.approx(0.0, abs=1e-9)  # psi = 180 deg is a grid point
+    # the crown of the cowling is flat across, so the grid azimuth beside 180 deg may win: 0.02 m
+    assert c.y_m == pytest.approx(0.0, abs=0.02)
 
 
 def test_raising_the_hub_shifts_every_gap_by_the_same_height():

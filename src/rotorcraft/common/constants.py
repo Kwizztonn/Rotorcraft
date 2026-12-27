@@ -236,6 +236,7 @@ FUSELAGE_STATIONS_M = (
     (15.90, 0.32, 2.35, 2.90),
     (17.30, 0.12, 2.50, 2.75),
 )
+BODY_BLEND_M = 0.40  # each knuckle of the body lines is blended over +- this length (ADR 0027)
 # Aft-body upsweep: flow stays attached while the belly is inclined less than 20 deg to the flight
 # direction, phi - alpha < 20 deg [Seddon2011, §6.6]; alpha is the trimmed cruise attitude.
 UPSWEEP_ATTACHED_LIMIT_DEG = 20.0
@@ -273,13 +274,19 @@ FLOAT_RESERVE_BUOYANCY = 0.25
 NOSE_FLOAT_X_M = (0.90, 2.60)  # x0, x1 of each nose float
 # Sponsons (S-92-like, ADR 0019): fuel cell forward, float pack, main gear bay aft
 SPONSON_BOX_M = (5.40, 9.30, 1.40, 2.15, 0.62, 1.52)  # x0, x1, y_in, y_out, z0, z1 (each side)
-# Sponson end tapers: length (m), width and height of the end face over the full section. The
-# section is symmetric about mid-height (no camber, so no lift at zero incidence). A longer nose
-# taper would cut into the fuel cell (ADR 0022).
-SPONSON_NOSE_TAPER = (0.20, 0.70, 0.75)
-SPONSON_TAIL_TAPER = (0.30, 0.60, 0.70)
+# Outer skin of the sponson, x of the nose tip, full section (from, to), tail edge (ADR 0027): an
+# elliptic nose and a parabolic tail around the box above. The section is symmetric about
+# mid-height (no camber, so no lift at zero incidence).
+SPONSON_SKIN_X_M = (4.70, 5.60, 8.10, 10.00)
+# Front taper of the fuel cell: length (m), width and height of the end face over the full section.
+# Kept from the earlier sponson nose, so the frozen fuel volume does not change (ADR 0022, 0027).
+FUEL_CELL_NOSE_TAPER = (0.20, 0.70, 0.75)
 SPONSON_FLOAT_X_M = (SPONSON_BOX_M[0], SPONSON_BOX_M[1])  # each sponson float spans the sponson
 COWLING_BOX_M = (5.70, 9.40, 0.95, 3.20, 3.85)  # x0, x1, half-width, z_roof, z_top
+COWLING_SKIN_X_M = (5.30, 6.40, 7.95, 10.30)  # outer skin stations, as SPONSON_SKIN_X_M
+# Section |y/a|^n + |z/b|^n = 1 above the roof; the plain ellipse (n = 2) cuts the upper outer edge
+# of the engines and the gearbox corners (ADR 0027)
+COWLING_SECTION_POWER = 3
 # x0, x1, half-width, z0, z1 (1.49 m^3); sized to fit inside the tapering tail-cone section,
 # centroid within 5 cm of BAGGAGE_X_M / BAGGAGE_Z_M
 BAGGAGE_BAY_M = (7.85, 9.10, 0.85, 1.24, 1.94)

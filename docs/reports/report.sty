@@ -1,0 +1,70 @@
+\ProvidesPackage{report}[2026/12/27 Team 3 report style: A4, 25 mm margins, 11 pt sans serif]
+\RequirePackage[a4paper,margin=25mm,headheight=14pt,headsep=7mm,footskip=10mm]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{helvet,textcomp,microtype}
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{amsmath,amssymb,graphicx,booktabs,tabularx,array,multicol,xcolor,caption,enumitem,placeins,pdflscape}
+\RequirePackage[helvet]{sfmath}% digits and letters in formulas in the text font
+\RequirePackage{titlesec,fancyhdr}
+\RequirePackage[backend=biber,style=ieee,sorting=none,maxbibnames=4]{biblatex}
+\RequirePackage[hidelinks]{hyperref}
+\urlstyle{same}
+\graphicspath{{figures/}}
+\addbibresource{references.bib}
+\AtEveryBibitem{\clearfield{note}\clearfield{month}}% notes hold internal reading remarks
+\setcounter{biburllcpenalty}{7000}\setcounter{biburlucpenalty}{8000}\setcounter{biburlnumpenalty}{5000}
+
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}\raggedbottom
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4.5pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false,skip=4pt}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.8}\renewcommand{\textfraction}{.07}
+\renewcommand{\floatpagefraction}{.8}
+\setlist{nosep,leftmargin=1.4em}
+
+% Headings as in the course templates: "1. Introduction", "1.1. Project Overview"
+\renewcommand{\thesection}{\arabic{section}}
+\titleformat{\section}{\large\bfseries}{\thesection.}{.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{}{0pt}{}
+\titlespacing*{\section}{0pt}{11pt plus 2pt}{3pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 2pt}{1pt}
+\titlespacing*{\subsubsection}{0pt}{5pt}{0pt}
+\newcommand{\front}[1]{\clearpage\phantomsection\addcontentsline{toc}{section}{#1}\section*{#1}}
+% Appendices are listed without their subsections, so the contents stay on one page
+\newcommand{\appendices}{\front{APPENDICES}\appendix\renewcommand{\thesection}{\Alph{section}}%
+  \addtocontents{toc}{\protect\setcounter{tocdepth}{1}}}
+\newcommand{\contents}{\clearpage\section*{CONTENTS}{\footnotesize\setlength{\parskip}{0pt}\setlength{\columnsep}{8mm}%
+  \begin{multicols}{2}\makeatletter\@starttoc{toc}\makeatother\end{multicols}}}
+
+% \fig[width share of the text]{file}{label}{caption}; label is used as Figure~\ref{fig:label}
+\newcommand{\fig}[4][1]{\begin{figure}[!htbp]\centering
+  \includegraphics[width=#1\linewidth]{#2}\caption{#4}\label{fig:#3}\end{figure}}
+% \sheet{file}{label}{caption}: a wide drawing alone on a landscape page
+\newcommand{\sheet}[3]{\begin{landscape}\begin{figure}[p]\centering
+  \includegraphics[width=\linewidth,height=.92\textheight,keepaspectratio]{#1}\caption{#3}\label{fig:#2}\end{figure}\end{landscape}}
+% \entry{symbol or abbreviation}{meaning} for the nomenclature
+\newcommand{\entry}[2]{\par\hangindent=22mm\makebox[22mm][l]{#1}#2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% \cover{report title lines}{rows of the member table}{extra line under the table}
+\newcommand{\cover}[3]{\begin{titlepage}\centering\vspace*{5mm}
+  {\large\bfseries ISTANBUL TECHNICAL UNIVERSITY\par}\vspace{8mm}
+  {\large\bfseries UUM527E ROTORCRAFT DESIGN\par}\vspace{16mm}
+  {\LARGE\bfseries Conceptual Design of an Offshore Passenger Rotorcraft\par}\vspace{9mm}
+  {\Large\bfseries #1\par}\vspace{9mm}
+  {\bfseries\reportDate\par}\vspace{11mm}
+  Team number: 3\par Instructor: \instructor\par Submission date: \submissionDate\par Revision: \revision\par
+  \vspace{13mm}\renewcommand{\arraystretch}{1.5}
+  \begin{tabularx}{.92\linewidth}{|Y|L{34mm}|L{60mm}|}\hline
+  \textbf{Team member}&\textbf{Student number}&\textbf{Role}\\\hline #2\end{tabularx}\par\vspace{7mm}#3\vfill\end{titlepage}}
+\newcommand{\member}[3]{#1&#2&#3\\\hline}
+
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{.4pt}
+\fancyfoot[L]{\small Team 3}\fancyfoot[R]{\small\thepage}
+\newcommand{\running}[1]{\fancyhead[L]{\small UUM527E Rotorcraft Design}\fancyhead[R]{\small #1}}

@@ -73,7 +73,7 @@ def test_fuel_cell_usable_volume_by_hand() -> None:
 
 def test_a_long_sponson_nose_taper_leaves_too_little_fuel(monkeypatch: pytest.MonkeyPatch) -> None:
     # the first 3D model tapered over 0.45 m to 45 % x 55 %: about 2,300 L, below the 2,359 L need
-    monkeypatch.setattr("rotorcraft.core.packaging.SPONSON_NOSE_TAPER", (0.45, 0.45, 0.55))
+    monkeypatch.setattr("rotorcraft.core.packaging.FUEL_CELL_NOSE_TAPER", (0.45, 0.45, 0.55))
     assert fuel_cell_usable_l() < 2359.0
 
 
@@ -145,8 +145,10 @@ def test_fuel_need_grows_linearly_and_fits_up_to_the_cells(fuel: float) -> None:
 
 def test_belly_upsweep_keeps_cruise_flow_attached() -> None:
     phi = belly_upsweep_deg()
-    # steepest: 11.70 -> 15.90 m, rise 0.91 m; abs 1e-9 is round-off only
-    assert phi == pytest.approx(math.degrees(math.atan2(0.91, 4.2)), abs=1e-9)
+    # steepest: 11.70 -> 15.90 m, rise 0.91 m; blending the knuckles keeps the straight part.
+    chord = math.degrees(math.atan2(0.91, 4.2))
+    assert belly_upsweep_deg(FUSELAGE_STATIONS_M) == pytest.approx(chord, abs=1e-9)  # round-off
+    assert phi == pytest.approx(chord, abs=1e-3)  # 5 mm integration grid of the smooth line
     assert phi - CRUISE_145_PITCH_DEG < UPSWEEP_ATTACHED_LIMIT_DEG
 
 
@@ -304,3 +306,15 @@ def test_bottle_moved_aft_would_be_hit(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("rotorcraft.core.packaging.FLOAT_BOTTLE_X_M", (8.45, 8.78))
     assert bottle_wheel_gap_m() < 0.0
     assert not _row(1922.15, FLOAT_PACK_M3, "Gas bottle to").fits
+
+
+def test_stowed_wheel_is_checked_against_the_tapered_sponson_tail() -> None:
+    """The tail tapers from x 8.10 to 10.00 m, so the skin at the wheel is inside the box."""
+    rows = {r.item: r for r in fit_table(1922.0, 0.1506, 0.0354)}
+    # hand calculation: scale 1 - ((8.90 - 8.10) / 1.90)^2 on the half height 0.45 m about z 1.07 m
+    half = 0.45 * (1.0 - (0.80 / 1.90) ** 2)
+    top = rows["Stowed wheel top under the sponson top"]
+    floor = rows["Stowed wheel bottom over the sponson floor"]
+    assert top.have == pytest.approx(1.07 + half, abs=1e-6)  # both sides are closed formulas
+    assert floor.need == pytest.approx(1.07 - half, abs=1e-6)
+    assert top.fits and floor.fits

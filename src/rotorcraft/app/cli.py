@@ -1,11 +1,13 @@
-"""Command-line entry: ``python -m rotorcraft.app.cli {review,figures,geometry,cad,deck,team,all}``.
+"""Command-line entry: ``python -m rotorcraft.app.cli STEP`` (``--help`` lists the steps).
 
 ``review`` runs the calculations (about four minutes) and writes
 ``output/review.json``; ``figures`` and ``deck`` rebuild the PNG figures and
 the PowerPoint deck from that file; ``team`` re-frames that deck on the team
 template (``templates/team_base.pptx``); ``geometry`` writes
-``output/team3_geometry.json`` for ``node viz/render/render_blocks.js``; ``cad`` writes the
-CAD hand-over document, its figures and CSV tables to ``output/cad``.
+``output/team3_geometry.json`` for ``node viz/render/render_blocks.js`` and, from it,
+``viz/team3/team3_data.json`` for the interactive page ``viz/team3/index.html``; ``cad`` writes the
+CAD hand-over document, its figures and CSV tables to ``output/cad``; ``report`` typesets the
+two course reports (``docs/reports``) with the figures of the earlier steps to ``output/reports``.
 """
 
 import argparse
@@ -17,6 +19,8 @@ from rotorcraft.app.cad_doc import build_cad_doc
 from rotorcraft.app.deck import ORDER, build_deck
 from rotorcraft.app.figures import build_figures
 from rotorcraft.app.geometry_export import write_geometry
+from rotorcraft.app.page_data import write_page_data
+from rotorcraft.app.report import build_reports
 from rotorcraft.app.team_deck import BaseGroup, build_team_deck
 from rotorcraft.core.review import run_review
 from rotorcraft.io.results import read_json, write_json
@@ -32,7 +36,7 @@ def main(argv: list[str] | None = None) -> None:
     """Parse arguments and run the requested steps."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "step", choices=("review", "figures", "geometry", "cad", "deck", "team", "all")
+        "step", choices=("review", "figures", "geometry", "cad", "report", "deck", "team", "all")
     )
     parser.add_argument("--out", type=Path, default=_ROOT / "output", help="output folder")
     args = parser.parse_args(argv)
@@ -44,7 +48,10 @@ def main(argv: list[str] | None = None) -> None:
         write_json(run_review(), results)
     data = read_json(results)
     if args.step in ("geometry", "all"):
-        LOG.info("Geometry written to %s", write_geometry(data, args.out / "team3_geometry.json"))
+        geometry = write_geometry(data, args.out / "team3_geometry.json")
+        LOG.info("Geometry written to %s", geometry)
+        page = _ROOT / "viz" / "team3" / "team3_data.json"
+        LOG.info("Page data written to %s", write_page_data(data, read_json(geometry), page))
     if args.step in ("cad", "all"):
         cad = args.out / "cad"
         LOG.info(
@@ -57,6 +64,15 @@ def main(argv: list[str] | None = None) -> None:
     figures = (
         build_figures(data, args.out / "figures") if args.step in ("figures", "deck", "all") else {}
     )
+    if args.step in ("report", "all"):
+        pictures = [args.out / "figures", args.out / "cad", _ROOT / "assets" / "renders"]
+        docs = _ROOT / "docs"
+        LOG.info(
+            "Reports written to %s",
+            build_reports(
+                docs / "reports", docs / "references.bib", pictures, args.out / "reports"
+            ),
+        )
     if args.step in ("deck", "all"):
         deck = build_deck(
             data,

@@ -1,0 +1,42 @@
+\subsection{DDN 6: Powerplant}\label{app:A.6}
+\textbf{Decided by.} The powerplant group, together with the aerodynamics, performance and technical integration groups.
+
+\textbf{Trigger.} The aircraft must hover for 30~s at the platform after one engine fails, on a hot day and with 16~passengers. Fuel, gearbox and empty mass depend on the engine.
+
+\textbf{Decision.} Two CT7-8A6 turboshaft engines without scaling. One engine weighs 246~kg dry; both engines with their installation weigh 690~kg. Table~\ref{tab:A6-power} gives the ratings
+and Table~\ref{tab:A6-flow} the fuel flow at the three mission speeds.
+
+\begin{table}[!htbp]\centering\small
+\caption{Ratings of one engine and fuel flow at sea level, ISA$+15\,^{\circ}$C. Installed power is after the 4.5~\% loss of the Brief and the hot-day loss.}\label{tab:A6-power}
+\begin{tabularx}{\linewidth}{Yrrrrr}\toprule
+Rating & \multicolumn{2}{c}{Uninstalled} & \multicolumn{2}{c}{Installed} & Fuel flow, one\\
+ & kW & hp & kW & hp & engine (kg/h)\\\midrule
+Maximum continuous power (MCP) & 1,736 & 2,328 & 1,541 & 2,067 & 453\\
+Take-off, 5~min (110~\% MCP) & 1,910 & 2,561 & 1,695 & 2,274 & 488\\
+One engine failed, 30~s (137~\% MCP) & 2,378 & 3,189 & 2,112 & 2,832 & 584\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Fuel flow of both engines at 1,830~m, ISA$+15\,^{\circ}$C, mean cruise mass 9,428~kg.}\label{tab:A6-flow}
+\begin{tabularx}{\linewidth}{Yrrr}\toprule
+Speed & True airspeed (kt) & Installed power (kW) & Fuel flow (kg/h)\\\midrule
+Best endurance $V_{BE}$ & 90 & 1,229 & 437\\
+Best range $V_{BR}$ & 152 & 1,730 & 552\\
+Long-range cruise $V_{LRC}$ & 165 & 1,959 & 605\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Criteria and requirements.} (1)~Hover with one engine at the arrival mass, with the 137~\% rule of the Brief \cite{BellVFS2026RFP}. (2)~Hover at full mass and cruise at 165~kt within continuous power.
+(3)~A known commercial engine with a certificate. (4)~Low engine and fuel mass.
+
+\textbf{Options considered.} Nine engines from 900 to 4,800~kW, each with a re-sized aircraft (Table~\ref{tab:E-options}). Smaller twins (CT7-8F5, RTM322, CT7-2E1) save mass but cannot hover with one engine.
+Three smaller engines (PT6C-67E, CTS800-4N) can, but add a third engine system. The T901 is lighter and burns less fuel, but its data are not confirmed. The CH-53 engines are too large.
+
+\textbf{Reasons.} \emph{Why two engines?} One engine is not enough over the sea, and three need more parts and maintenance. \emph{Why this engine?} It is the smallest certified engine that holds a twin-engine version of this aircraft
+in hover with one engine failed: 2,112~kW against 2,044~kW needed at the Mission~1 arrival mass. In normal hover it uses 70~\% of its continuous power. \emph{Why no scaling?} A real engine has
+a known mass and size, and the reserve is small but positive.
+
+\textbf{Effect on other groups.} \emph{Layout:} two engines at both sides of the gearbox on the roof. \emph{Drive system:} 21,945~rpm at the engine and 113.5~kN\,m at the mast. \emph{Performance:} the arrival mass
+must stay below 9,439~kg for the hover with one engine. \emph{Systems:} 45~kW for generators and hydraulic pumps.
+
+\textbf{Open items.} The certificate gives only 2,122~kW for 30~s, which is 1,884~kW installed; with this value the hover with one engine fails by 160~kW in Mission~1 and 69~kW in Mission~2. The customer must confirm
+which rule applies. The fuel flow uses the published value of the engine family (0.275~kg/kWh), because the maker has not published one for this version.

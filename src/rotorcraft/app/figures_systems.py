@@ -8,11 +8,10 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.patches import Circle, FancyBboxPatch
 
+from rotorcraft.app.figures_layout import body_side, fairings_side
 from rotorcraft.app.plotstyle import GREY, LIGHT, NAVY, ORANGE, RED, TEAL, save
 from rotorcraft.common.constants import (
-    FUSELAGE_STATIONS_M,
     NOSE_FLOAT_X_M,
-    SPONSON_BOX_M,
     SPONSON_FLOAT_X_M,
 )
 
@@ -64,13 +63,8 @@ def fig_hydraulics(data: dict[str, Any], path: Path) -> Path:
 
 
 def _side(ax: Axes, f: dict[str, Any]) -> None:
-    st = np.asarray(FUSELAGE_STATIONS_M)
-    xs = np.linspace(st[0, 0], st[-1, 0], 200)
-    top, bottom = np.interp(xs, st[:, 0], st[:, 3]), np.interp(xs, st[:, 0], st[:, 2])
-    ax.fill(np.r_[xs, xs[::-1]], np.r_[top, bottom[::-1]], color="#EEF2F6", ec=NAVY, lw=1.2)
-    x0, x1, *_, z0, z1 = SPONSON_BOX_M
-    ax.add_patch(FancyBboxPatch((x0, z0), x1 - x0, z1 - z0, "round,pad=0,rounding_size=0.3",
-                                fc="#E3E9EF", ec=NAVY, lw=1.0))  # fmt: skip
+    body_side(ax, color="#EEF2F6", ec=NAVY, lw=1.2)
+    fairings_side(ax, fc="#E3E9EF", ec=NAVY, lw=1.0)
     for bay, dia, z_c in (
         (NOSE_FLOAT_X_M, f["nose_diameter_m"], 0.55),
         (SPONSON_FLOAT_X_M, f["sponson_diameter_m"], 0.30),
@@ -87,14 +81,16 @@ def _side(ax: Axes, f: dict[str, Any]) -> None:
             )
         )
     ax.axhline(0.30 + f["sponson_diameter_m"] / 2, color=TEAL, lw=1.2, ls="--")
-    ax.text(12.0, 1.05, "calm-sea waterline (notional)", color=TEAL, fontsize=9)
+    ax.text(17.4, 0.75, "calm-sea waterline (notional)", color=TEAL, ha="right", va="top")
     ax.plot(f["x_cg_m"], 2.0, "o", color=RED, ms=7)
-    ax.text(f["x_cg_m"] + 0.2, 2.15, "CG = centre of buoyancy", color=RED, fontsize=9)
+    ax.text(f["x_cg_m"] + 0.25, 2.1, "CG = centre of buoyancy", color=RED)
     ax.set_xlim(-0.3, 17.6)
-    ax.set_ylim(-0.6, 3.6)
+    ax.set_ylim(-0.6, 4.0)
     ax.set_aspect("equal")
-    ax.set_xlabel("x from the nose, m")
-    ax.set_title("Side view: nose and sponson floats deployed", loc="left", color=NAVY)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("x from the nose (m)", fontsize=11)
+    ax.set_ylabel("z (m)", fontsize=11)
+    ax.set_title("Side view: nose and sponson floats deployed", fontsize=11, color=NAVY)
 
 
 def _front(ax: Axes, roll_deg: float, title: str) -> None:
@@ -112,24 +108,24 @@ def _front(ax: Axes, roll_deg: float, title: str) -> None:
         ax.add_patch(Circle(turn(y, -1.0), 0.62, fc="#FBE3CC", ec=ORANGE, lw=1.3))
     ax.add_patch(Circle(turn(roof_y, 1.75), 0.45, fc="#D6E8EA", ec=TEAL, lw=1.3))
     exit_y = -1.45 if roll_deg == 0.0 else 1.45  # an exit above the water
-    tip, tail = turn(exit_y, 0.4), turn(exit_y * 1.7, 0.9)
-    ax.annotate("exit", tip, tail, color=GREY, fontsize=9,
+    tip, tail = turn(exit_y, 0.4), turn(exit_y * 1.8, 0.9)
+    ax.annotate("exit", tip, tail, color=GREY, ha="center", va="center",
                 arrowprops={"arrowstyle": "<-", "color": GREY})  # fmt: skip
     ax.axhline(-0.4, color=TEAL, lw=1.2, ls="--")
     ax.fill_between([-3.2, 3.2], -3.2, -0.4, color=LIGHT, alpha=0.25, lw=0)
     ax.set_xlim(-3.2, 3.2)
-    ax.set_ylim(-3.2, 4.0)
+    ax.set_ylim(-2.4, 3.6)
     ax.set_aspect("equal")
     ax.set_axis_off()
-    ax.set_title(title, color=NAVY, fontsize=10.5)
+    ax.set_title(title, color=NAVY, fontsize=11)
 
 
 def fig_ditching(data: dict[str, Any], path: Path) -> Path:
     """Notional ditching layout: float sizing (side) and upright / side-floating attitudes."""
     f = {**data["ditching"], "x_cg_m": data["cg"]["m1"][0]["x_min_m"]}
-    fig = plt.figure(figsize=(11.0, 3.6))
-    grid = fig.add_gridspec(1, 4, width_ratios=(2.6, 0.05, 1.0, 1.0))
-    _side(fig.add_subplot(grid[0]), f)
-    _front(fig.add_subplot(grid[2]), 0.0, "Upright (floats)")
-    _front(fig.add_subplot(grid[3]), 90.0, "Rolled: roof float\nkeeps it on its side")
+    fig = plt.figure(figsize=(7.4, 5.2), layout="constrained")
+    grid = fig.add_gridspec(2, 2, height_ratios=(1.0, 1.25))
+    _side(fig.add_subplot(grid[0, :]), f)
+    _front(fig.add_subplot(grid[1, 0]), 0.0, "Front view, upright on the floats")
+    _front(fig.add_subplot(grid[1, 1]), 90.0, "Rolled: roof float keeps it on its side")
     return save(fig, path)

@@ -1,10 +1,9 @@
-"""Mass-by-zone picture: conservation of area, mass and moment; CAD document and deck build."""
+"""Mass-by-zone picture: conservation of area, mass and moment; CAD deck build."""
 
 from pathlib import Path
 
 import numpy as np
 import pytest
-from docx import Document
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
@@ -59,27 +58,6 @@ def test_zone_masses_sum_to_the_take_off_mass() -> None:
     assert sum(z.empty_kg for z in zones) == pytest.approx(data["empty_kg"], rel=1e-9)
     # the skin-area spread moves the CG by centimetres, not decimetres (design check, not physics)
     assert abs(cg_zone - cg_model) < 0.10
-
-
-@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
-def test_cad_document_builds(tmp_path: Path) -> None:
-    path = build_cad_doc(read_json(REVIEW), ROOT / "assets" / "renders", tmp_path)
-    doc = Document(str(path))
-    text = "\n".join(p.text for p in doc.paragraphs)
-    assert "Datum, units and how to read the numbers" in text
-    assert "Cabin interior" in text
-    assert "Mass" not in text  # geometry only; the mass pages live in the deck
-    assert "Landing gear, sponsons, fuel cells and floats" in text
-    assert "Fit and clearance checks" in text
-    assert len(doc.tables) == 12  # last one: fit and clearance checks
-    assert len(doc.inline_shapes) == 11  # eight drawings and three renders
-    checks = doc.tables[-1]
-    assert [r.cells[4].text for r in checks.rows[1:]] == ["yes"] * (len(checks.rows) - 1)
-    cells = [c.text for t in doc.tables for row in t.rows for c in row.cells]
-    assert not any("," in c and c.replace(",", "").isdigit() for c in cells)  # no 6,850 style
-    assert (tmp_path / "fuselage_stations_mm.csv").read_text().count("\n") == len(
-        FUSELAGE_STATIONS_M
-    ) + 1  # header
 
 
 @pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")

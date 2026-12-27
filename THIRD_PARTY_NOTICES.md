@@ -5,6 +5,8 @@ Third-party source code copied into this repository:
 - `viz/sunumatik/presets/moon_advanced/vendor/`: three.js (`three.module.min.js`,
   `three.core.min.js`, `controls/OrbitControls.js`), https://github.com/mrdoob/three.js,
   MIT licence (copy in that folder). Copied unchanged from the team's Sunumatik kit.
+  `viz/team3/` loads this copy and imports functions of the Sunumatik kit; it contains no other
+  third-party code or asset.
 
 Third-party data:
 

@@ -21,7 +21,7 @@ anhedral tip droops by (r - r_tip) sin(Gamma) (CS 29.661 rotor blade clearance
 [EASACS29]); the clearance is the minimum vertical gap on a 0.5 deg x 200
 station grid. The mast extension that buys it is a steel tube (mass
 rho pi (D^2 - d^2) L / 4) whose exposed length adds drag area C_d D L
-[Hoerner1965].
+[Hoerner1965]. The surface is the smooth skin of ``core.skin``.
 
 Tail surfaces: the stabiliser chord and span are c = sqrt(S / AR) and
 b = sqrt(S AR); polygon areas use the shoelace formula. The tail-rotor plane
@@ -29,7 +29,7 @@ must clear the boom side wherever the body section overlaps the disc, and the
 stabiliser must stay outside the disc where it crosses the rotor plane
 (geometric interference checks, no source needed).
 
-Aft-body upsweep: the steepest belly slope phi between sections, flow stays
+Aft-body upsweep: the steepest belly slope phi of the smooth skin, flow stays
 attached in cruise while phi - alpha < 20 deg, alpha the trimmed fuselage
 attitude (nose up positive) [Seddon2011, §6.6].
 
@@ -53,6 +53,8 @@ from rotorcraft.common.constants import (
     CABIN_WIDTH_M,
     CABIN_X_M,
     COWLING_BOX_M,
+    COWLING_SECTION_POWER,
+    COWLING_SKIN_X_M,
     FIN_OUTLINE_M,
     FUSELAGE_STATIONS_M,
     HORIZONTAL_TAIL_AREA_M2,
@@ -86,6 +88,7 @@ from rotorcraft.common.constants import (
     WHEELBASE_M,
 )
 from rotorcraft.common.exceptions import ModelInputError
+from rotorcraft.core.skin import SMOOTH_STATIONS_M, body_lines, cowling_lines
 
 __all__ = [
     "Clearance",
@@ -173,7 +176,7 @@ def body_wetted_area_m2(stations: Sequence[Station] = FUSELAGE_STATIONS_M) -> fl
     )
 
 
-def belly_upsweep_deg(stations: Sequence[Station] = FUSELAGE_STATIONS_M) -> float:
+def belly_upsweep_deg(stations: Sequence[Station] = SMOOTH_STATIONS_M) -> float:
     """Steepest upward belly slope between neighbouring sections, deg (0 for a flat belly)."""
     if len(stations) < 2:
         raise ModelInputError("a belly needs at least two sections")
@@ -205,17 +208,19 @@ def cowling_wetted_area_m2(box: Sequence[float] = COWLING_BOX_M) -> float:
 
 def upper_surface_z_m(x: Array, y: Array) -> Array:
     """Height of the body or cowling top surface above (x, y), m; -inf off the airframe."""
-    st = np.asarray(FUSELAGE_STATIONS_M)
-    a = np.interp(x, st[:, 0], st[:, 1])
-    zb, zt = np.interp(x, st[:, 0], st[:, 2]), np.interp(x, st[:, 0], st[:, 3])
+    first, last = FUSELAGE_STATIONS_M[0][0], FUSELAGE_STATIONS_M[-1][0]
+    a, zb, zt = body_lines(np.clip(x, first, last))
     rc = SECTION_CORNER_RATIO * np.minimum(a, 0.5 * (zt - zb))
     ay = np.abs(y)
     corner = zt - rc + np.sqrt(np.clip(rc**2 - (ay - (a - rc)) ** 2, 0.0, None))
-    on_body = (x >= st[0, 0]) & (x <= st[-1, 0]) & (ay <= a)
+    on_body = (x >= first) & (x <= last) & (ay <= a)
     body = np.where(on_body, np.where(ay <= a - rc, zt, corner), -np.inf)
-    x0, x1, hw, z_roof, z_top = COWLING_BOX_M
-    on_cowl = (x >= x0) & (x <= x1) & (ay <= hw)
-    cowl = z_roof + (z_top - z_roof) * np.sqrt(np.clip(1.0 - (y / hw) ** 2, 0.0, None))
+    x0, x1 = COWLING_SKIN_X_M[0], COWLING_SKIN_X_M[3]
+    hw, z_roof, z_top = cowling_lines(np.clip(x, x0, x1))
+    on_cowl = (x >= x0) & (x <= x1) & (ay < hw)
+    share = np.divide(ay, hw, out=np.ones_like(hw), where=on_cowl)
+    n = COWLING_SECTION_POWER
+    cowl = z_roof + (z_top - z_roof) * (1.0 - share**n) ** (1.0 / n)
     return np.where(on_cowl, np.maximum(body, cowl), body)
 
 

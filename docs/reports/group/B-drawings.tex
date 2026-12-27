@@ -1,0 +1,47 @@
+\section{General Arrangement and Detail Drawings}\label{app:B}
+The drawings use the same dimensions as the calculations. All dimensions are in millimetres. $x$ is measured aft from the nose, $y$ to starboard from the
+centre plane and $z$ up from the ground, and $r$ is the radius from the rotor axis. The drawings define the layout for sizing; they are not production drawings.
+
+Figure~\ref{fig:B-flow} shows the air flow around the smooth body in long-range cruise. The calculation is potential flow with source panels
+\cite{KatzPlotkin2001}: it has no friction, no rotor wake and no separation. The pressure coefficient $C_p$ is the local pressure rise divided by the
+dynamic pressure of the flight speed. The strongest suction, $C_p=-0.9$, is below the sponson nose. At the tails of the sponsons and of the cowling
+$C_p$ rises from about \textminus0.5 to +0.5 within 2~m. The flow is most likely to separate there, so these two tails need a wind-tunnel test or a
+viscous flow simulation first.
+\fig[0.9]{body_flow}{B-flow}{Calculated streamlines and pressure coefficient on the body, sponsons and cowling at 165~kt and 1,830~m.}
+
+Figure~\ref{fig:B-bodyplan} shows half sections of the fuselage. The body is 2,800~mm wide and 2,580~mm high in the cabin area. It becomes smaller towards the boom.
+\fig[0.72]{cad_body_plan}{B-bodyplan}{Fuselage half sections at eleven stations (mm).}
+
+Figure~\ref{fig:B-tail} shows the tail drive shaft, the stabiliser, the fin and the bumper. The tail rotor hub is at $x=17{,}050$, $y=-450$ and $z=3{,}100$~mm.
+\fig[0.85]{cad_tail}{B-tail}{Tail boom, tail drive shaft, fin and tail rotor (mm).}
+
+Figure~\ref{fig:B-blade} shows the blade planform, the twist and the tip droop. The chord is 550~mm up to $r=6{,}150$~mm, 424~mm at $r=7{,}614$~mm and 374~mm at the tip.
+\fig[0.92]{cad_blade}{B-blade}{Main rotor blade: planform, airfoils, twist and tip droop (mm).}
+
+Figure~\ref{fig:B-door} and Table~\ref{tab:B-door} describe the frame around the door cut-out. The gearbox mounts load frame F4 with 502~kN, or 251~kN on each side. The header moves this load to the
+frames F4A (106~kN) and F5 (145~kN). The margin in the table is the allowable stress divided by the calculated stress, minus one; it must be positive.
+\fig[0.85]{door_surround}{B-door}{Reinforced frame around the door cut-out (mm; stations in m).}
+
+\begin{table}[!htbp]\centering\small\caption{Members of the door frame (first sizing by hand calculation).}\label{tab:B-door}
+\begin{tabularx}{\linewidth}{YrL{46mm}rr}\toprule
+Member & Number & Depth $\times$ cap $\times$ cap thickness $\times$ web (mm) & Mass (kg) & Lowest margin\\\midrule
+Header above the door & 2 & $180\times60\times18\times5$ & 15.5 & 0.09\\
+Sill below the door & 2 & $150\times40\times6\times3$ & 4.8 & 0.37\\
+Roof beam of F4 & 1 & $200\times90\times26\times7$ & 35.6 & 0.08\\
+Roof beams of F4A and F5 & 2 & $120\times60\times14\times6$ & 33.6 & 0.10\\
+Legs of F4A and F5 & 4 & $80\times60\times7\times3$ & 22.0 & 0.09\\\midrule
+Total & & & 111.5 & \\\bottomrule
+\end{tabularx}\end{table}
+
+Figure~\ref{fig:B-hydraulics} shows the two hydraulic systems of Section~\ref{sec:7.4}. Each system can control the main and tail rotor alone; System~2 also supplies the gear and the brakes.
+\fig[0.8]{hydraulics}{B-hydraulics}{Hydraulic system diagram (AFCS: automatic flight control system).}
+
+Figure~\ref{fig:B-side} fixes the stations and heights of the main parts. The hub is at $x=6{,}850$ and $z=4{,}550$~mm.
+Figure~\ref{fig:B-plan} gives the widths. The engines lie at $y=\pm620$~mm, and the sponsons end at $y=\pm2{,}150$~mm.
+Figure~\ref{fig:B-cabin} shows every seat, the aisle of 520~mm, the two doors and the baggage bay.
+Figure~\ref{fig:B-sponson} shows the equipment in one sponson from front to rear: fuel cell, float pack, gas bottle and retracted wheel.
+
+\sheet{cad_side}{B-side}{Side view with stations and heights (mm).}
+\sheet{cad_plan}{B-plan}{Plan view and front view with widths (mm).}
+\sheet{cad_cabin}{B-cabin}{Cabin and cockpit layout (mm).}
+\sheet{cad_sponson}{B-sponson}{Starboard sponson with the fuel cell, the float pack and the main gear (mm).}

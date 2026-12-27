@@ -28,6 +28,7 @@ from rotorcraft.common.constants import (
     FLOAT_BOTTLE_Y_M,
     FLOAT_BOTTLE_Z_M,
     FUEL_CELL_CORNER_RADIUS_M,
+    FUEL_CELL_NOSE_TAPER,
     FUEL_CELL_USABLE_FRACTION,
     FUEL_DENSITY_KG_L,
     FUEL_TANK_BOX_M,
@@ -44,7 +45,6 @@ from rotorcraft.common.constants import (
     SEAT_ROW_X_M,
     SEAT_WIDTH_M,
     SPONSON_BOX_M,
-    SPONSON_NOSE_TAPER,
     TAIL_ARM_M,
     TAIL_GEARBOX_FORWARD_M,
     TAIL_HUB_HEIGHT_M,
@@ -56,6 +56,7 @@ from rotorcraft.common.constants import (
     WHEELBASE_M,
 )
 from rotorcraft.common.exceptions import ModelInputError
+from rotorcraft.core.skin import sponson_lines
 
 __all__ = [
     "FitRow",
@@ -92,11 +93,11 @@ class FitRow(NamedTuple):
 def _cell_section_m2(x_m: float) -> float:
     """Fuel-cell section at station x, m^2: the sponson section less the wall gap all round.
 
-    A rounded rectangle, w h - (4 - pi) r^2, that follows the sponson nose taper.
+    A rounded rectangle, w h - (4 - pi) r^2, that follows the front taper of the cell.
     """
     sx0, _, sy0, sy1, sz0, sz1 = SPONSON_BOX_M
     _, _, y0, y1, z0, z1 = FUEL_TANK_BOX_M
-    length, width_end, height_end = SPONSON_NOSE_TAPER
+    length, width_end, height_end = FUEL_CELL_NOSE_TAPER
     span = min((x_m - sx0) / length, 1.0)
     w = (sy1 - sy0) * (width_end + (1.0 - width_end) * span) - (sy1 - sy0 - y1 + y0)
     h = (sz1 - sz0) * (height_end + (1.0 - height_end) * span) - (sz1 - sz0 - z1 + z0)
@@ -106,10 +107,10 @@ def _cell_section_m2(x_m: float) -> float:
 def fuel_cell_usable_l() -> float:
     """Usable fuel of all cells: envelope volume times the usable fraction, L.
 
-    The section is quadratic in x along the nose taper, so Simpson's rule is exact there.
+    The section is quadratic in x along the front taper, so Simpson's rule is exact there.
     """
     x0, x1 = FUEL_TANK_BOX_M[:2]
-    x_full = SPONSON_BOX_M[0] + SPONSON_NOSE_TAPER[0]
+    x_full = SPONSON_BOX_M[0] + FUEL_CELL_NOSE_TAPER[0]
     nose = sum(k * _cell_section_m2(x) for k, x in ((1, x0), (4, 0.5 * (x0 + x_full)), (1, x_full)))
     volume = (x_full - x0) * nose / 6.0 + (x1 - x_full) * _cell_section_m2(x1)
     return FUEL_TANK_COUNT * volume * FUEL_CELL_USABLE_FRACTION * _M3_TO_L
@@ -237,7 +238,10 @@ def fit_table(fuel_kg: float, float_pack_m3: float, bottle_gas_m3: float) -> lis
     inner = sorted(abs(y) for y in SEAT_COLUMN_Y_M)[:2]
     aisle = inner[0] + inner[1] - SEAT_WIDTH_M
     wheel_x0, wheel_x1, wheel_z0, wheel_z1 = main_wheel_stowed_box_m()
-    cell_aft, sponson_aft, sponson_top = FUEL_TANK_BOX_M[1], SPONSON_BOX_M[1], SPONSON_BOX_M[5]
+    cell_aft, sponson_aft = FUEL_TANK_BOX_M[1], SPONSON_BOX_M[1]
+    # the wheel is stowed in the tapered tail, so the skin at the wheel centre is the limit
+    skin = sponson_lines([0.5 * (wheel_x0 + wheel_x1)])
+    _, sponson_floor, sponson_top = (float(line[0]) for line in skin)
     float_x0, float_x1 = float_bay_x_m()
     float_bay = (float_x1 - float_x0) * _cell_section_m2(float_x0)
     return [
@@ -263,7 +267,7 @@ def fit_table(fuel_kg: float, float_pack_m3: float, bottle_gas_m3: float) -> lis
         *_bottle_rows(bottle_gas_m3),
         FitRow("Main-gear bay length", wheel_x1 - cell_aft, sponson_aft - cell_aft, "m"),
         FitRow("Stowed wheel top under the sponson top", wheel_z1, sponson_top, "m"),
-        FitRow("Stowed wheel bottom over the sponson floor", SPONSON_BOX_M[4], wheel_z0, "m"),
+        FitRow("Stowed wheel bottom over the sponson floor", sponson_floor, wheel_z0, "m"),
         FitRow("Fuel cell ahead of the stowed wheel", cell_aft, wheel_x0, "m"),
         *_nose_gear_and_shaft_rows(),
     ]

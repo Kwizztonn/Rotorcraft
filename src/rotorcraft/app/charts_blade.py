@@ -11,18 +11,20 @@ from rotorcraft.app.charts import (
     BLUE,
     GREY,
     LIGHT,
+    NOTE_PX,
     ORANGE,
     PURPLE,
     RED,
+    legend_box,
     line,
     new,
-    note,
     ref_h,
     ref_v,
     save,
 )
 from rotorcraft.common.constants import (
     MR_BLADES,
+    MR_EQUIVALENT_CHORD_M,
     MR_RADIUS_M,
     MR_ROOT_CUT,
     MR_TAPER_RATIO,
@@ -45,143 +47,105 @@ __all__ = [
 ]
 
 Data = dict[str, Any]
+_TIP_MACH_SCREEN = 0.85  # advancing-tip limit of the rotor sweep at 145 kt
+_PLANFORMS = (  # twist (deg), taper, label
+    (REV2_TWIST_DEG, REV2_TAPER_RATIO, "earlier blade, −14° / 0.82"),
+    (MR_TWIST_DEG, MR_TAPER_RATIO, "adopted blade, −18° / 0.68"),
+)
 
 
-def fig_sweep(d: Data, path: Path) -> Path:
-    """Stall ratio at 145 KTAS against 135 KTAS power for every swept rotor."""
-    pts = d["rev3"]["sweep"]
-    symbols = {5: "triangle-up", 6: "circle", 7: "square"}
-    colors = {-10.0: LIGHT, -14.0: PURPLE, -18.0: BLUE}
-    fig = new()
-    for twist, color in colors.items():
-        for nb, sym in symbols.items():
-            sel = [
-                p
-                for p in pts
-                if p["twist_deg"] == twist and p["blades"] == nb and p["mach145"] <= 0.85
-            ]
-            fig.add_trace(
-                go.Scatter(
-                    x=[p["cruise135_kw"] for p in sel],
-                    y=[p["stall145"] for p in sel],
-                    mode="markers",
-                    name=f"twist {twist:.0f}°" if nb == 6 else f"{nb} blades",
-                    legendgroup=f"t{twist}",
-                    showlegend=nb == 6,
-                    marker={"symbol": sym, "size": 6, "color": color, "opacity": 0.85},
-                )
-            )
-    bad = [p for p in pts if p["mach145"] > 0.85]
-    fig.add_trace(
-        go.Scatter(
-            x=[p["cruise135_kw"] for p in bad],
-            y=[p["stall145"] for p in bad],
-            mode="markers",
-            name="M<sub>adv</sub> > 0.85",
-            marker={"size": 5, "color": "#C9D3DC"},
-        )
-    )
-
-    def pick(twist: float, taper: float) -> dict[str, Any]:
-        return next(
-            p
-            for p in pts
-            if p["blades"] == MR_BLADES
-            and p["radius_m"] == MR_RADIUS_M
-            and p["rpm"] == d["drivetrain"]["rotor_rpm"]
-            and p["twist_deg"] == twist
-            and p["taper"] == taper
-        )
-
-    for p, label, color in (
-        (pick(REV2_TWIST_DEG, REV2_TAPER_RATIO), "Rev2", ORANGE),
-        (pick(MR_TWIST_DEG, MR_TAPER_RATIO), "Rev3", RED),
-    ):
-        fig.add_trace(
-            go.Scatter(
-                x=[p["cruise135_kw"]],
-                y=[p["stall145"]],
-                mode="markers",
-                showlegend=False,
-                marker={"size": 18, "color": "rgba(0,0,0,0)", "line": {"color": color, "width": 3}},
-            )
-        )
-        note(
-            fig,
-            p["cruise135_kw"],
-            p["stall145"],
-            label,
-            color,
-            dx=12 if label == "Rev3" else -12,
-            dy=12 if label == "Rev3" else -14,
-            anchor="left" if label == "Rev3" else "right",
-        )
-    fig.add_hline(y=1.0, line={"color": RED, "dash": "dash", "width": 1.4})
-    fig.update_xaxes(title_text="Installed power at 135 KTAS, 1830 m (kW)")
-    fig.update_yaxes(title_text="Static stall ratio f at 145 KTAS")
-    fig.update_layout(legend={"font": {"size": 12}})
-    return save(fig, path, 6.6, 3.9)
-
-
-def fig_planform_pitch(d: Data, path: Path) -> Path:
-    """Chord and hover pitch along the blade, Rev2 against Rev3."""
-    x = np.linspace(MR_ROOT_CUT, 1.0, 200)
-    sweep = [
+def _design_point(d: Data, twist: float, taper: float) -> Data:
+    """Swept rotor with the baseline blades, radius and speed at one twist and taper."""
+    return next(
         p
         for p in d["rev3"]["sweep"]
         if p["blades"] == MR_BLADES
         and p["radius_m"] == MR_RADIUS_M
         and p["rpm"] == d["drivetrain"]["rotor_rpm"]
-    ]
-    fig = new(1, 2, horizontal_spacing=0.13)
-    for twist, taper, color, label in (
-        (REV2_TWIST_DEG, REV2_TAPER_RATIO, ORANGE, "Rev2 −14° / 0.82"),
-        (MR_TWIST_DEG, MR_TAPER_RATIO, BLUE, "Rev3 −18° / 0.68"),
-    ):
-        g = planform_geometry(RotorDesign(twist_deg=twist, taper=taper))
-        chord = np.where(
-            x <= MR_TAPER_START,
-            g.root_chord_m,
-            g.root_chord_m
-            + (g.tip_chord_m - g.root_chord_m) * (x - MR_TAPER_START) / (1 - MR_TAPER_START),
-        )
-        theta75 = next(p for p in sweep if p["twist_deg"] == twist and p["taper"] == taper)[
-            "hover_collective_deg"
-        ]
-        fig.add_trace(line(x, chord, label, color), row=1, col=1)
-        fig.add_trace(
-            line(x, theta75 + twist * (x - 0.75), label, color, showlegend=False), row=1, col=2
-        )
-    ref_h(
-        fig,
-        0.49,
-        "c<sub>e</sub> = 0.49 m (both)",
-        GREY,
-        dash="dot",
-        pos="bottom left",
-        row=1,
-        col=1,
+        and p["twist_deg"] == twist
+        and p["taper"] == taper
     )
+
+
+def fig_sweep(d: Data, path: Path) -> Path:
+    """Stall ratio at 145 kt against 135 kt power for every swept rotor."""
+    pts = d["rev3"]["sweep"]
+    symbols = {5: "triangle-up", 6: "circle", 7: "square"}
+    colors = {-10.0: LIGHT, -14.0: PURPLE, -18.0: BLUE}
+    fig = new()
+
+    def cloud(rows: list[Data], symbol: str, size: int, color: str) -> None:
+        x, y = [p["cruise135_kw"] for p in rows], [p["stall145"] for p in rows]
+        mark = {"symbol": symbol, "size": size, "color": color}
+        fig.add_trace(go.Scatter(x=x, y=y, mode="markers", marker=mark, showlegend=False))
+
+    def key(name: str, symbol: str, color: str) -> None:
+        mark = {"symbol": symbol, "size": 9, "color": color}
+        fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", marker=mark, name=name))
+
+    cloud([p for p in pts if p["mach145"] > _TIP_MACH_SCREEN], "circle", 6, "#C9D3DC")
+    for twist, color in colors.items():
+        for nb, symbol in symbols.items():
+            rotors = [p for p in pts if p["twist_deg"] == twist and p["blades"] == nb]
+            cloud([p for p in rotors if p["mach145"] <= _TIP_MACH_SCREEN], symbol, 7, color)
+        key(f"twist −{-twist:.0f}°", "circle", color)
+    for nb, symbol in symbols.items():
+        key(f"{nb} blades", symbol, GREY)
+    key(f"tip Mach > {_TIP_MACH_SCREEN}", "circle", "#C9D3DC")
+    labels = zip(_PLANFORMS, (ORANGE, RED), ((1535.0, 1.12), (1484.0, 0.72)), strict=True)
+    for (twist, taper, label), color, (label_x, label_y) in labels:
+        p = _design_point(d, twist, taper)
+        x, y = p["cruise135_kw"], p["stall145"]
+        ring = {"size": 18, "color": "rgba(0,0,0,0)", "line": {"color": color, "width": 3}}
+        fig.add_trace(go.Scatter(x=[x], y=[y], mode="markers", showlegend=False, marker=ring))
+        fig.add_annotation(
+            x=x,
+            y=y,
+            ax=label_x,
+            ay=label_y,
+            axref="x",
+            ayref="y",
+            text=label,
+            arrowcolor=color,
+            standoff=10,
+            font={"color": color, "size": NOTE_PX},
+        )
+    ref_h(fig, 1.0, "static stall", RED, pos="top right")
+    fig.update_xaxes(title_text="Installed power at 135 kt, 1,830 m (kW)", tickformat=",.0f")
+    fig.update_yaxes(title_text="Peak C<sub>l</sub> / C<sub>l,max</sub> at 145 kt")
+    return save(fig, path, 7.2, 4.7)
+
+
+def fig_planform_pitch(d: Data, path: Path) -> Path:
+    """Chord and hover pitch along the blade, the earlier blade against the adopted one."""
+    x = np.linspace(MR_ROOT_CUT, 1.0, 200)
+    fig = new(1, 2, horizontal_spacing=0.15)
+    for (twist, taper, label), color in zip(_PLANFORMS, (ORANGE, BLUE), strict=True):
+        g = planform_geometry(RotorDesign(twist_deg=twist, taper=taper))
+        ends = ([MR_TAPER_START, 1.0], [g.root_chord_m, g.tip_chord_m])
+        fig.add_trace(line(x, np.interp(x, *ends), label, color), row=1, col=1)
+        theta75 = _design_point(d, twist, taper)["hover_collective_deg"]
+        pitch = theta75 + twist * (x - 0.75)
+        fig.add_trace(line(x, pitch, label, color, showlegend=False), row=1, col=2)
+    text = f"c<sub>e</sub> = {MR_EQUIVALENT_CHORD_M:.2f} m (both)"
+    ref_h(fig, MR_EQUIVALENT_CHORD_M, text, GREY, dash="dot", pos="bottom left", row=1, col=1)
     fig.update_xaxes(title_text="r / R")
     fig.update_yaxes(title_text="Chord (m)", row=1, col=1)
     fig.update_yaxes(title_text="Hover blade pitch at MGW (°)", row=1, col=2)
-    return save(fig, path, 7.0, 3.5)
+    return save(fig, path, 7.2, 4.0)
 
 
 def fig_airfoil_data(d: Data, path: Path) -> Path:
     """C_l,max(M) and M_dd of SC1095 / SC1094 R8 and the adopted radial layout."""
     fig = new(2, 1, row_heights=[0.78, 0.22], vertical_spacing=0.2)
-    mach = np.linspace(0.0, 0.85, 120)
-    base = np.interp(mach, POLAR_CLMAX_MACH, POLAR_CLMAX)
+    mach, base = np.array(POLAR_CLMAX_MACH[:-1]), np.array(POLAR_CLMAX[:-1])  # up to Mach 0.85
+    marks = {"mode": "lines+markers", "marker": {"size": 7}}
     for spec, color, pos in (
         (AIRFOILS["SC1095"], BLUE, "top right"),
         (AIRFOILS["SC1094 R8"], PURPLE, "top left"),
     ):
-        fig.add_trace(
-            line(mach, base + spec.clmax_04 - 1.19, f"{spec.name} C<sub>l,max</sub>", color),
-            row=1,
-            col=1,
-        )
+        name, clmax = f"{spec.name}, table points", base + spec.clmax_04 - 1.19
+        fig.add_trace(line(mach, clmax, name, color, **marks), row=1, col=1)
         ref_v(fig, spec.mdd, f"M<sub>dd</sub> {spec.mdd:.3f}", color, pos=pos, row=1, col=1)
     fig.update_xaxes(title_text="Normal Mach number M<sub>n</sub>", range=[0.0, 1.0], row=1, col=1)
     fig.update_yaxes(title_text="Static C<sub>l,max</sub>", range=[0.45, 1.65], row=1, col=1)
@@ -199,19 +163,17 @@ def fig_airfoil_data(d: Data, path: Path) -> Path:
                 textposition="inside",
                 insidetextanchor="middle",
                 showlegend=False,
-                textfont={"color": BLUE if name == "root cut" else "white", "size": 12},
+                textfont={"color": BLUE if name == "root cut" else "white", "size": NOTE_PX},
             ),
             row=2,
             col=1,
         )
     fig.update_xaxes(
-        title_text="r / R (UH-60A layout, Bousman Table 3)", range=[0.0, 1.0], row=2, col=1
+        title_text="r / R, UH-60A layout; gaps: linear blend", range=[0.0, 1.0], row=2, col=1
     )
     fig.update_yaxes(showticklabels=False, showgrid=False, row=2, col=1)
-    fig.update_layout(
-        barmode="overlay", legend={"x": 0.02, "y": 0.42, "yanchor": "bottom", "orientation": "v"}
-    )
-    return save(fig, path, 6.4, 4.2)
+    fig.update_layout(barmode="overlay", legend=legend_box(0.02, 0.44, yanchor="bottom"))
+    return save(fig, path, 7.0, 4.8)
 
 
 def fig_prouty_inertia(d: Data, path: Path) -> Path:
@@ -231,15 +193,13 @@ def fig_prouty_inertia(d: Data, path: Path) -> Path:
             showlegend=False,
             text=[f"{v:.4f}" for v in values],
             textposition="outside",
-            textfont={"size": 12, "color": GREY},
+            textfont={"size": NOTE_PX, "color": GREY},
             cliponaxis=False,
         )
     )
-    fig.update_xaxes(
-        title_text="J / (m<sub>MTO</sub> R²)", range=[0.0, 1.22 * max(values)], showgrid=True
-    )
-    fig.update_yaxes(showgrid=False, tickfont={"size": 12})
-    return save(fig, path, 4.6, 4.2)
+    fig.update_xaxes(title_text="J / (m<sub>MTO</sub> R²)", range=[0.0, 1.25 * max(values)])
+    fig.update_yaxes(showgrid=False)
+    return save(fig, path, 5.6, 4.3)
 
 
 def fig_blade_trace(d: Data, path: Path) -> Path:
@@ -259,4 +219,4 @@ def fig_blade_trace(d: Data, path: Path) -> Path:
     for row, title in ((1, "Mach"), (2, "α (°)"), (3, "C<sub>l</sub>/C<sub>l,max</sub>")):
         fig.update_yaxes(title_text=title, row=row, col=1)
     fig.update_yaxes(range=[0, 1.2], row=3, col=1)
-    return save(fig, path, 6.4, 4.6)
+    return save(fig, path, 7.0, 5.0)

@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage{report}
+\input{details}
+\hypersetup{pdftitle={Conceptual Design of an Offshore Passenger Rotorcraft: Group Technical Report},pdfauthor={Team 3}}
+\running{Group Technical Report}
+\begin{document}
+\cover{Group Technical Report}{%
+  \member{\nameAero}{\numAero}{Aerodynamics}
+  \member{\nameLayout}{\numLayout}{Configuration and Layout}
+  \member{\namePower}{\numPower}{Powerplant and Transmission}
+  \member{\namePerformance}{\numPerformance}{Performance}
+  \member{\nameSystems}{\numSystems}{Systems}
+  \member{\nameIntegration}{\numIntegration}{Technical Integration}}{DDN communication specialist: \ddnSpecialist}
+\setcounter{page}{2}
+\input{group/00-summary}
+\contents
+\clearpage
+\input{group/01-introduction}
+\input{group/02-requirements}
+\input{group/03-aerodynamics}
+\input{group/04-layout}
+\input{group/05-powerplant}
+\input{group/06-performance}
+\input{group/07-systems}
+\input{group/08-integration}
+\input{group/09-conclusions}
+\front{REFERENCES}
+\printbibliography[heading=none]
+\input{group/00-nomenclature}
+\appendices
+\input{group/A-notifications}
+\input{group/B-drawings}
+\input{group/C-mass-balance}
+\input{group/D-rotor}
+\input{group/E-powerplant}
+\input{group/F-missions}
+\input{group/G-review-changes}
+\front{AI USE DECLARATION}
+\input{ai-use}
+\end{document}

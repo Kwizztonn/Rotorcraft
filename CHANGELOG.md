@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.23.0 — 2026-12-27 (group and individual report in LaTeX, corrected charts, CAD document layout)
+
+The Rev3.8 sizing (masses, powers, fuel, speeds) is unchanged. The slide decks are no longer updated from
+this round on (user decision).
+
+### Added
+- `docs/reports/`: the group technical report and the individual report "Configuration and Layout" in
+  LaTeX, with the headings of the two course templates. Cover data are in `docs/reports/details.tex`.
+- `python -m rotorcraft.app.cli report` (`app/report.py`): typesets both reports and writes the PDFs and
+  an Overleaf ZIP to `output/reports`. It needs `latexmk` and `biber`, and it stops on a missing figure or
+  an undefined reference. `all` runs it too.
+- Every figure is also saved as vector PDF next to its PNG.
+- `core/skin.py` (ADR 0027): one smooth outer skin for the body, the sponsons and the cowling. The drawings,
+  the 3-D model, the CAD tables and the blade-clearance check use it. It adds 10.3 kg, taken from the growth
+  allowance.
+- `core/body_flow.py` and figure `body_flow`: potential flow (source panels) around the smooth body, with
+  streamlines and pressure coefficient. No friction, rotor wake or separation.
+- Interactive Team 3 page `viz/team3/index.html`, adapted from the helicopter part of the Sunumatik kit:
+  exterior, cutaway, exploded and rotor-flow views with our geometry and flight numbers. `cli geometry` also
+  writes its data, `viz/team3/team3_data.json` (`app/page_data.py`). Checks: `viz/team3/check_page.js` and
+  `tests/test_page_data.py`.
+- `tests/test_reports.py`: headings and headline numbers of the reports against the templates and
+  `output/review.json`.
+
+### Changed
+- Charts are redrawn for a 160 mm text width: larger text, no overlapping labels, `V_max` of each
+  altitude at its own power limit, the stall limit marked at 184 kt.
+- Blade gap to the cockpit roof with the smooth skin: 0.66 m, 0.58 m at 6.13° and 0.27 m at the 10° stop
+  (was 0.61, 0.53 and 0.24 m).
+- CAD dimensions document (`Team3_CAD_Dimensions.docx`): new drawing sheets and page layout
+  (`app/figures_cad*.py`).
+
+### Fixed
+- CG shift of the three tank positions: each option now starts from its own take-off CG. Under the floor
+  36 mm (was 39 mm), behind the cabin 256 mm (was 291 mm), sponsons 15 mm.
+- The check of the stowed main wheel uses the tapered sponson tail, not the full section: 0.09 m margin at
+  the top and 0.05 m at the bottom.
+- The cutaway label of the tail rotor points at the hub.
+- ADR 0023: disc margins (+0.013 at V_LRC), V_max row at 1,830 m (190 kt, not 195 kt), 20 kW instead of
+  21 kW at 240 rpm, sonic tip speed at -40 °C is beyond the available power, one-engine margins of both
+  missions and both rating rules, mu 0.40 is a guide for the maximum speed.
+- ADR 0024: pack ratio 34:1 from the pod envelope, 150.6 L in a 154.2 L bay, one gas bottle per sponson.
+- ADR 0025: F4 load 502 kN ultimate (was 326 kN), new member table, 111.5 kg, source for the HH-60G frame
+  cracks, open item for the door type.
+- `docs/assumptions.md` and `README.md`: fuel-cell volume, CT7-8A6 margin at 12 t (+62 kW), stall-free speed
+  at 1.15 g (152 kt), GE part-power case on Rev3.8, and other values that differed from `review.json`.
+- `deliverables/PDF_Markdown.ipynb`: page pictures also for Turkish captions and for pages with drawings;
+  a second run reuses the uploaded PDF and goes on where it stopped; spaces inside `\text{}` and after
+  one-digit exponents are kept; the file names in the text are the real ones. Tests for each case.
+- `deliverables/Team3_Instructor_Comments.docx`: float pack, fuel volume, gas bottle and door-surround
+  mass follow the values above.
+
 ## 0.22.0 — 2026-12-27 (Mach and advance ratio, engine alternatives, float pack, door surround; ADR 0023-0026)
 
 The Rev3.8 sizing (masses, powers, fuel, speeds) is unchanged.
@@ -10,13 +62,14 @@ The Rev3.8 sizing (masses, powers, fuel, speeds) is unchanged.
   ratio" and "Tip-speed trade".
 - `core/engine_options.py`: the design re-sized with ten engine options, two of them three-engine
   layouts. Two deck slides. Screening study; the CT7-8A6 stays.
-- `core/door_surround.py`: header, sill and edge frames for frame F4 at the aft door (93.7 kg inside the
+- `core/door_surround.py`: header, sill and edge frames for frame F4 at the aft door (111.5 kg inside the
   maturity allowance). Deck slide, CAD document section and CAD deck slide.
 - `deliverables/PDF_Markdown.ipynb`: Colab notebook, PDF to Markdown with LaTeX equations (Marker).
 
 ### Changed
-- Float pack from the measured CH-46 system, 137.5 L per sponson float (was an estimate of about 90 L
-  with the bottle). Two gas bottles per sponson move beside the gear strut.
+- Float pack from the pod of the CH-46 system (34:1), 150.6 L per sponson float (was an estimate of about
+  90 L with the bottle). One gas bottle per sponson, above the gear strut. The fuel cell gives up 30 mm:
+  2,404 L usable (was 2,434 L), 2,359 L needed.
 - Data charts use a MATLAB look (ADR 0026).
 - The nose gear retracting aft is a decision, no longer a proposal (ADR 0022).
 - `size_design` raises `SizingError` when an engine is too heavy to close, instead of a numeric error.

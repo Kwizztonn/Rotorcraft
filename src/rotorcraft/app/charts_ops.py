@@ -6,10 +6,25 @@ from typing import Any
 import numpy as np
 import plotly.graph_objects as go
 
-from rotorcraft.app.charts import BLUE, GREY, ORANGE, PURPLE, RED, line, new, ref_h, ref_v, save
+from rotorcraft.app.charts import (
+    BLUE,
+    GREY,
+    ORANGE,
+    PURPLE,
+    RED,
+    hover_key,
+    hover_line,
+    line,
+    new,
+    note,
+    ref_h,
+    ref_v,
+    save,
+)
 from rotorcraft.common.constants import (
     CAT_A_NR_FLOOR,
     DECK_MASS_LIMIT_KG,
+    OEI_RECOGNITION_S,
     OEI_SINK_LIMIT_M_S,
 )
 from rotorcraft.common.units import m_s_to_kt
@@ -31,21 +46,21 @@ def fig_oei_static(d: Data, path: Path) -> Path:
     mass = np.array([np.nan if m is None else m / 1000.0 for m in o["mass_limit_kg"]])
     capped = np.isnan(mass)
     fig = new()
-    fig.add_trace(
-        line(kt, mass, "static OEI 30-s mass limit", BLUE, mode="lines+markers", marker={"size": 8})
-    )
+    marks = {"size": 8}
+    hover_line(fig, kt, mass, "one-engine mass limit", BLUE, mode="lines+markers", marker=marks)
+    hover_key(fig)
     fig.add_trace(
         go.Scatter(
             x=kt[capped],
             y=np.full(capped.sum(), 12.0),
             mode="markers",
-            name="limit ≥ 12 t (search ceiling)",
+            name="12 t or more (end of search)",
             marker={"symbol": "triangle-up", "size": 11, "color": BLUE},
         )
     )
-    for key, color in (("m1", ORANGE), ("m2", PURPLE)):
+    for key, color, pos in (("m1", ORANGE, "top right"), ("m2", PURPLE, "bottom right")):
         m = o["landing"][key]["mass_kg"] / 1000.0
-        ref_h(fig, m, f"{key.upper()} approach {m * 1000:,.0f} kg", color, pos="bottom right")
+        ref_h(fig, m, f"{key.upper()} approach {m * 1000:,.0f} kg", color, pos=pos)
     ref_v(
         fig,
         m_s_to_kt(o["ldp_speed_m_s"]),
@@ -54,125 +69,83 @@ def fig_oei_static(d: Data, path: Path) -> Path:
         dash="solid",
     )
     fig.add_hline(y=DECK_MASS_LIMIT_KG / 1000.0, line={"color": GREY, "width": 1})
-    fig.update_xaxes(title_text="Airspeed at sea level ISA+15 (kt)")
-    fig.update_yaxes(title_text="Mass (t)", range=[9.0, 12.3])
-    return save(fig, path, 6.4, 3.8)
+    fig.update_xaxes(title_text="Airspeed at sea level ISA+15 (kt)", range=[-3, 83])
+    title = "Mass held by one engine, 1.37 MCP (t)"
+    fig.update_yaxes(title_text=title, range=[8.6, 12.3])
+    return save(fig, path, 7.2, 4.4)
 
 
 def fig_landing(d: Data, path: Path) -> Path:
     """CAT A rejected landing after an engine failure at the LDP (M1 approach mass)."""
     ld = d["oei"]["landing"]["m1"]
     t = ld["time_s"]
-    fig = new(2, 1, shared_xaxes=True, vertical_spacing=0.08, specs=[[{}], [{"secondary_y": True}]])
+    floor = 100 * CAT_A_NR_FLOOR
+    fig = new(3, 1, shared_xaxes=True, vertical_spacing=0.05, row_heights=[0.46, 0.27, 0.27])
+    power = "required: level flight + k m g w + m V dV/dt"
+    fig.add_trace(line(t, ld["required_kw"], power, BLUE), row=1, col=1)
+    available = [ld["available_kw"]] * len(t)
     fig.add_trace(
-        line(t, ld["required_kw"], "required P<sub>level</sub> + k m g w + m V dV/dt", BLUE),
-        row=1,
-        col=1,
+        line(t, available, "one engine, 1.37 MCP, net", ORANGE, dash="dash"), row=1, col=1
     )
-    fig.add_trace(
-        line(t, [ld["available_kw"]] * len(t), "OEI 30-s net available", ORANGE, dash="dash"),
-        row=1,
-        col=1,
-    )
-    fig.add_trace(line(t, 100 * np.array(ld["nr"]), "rotor speed NR", PURPLE), row=2, col=1)
-    fig.add_trace(
-        line(t, ld["height_m"], "height above deck (right)", GREY, width=1.8, dash="dot"),
-        row=2,
-        col=1,
-        secondary_y=True,
-    )
-    fig.add_hline(y=100 * CAT_A_NR_FLOOR, line={"color": RED, "width": 1.5}, row=2, col=1)
-    fig.update_yaxes(title_text="Shaft power (kW)", range=[500, 2600], row=1, col=1)
-    fig.update_yaxes(title_text="NR (%)", range=[85, 101], row=2, col=1, secondary_y=False)
-    fig.update_yaxes(
-        title_text="Height (m)",
-        showgrid=False,
-        rangemode="tozero",
-        dtick=5,
-        row=2,
-        col=1,
-        secondary_y=True,
-    )
-    fig.update_xaxes(title_text="Time after engine failure at LDP (s)", row=2, col=1)
-    return save(fig, path, 6.4, 4.2)
+    text = f"{OEI_RECOGNITION_S:.0f} s recognition,<br>then deceleration"
+    note(fig, OEI_RECOGNITION_S, ld["required_kw"][0], text, GREY, dx=0, dy=-26)
+    fig.add_trace(line(t, 100 * np.array(ld["nr"]), "", PURPLE, showlegend=False), row=2, col=1)
+    ref_h(fig, floor, f"Category A floor {floor:.0f} %", RED, dash="solid", row=2, col=1)
+    fig.add_trace(line(t, ld["height_m"], "", GREY, showlegend=False), row=3, col=1)
+    fig.update_yaxes(title_text="Power (kW)", range=[400, 2250], tickformat=",.0f", row=1, col=1)
+    fig.update_yaxes(title_text="N<sub>R</sub> (%)", range=[87, 103], dtick=5, row=2, col=1)
+    fig.update_yaxes(title_text="Height (m)", range=[-1, 18], dtick=5, row=3, col=1)
+    fig.update_xaxes(title_text="Time after engine failure at the LDP (s)", row=3, col=1)
+    return save(fig, path, 7.2, 5.4)
+
+
+def _point_mark(fig: go.Figure, x: float, y: float, color: str, row: int, symbol: str) -> None:
+    mark = {"size": 11, "color": color, "symbol": symbol}
+    trace = go.Scatter(x=[x], y=[y], mode="markers", showlegend=False, marker=mark)
+    fig.add_trace(trace, row=row, col=1)
 
 
 def fig_point(d: Data, path: Path) -> Path:
     """Climb rate at MCP and autorotative descent rate against airspeed, MGW (ISA+15)."""
     p = d["point"]
-    fig = new(1, 2, horizontal_spacing=0.09)
-    for key, label, color in (("sea_level", "sea level", BLUE), ("cruise", "1,830 m", ORANGE)):
+    fig = new(2, 1, shared_xaxes=True, vertical_spacing=0.06)
+    for key, label, color, dy in (
+        ("sea_level", "sea level", BLUE, 14),
+        ("cruise", "1,830 m", ORANGE, -14),
+    ):
         c = p[key]
-        fig.add_trace(
-            line(c["speeds_kt"], c["climb_m_s"], f"{label}, MCP {c['mcp_kw']:,.0f} kW", color),
-            row=1,
-            col=1,
-        )
-        fig.add_trace(
-            go.Scatter(
-                x=[c["best_climb_kt"]],
-                y=[c["best_climb_m_s"]],
-                mode="markers",
-                showlegend=False,
-                marker={"size": 10, "color": color},
-            ),
-            row=1,
-            col=1,
-        )
-        fig.add_trace(
-            line(c["speeds_kt"], c["autorotation_m_s"], label, color, showlegend=False),
-            row=1,
-            col=2,
-        )
-        fig.add_trace(
-            go.Scatter(
-                x=[c["min_descent_kt"]],
-                y=[c["min_descent_m_s"]],
-                mode="markers",
-                showlegend=False,
-                marker={"size": 10, "color": color},
-            ),
-            row=1,
-            col=2,
-        )
-        if c["vmax_kt"] is not None:
-            fig.add_trace(
-                go.Scatter(
-                    x=[c["vmax_kt"]],
-                    y=[0.0],
-                    mode="markers",
-                    showlegend=False,
-                    marker={"symbol": "triangle-down", "size": 12, "color": color},
-                ),
-                row=1,
-                col=1,
-            )
+        kt = c["speeds_kt"]
+        name = f"{label}, both engines at MCP, {c['mcp_kw']:,.0f} kW"
+        fig.add_trace(line(kt, c["climb_m_s"], name, color), row=1, col=1)
+        fig.add_trace(line(kt, c["autorotation_m_s"], "", color, showlegend=False), row=2, col=1)
+        best, descent = c["best_climb_kt"], c["min_descent_kt"]
+        _point_mark(fig, best, c["best_climb_m_s"], color, 1, "circle")
+        _point_mark(fig, descent, c["min_descent_m_s"], color, 2, "circle")
+        _point_mark(fig, c["vmax_kt"], 0.0, color, 1, "triangle-down")
+        text = f"{c['best_climb_m_s']:.1f} m/s at {best:.0f} kt"
+        note(fig, best, c["best_climb_m_s"], text, color, dx=0, dy=16, anchor="center")
+        text = f"{c['min_descent_m_s']:.1f} m/s at {descent:.0f} kt"
+        note(fig, descent, c["min_descent_m_s"], text, color, dx=0, dy=dy, anchor="center", row=2)
+        side, anchor = (8, "left") if key == "sea_level" else (-8, "right")
+        text = f"V<sub>max</sub> {c['vmax_kt']:.0f} kt"
+        note(fig, c["vmax_kt"], 0.0, text, color, dx=side, dy=14 - 28 * (side > 0), anchor=anchor)
     fig.add_hline(y=0.0, line={"color": GREY, "width": 1}, row=1, col=1)
-    ref_v(
-        fig,
-        p["turn_stall_free_kt"],
-        "1.15 g stall-free limit, 1,830 m",
-        RED,
-        pos="bottom left",
-        row=1,
-        col=1,
-    )
+    limit = p["turn_stall_free_kt"]
+    text = f"1.15 g stall limit at 1,830 m, {limit:.0f} kt"
+    ref_v(fig, limit, text, RED, pos="top left", row=1, col=1)
     ref_h(
         fig,
         OEI_SINK_LIMIT_M_S,
         "touchdown sink 3 ft/s: flare needed",
         PURPLE,
         dash="dot",
-        pos="top left",
-        row=1,
-        col=2,
+        row=2,
+        col=1,
     )
-    fig.update_xaxes(title_text="Airspeed (kt)")
-    fig.update_yaxes(title_text="Rate of climb (m/s)", row=1, col=1)
-    fig.update_yaxes(
-        title_text="Autorotative rate of descent (m/s)", rangemode="tozero", row=1, col=2
-    )
-    return save(fig, path, 11.0, 3.9)
+    fig.update_xaxes(title_text="True airspeed (kt)", row=2, col=1)
+    fig.update_yaxes(title_text="Rate of climb (m/s)", range=[-7, 21], row=1, col=1)
+    fig.update_yaxes(title_text="Rate of descent (m/s)", range=[0, 40], row=2, col=1)
+    return save(fig, path, 7.2, 5.5)
 
 
 def fig_engines(d: Data, path: Path) -> Path:
@@ -185,7 +158,7 @@ def fig_engines(d: Data, path: Path) -> Path:
             y=names,
             x=[e["heavy_rfp_margin_kw"] for e in eng],
             orientation="h",
-            name="RFP: 1.37 MCP",
+            name="30 s rating = 1.37 MCP (RFP)",
             marker_color=BLUE,
         )
     )
@@ -194,7 +167,7 @@ def fig_engines(d: Data, path: Path) -> Path:
             y=names,
             x=[e["heavy_tcds_margin_kw"] for e in eng],
             orientation="h",
-            name="TCDS 30 s",
+            name="certificate 30 s rating",
             marker_color=PURPLE,
         )
     )
@@ -203,14 +176,14 @@ def fig_engines(d: Data, path: Path) -> Path:
             y=names,
             x=[e["ldp_rfp_margin_kw"] for e in eng],
             mode="markers",
-            name="M1 approach mass, RFP",
+            name="M1 approach mass, 1.37 MCP",
             marker={"symbol": "diamond", "size": 10, "color": ORANGE},
         )
     )
     fig.add_vline(x=0.0, line={"color": RED, "width": 1.4})
     fig.update_layout(barmode="group", bargap=0.25)
     fig.update_xaxes(
-        title_text="One-engine power margin at 46.65 kt (kW), 12 t unless marked", showgrid=True
+        title_text="One-engine power margin at 46.65 kt (kW); bars: 12 t", tickformat=",.0f"
     )
-    fig.update_yaxes(showgrid=False, tickfont={"size": 12})
-    return save(fig, path, 6.6, 3.9)
+    fig.update_yaxes(showgrid=False)
+    return save(fig, path, 7.4, 4.6)

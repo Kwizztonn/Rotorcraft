@@ -12,6 +12,7 @@ three.js kit: no build step, no network.
 | `sunumatik/presets/rotorcraft_scenes` | Five short scenes: lift, cyclic, torque, autorotation, tiltrotor |
 | `sunumatik/presets/core`, `moon_advanced/vendor` | Shared kit modules and three.js (MIT) |
 | `sunumatik/scripts/validate-rotorcraft.mjs` | Kit validator (`node scripts/validate-rotorcraft.mjs` from `viz/sunumatik`); `scripts/three-resolver.mjs` maps `three` to the vendored build |
+| `team3/index.html`, `app.mjs`, `team3_data.json` | Interactive page of our own aircraft: exterior, cutaway, exploded and rotor flow |
 | `team3/team3_model.mjs` | Team 3 model built from `output/team3_geometry.json` (layout constants, blade stations from the review): exterior, labelled cutaway (`kesit`) and one blade (`pala`) |
 | `render/` | `render.html` + `render_blocks.js`: Team 3 tool that renders kit blocks and the Team 3 model on a transparent background into `assets/renders/{kit,team3}_*.png` for the deck |
 
@@ -36,6 +37,18 @@ gaps, systems inside the skin; exits 1 on a miss, also run by the slow pytest su
 
 ```bash
 node viz/team3/check_model.mjs
+```
+
+## Team 3 page
+
+`team3/index.html` shows our own aircraft in four views: exterior, cutaway, exploded and rotor flow. Run
+`python -m http.server` from `viz/` and open http://localhost:8000/team3/ (add `?view=flow` for one view).
+The page reuses the kit's studio, label layer, flow particles, momentum-theory flow field and exploded view,
+and reads `team3/team3_data.json`. Regenerate that file with `python -m rotorcraft.app.cli geometry` after any
+change of the design or of the skin. Check the page (Playwright, about 40 s):
+
+```bash
+NODE_PATH=$(npm root -g) node viz/team3/check_page.js
 ```
 
 ## Limits

@@ -74,6 +74,7 @@ from rotorcraft.core.layout import (
     sponson_wetted_area_m2,
 )
 from rotorcraft.core.mass import TEAM_GROUPS, MassGroup
+from rotorcraft.core.skin import body_skin_area_m2, cowling_skin_area_m2, sponson_skin_area_m2
 from rotorcraft.core.weights import DriveInputs, drive_weights, rotor_weights
 
 __all__ = [
@@ -82,9 +83,12 @@ __all__ = [
     "afdd_group_errors_kg",
     "afdd_items",
     "afdd_mass_groups",
+    "skin_extra_kg",
 ]
 
 _LG_ON_BODY, _LG_RETRACTABLE, _TAIL_ON_FIN = 1.1627, 1.1437, 1.6311
+_BODY_AREA_POWER = 0.1676  # exponent of the wetted area in the body equation
+_COWLING_AREA_POWER = 1.3476  # and in the cowling equation
 # Average errors of the AFDD equations, % [Johnson2012NDARC, §19, Table 19-21]
 AFDD_ERROR_PCT = {
     "body": 6.5,
@@ -151,6 +155,19 @@ class AirframeInputs:
     mast_extension_m: float
 
 
+def skin_extra_kg(body_kg: float, cowling_kg: float) -> float:
+    """Mass of the smooth skins beyond the booked body (with sponsons) and cowling masses, kg.
+
+    Same body and cowling equations with the skin areas of ``core.skin`` in place of the wetted
+    areas from the stations and boxes. Booked in the maturity allowance, so MGW does not change.
+    """
+    booked = body_wetted_area_m2() + sponson_wetted_area_m2()
+    smooth = body_skin_area_m2() + sponson_skin_area_m2()
+    body = (smooth / booked) ** _BODY_AREA_POWER - 1.0
+    cowling = (cowling_skin_area_m2() / cowling_wetted_area_m2()) ** _COWLING_AREA_POWER - 1.0
+    return float(body_kg * body + cowling_kg * cowling)
+
+
 def _structure_lb(inp: AirframeInputs) -> dict[str, float]:
     w = kg_to_lb(inp.mgw_kg)
     n_z = ULTIMATE_FACTOR_OF_SAFETY * LIMIT_MANOEUVRE_LOAD_FACTOR
@@ -161,7 +178,7 @@ def _structure_lb(inp: AirframeInputs) -> dict[str, float]:
         * _LG_RETRACTABLE
         * (w / 1000.0) ** 0.4879
         * (n_z * w / 1000.0) ** 0.2075
-        * s_body**0.1676
+        * s_body**_BODY_AREA_POWER
         * m_to_ft(body_length_m()) ** 0.1512
     )
     s_ht, s_vt = m2_to_ft2(HORIZONTAL_TAIL_AREA_M2), m2_to_ft2(VERTICAL_TAIL_AREA_M2)
@@ -189,7 +206,7 @@ def _propulsion_lb(inp: AirframeInputs) -> dict[str, float]:
         "accessories": 2.0088 * per**0.5919 * n**0.7858,
         "engine_support": (1.0 - AFDD_AIR_INDUCTION_FRACTION) * nacelle,
         "air_induction": AFDD_AIR_INDUCTION_FRACTION * nacelle,
-        "cowling": 0.2315 * m2_to_ft2(cowling_wetted_area_m2()) ** 1.3476,
+        "cowling": 0.2315 * m2_to_ft2(cowling_wetted_area_m2()) ** _COWLING_AREA_POWER,
         "fuel_tanks": 0.4341
         * litre_to_us_gal(TANK_DESIGN_CAPACITY_L) ** 0.7717
         * FUEL_TANK_COUNT**0.5897,

@@ -1,0 +1,45 @@
+\section{Introduction}\label{sec:1}
+This report describes the conceptual design of an offshore passenger helicopter by Team~3. It explains what the customer asks for,
+which aircraft we chose, how we calculated it and where the design is still weak. The work follows the Design Brief of the
+44\textsuperscript{th} Student Design Competition \cite{BellVFS2026RFP}, called ``the Brief'' below. The course version leaves out the
+additional rotor task for graduate teams (Section~2.5 of the Brief).
+
+\subsection{Project Overview}\label{sec:1.1}
+The result is a conventional helicopter with two engines, a six-blade main rotor, a tail rotor and a maximum gross mass of 9,614~kg.
+Figure~\ref{fig:1-exterior} shows it. The cabin has 16 passenger seats, the fuel is in the two sponsons (the side bodies of the
+fuselage), and the three legs of the landing gear retract.
+
+\fig[0.62]{team3_exterior}{1-exterior}{Exterior of design Rev.~3.8, drawn from the design dimensions (landing gear shown extended).}
+
+The two missions of the Brief size the aircraft. We assume a gross mass, calculate the empty mass, the power and the fuel, and repeat until
+the masses agree; Section~\ref{sec:8.3} shows the steps.  All chapters use one frozen set of results, Rev.~3.8. Chapters~\ref{sec:3} to~\ref{sec:7} give the work of the technical groups, and Chapter~\ref{sec:8} checks the complete design against the Brief.
+
+\subsection{Operating Concept}\label{sec:1.2}
+The helicopter exchanges crews between one airport and moored production vessels off South America. These vessels are called FPSO:
+floating production, storage and offloading. Four of them work inside a ring of 193~km around the airport. A second ring of 362~km stands
+for future fields \cite[pp.~11--14]{BellVFS2026RFP}.
+
+A flight starts with a Category~A take-off on the runway, which means that the aircraft can land safely or continue after an engine failure at
+any moment. It climbs to 1,830~m, cruises at the long-range speed and lands on a helideck 35~m above the sea. Arriving and
+departing passengers change places in 15~minutes while the engines run. The aircraft takes no fuel offshore, so it leaves the airport
+with the fuel for both legs and the reserve.
+
+Each day 200 passengers must reach each ring, and every aircraft works for 12~hours with 40~minutes at the airport between flights
+\cite[p.~15]{BellVFS2026RFP}. Our seat numbers lead to 13 flights of Mission~1 and 20 flights of Mission~2 per day. Nine
+active aircraft can fly them (Section~\ref{sec:6.9}). The Brief also mentions supply and medical flights and other vessels; this report does not analyse them.
+
+\subsection{Team Roles and Responsibilities}\label{sec:1.3}
+Six members work in five technical groups and one integration role. Table~\ref{tab:1-roles} gives the person who answers for each subject.
+The whole team shares the concept study and the cost factors.
+
+\begin{table}[!htbp]\centering\small\caption{Roles, responsibilities and main chapters.}\label{tab:1-roles}
+\begin{tabularx}{\linewidth}{L{36mm}L{25mm}Yl}\toprule
+Role & Member & Responsibility & Chapter\\\midrule
+Aerodynamics & \nameAero & Aerodynamic analysis, rotor sizing, thrust and power, airfoil selection & \ref{sec:3}\\
+Configuration and Layout & \nameLayout & Cockpit and cabin layout, static stability and centre of gravity, payload spacing & \ref{sec:4}\\
+Powerplant and Transmission & \namePower & Engine selection and sizing, transmission sizing and mass, fuel estimate & \ref{sec:5}\\
+Performance & \namePerformance & Point and mission performance, power, engine failure and autorotation & \ref{sec:6}\\
+Systems & \nameSystems & Landing gear, fuel system, hydraulics, flotation, avionics & \ref{sec:7}\\
+Technical Integration & \nameIntegration & General arrangement, CAD, interfaces, subsystem selection, requirement analysis & \ref{sec:8}\\
+Group & All members & Concept study, business and competitor analysis, cost factors & \ref{sec:2}, \ref{sec:6}\\\bottomrule
+\end{tabularx}\end{table}

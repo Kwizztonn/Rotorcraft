@@ -195,6 +195,9 @@ this file.
 - `python -m rotorcraft.app.cli all` rebuilds `output/review.json`, the figures and the deck;
   the deck needs `pandoc` for native OMML equations (ADR 0002). Slide prose lives in
   `app/deck_slides_*.py` (E501 exempt); slide order is `app/deck.ORDER`; template `templates/itu_template.pptx`.
+- `python -m rotorcraft.app.cli report` typesets the group and the individual report from `docs/reports/`
+  (needs `latexmk` and `biber`); headings follow the course templates and `tests/test_reports.py` checks them.
+  Slides are no longer updated since round 28 (user decision, 2026-12-27).
 - Python >= 3.12 (NumPy 2.5 stubs). Copy the current deck to `deliverables/` when it changes.
 - Coverage: branch coverage over `rotorcraft.common`, `rotorcraft.core` and `rotorcraft.io`; project floor
   97.8% (measured 2026-12-06), raised, never lowered. `app/` (slide prose, figures, deck build) is outside

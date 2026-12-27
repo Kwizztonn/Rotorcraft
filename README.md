@@ -1,32 +1,43 @@
 # Rotorcraft — Team 3 offshore rotorcraft sizing (UUM 527E)
 
 Preliminary-design calculations for the Bell/VFS 44th Student Design Competition
-offshore crew-transfer rotorcraft, and the generator of the design-review deck.
-Everything in the deck (numbers, figures, native PowerPoint equations) is
-produced by this package.
+offshore crew-transfer rotorcraft, and the generator of the two course reports.
+The numbers and figures of the reports come from this package. The slide decks are
+no longer updated since round 28 (27 Dec 2026).
 
 ## Quick start
 
 ```bash
 pip install -e ".[dev]"
-python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + geometry + CAD doc + decks
+python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + geometry + CAD doc + reports + decks
+python -m rotorcraft.app.cli report   # group and individual report (PDF) + LaTeX ZIP -> output/reports
 python -m rotorcraft.app.cli cad      # CAD drawings DOCX + dimension PPTX (mm, geometry only) + CSV -> output/cad (copy: deliverables/cad)
 node viz/render/render_blocks.js      # optional: re-render assets/renders (team3_* read the geometry)
-pytest                                # 184 tests, ~8 min (pytest -m "not slow": fast subset)
+pytest                                # all tests (pytest -m "not slow": fast subset)
 ```
 
-Outputs go to `output/` (git-ignored): `review.json`, `figures/*.png`,
-`Team3_Design_Review_Rev3.pptx`. Copies of the current decks are kept in `deliverables/`, next to `PDF_Markdown.ipynb`, a Colab notebook that
-turns textbook PDFs into Markdown with LaTeX equations; the team
-deck there (`Team3_Ara_Sunum_Rev3.10.pptx`) is the team's own Rev3.9 file edited in place
-(`docs/specs/round21-team-deck-rev310.md`), not a build output. The deck uses native Office Math (OMML) equations with a PNG
-fallback; `pandoc` must be on the PATH to build it.
+Outputs go to `output/` (git-ignored): `review.json`, `figures/` (each figure as PNG and vector PDF),
+`cad/`, `reports/` and the decks.
+
+**Reports.** The LaTeX sources are in `docs/reports/`; names, student numbers and dates of the cover are
+in `docs/reports/details.tex`. The `report` step needs `latexmk` and `biber` (TeX Live) on the PATH. It uses
+the figures of the `figures` and `cad` steps, so run these first. It writes two PDFs and
+`Team3_Reports_LaTeX.zip` (opens in Overleaf) to `output/reports/` and stops on a missing figure or an
+undefined reference.
+
+**Decks.** The files in `deliverables/` are the last versions and stay as they are; some of their numbers are
+older than `review.json`. The team deck (`Team3_Ara_Sunum_Rev3.10.pptx`) is the team's own Rev3.9 file edited in
+place (`docs/specs/round21-team-deck-rev310.md`), not a build output. The `deck` step still works; it needs
+`pandoc` for the native Office Math (OMML) equations.
+
+**Notebook.** `deliverables/PDF_Markdown.ipynb` is a Colab notebook that turns textbook PDFs into Markdown with
+LaTeX equations.
 
 ## Baseline (Rev3.8, design freeze, ADR 0021)
 
 | Item | Value |
 |---|---|
-| MGW / empty mass / usable fuel | 9,613.7 kg / 6,354.1 kg / 1,922.2 kg (2 × 1,179.5 L needed, 2 × 1,252 L sponson cells) |
+| MGW / empty mass / usable fuel | 9,613.7 kg / 6,354.1 kg / 1,922.2 kg (2,359 L needed, 2 × 1,202 L sponson cells) |
 | Empty mass | AFDD group equations (NDARC §19), team budget as scenario |
 | Main rotor | Ø16.40 m, 6 blades, 248 rpm, c_e 0.49 m, −18° twist, taper 0.68, 20° swept 20° anhedral tip, UH-60A airfoil layout, mast 4.5° fwd, hub 4.55 m above ground |
 | Tail rotor | Ø3.38 m, 4 blades, 1,200 rpm |
@@ -50,16 +61,18 @@ src/rotorcraft/
            envelope (radius-payload, WAT, V-h, power curve, span loading), rotor_sweep, selection, trade_studies, review,
            layout (wetted areas, principal dimensions), airframe_weights (AFDD build-up), mass_review,
            blade_design (airfoil layout, tip shape), blade_study, reference_rotors, rotor_review, drag (Prouty build-up),
-           ops_limits (VRS band, autorotation, tail-drive torque)
-  io/      JSON results
+           ops_limits (VRS band, autorotation, tail-drive torque), packaging (fuel cells, gear, floats),
+           ditching, advance_ratio (Mach and mu limits), engine_options, door_surround (frame F4)
+  io/      JSON results, airfoil coordinates
   app/     cli, data charts (Plotly + Kaleido, deck palette), schematics (Matplotlib, incl. to-scale
            layout drawings), equations (LaTeX -> OMML), deck on the ITU template (7 sections + backup),
-           team deck re-framed in the review format (team_deck), CAD dimension DOCX + PPTX (cad_doc, cad_deck)
+           team deck re-framed in the review format (team_deck), CAD dimension DOCX + PPTX (cad_doc, cad_deck),
+           LaTeX reports (report)
 tests/     physics benchmarks, invariants, Rev3.8 golden values (Rev2 aero goldens kept)
 assets/    renders, team-deck layout images and book figures (cited on the slides)
 viz/       Sunumatik three.js rotorcraft kit (Drive copy) and the headless block renders (viz/README.md)
 templates/ ITU course template (13.333 x 7.5 in, theme font Calibri)
-docs/      references.bib, adr/, assumptions.md
+docs/      references.bib, reports/ (LaTeX), adr/, specs/, assumptions.md, chapter_audit.md
 ```
 
 Imports point downward only (`app -> io -> core -> common`, checked by `lint-imports`).

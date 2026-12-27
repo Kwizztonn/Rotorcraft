@@ -1,0 +1,82 @@
+/* Team 3 model page: light background, deck palette (navy, teal, orange). */
+:root {
+  color-scheme: light;
+  --navy: #0a2a55;
+  --teal: #1f8a8a;
+  --orange: #e07a1f;
+  --ink: #1c2733;
+  --soft: #55616e;
+  --rule: #d5dce3;
+  --panel: #ffffff;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr); color: var(--ink); background: var(--panel);
+  font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; padding: 10px 20px; color: #fff; background: var(--navy); }
+h1 { margin: 0; font-size: 20px; font-weight: 600; }
+nav { display: flex; gap: 4px; }
+button { min-height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: 4px; font: inherit; cursor: pointer; }
+nav button { color: #fff; background: transparent; }
+nav button:hover { border-color: #7f93ad; }
+nav button[aria-pressed="true"] { color: var(--navy); background: #fff; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; min-height: 0; }
+#stage { position: relative; overflow: hidden; background: linear-gradient(#e9eff4, #f8fafb); }
+#stage:focus-visible { outline-offset: -3px; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; }
+#play { position: absolute; left: 16px; bottom: 16px; z-index: 3; min-width: 150px; color: #fff; background: var(--navy); }
+#status { position: absolute; inset: auto 24px 45%; z-index: 4; margin: 0; text-align: center; }
+
+aside { overflow-y: auto; padding: 16px 20px 24px; border-left: 1px solid var(--rule); }
+h2 { margin: 0 0 4px; font-size: 18px; color: var(--navy); }
+aside p { margin: 0 0 14px; }
+dl { display: grid; grid-template-columns: 1fr auto; margin: 0 0 14px; border-top: 1px solid var(--rule); }
+dt, dd { margin: 0; padding: 5px 0; border-bottom: 1px solid var(--rule); }
+dt { color: var(--soft); }
+dd { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--soft); }
+section > label { display: flex; justify-content: space-between; gap: 12px; }
+output { font-weight: 600; font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; height: 44px; margin: 0 0 4px; accent-color: var(--teal); }
+fieldset { display: grid; margin: 0 0 12px; padding: 4px 12px 6px; border: 1px solid var(--rule); border-radius: 4px; }
+fieldset label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--teal); }
+sub { line-height: 0; }
+
+.key { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 13px; color: var(--soft); white-space: nowrap; }
+.key i { flex: none; width: 14px; height: 14px; border-radius: 2px; }
+.key .reverse { background: var(--orange); }
+.key .ramp { width: 72px; }
+.key .speed { margin-left: 8px; background: linear-gradient(90deg, #dbe7ec, var(--teal), var(--navy)); }
+.key .cp { background: linear-gradient(90deg, var(--orange), #7f8d99, var(--navy)); }
+
+#names { margin: 0; padding: 0 0 0 28px; }
+#names.offscreen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#names li { padding: 3px 0; }
+#names li::marker { color: var(--navy); font-weight: 600; }
+
+/* label layer of heli-studyo.mjs */
+.hs-etiketler { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hs-onderler { position: absolute; inset: 0; overflow: visible; color: var(--navy); }
+.hs-etiket { position: absolute; padding: 2px 8px 3px; max-width: 200px; line-height: 1.25; color: var(--navy);
+  background: rgba(255, 255, 255, .92); border: 1px solid #9fb0c3; border-radius: 4px; }
+.hs-etiket b { font-size: 13px; font-weight: 600; }
+/* narrow stage: numbers on the model, names in the list */
+.tag { position: absolute; z-index: 2; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; pointer-events: none;
+  color: #fff; background: var(--navy); border: 1px solid #fff; font: 600 11px/18px "Segoe UI", system-ui, sans-serif; text-align: center; }
+
+@media (max-width: 860px) {
+  body { display: block; height: auto; }
+  header { padding: 8px 12px; }
+  h1 { font-size: 17px; }
+  nav { width: 100%; }
+  nav button { flex: 1; padding: 0 2px; font-size: 14px; }
+  main { display: block; }
+  #stage { height: 56vh; min-height: 340px; }
+  #play { left: 10px; bottom: 10px; min-width: 0; }
+  aside { padding: 14px 16px 24px; border-left: 0; border-top: 1px solid var(--rule); }
+}

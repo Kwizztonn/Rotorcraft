@@ -1,16 +1,19 @@
 // Team 3 offshore helicopter, built from output/team3_geometry.json (app/geometry_export.py).
 //
 // Coordinates follow the Python layout: x aft from the nose, y to starboard, z up from the
-// ground line (m). Shapes reuse the Sunumatik kit helpers (superellipse loft, NACA loft).
-// team3Kur(G, { kesit }) returns { grup, etiketler }: kesit = true removes the port half of the
-// skin and colours the systems; palaKur(G) returns one main-rotor blade with its hub arm.
+// ground line (m). The body, sponson and cowling skins are the point grids of core/skin.py; the
+// rest reuses the Sunumatik kit helpers (superellipse loft, NACA loft).
+// team3Kur(G, { kesit, renkli }) returns { grup, etiketler }: kesit = true removes the port half of
+// the skin; renkli = true colours the systems (default in the cutaway); palaKur(G) returns one
+// main-rotor blade with its hub arm.
 import * as THREE from 'three';
 import {
   TAU, superElipsGovde, loftDelikli, yama, kanatLoft, nacaProfil, cubukYerlestir, heliMalzemeleri,
+  yuzeyCizgisi, dikdortgenYol,
 } from '../sunumatik/presets/rotorcraft_blocks/heli-geometri.mjs';
 
 export const RENK = Object.freeze({
-  yakit: 0xe07a1f, guc: 0x1f8a8a, aktarma: 0x23395b, inis: 0x5a6570, bagaj: 0xc9a27e, zemin: 0x8b939c, samandira: 0xe3c02c,
+  yakit: 0xe07a1f, guc: 0x1f8a8a, aktarma: 0x23395b, inis: 0x5a6570, tup: 0x7a4fa3, bagaj: 0xc9a27e, zemin: 0x8b939c, samandira: 0xe3c02c,
 });
 
 const malzeme = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.1, ...o });
@@ -38,22 +41,44 @@ function tZ(Y, x, z) {
   return (a + b) / 2;
 }
 
-function govde(G) {
-  const n = G.section_exponent;
-  return superElipsGovde(G.fuselage.map(s => ({ x: s.x, zt: s.zt, zb: s.zb, zc: (s.zt + s.zb) / 2, w: Math.max(s.hw, 0.03), nt: n, nb: n })));
+/** Skin grid (station, point, xyz) as a kit surface { P(x, theta), N(x, theta), x0, x1 }.
+ *  Points run from starboard over the top to port; theta = 0 is the top, +pi/2 starboard. */
+function izgaraYuzey(grid) {
+  const nP = grid[0].length - 1, orta = grid[grid.length >> 1], a = orta[0], b = orta[nP];   // the end sections may shrink to a point
+  const kapali = a.every((v, k) => v === b[k]), adim = nP / (kapali ? TAU : Math.PI);   // closed ring or half ellipse
+  const u0 = kapali ? nP / 4 - 0.5 : nP / 2, xs = grid.map((s) => s[0][0]);
+  const lerp = (p, q, t) => p + (q - p) * t;
+  function P(x, th, hedef = new THREE.Vector3()) {
+    let i = 0; while (i < xs.length - 2 && x > xs[i + 1]) i++;
+    const t = Math.min(Math.max((x - xs[i]) / (xs[i + 1] - xs[i]), 0), 1);
+    let u = u0 - th * adim;
+    u = kapali ? ((u % nP) + nP) % nP : Math.min(Math.max(u, 0), nP);
+    const j = Math.min(Math.floor(u), nP - 1), f = u - j;
+    const [y, z] = [1, 2].map((k) => lerp(lerp(grid[i][j][k], grid[i][j + 1][k], f), lerp(grid[i + 1][j][k], grid[i + 1][j + 1][k], f), t));
+    return hedef.set(x, y, z);
+  }
+  const d1 = new THREE.Vector3(), d2 = new THREE.Vector3(), p = new THREE.Vector3(), e = 1e-3;
+  function N(x, th, hedef = new THREE.Vector3()) {
+    const x1 = Math.min(x + e, xs[xs.length - 1]), x2 = Math.max(x - e, xs[0]);
+    P(x1, th, d1).sub(P(x2, th, p));
+    P(x, th - e, d2).sub(P(x, th + e, p));               // toward increasing point index
+    return hedef.crossVectors(d2, d1).normalize();
+  }
+  return { P, N, xs, x0: xs[0], x1: xs[xs.length - 1] };
 }
 
-/** Rounded box along x (sponson, cowling) as a superellipse loft with closed ends.
- *  burun, kuyruk: end tapers [length (m), width ratio, height ratio of the end face]. */
-function yuvarlakKutu({ x0, x1, w, zb, zt, zc = (zb + zt) / 2, n, burun, kuyruk }) {
-  const uc = (x, [, a, b]) => ({ x, w: a * w, zt: zc + b * (zt - zc), zb: zc - b * (zc - zb) });
-  const ist = [uc(x0, burun), { x: x0 + burun[0], w, zt, zb }, { x: x1 - kuyruk[0], w, zt, zb }, uc(x1, kuyruk)];
-  return superElipsGovde(ist.map(s => ({ ...s, zc, nt: n, nb: n })));
+/** Mesh of a skin grid on its own stations. */
+const kabuk = (Y, mat, name, o = {}) => mesh(loftDelikli(Y, { dx: 99, dt: TAU / 144, ekX: Y.xs, ...o }), mat, name);
+
+/** Stowed float pack: the full cell section over the float bay, 2 cm clear all round. */
+function samandiraPaketi(G) {
+  const [, , y0, y1, z0, z1] = G.fuel_tank, zc = (z0 + z1) / 2, w = (y1 - y0) / 2 - 0.02, h = (z1 - z0) / 2 - 0.02;
+  return superElipsGovde([0.02, 0.135, 0.25].map((d) => ({ x: G.float_bay_x[0] + d, w, zt: zc + h, zb: zc - h, zc, nt: 8, nb: 8 })));
 }
 
-/** Fuel cell: follows the sponson nose taper, one wall gap inside it (core/packaging.py). */
+/** Fuel cell with its front taper (core/packaging.py). */
 function yakitHucresi(G) {
-  const [sx0, , sy0, sy1, sz0, sz1] = G.sponson, [x0, x1, y0, y1, z0, z1] = G.fuel_tank, [L, a, b] = G.sponson_taper.nose;
+  const [sx0, , sy0, sy1, sz0, sz1] = G.sponson, [x0, x1, y0, y1, z0, z1] = G.fuel_tank, [L, a, b] = G.fuel_cell_taper;
   const zc = (z0 + z1) / 2, n = 8;
   const ist = [x0, sx0 + L, x1].map((x) => {
     const t = Math.min((x - sx0) / L, 1);
@@ -113,11 +138,17 @@ function kuyrukRotor(G, M) {
   return g;
 }
 
-function dikey(outline, kalinlik, mat, name) {
-  const sh = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, z)));
-  const geo = new THREE.ExtrudeGeometry(sh, { depth: kalinlik, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3 });
-  const m = mesh(geo, mat, name);
-  m.rotation.x = Math.PI / 2; m.position.y = kalinlik / 2;  // shape y -> z, extrusion -> -y
+/** Vertical surface as a NACA 00xx loft between two chords at the heights z0 < z1.
+ *  hucum, firar: leading and trailing edge, each through two (x, z) points of the outline. */
+function dikey({ hucum, firar, z0, z1, t }, mat, name) {
+  const at = ([[xa, za], [xb, zb]], z) => xa + (xb - xa) * (z - za) / (zb - za);
+  const prof = nacaProfil(0, 0.4, t, 24);
+  const m = mesh(kanatLoft([z0, (z0 + z1) / 2, z1].map((z) => {
+    const xl = at(hucum, z), veter = at(firar, z) - xl;
+    return { r: z, veter, burulma: 0, profil: prof, ileri: -(xl + 0.25 * veter) };
+  })), mat, name);
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(   // span -> z, leading edge -> -x
+    new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, -1, 0)));
   return m;
 }
 
@@ -150,19 +181,19 @@ function tekerYeri([x0, x1, z0, z1], y, mat) {
   w.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); return w;
 }
 
-function sistemler(G, M, kesit) {
+function sistemler(G, M, kesit, renkli) {
   const g = new THREE.Group(); g.name = 'sistemler';
-  const C = kesit ? {
+  const C = renkli ? {
     yakit: malzeme(RENK.yakit), guc: malzeme(RENK.guc, { metalness: 0.4 }), aktarma: malzeme(RENK.aktarma, { metalness: 0.4 }),
     bagaj: malzeme(RENK.bagaj), zemin: malzeme(RENK.zemin), koltuk: M.koltuk,
-    samandira: malzeme(RENK.samandira), inis: malzeme(RENK.inis, { transparent: true, opacity: 0.45 }),
-  } : { yakit: M.dokum, guc: M.metalKoyu, aktarma: M.dokum, bagaj: M.doseme, zemin: M.doseme, koltuk: M.koltuk, samandira: M.doseme };
+    samandira: malzeme(RENK.samandira), tup: malzeme(RENK.tup), inis: malzeme(RENK.inis, { transparent: true, opacity: 0.45 }),
+  } : { yakit: M.dokum, guc: M.metalKoyu, aktarma: M.dokum, bagaj: M.doseme, zemin: M.doseme, koltuk: M.koltuk, samandira: M.doseme, tup: M.dokum };
   const [, , ty0, ty1, tz0, tz1] = G.fuel_tank, [fx0, fx1] = G.float_bay_x;
-  const cell = yakitHucresi(G);
+  const cell = yakitHucresi(G), pack = samandiraPaketi(G), [nx0, nx1, ny0, ny1, nz0, nz1] = G.float_bottle;
   for (const s of [-1, 1]) {
     const m = mesh(loftDelikli(cell, { dx: 0.08, kapak: { bas: true, son: true } }), C.yakit, 'yakit-tanki'); m.position.y = s * (ty0 + ty1) / 2; g.add(m);
-    const a = s > 0 ? ty0 : -ty1, b = s > 0 ? ty1 : -ty0;
-    g.add(kutu(fx0 + 0.02, fx1 - 0.02, a, b, tz0 + 0.02, tz1 - 0.02, C.samandira, 'samandira'));   // stowed float pack
+    const paket = mesh(loftDelikli(pack, { kapak: { bas: true, son: true } }), C.samandira, 'samandira'); paket.position.y = m.position.y; g.add(paket);
+    g.add(cubuk([(nx0 + nx1) / 2, s * ny0, (nz0 + nz1) / 2], [(nx0 + nx1) / 2, s * ny1, (nz0 + nz1) / 2], (nx1 - nx0) / 2, C.tup, 'azot-tupu', 28));
     if (kesit) g.add(tekerYeri(G.gear.main_stowed_box, s * G.gear.track / 2, C.inis));
   }
   if (kesit) g.add(tekerYeri(G.gear.nose_stowed_box, 0, C.inis));
@@ -209,27 +240,32 @@ function cam(G, Y, M) {
     }
   };
   yan(1.05, 2.40, 2.05, 2.75, 'kokpit-camı');
-  for (const x of G.seats.rows) yan(x - 0.27, x + 0.27, G.cabin.floor_z + 0.62, G.cabin.floor_z + 1.15, 'kabin-camı');
+  const f = G.cabin.floor_z, [dx0, dx1, dh] = G.door, dm = (dx0 + dx1) / 2;
+  for (const x of G.seats.rows) yan(x - 0.27, x + 0.27, f + 0.62, f + 1.15, 'kabin-camı');
+  yan(dm - 0.2, dm + 0.2, f + 0.75, f + 1.25, 'kapi-camı');
+  for (const s of [-1, 1]) {                                           // door outline on the skin
+    const [ta, tb] = [f + dh, f].map((z) => s * tZ(Y, dm, z));
+    g.add(mesh(yuzeyCizgisi(Y, dikdortgenYol(dx0, dx1, ta, tb), { r: 0.012, kapali: true }), M.conta, `kapi-${s > 0 ? 'sancak' : 'iskele'}`));
+  }
   return g;
 }
 
-export function team3Kur(G, { kesit = false } = {}) {
+export function team3Kur(G, { kesit = false, renkli = kesit } = {}) {
   const M = heliMalzemeleri();
   const boya = new THREE.MeshPhysicalMaterial({ color: 0xdfe3e8, roughness: 0.42, metalness: 0.08, clearcoat: 0.6, clearcoatRoughness: 0.2, side: kesit ? THREE.DoubleSide : THREE.FrontSide });
   const grup = new THREE.Group(); grup.name = 'team3';
-  const Y = govde(G), yari = kesit ? [0, Math.PI] : null;   // theta in [0, pi] is the starboard half
-  grup.add(mesh(loftDelikli(Y, { dx: 0.07, dt: TAU / 144, tAralik: yari, kapak: { bas: !kesit } }), boya, 'govde'));
-  const [cx0, cx1, chw, cz0, cz1] = G.cowling;
-  const kap = yuvarlakKutu({ x0: cx0, x1: cx1, w: chw, zb: cz0 - 0.25, zt: cz1, zc: cz0, n: 2.6, burun: [0.6, 0.45, 0.55], kuyruk: [0.5, 0.6, 0.7] });
-  grup.add(mesh(loftDelikli(kap, { dx: 0.08, tAralik: yari, kapak: { bas: !kesit, son: !kesit } }), boya, 'kaporta'));
-  const [sx0, sx1, yi, yo, sz0, sz1] = G.sponson;
+  const Y = izgaraYuzey(G.skins.body), yari = kesit ? [0, Math.PI] : null;   // theta in [0, pi]: starboard half
+  grup.add(kabuk(Y, boya, 'govde', { tAralik: yari, kapak: { bas: !kesit } }));
+  grup.add(kabuk(izgaraYuzey(G.skins.cowling), boya, 'kaporta', { tAralik: kesit ? [0, Math.PI / 2] : [-Math.PI / 2, Math.PI / 2] }));
   for (const s of kesit ? [1] : [-1, 1]) {
-    const sp = mesh(loftDelikli(yuvarlakKutu({ x0: sx0, x1: sx1, w: (yo - yi) / 2 + 0.04, zb: sz0, zt: sz1, n: 8, burun: G.sponson_taper.nose, kuyruk: G.sponson_taper.tail }), { dx: 0.08, kapak: { bas: true, son: true } }), boya, 'sponson');
-    sp.position.y = s * ((yi + yo) / 2 - 0.04); grup.add(sp);   // 4 cm into the skin, outer face on yo
+    const sp = kabuk(izgaraYuzey(G.skins.sponson), boya, 'sponson');
+    sp.scale.y = s; grup.add(sp);   // port side mirrored
   }
-  grup.add(dikey(G.fin, 0.18, boya, 'dikey-kuyruk'), dikey(G.ventral_fin, 0.10, boya, 'ventral'));
+  const [f0, f1, f2, f3] = G.fin, [v0, v1, v2, v3] = G.ventral_fin;    // outline corners, core constants
+  grup.add(dikey({ hucum: [f0, f1], firar: [f3, f2], z0: f3[1], z1: f1[1], t: 0.15 }, boya, 'dikey-kuyruk'));
+  grup.add(dikey({ hucum: [v3, v0], firar: [v2, v1], z0: v3[1], z1: v1[1], t: 0.12 }, boya, 'ventral'));
   grup.add(stabilizer(G, boya), inisTakimi(G, M.metalKoyu, M.conta), anaRotor(G, M, { palasiz: kesit }), kuyrukRotor(G, M));  // cutaway: blades off
-  grup.add(sistemler(G, M, kesit));
+  grup.add(sistemler(G, M, kesit, renkli));
   if (!kesit) grup.add(cam(G, Y, M));
   const K = G.cabin, E = G.engine, T = G.tail_rotor.hub, [tx0, tx1, , ty1, tz0] = G.fuel_tank;
   const etiketler = kesit ? [
@@ -238,11 +274,12 @@ export function team3Kur(G, { kesit = false } = {}) {
     { ad: 'Cockpit, 2 crew', p: [G.crew.x, -G.crew.y, K.floor_z + 1.0], d: [-120, -70] },
     { ad: '2 × CT7-8A6 turboshaft', p: [(E.x[0] + E.x[1]) / 2, -E.y, E.z], d: [60, -120] },
     { ad: 'Main gearbox and mast', p: [G.mgb[0], 0, G.mgb[3]], d: [-120, -110] },
-    { ad: 'Baggage bay 1.47 m³', p: [(G.baggage[0] + G.baggage[1]) / 2, -G.baggage[2], G.baggage[4]], d: [170, 60] },
+    { ad: `Baggage bay ${((G.baggage[1] - G.baggage[0]) * 2 * G.baggage[2] * (G.baggage[4] - G.baggage[3])).toFixed(2)} m³`, p: [(G.baggage[0] + G.baggage[1]) / 2, -G.baggage[2], G.baggage[4]], d: [170, 60] },
     { ad: 'Tail drive shaft, inside the boom', p: [12.0, 0, 2.81], d: [0, -110] },
-    { ad: 'Tail rotor, 4 blades', p: [T[0], T[1], T[2] + 1.2], d: [60, -60] },
+    { ad: 'Tail rotor, 4 blades', p: T, d: [60, -150] },
     { ad: 'Tricycle gear, all legs retract aft', p: [G.gear.main_x, -G.gear.track / 2, G.gear.wheel_r], d: [140, 70] },
     { ad: 'Stowed float pack', p: [(G.float_bay_x[0] + G.float_bay_x[1]) / 2, -ty1, tz0 + 0.5], d: [-90, 190] },
+    { ad: 'N₂ bottle, one per sponson', p: [G.float_bottle[1], -G.float_bottle[3], (G.float_bottle[4] + G.float_bottle[5]) / 2], d: [250, 40] },
   ] : [];
   return { grup, etiketler, M };
 }

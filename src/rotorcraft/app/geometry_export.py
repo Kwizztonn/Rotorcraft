@@ -4,6 +4,9 @@ Every number comes from ``common.constants`` and the review results (blade
 chords and hover collective), so the renders in ``assets/renders/team3_*.png``
 show the same aircraft as the drawings and the weight model. Coordinates:
 x aft from the nose, y to starboard, z up from the ground line.
+
+The file also holds "flow": speed, fuselage pitch and streamlines [[x, y, z, Cp], ...] of the
+potential flow in cruise (``app.figures_flow``), on both sides of the body.
 """
 
 import math
@@ -11,14 +14,17 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
+from rotorcraft.app.figures_flow import cruise_flow
 from rotorcraft.common.constants import (
     BAGGAGE_BAY_M,
+    CABIN_DOOR_M,
     CABIN_FLOOR_Z_M,
     CABIN_HEIGHT_M,
     CABIN_WIDTH_M,
     CABIN_X_M,
-    COWLING_BOX_M,
+    COWLING_SKIN_X_M,
     CREW_STATION_X_M,
     CREW_STATION_Z_M,
     ENGINE_DIAMETER_M,
@@ -26,6 +32,10 @@ from rotorcraft.common.constants import (
     ENGINE_Y_M,
     ENGINE_Z_M,
     FIN_OUTLINE_M,
+    FLOAT_BOTTLE_X_M,
+    FLOAT_BOTTLE_Y_M,
+    FLOAT_BOTTLE_Z_M,
+    FUEL_CELL_NOSE_TAPER,
     FUEL_TANK_BOX_M,
     FUSELAGE_STATIONS_M,
     HORIZONTAL_TAIL_LE_X_M,
@@ -42,6 +52,7 @@ from rotorcraft.common.constants import (
     MR_MAST_TILT_DEG,
     MR_RADIUS_M,
     MR_ROOT_CUT,
+    MR_RPM,
     MR_TAPER_RATIO,
     MR_TAPER_START,
     MR_TIP_ANHEDRAL_DEG,
@@ -55,10 +66,8 @@ from rotorcraft.common.constants import (
     SEAT_DEPTH_M,
     SEAT_ROW_X_M,
     SEAT_WIDTH_M,
-    SECTION_CORNER_RATIO,
     SPONSON_BOX_M,
-    SPONSON_NOSE_TAPER,
-    SPONSON_TAIL_TAPER,
+    SPONSON_SKIN_X_M,
     TAIL_ARM_M,
     TAIL_BLADES,
     TAIL_BUMPER_X_M,
@@ -67,6 +76,7 @@ from rotorcraft.common.constants import (
     TAIL_DIAMETER_M,
     TAIL_HUB_HEIGHT_M,
     TAIL_LATERAL_OFFSET_M,
+    TAIL_RPM,
     TAIL_SHAFT_RADIUS_M,
     VENTRAL_FIN_OUTLINE_M,
     WHEEL_RADIUS_M,
@@ -80,24 +90,34 @@ from rotorcraft.core.packaging import (
     nose_wheel_stowed_box_m,
     tail_shaft_path_m,
 )
+from rotorcraft.core.skin import body_skin, cowling_skin, sponson_skin
 from rotorcraft.io.airfoils import airfoil_loop
 from rotorcraft.io.results import write_json
 
-__all__ = ["blade_stations", "geometry_dict", "superellipse_exponent", "write_geometry"]
+__all__ = ["blade_stations", "geometry_dict", "write_geometry"]
 
 _TWIST_REFERENCE = 0.75  # r/R where the blade pitch equals the hover collective
 _STATIONS = (0.30, 0.60, 0.70, MR_TAPER_START, 0.95, 0.975, 1.0)
+_BODY_END_M = FUSELAGE_STATIONS_M[-1][0]
 _SECTION_POINTS = 24  # points per surface of an exported section
+_LINE_POINTS = 60  # points per exported streamline
 
 
-def superellipse_exponent(corner_ratio: float = SECTION_CORNER_RATIO) -> float:
-    """Exponent n of |y|^n + |z|^n = 1 through the 45 deg point of a rounded square.
+def _skins() -> dict[str, list[Any]]:
+    """Skin grids (station, point, xyz) of ``core.skin``, dense at the blunt noses, 0.1 mm."""
+    third = FUSELAGE_STATIONS_M[2][0]
+    body = np.r_[third * np.linspace(0.0, 1.0, 16) ** 2, np.linspace(third, _BODY_END_M, 165)[1:]]
 
-    The rounded square (corner radius k) reaches 1 - k (1 - 1/sqrt 2) along the
-    diagonal; the superellipse reaches 2^(-1/n) there.
-    """
-    diagonal = 1.0 - corner_ratio * (1.0 - 1.0 / math.sqrt(2.0))
-    return math.log(2.0) / -math.log(diagonal)
+    def ends(knots: tuple[float, float, float, float]) -> npt.NDArray[np.float64]:
+        nose = knots[1] - (knots[1] - knots[0]) * np.cos(np.linspace(0.0, 0.5 * math.pi, 20))
+        return np.r_[nose, np.linspace(knots[1], knots[3], 60)[1:]]
+
+    grids = {
+        "body": body_skin(body),
+        "sponson": sponson_skin(ends(SPONSON_SKIN_X_M)),
+        "cowling": cowling_skin(ends(COWLING_SKIN_X_M)),
+    }
+    return {name: np.round(grid, 4).tolist() for name, grid in grids.items()}
 
 
 def blade_stations(root_chord_m: float, collective_deg: float) -> list[dict[str, Any]]:
@@ -129,13 +149,11 @@ def geometry_dict(data: dict[str, Any]) -> dict[str, Any]:
     chord, span = stabiliser_planform_m()
     hover = data["hover"]
     return {
-        "fuselage": [
-            dict(zip(("x", "hw", "zb", "zt"), s, strict=True)) for s in FUSELAGE_STATIONS_M
-        ],
-        "section_exponent": superellipse_exponent(),
+        "skins": _skins(),
         "sponson": SPONSON_BOX_M,
-        "sponson_taper": {"nose": SPONSON_NOSE_TAPER, "tail": SPONSON_TAIL_TAPER},
-        "cowling": COWLING_BOX_M,
+        "fuel_cell_taper": FUEL_CELL_NOSE_TAPER,
+        "float_bottle": (*FLOAT_BOTTLE_X_M, *FLOAT_BOTTLE_Y_M, *FLOAT_BOTTLE_Z_M),
+        "door": CABIN_DOOR_M,
         "baggage": BAGGAGE_BAY_M,
         "fuel_tank": FUEL_TANK_BOX_M,
         "nose_float_x": NOSE_FLOAT_X_M,
@@ -161,6 +179,7 @@ def geometry_dict(data: dict[str, Any]) -> dict[str, Any]:
             "hub": [MR_HUB_STATION_M, MR_HUB_HEIGHT_M],
             "tilt_deg": MR_MAST_TILT_DEG,
             "radius": MR_RADIUS_M,
+            "rpm": MR_RPM,
             "hinge_offset": MR_HINGE_OFFSET_M,
             "sections": {
                 name: airfoil_loop(name, _SECTION_POINTS)
@@ -172,6 +191,7 @@ def geometry_dict(data: dict[str, Any]) -> dict[str, Any]:
             "hub": [MR_HUB_STATION_M + TAIL_ARM_M, -TAIL_LATERAL_OFFSET_M, TAIL_HUB_HEIGHT_M],
             "radius": 0.5 * TAIL_DIAMETER_M,
             "blades": TAIL_BLADES,
+            "rpm": TAIL_RPM,
             "chord": TAIL_CHORD_M,
         },
         "fin": FIN_OUTLINE_M,
@@ -197,7 +217,23 @@ def geometry_dict(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _flow(data: dict[str, Any]) -> dict[str, Any]:
+    """Cruise streamlines of both sides, points at equal arc length, 0.1 mm."""
+    speed, pitch, _, lines = cruise_flow(data)
+    starboard = []
+    for line in lines:
+        arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(line[:, :3], axis=0), axis=1))]
+        at = np.linspace(0.0, arc[-1], _LINE_POINTS)
+        starboard.append(np.column_stack([np.interp(at, arc, column) for column in line.T]))
+    both = np.concatenate([starboard, starboard * np.array([1.0, -1.0, 1.0, 1.0])])
+    return {
+        "speed_m_s": speed,
+        "pitch_deg": pitch,
+        "streamlines": np.round(both, 4).tolist(),
+    }
+
+
 def write_geometry(data: dict[str, Any], path: Path) -> Path:
-    """Write :func:`geometry_dict` to ``path`` and return it."""
-    write_json(geometry_dict(data), path)
+    """Write :func:`geometry_dict` with the cruise streamlines to ``path`` and return it."""
+    write_json({**geometry_dict(data), "flow": _flow(data)}, path)
     return path
