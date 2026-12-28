@@ -2,6 +2,7 @@
 
 import pytest
 
+from rotorcraft.common.constants import KNOT_M_S
 from rotorcraft.core.review import run_review
 
 pytestmark = pytest.mark.slow
@@ -36,3 +37,6 @@ def test_review_rev3_numbers():
     assert min(min(row) for row in rev3_yaw) > 0.0  # positive yaw margin at every wind
     assert d["mass"]["drive"]["x_hub_10_20"]["total_kg"] == pytest.approx(996.03, abs=0.01)
     assert d["speeds"]["vlrc_m_s"] > d["speeds"]["vbr_m_s"]
+    # The reserve leg is flown at the 145 kt cap, below its theoretical optimum of 147.5 kt.
+    flown, best = d["speeds"]["reserve_flown_m_s"], d["speeds"]["reserve_vbr_m_s"]
+    assert (flown / KNOT_M_S, best / KNOT_M_S) == pytest.approx((145.0, 147.5), rel=1e-12)

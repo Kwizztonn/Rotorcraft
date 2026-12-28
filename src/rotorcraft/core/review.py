@@ -196,6 +196,7 @@ def _speeds(sized: SizedDesign) -> dict[str, Any]:
         "vlrc_m_s": vlrc,
         "vbe_m_s": SpeedSchedule(cruise, pp).optimum(mid, "END"),
         "reserve_vbr_m_s": reserve.optimum(alt.mass_start_kg, "BR"),
+        "reserve_flown_m_s": alt.tas_m_s,  # the same optimum with the 145 kt reserve cap
         "reserve_vbe_m_s": reserve.optimum(sized.m1.segments[12].mass_start_kg, "END"),
     }
 

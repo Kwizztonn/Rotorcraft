@@ -104,8 +104,8 @@ def s13_cruise(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             f2(float(np.interp(REV2_CRUISE_CAP_KT * KNOT_M_S, v, sp["stall"]))),
         ],
         [
-            "Reserve at 915 m: V_BR / V_BE",
-            f"{kt(sp['reserve_vbr_m_s'])} / {kt(sp['reserve_vbe_m_s'])}",
+            f"Reserve: V_BR flown (optimum {kt(sp['reserve_vbr_m_s'])}) / V_BE",
+            f"{kt(sp['reserve_flown_m_s'])} / {kt(sp['reserve_vbe_m_s'])}",
             "",
         ],
     ]
