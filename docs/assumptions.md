@@ -213,7 +213,12 @@ The GE part-power SFC case is the largest single risk: MGW +1.7 % and M2 loses a
   κ hover +5 % still makes it negative (section 10). With the type-certificate 30 s rating it is −160 kW.
 - At V_LRC, 1,830 m ISA+15 the stall-free limit is 1.09 g (24° bank); 1.15 g is stall-free to
   152 kt. Flight-manual bank limit, or more solidity in Rev4.
-- Gear is rigid: the tail-bumper margins (0.3° above 8°, 0.6° to the tail-rotor disc) need
+- Static stability (`core/static_stability.py`, ADR 0031): fixed controls, constant speed, 1,830 m ISA+15. Without
+  help the aircraft is unstable in pitch at most speeds; neutral stability needs up to 6.3 m² of stabiliser.
+- Dollar estimate (`core/cost.py`): 10 % optional equipment [HarrisScully1998], prices × 2.17 from 1994 to 2025
+  [BLSCPIU2025], fuel 2.114 US$/gal [EIAJetFuel2025]; an extra, not the cost result of the Brief.
+- Gear drop (`core/gear_drop.py`): stroke 0.25 m (team), strut efficiency 0.80 [PolyULandingGear], rigid tyre.
+- Gear is rigid in the clearance check: the tail-bumper margins (0.3° above 8°, 0.6° to the tail-rotor disc) need
   the real oleo stroke.
 - Swept tip: M_n at V_LRC 0.819 is 0.005 above M_dd 0.814 (section 4, ADR 0020); over the whole disc the
   largest excess is 0.013, at 0.93R (ADR 0023). The aerodynamic-centre shift and pitch-link loads need C_m

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.28.0 — 2026-12-28 (static stability, dollar estimate, landing gear)
+
+Masses, powers, fuel, speeds and dimensions of Rev3.8 are unchanged (ADR 0031).
+
+### Added
+- `core/static_stability.py`: static stability in pitch and yaw. Yaw is stable; in pitch the 3.0 m² stabiliser is too
+  small at most speeds. The area is not changed.
+- `core/cost.py`: extra cost estimate in 2025 dollars. The mission cost factors stay the answer to the Brief.
+- `core/gear_drop.py`: load factor of the limit and the reserve-energy drop.
+- `output/review.json`: `static_stability`, `cost` and `gear_drop`.
+- Group report: Appendix H (stability, dollars, landing gear, avionics, frames, rotor details from the slides), market
+  and competitor paragraph in Section 2.4, short references in Sections 4.10, 6.10, 7.3, 7.4 and 8.8.
+
 ## 0.27.0 — 2026-12-28 (review of the calculation limits)
 
 Masses, powers, fuel, speeds and dimensions of Rev3.8 are unchanged (ADR 0030).
