@@ -17,6 +17,7 @@ from rotorcraft.common.constants import (
     CRUISE_ALTITUDE_M,
     CT7_8A6_MCP_OUTPUT_RPM,
     D_VALUE_LIMIT_M,
+    DAILY_PAX_PER_MISSION,
     ENGINE_COUNT,
     FLAPPING_STOP_DEG,
     FUEL_DENSITY_KG_L,
@@ -38,11 +39,13 @@ from rotorcraft.common.constants import (
     TOP_TO_MCP,
     WHEELBASE_M,
 )
+from rotorcraft.common.units import m_s_to_kt
 from rotorcraft.core.advance_ratio import advance_ratio_review
 from rotorcraft.core.aircraft import d_value_m, level_flight, tip_gap_m
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.blade_study import blade_study, retreating_blade
 from rotorcraft.core.closed_form import hover_cp
+from rotorcraft.core.cost import cost_review
 from rotorcraft.core.ditching import bottle_gas_m3, size_floats, stowed_float_pack_m3
 from rotorcraft.core.door_surround import door_surround
 from rotorcraft.core.drag import drag_build_up, fineness_ratio, frontal_area_m2
@@ -50,6 +53,7 @@ from rotorcraft.core.engine_options import engine_options_review
 from rotorcraft.core.envelope import envelope_review, power_curve
 from rotorcraft.core.fleet import ctm_maintenance_usd_per_fh, plan_fleet
 from rotorcraft.core.fuel_audit import fuel_audit
+from rotorcraft.core.gear_drop import gear_drop
 from rotorcraft.core.gear_options import taildragger, tricycle
 from rotorcraft.core.layout import (
     belly_upsweep_deg,
@@ -92,6 +96,7 @@ from rotorcraft.core.sizing import (
     size_design,
     with_extra_empty,
 )
+from rotorcraft.core.static_stability import stability_review
 from rotorcraft.core.trade_studies import trade_studies
 from rotorcraft.core.weights import torque_nm
 
@@ -353,12 +358,11 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
     ]
     team_case = size_design(replace(design, mass_budget="team"))
     cross = size_design(design, Conditions(crosswind_m_s=35 * KNOT_M_S))
-    fleets = {}
+    fleet_plans = {}
     for label, s in (("calm", sized), ("cross35", cross)):
-        plan = plan_fleet(
+        fleet_plans[label] = plan_fleet(
             (s.m1.trip_time_s, s.m2.trip_time_s), (s.m1.trip_fuel_kg, s.m2.trip_fuel_kg), s.m2.pax
         )
-        fleets[label] = plan.__dict__
     oei = oei_review(sized)
     flapping = flapping_review(sized, flap_cases)
     demand = max(flapping["aft_deg"], flapping["forward_deg"], flapping["lateral_deg"])
@@ -366,6 +370,8 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
     floats = size_floats(sized.mgw_kg, cg["m1"][0]["x_min_m"])
     one_float_m3 = floats.sponson_m3 / 2.0
     point = point_performance_review(sized)
+    speeds = _speeds(sized)
+    takeoff_kw = ENGINE_COUNT * TOP_TO_MCP * design.powerplant.engine.mcp_kw
     stop_moment = flapping["hub_stiffness_nm_deg"] * FLAPPING_STOP_DEG
     return {
         "closure_history": history,
@@ -381,7 +387,7 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "hover": _hover(sized),
         "mass": mass_review(sized),
         "drivetrain": _drivetrain(sized),
-        "speeds": _speeds(sized),
+        "speeds": speeds,
         "fuel_study": _fuel_study(sized),
         "fuel_audit": fuel_audit(sized),
         "blade_study": blade_study(sized),
@@ -418,7 +424,7 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
             **tail_rotor_gaps_m()._asdict(),
         },
         "gear_options": _gear_options((x_band[0], x_band[1]), cg["m1"][0]["z_m"]),
-        "fleet": fleets,
+        "fleet": {label: plan.__dict__ for label, plan in fleet_plans.items()},
         "ditching": floats._asdict(),
         "packaging": {
             "rows": [
@@ -433,9 +439,16 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
             "tail_shaft_path_m": tail_shaft_path_m(),
             "belly_upsweep_deg": belly_upsweep_deg(),
         },
-        "maintenance_usd_1994_per_fh": ctm_maintenance_usd_per_fh(
-            sized.empty_kg, ENGINE_COUNT * TOP_TO_MCP * design.powerplant.engine.mcp_kw
+        "maintenance_usd_1994_per_fh": ctm_maintenance_usd_per_fh(sized.empty_kg, takeoff_kw),
+        "cost": cost_review(
+            sized.empty_kg,
+            takeoff_kw,
+            design.aircraft.rotor.blades,
+            fleet_plans["calm"],
+            2 * DAILY_PAX_PER_MISSION,
         ),
+        "static_stability": stability_review(sized, flap_cases, m_s_to_kt(speeds["vlrc_m_s"])),
+        "gear_drop": gear_drop()._asdict(),
         "team_scenario": {
             "mgw_kg": team_case.mgw_kg,
             "empty_kg": team_case.empty_kg,

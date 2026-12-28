@@ -119,6 +119,9 @@ targets = [
     "src/rotorcraft/core/mission.py",
     "src/rotorcraft/core/performance.py",
     "src/rotorcraft/core/forward.py::_Disc.__init__",
+    "src/rotorcraft/core/static_stability.py",
+    "src/rotorcraft/core/cost.py",
+    "src/rotorcraft/core/gear_drop.py",
 ]
 legacy_targets = [
     "src/rotorcraft/common/units.py",

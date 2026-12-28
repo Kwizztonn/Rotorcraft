@@ -51,6 +51,19 @@ FINAL_RESERVE_S = 30.0 * 60.0  # reserve hold at V_BE
 CTM_MAINTENANCE_COEFF = 0.49885
 CTM_MAINTENANCE_EMPTY_EXP = 0.3746
 CTM_MAINTENANCE_POWER_EXP = 0.4635
+# Helicopter base price, 1994 $: H W_E^a P^b N_blade^c, H = 269 x type factors (W_E lb, P hp),
+# within 20 % for 106 of 121 helicopters [HarrisScully1998, eqs. (7)-(8)]
+BASE_PRICE_COEFF = 269.0
+BASE_PRICE_EMPTY_EXP = 0.4638
+BASE_PRICE_POWER_EXP = 0.5945
+BASE_PRICE_BLADE_EXP = 0.1643
+# gas turbine x multi-engine x US commercial x single main rotor x retractable gear
+BASE_PRICE_TYPE_FACTOR = 1.794 * 1.344 * 1.000 * 1.000 * 1.115
+BASE_PRICE_SCATTER = 0.20
+OPTIONAL_EQUIPMENT_FACTOR = 1.10  # average addition to the base price [HarrisScully1998]
+CPI_1994 = 148.2  # CPI-U, US city average, 1982-84 = 100, annual average [BLSCPIU2025]
+CPI_2025 = 321.943  # the same index; the 2025 average has no October value [BLSCPIU2025]
+JET_FUEL_USD_2025_PER_GAL = 2.114  # US Gulf Coast spot, annual average [EIAJetFuel2025]
 H175_SCHEDULED_MH_PER_FH = 1.2  # comparable type, scheduled tasks only [AirbusH175Brochure, p. 11]
 TOP_TO_MCP = 1.10  # 5-min take-off power = 110 % MCP (DDN 6)
 OEI30_TO_MCP = 1.37  # 30-s OEI power = 137 % MCP (DDN 6)
@@ -448,3 +461,20 @@ VERTICAL_TAIL_DRAG_COEFF = 0.010  # profile, example helicopter [Prouty1990, Ch.
 ROTOR_FUSELAGE_INTERFERENCE_DCD = 0.018  # on frontal area, alpha 0 [Prouty1990, Fig. 4.25]
 EXHAUST_AND_MISC_DRAG_M2 = ft2_to_m2(0.5 + 0.5)  # exhaust + antennas, steps, gaps [Prouty1990]
 DRAG_GROWTH_FACTOR = 1.20  # "at least another 20 %" on the build-up total [Prouty1990, Ch. 4]
+
+# --- Static stability (check only, nothing is sized with it), ADR 0031 ------------------------
+# Fuselage moments per (width or height x length^2 x q), 1/rad: slopes of the wind-tunnel charts
+# as used for the example helicopter, 1780 and 820 ft^3 [Prouty1990, Ch. 8]
+FUSELAGE_PITCH_SLOPE_PER_RAD = 1780.0 / (8.0 * 57.0**2)
+FUSELAGE_YAW_SLOPE_PER_RAD = 820.0 / (10.0 * 57.0**2)
+ROTOR_DOWNWASH_AT_TAIL = (
+    1.5  # rotor wake at the stabiliser over the disc inflow [Prouty1990, Ch. 8]
+)
+FUSELAGE_DOWNWASH_SLOPE = 0.23  # d(eps_F)/d(alpha) at the stabiliser [Prouty1990, Ch. 8]
+
+# --- Landing-gear drop check -------------------------------------------------------------------
+DROP_HEIGHT_M = 0.2032  # limit drop, at least 8 in [CFR14Part29, 29.725]
+DROP_ROTOR_LIFT_RATIO = 2.0 / 3.0  # largest rotor lift over weight [CFR14Part29, 29.473]
+RESERVE_DROP_FACTOR = 1.5  # on the drop height and on the rotor lift [CFR14Part29, 29.727]
+OLEO_EFFICIENCY = 0.80  # low end of 80-90 % for oleo struts [PolyULandingGear]
+MAIN_GEAR_STROKE_M = 0.25  # vertical axle travel, team target
