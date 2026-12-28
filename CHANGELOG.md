@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.27.0 — 2026-12-28 (review of the calculation limits)
+
+Masses, powers, fuel, speeds and dimensions of Rev3.8 are unchanged (ADR 0030).
+
+### Fixed
+- `core/cat_a_takeoff.py`, `core/oei.py`: a rejected runway take-off starts with the real climb rate at the failure, and
+  the 30 s power ends after 30 s. The lowest rotor speed is 90.8 %, not 91.8 %; the floor is 90 %.
+- `core/point_performance.py`, `core/envelope.py`, `core/performance.py`: a rotor state without a trim solution gives no
+  power and no V_max. The power-limited speeds at 4,000 m and 4,500 m are removed from the chart.
+- `core/mission.py`, `core/performance.py`: a radius shorter than climb plus descent, and a wind that leaves no ground
+  speed, raise `SizingError`.
+- `core/mass.py`, `core/sizing.py`: the empty mass is the sum of the groups for every engine and budget.
+- Main deck: the reserve row shows the flown 145 kt and the 147.5 kt optimum.
+- Door-surround drawing: more space between the note and the labels when another font replaces Carlito.
+
+### Added
+- `tests/test_model_limits.py`: regression tests for the points above and for branches without a test.
+- `python-docx` (needed by `cli cad`) and `pypdfium2` (notebook tests) in `pyproject.toml`; font note in the README.
+- `output/review.json`: `trim_kt` in the speed-altitude rows and `reserve_flown_m_s`.
+
+### Changed
+- `empty_groups` takes `engine_increment_kg`; `normal_takeoff` also returns the climb rate; `PowerGrid` has `converged`.
+- `pyproject.toml`: `core/mission.py` and `core/performance.py` are 100 % critical targets.
+
 ## 0.26.0 — 2026-12-28 (aerodynamic check of Rev3.8)
 
 Masses, powers, fuel, speeds and dimensions are unchanged (ADR 0029).
