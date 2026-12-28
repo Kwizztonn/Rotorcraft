@@ -8,7 +8,8 @@ rotor derivatives of Bramwell \cite[Ch.~5]{Bramwell2001}; the fuselage and tail 
 of Raymer \cite[Ch.~12]{Raymer2018}. The altitude is 1,830~m on the hot day (ISA+15).
 
 Table~\ref{tab:H-pitch} shows the result. The rotor and the fuselage both turn the nose further up, and the stabiliser of 3.0~m$^2$ does not
-fully balance them. The aircraft is only stable at the front CG limit below about 90~kt. For neutral stability in all cases the stabiliser would need up to 6.3~m$^2$.
+fully balance them. The aircraft is only stable at the front CG limit below about 90~kt. With an unchanged CG, neutral stability in all cases would need up to 6.3~m$^2$;
+Table~\ref{tab:H-size} includes the CG shift of a heavier tail.
 
 \begin{table}[!htbp]\centering\small
 \caption{Pitch stability with fixed controls. Negative is stable. The area is the stabiliser area for zero $\mathrm{d}M/\mathrm{d}\alpha$; the design has 3.0~m$^2$.}\label{tab:H-pitch}
@@ -40,7 +41,30 @@ Total & +57 & Total & +241\\\bottomrule
 
 This behaviour is common: the example helicopter of Prouty is also unstable in this sense, and the book names a larger stabiliser or a stability system as the
 solution \cite[Ch.~8]{Prouty1990}. Our automatic flight control system must therefore supply the pitch stability. CS~29 and 14~CFR~Part~29 have rules for static
-stability \cite{EASACS29,CFR14Part29}, so the next phase must choose between a larger stabiliser and a system that stays available after a failure.
+stability \cite{EASACS29,CFR14Part29}, so the system must stay available after a failure.
+
+\textbf{Larger stabiliser.} We sized the whole aircraft again for four larger areas with the same aspect ratio of 4. The trailing edge does not move, so the
+gap to the tail rotor stays 0.16~m. Table~\ref{tab:H-size} shows the result. An area of 5.0~m$^2$ adds 26~kg to the tail and 35~kg to the take-off mass.
+The largest instability falls from +77 to +13~kN\,m/rad, and the aircraft is stable at the front CG limit at every speed. Mission~2 still carries 10~passengers.
+The heavier tail moves the CG aft, by 21~mm at 9,649~kg and 29~mm at 6,838~kg. For this reason the light aircraft stays slightly unstable at 60~kt even with 8.0~m$^2$.
+
+\begin{table}[!htbp]\centering\small
+\caption{Effect of the stabiliser area on the aircraft. The last column is the highest $\mathrm{d}M/\mathrm{d}\alpha$ of all cases of Table~\ref{tab:H-pitch}.}\label{tab:H-size}
+\begin{tabularx}{\linewidth}{Yrrrrrrr}\toprule
+ & & Tail & Take-off & Mission 1 & Mission 2 & OEI hover & Highest\\
+Area & Span & mass & mass & trip fuel & margin & margin & $\mathrm{d}M/\mathrm{d}\alpha$\\
+(m$^2$) & (m) & (kg) & (kg) & (kg) & (kg) & (kW) & (kN\,m/rad)\\\midrule
+3.0 (design) & 3.46 & 31 & 9,614 & 915 & 64 & 67 & +77\\
+4.0 & 4.00 & 44 & 9,631 & 917 & 63 & 63 & +40\\
+5.0 & 4.47 & 58 & 9,649 & 919 & 61 & 58 & +13\\
+6.0 & 4.90 & 71 & 9,667 & 921 & 59 & 53 & +6\\
+8.0 & 5.66 & 101 & 9,706 & 925 & 56 & 43 & +4\\\bottomrule
+\end{tabularx}\end{table}
+
+The tail volume is the area times its distance to the hub, divided by the disc area times the rotor radius. It is 0.013 for the design and 0.022 for 5.0~m$^2$. The UH-60A also has
+0.022 \cite[Table~1]{Hilbert1984}, but its stabiliser can turn. We keep 3.0~m$^2$ in Rev.~3.8 and recommend 5.0~m$^2$ for the next revision, together with the flight control system.
+One risk grows with the area: a large fixed stabiliser can change the trim suddenly when the rotor wake reaches it between hover and forward flight \cite[Ch.~10]{Prouty1990}.
+
 The calculation does not cover the stability with speed, the damping, the motion with time or the moment that the airframe itself makes in trim.
 
 \subsection{Cost Estimate in Dollars}\label{app:H.2}
