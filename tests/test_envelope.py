@@ -10,6 +10,7 @@ from rotorcraft.common.constants import (
     M1_RADIUS_M,
     M2_RADIUS_M,
 )
+from rotorcraft.core.closed_form import KAPPA_NOTES
 from rotorcraft.core.envelope import (
     hover_ceiling_vs_mass,
     hover_span_loading,
@@ -72,3 +73,27 @@ def test_power_curve_lift_drag_definition_and_split(baseline: SizedDesign) -> No
     # L/D_e = m g V / P_main by definition [Leishman2006, §5.6]; same arithmetic, round-off only.
     expected = baseline.mgw_kg * G_M_S2 * r["kt"] * KNOT_M_S / (1e3 * main)
     assert r["lift_drag_e"] == pytest.approx(expected, rel=1e-12)
+
+
+@pytest.mark.parametrize(
+    ("altitude", "largest"),
+    [(0.0, 0.042), (CRUISE_ALTITUDE_M, 0.055)],  # report values, one decimal in per cent
+)
+def test_lecture_equation_uses_the_trim_state_of_each_speed(
+    baseline: SizedDesign, altitude: float, largest: float
+) -> None:
+    rows = [r for r in power_curve(baseline)["rows"] if r["h"] == altitude]
+    for r in rows:
+        # Same drag area, density and speed: the parasite terms are one formula, round-off only.
+        assert r["notes"]["parasite"] == pytest.approx(r["parasite"], rel=1e-12)
+    # Same thrust: the induced powers differ by kappa and by the small flow through the tilted
+    # disc, which the lecture form leaves out: 1 %. The hover thrust would give 5 % more.
+    ratio = [r["notes"]["induced"] / r["induced"] for r in rows if r["kt"] >= 40]
+    kappa = KAPPA_NOTES / baseline.design.aircraft.rotor.forward_induced_factor
+    np.testing.assert_allclose(ratio, kappa, rtol=0.01)
+    gap = [
+        sum(r["notes"].values()) / (r["induced"] + r["profile"] + r["parasite"]) - 1.0
+        for r in rows
+        if r["kt"] >= 40
+    ]
+    assert max(map(abs, gap)) == pytest.approx(largest, abs=5e-4)

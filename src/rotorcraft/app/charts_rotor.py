@@ -136,17 +136,12 @@ def fig_power_curve(d: Data, path: Path) -> Path:
     """Sea-level power components: trimmed BET (solid) and lecture equation (dashed)."""
     rows = [r for r in d["power_curve"]["rows"] if r["h"] == 0.0]
     kt = [r["kt"] for r in rows]
-    notes = d["power_curve"]["notes"]
     fig = new()
     for key, color in (("induced", BLUE), ("profile", PURPLE), ("parasite", ORANGE)):
         hover_line(fig, kt, [r[key] for r in rows], key, color)
-        fig.add_trace(line(kt, notes[key], "", color, width=1.6, dash="dash", showlegend=False))
-    total_notes = (
-        np.array(notes["induced"])
-        + np.array(notes["profile"])
-        + np.array(notes["parasite"])
-        + np.array([r["tail"] for r in rows])
-    ) / 0.97 + 45.0
+        lecture = [r["notes"][key] for r in rows]
+        fig.add_trace(line(kt, lecture, "", color, width=1.6, dash="dash", showlegend=False))
+    total_notes = [(sum(r["notes"].values()) + r["tail"]) / 0.97 + 45.0 for r in rows]
     installed = [r["installed"] for r in rows]
     hover_line(fig, kt, installed, "installed (tail, η 0.97, 45 kW)", GREY, width=3.4)
     hover_key(fig)

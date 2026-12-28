@@ -34,6 +34,7 @@ from rotorcraft.core.aircraft import level_flight
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.closed_form import forward_power_components
 from rotorcraft.core.drag import forward_drag_area_m2
+from rotorcraft.core.layout import mast_extension_drag_m2
 from rotorcraft.core.mission import fly_mission
 from rotorcraft.core.point_performance import ceiling_m, max_speed_m_s, tip_mach_speed_m_s
 from rotorcraft.core.rotor import blade_mesh
@@ -149,24 +150,26 @@ def hover_span_loading(sized: SizedDesign, altitude_m: float = 0.0) -> dict[str,
 def power_curve(sized: SizedDesign) -> dict[str, Any]:
     """Power components, stall ratio, pitch and L/D_e at MGW, 0-155 kt, sea level and cruise.
 
-    Also the closed-form component notes of the hover-thrust rotor [Leishman2006, §5.6].
+    Each row also holds the closed-form lecture terms (``notes``, kW) for the same trim thrust,
+    drag area, density and solidity as the rotor model at that speed [Leishman2006, §5.6].
     """
     ac = sized.design.aircraft
-    hover = level_flight(ac, sized.mgw_kg, 0.0, 0.0)
-    speeds = np.arange(0.0, 160.0, 5.0) * KNOT_M_S
-    notes = forward_power_components(
-        hover.thrust_n,
-        hot_day(0.0).density_kg_m3,
-        ac.rotor.disk_area_m2,
-        ac.rotor.tip_speed_m_s,
-        ac.rotor.equivalent_solidity,
-        forward_drag_area_m2(),
-        speeds,
-    )
+    drag_area = forward_drag_area_m2() + mast_extension_drag_m2(ac.mast_extension_m)
     rows = []
     for h in (0.0, CRUISE_ALTITUDE_M):
+        density = hot_day(h).density_kg_m3
         for kt in range(0, 160, 5):
-            s = level_flight(ac, sized.mgw_kg, h, kt * KNOT_M_S)
+            speed = kt * KNOT_M_S
+            s = level_flight(ac, sized.mgw_kg, h, speed)
+            notes = forward_power_components(
+                s.thrust_n,
+                density,
+                ac.rotor.disk_area_m2,
+                ac.rotor.tip_speed_m_s,
+                ac.rotor.equivalent_solidity,
+                drag_area,
+                np.array(speed),
+            )
             rows.append(
                 {
                     "h": h,
@@ -176,17 +179,17 @@ def power_curve(sized: SizedDesign) -> dict[str, Any]:
                     "profile": s.profile_kw,
                     "parasite": s.parasite_kw,
                     "tail": s.tail_kw,
+                    "notes": {key: float(value) for key, value in notes.items()},
                     "stall": s.rotor.stall_ratio_max,
                     "pitch_deg": s.pitch_deg,
                     # L/D_e = m g V / (P_i + P_0 + P_p) [Leishman2006, §5.6]
                     "lift_drag_e": sized.mgw_kg
                     * G_M_S2
-                    * kt
-                    * KNOT_M_S
+                    * speed
                     / (1e3 * (s.induced_kw + s.profile_kw + s.parasite_kw)),
                 }
             )
-    return {"rows": rows, "notes": {k: v.tolist() for k, v in notes.items()}}
+    return {"rows": rows}
 
 
 def envelope_review(sized: SizedDesign) -> dict[str, Any]:

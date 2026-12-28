@@ -315,19 +315,17 @@ def s16_blade(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 def s17_forward(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Forward-flight power components."""
     rows_sl = [r for r in d["power_curve"]["rows"] if r["h"] == 0.0]
-    n = d["power_curve"]["notes"]
-    gap = [
-        (n["induced"][i] + n["profile"][i] + n["parasite"][i])
-        / (r["induced"] + r["profile"] + r["parasite"])
-        - 1.0
-        for i, r in enumerate(rows_sl)
-        if r["kt"] >= 40
-    ]
-    worst = max(gap, key=abs)
+    gap = {0.0: 0.0, CRUISE_ALTITUDE_M: 0.0}  # largest difference from 40 kt, %
+    for r in d["power_curve"]["rows"]:
+        if r["kt"] >= 40:
+            bet = r["induced"] + r["profile"] + r["parasite"]
+            gap[r["h"]] = max(gap[r["h"]], 100 * abs(sum(r["notes"].values()) / bet - 1.0))
+    sl, cruise = gap.values()
+    drag_area = d["drag"]["total_m2"] + d["clearance"]["mast_drag_m2"]
     s = k.slide(
         "Forward Flight",
-        f"The notes' power equation follows the trimmed BET within {f0(100 * abs(worst) + 0.5)} % above 40 kt",
-        f"Course notes 4 (ADT Forward), 7 (Forward Flight), 8 (Performance) pp. 3, 8-9 · K = 4.65, f = {d['drag']['total_m2']:.2f} m²",
+        f"The notes' power equation stays within {f1(sl)} % of the trimmed BET at sea level and {f1(cruise)} % at 1,830 m from 40 kt",
+        f"Course notes 4 (ADT Forward), 7 (Forward Flight), 8 (Performance) pp. 3, 8-9 · K = 4.65, f = {drag_area:.2f} m²",
     )
     k.picture(s, figs["power_curve"], 0.83, 1.9, w=6.6)
     y = k.equations(s, 7.75, 1.95, ["mu", "pinst"], size=14)
@@ -343,8 +341,8 @@ def s17_forward(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Interpretation", {"size": 13, "color": GREY}),
             (
                 f"Minimum power {f0(vmin['installed'])} kW near {vmin['kt']} kt (V_BE at SL). Induced power falls with speed, "
-                f"parasite power grows as V³. The notes' equation reads {'high' if worst > 0 else 'low'} by up to {f1(100 * abs(worst))} %: "
-                "K = 4.65 adds radial drag, while the BET keeps (1 + 3μ²) with stall and wave drag.",
+                f"parasite power grows as V³. The notes' equation reads lower, most at 60-80 kt: "
+                "it uses one section drag coefficient, while the BET adds drag with lift (0.011 C_l²).",
                 {"bold": False, "size": 13},
             ),
         ],
@@ -352,8 +350,8 @@ def s17_forward(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     k.notes(
         s,
         "EN: Solid lines are the trimmed blade-element model with three controls; dashed lines evaluate the course-notes "
-        "equation with the same thrust, solidity and flat-plate area. The bucket and slopes agree.\n"
-        "TR: Düz çizgiler üç kumandalı trim edilmiş BET, kesikli çizgiler aynı itki, solidity ve f ile ders notu denklemi. "
+        "equation with the trim thrust of each speed, the same solidity and the same flat-plate area with the mast. The bucket and slopes agree.\n"
+        "TR: Düz çizgiler üç kumandalı trim edilmiş BET, kesikli çizgiler her hızın trim itkisi, aynı solidity ve direk dahil aynı f ile ders notu denklemi. "
         "Çanak ve eğimler uyumlu.",
     )
 
