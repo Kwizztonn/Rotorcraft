@@ -20,7 +20,8 @@ Outputs go to `output/` (git-ignored): `review.json`, `figures/` (each figure as
 
 **Reports.** The LaTeX sources are in `docs/reports/`; names, student numbers and dates of the cover are
 in `docs/reports/details.tex`. The `report` step needs `latexmk` and `biber` (TeX Live) on the PATH. It uses
-the figures of the `figures` and `cad` steps, so run these first. It writes two PDFs and
+the figures of the `figures` and `cad` steps, so run these first. It writes the PDFs
+(two course reports and `Team3_Aero_Check.pdf`, the internal check of ADR 0029) and
 `Team3_Reports_LaTeX.zip` (opens in Overleaf) to `output/reports/` and stops on a missing figure or an
 undefined reference.
 

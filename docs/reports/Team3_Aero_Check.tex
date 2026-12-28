@@ -1,0 +1,93 @@
+% Aerodynamic check of the frozen Rev3.8 design; the numbers come from ADR 0029 and output/review.json.
+\documentclass[11pt]{article}
+\usepackage{report}
+\hypersetup{pdftitle={Aerodynamic Check of Design Rev. 3.8},pdfauthor={Team 3}}
+\running{Aerodynamic Check, Rev. 3.8}
+\begin{document}
+{\LARGE\bfseries Aerodynamic Check of Design Rev.~3.8\par}\vspace{1mm}
+Team 3, 28 December 2026. Internal check report, not part of the course submission.
+
+\section{Result}
+The team raised four points about the aerodynamic calculations. The model confirms all four, and all are corrected.
+\textbf{No frozen value changed}: gross mass 9,614~kg, fuel 1,922~kg, hover power 2,162~kW, long-range cruise 165~kt, rotor diameter 16.40~m
+and all other masses, powers, speeds and dimensions are the same as before.
+
+The most important open point is the \textbf{tail rotor}. Its hover limit and three of the notes in Section~\ref{sec:similar}
+depend on how much thrust the fin blocks. The factor of 0.75 is a team assumption and needs a source before the tail rotor is called final.
+
+\begin{table}[!htbp]\centering\caption{Values that changed.}\label{tab:values}\small
+\begin{tabularx}{\linewidth}{Y R{27mm} R{47mm}}\toprule
+Value&Before&After\\\midrule
+Azimuth of the peak stall ratio at long-range cruise&294$^{\circ}$&246$^{\circ}$\\
+Azimuth of the largest section Mach number above drag divergence&92$^{\circ}$&88$^{\circ}$\\
+Lateral cyclic $A_1$ at long-range cruise&$-0.31^{\circ}$&$+0.31^{\circ}$\\
+Lecture equation against the rotor model, from 40~kt, sea level&2.0~\%&4.2~\%\\
+The same at 1,830~m&2.8~\%&5.5~\%\\
+Hover limit of the tail rotor, gross mass, calm air&not given&about 1,300~m\\
+Hover ceiling, take-off / continuous power&3,129 / 2,525~m&the same, now called power limits\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Direction of the inflow gradient}
+The blade azimuth $\psi$ is zero over the tail. In forward flight the induced velocity is larger in the rear half of the disc
+\cite[Eq.~3.175]{Leishman2006}:
+\begin{equation}
+v_i(r,\psi)=v_{i,0}\left(1+k_x\,\frac{r}{R}\cos\psi\right)
+\end{equation}
+The code had a minus sign. With the correct sign the disc map mirrors fore and aft (Figure~\ref{fig:rbs}). The peak stall ratio stays at 0.90, and
+the powers, the tail-rotor thrust and the total cyclic do not change. A new test checks that the inflow is larger behind the hub.
+
+The position of the peak is not a precise number. At 0.90$R$ the stall ratio is almost flat, 0.88 to 0.89, between about 225$^{\circ}$ and 315$^{\circ}$
+(Figure~\ref{fig:trace}, bottom).
+
+\fig[0.8]{rbs}{rbs}{Corrected map of the stall ratio $C_l/C_{l,\mathrm{max}}$ at 165~kt, 1,830~m (left; 0$^{\circ}$ is the tail) and its peak in each airfoil panel against airspeed (right).}
+\fig[0.72]{blade_trace}{trace}{Mach number, angle of attack and stall ratio around the azimuth at long-range cruise, corrected inflow.}
+
+\section{Hover ceiling and tail rotor}
+The ceilings of 3,129~m (take-off power) and 2,525~m (continuous power) compare only the engine power. The usable tail-rotor thrust falls with the air density,
+while the thrust needed for the main-rotor torque rises slowly (Table~\ref{tab:tail}).
+
+\begin{table}[!htbp]\centering\caption{Tail-rotor thrust in calm-air hover at gross mass, ISA$+15\,^{\circ}$C, and the resulting limit.}\label{tab:tail}\small
+\begin{tabular}{lrr@{\hspace{14mm}}lr}\toprule
+Altitude&Needed&Usable (0.75)&Fin factor&Hover limit\\\midrule
+Sea level&7,029~N&8,307~N&0.75 (assumed)&about 1,300~m\\
+3,129~m&about 7,790~N&about 6,060~N&0.85&about 2,240~m\\
+&&&1.00&about 3,380~m\\\bottomrule
+\end{tabular}\end{table}
+
+These are power limits. With the assumed fin factor of 0.75 the tail rotor limits the hover at gross mass to about 1,300~m in calm air. The missions hover
+only at sea level, so no requirement is affected. Figure~\ref{fig:wat} shows the new limit as a third curve. The curve ends at 10,500~kg, the last calculated mass
+with a limit above sea level; at sea level the tail rotor is enough up to about 10,900~kg.
+
+\fig[0.68]{wat}{wat}{Hover ceiling out of ground effect against gross mass: two power limits and the tail-rotor limit.}
+
+\section{Reason for the rotor diameter}
+The diameter stays 16.40~m, but the old reason (``lowest hover power inside the deck limit'') was true only at a fixed 248~rpm, where the minimum is near 16.4~m.
+At a fixed tip speed of 213~m/s and fixed solidity the hover power keeps falling: 2,162~kW at 16.40~m, about 2,134~kW at 17.0~m and 2,126~kW at 17.18~m, where the
+helideck sets the limit. The gain is small. In the full mass loop a 17.1~m rotor saved 27~kW in hover, added 112~kg of gross mass and carried no extra passenger.
+
+\section{Comparison with the lecture equation}
+The lecture equation used the hover thrust (97,360~N) at every speed and a drag area without the mast. It now uses the trim thrust of each speed and the same drag area as the
+model, $2.82+0.10=2.92~\mathrm{m^2}$. The largest difference in main-rotor power from 40~kt is 4.2~\% at sea level and 5.5~\% at 1,830~m. The lecture equation reads
+lower because it uses one constant section drag coefficient. The hover thrust was higher than the trim thrust in cruise and hid part of this difference.
+
+\fig[0.72]{power_curve}{power}{Power terms against airspeed at gross mass, sea level, ISA$+15\,^{\circ}$C. Dashed: lecture equation.}
+
+\section{Similar points found in this check}\label{sec:similar}
+These points are reported only. A correction would change the frozen design or needs a decision of the team.
+\begin{enumerate}
+\item \textbf{Tail rotor in the best climb.} At continuous power it needs 9.9~kN at sea level and 8.3~kN at 1,830~m, about 120~\% of the usable thrust. The full thrust without the
+fin factor covers it. Otherwise the 3.2~m$^2$ fin must carry the rest at a lift coefficient of 0.4 to 0.5, and its angle is not designed yet.
+\item \textbf{Tail-rotor power without fin loss.} The 191~kW contain no interference loss of the fin. A thrust loss of 15~\% would add about 50~kW, and the hover margin with one engine
+is only 67~kW in Mission~1.
+\item \textbf{Hover mass above 10,900~kg.} The mass limits above this value are power limits only.
+\item \textbf{Size of the inflow gradient.} Our $k_x=0.46$ at cruise is about half of the Drees value of 0.88 \cite[Ch.~3]{Leishman2006}. With 0.9 the peak stall ratio rises from 0.902
+to 0.910, and the power does not change.
+\end{enumerate}
+
+\section{Checks and limits}
+All 551 automatic tests pass (526 fast, 25 slow), with 99~\% coverage. A comparison of the complete results file before and after the change shows differences only in the disc maps,
+the azimuths, the lecture comparison and the new tail-rotor values. The design still has no validation against measured rotor data. Dynamic stall is not modelled.
+
+\section*{References}
+\printbibliography[heading=none]
+\end{document}

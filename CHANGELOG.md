@@ -14,6 +14,7 @@ Masses, powers, fuel, speeds and dimensions are unchanged (ADR 0029).
 ### Added
 - `core/point_performance.py`: `tail_hover_margin` and `hover_ceiling_tail_m`; `tail_m` in the WAT rows and a third
   curve in the WAT chart. The 3,129 m and 2,525 m ceilings are now called power limits.
+- `docs/reports/Team3_Aero_Check.tex`: short internal report of the check with its charts.
 
 ### Changed
 - `power_curve` in `output/review.json`: the closed-form terms are in each row (`notes`), not in one top-level block.
