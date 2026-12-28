@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.29.0 — 2026-12-28 (study of a larger stabiliser, decks up to date)
+
+Masses, powers, fuel, speeds and dimensions of Rev3.8 are unchanged (ADR 0032).
+
+### Added
+- `scripts/stabiliser_study.py`, `assets/stabiliser_study.json`: the aircraft sized again with stabilisers of 3.0 to 8.0 m².
+  Group report H.1 and the deck show the result: 5.0 m² is recommended for the next revision, Rev3.8 keeps 3.0 m².
+- Main deck: slides on static stability, stabiliser size and the dollar estimate; drop check on the gear slide.
+- Final deck: slides 115-117 on the same topics (the references are now slide 118); slides 23, 59 and 87 point to them.
+
+### Fixed
+- Group report H.1 and `docs/assumptions.md`: the neutral area of 6.3 m² holds only for a fixed CG.
+
 ## 0.28.0 — 2026-12-28 (static stability, dollar estimate, landing gear)
 
 Masses, powers, fuel, speeds and dimensions of Rev3.8 are unchanged (ADR 0031).

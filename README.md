@@ -35,6 +35,9 @@ are build outputs. `Team3_Ara_Sunum_Rev3.10.pptx`, `Team3_Final_Sunum_Rev2.2.ppt
 there by hand. Their Creo pictures show older models (Rev3.7 to Rev3.9). `Performans_EN_TR_v4.pdf` is the speech
 text of the 24 Dec talk and was not updated: its pages on the one-engine landing (1, 2, 8, 9, 16) still say that the rotor speed stays at 100 %.
 
+**Stabiliser study.** `python scripts/stabiliser_study.py` (about 4 min) sizes the aircraft again for other stabiliser
+areas and writes `assets/stabiliser_study.json`, which the deck reads (ADR 0032).
+
 **Notebook.** `deliverables/PDF_Markdown.ipynb` is a Colab notebook that turns textbook PDFs into Markdown with
 LaTeX equations.
 

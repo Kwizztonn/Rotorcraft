@@ -214,7 +214,8 @@ The GE part-power SFC case is the largest single risk: MGW +1.7 % and M2 loses a
 - At V_LRC, 1,830 m ISA+15 the stall-free limit is 1.09 g (24° bank); 1.15 g is stall-free to
   152 kt. Flight-manual bank limit, or more solidity in Rev4.
 - Static stability (`core/static_stability.py`, ADR 0031): fixed controls, constant speed, 1,830 m ISA+15. Without
-  help the aircraft is unstable in pitch at most speeds; neutral stability needs up to 6.3 m² of stabiliser.
+  help the aircraft is unstable in pitch at most speeds; neutral stability needs up to 6.3 m² of stabiliser at a
+  fixed CG. A heavier tail moves the CG aft; the re-sized study (ADR 0032) gives +77 kN m/rad at 3.0 m² and +13 at 5.0 m².
 - Dollar estimate (`core/cost.py`): 10 % optional equipment [HarrisScully1998], prices × 2.17 from 1994 to 2025
   [BLSCPIU2025], fuel 2.114 US$/gal [EIAJetFuel2025]; an extra, not the cost result of the Brief.
 - Gear drop (`core/gear_drop.py`): stroke 0.25 m (team), strut efficiency 0.80 [PolyULandingGear], rigid tyre.
