@@ -44,7 +44,7 @@ solution to find.
 |---|---|---|
 | Lowest rotor speed, runway failure at any speed up to 9.5 m/s | 91.8 % | 90.8 % (floor 90 %) |
 | Runway TDP speed | 9.5 m/s | 9.5 m/s |
-| Power-limited speed at 4,000 m / 4,500 m, MGW | 173.4 / 169.3 kt | none; last solved speed 170 / 154 kt |
+| Power-limited speed at 4,000 m / 4,500 m, MGW | 173.4 / 169.3 kt | none; last solved speed 170 / 152 kt |
 | Rotor speed 220 rpm at V_LRC: stall ratio, cruise power | 1.74, 1,988 kW | no row; the rotor cannot make the thrust |
 | Radius 25 km | −25 km cruise, −100 kg fuel | error |
 | Engine group with two CT7-2E1, team budget | 650.0 kg | 603.6 kg |

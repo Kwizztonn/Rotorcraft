@@ -14,7 +14,7 @@ from rotorcraft.common.constants import (
     RESERVE_ALTITUDE_M,
 )
 from rotorcraft.common.exceptions import ConvergenceError, ModelInputError, SizingError
-from rotorcraft.core import advance_ratio, envelope, point_performance, sizing
+from rotorcraft.core import advance_ratio, envelope, forward, point_performance, sizing
 from rotorcraft.core.aircraft import AircraftModel, level_flight
 from rotorcraft.core.engine import EngineSpec, Powerplant
 from rotorcraft.core.envelope import radius_payload, speed_altitude_envelope
@@ -237,3 +237,25 @@ def test_sizing_search_starts_at_the_heaviest_mass_with_a_trim_solution(monkeypa
     limit_kg = 0.0
     with pytest.raises(SizingError, match="no search mass"):
         size_design(Design())
+
+
+def test_rotor_trim_recovers_when_the_first_start_stalls(monkeypatch):
+    # The second start must reach the same solution and stop there: one extra solver call.
+    calls, solve, stall = [], forward.root, False
+
+    def counted(residual, guess, tol):
+        calls.append(guess)
+        first = stall and len(calls) == 1
+        return SimpleNamespace(x=guess) if first else solve(residual, guess, tol=tol)
+
+    monkeypatch.setattr(forward, "root", counted)
+    flight = AircraftModel(), 9600.0, CRUISE_ALTITUDE_M, 165.0 * KNOT_M_S
+    expected = level_flight(*flight)
+    normal_calls = len(calls)
+    calls.clear()
+    stall = True
+    state = level_flight(*flight)
+    assert state.rotor.converged
+    assert len(calls) == normal_calls + 1
+    # 0.1 %: both starts stop inside the 0.001 thrust and moment tolerance of the trim.
+    assert state.installed_kw == pytest.approx(expected.installed_kw, rel=1e-3)
