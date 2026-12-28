@@ -133,7 +133,7 @@ def fig_door_surround(data: dict[str, Any], path: Path) -> Path:
     _front(front)
     fig.text(
         0.0,
-        0.05,
+        0.04,  # clear of the station labels above, also with a wider fallback font
         f"{_COUNT} main frames plus door edge frame F4A. "
         "Teal: F4A and F5. Orange: header and sill. Red: F4. Grey: skin.",
         fontsize=LABEL_PT,

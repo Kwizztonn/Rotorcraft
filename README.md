@@ -15,6 +15,9 @@ node viz/render/render_blocks.js      # optional: re-render assets/renders (team
 pytest                                # all tests (pytest -m "not slow": fast subset)
 ```
 
+The figures and drawings use the Carlito font (Debian/Ubuntu: `apt-get install fonts-crosextra-carlito`); another
+font changes the text widths.
+
 Outputs go to `output/` (git-ignored): `review.json`, `figures/` (each figure as PNG and vector PDF),
 `cad/`, `reports/` and the decks.
 

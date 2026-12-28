@@ -6,7 +6,6 @@ from pptx import Presentation
 from pptx.util import Emu, Inches
 
 from rotorcraft.app.team_deck import BaseGroup, _agenda_row, _fit_pictures, build_team_deck
-from rotorcraft.io.results import read_json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -33,7 +32,9 @@ def _cg(x0: float, x1: float, y: float) -> dict:
     return {"phase": "FPSO landing", "x_min_m": x0, "x_max_m": x1, "y_max_m": y}
 
 
-DATA = {
+DATA = {  # sample values: the test needs no calculation output
+    "mgw_kg": 9630.0,
+    "mass": {"groups": [{"name": "Fuselage", "mass_kg": 2000.0}]},
     "m1": {"fuel_kg": 1282.92, "deck_kg": 9198.6, "margin_kg": 0.0},
     "m2": {"fuel_kg": 1976.52, "deck_kg": 8849.3, "margin_kg": 26.13},
     "cg": {"m1": [_cg(6.5406, 6.5406, 0.0555)], "m2": [_cg(6.5577, 6.7013, 0.1060)]},
@@ -51,7 +52,7 @@ def test_team_deck_reframes_review_slides(tmp_path: Path) -> None:
         ROOT / "templates" / "team_base.pptx",
         out,
         groups=(BaseGroup(3, (2, 3, 4, 5)), BaseGroup(4, (6, 7), "08.")),
-        data={**read_json(ROOT / "output" / "review.json"), **DATA},
+        data=DATA,
         cabin_figure=picture,
     )
     deck = Presentation(str(out))
