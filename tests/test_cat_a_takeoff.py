@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
-from hypothesis import given, settings
+from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
 from rotorcraft.common.constants import (
@@ -219,6 +219,8 @@ def test_continued_flight_raises_when_the_rotor_stops():
 @settings(max_examples=40, deadline=None)
 @given(st.floats(0.5, 30.0), st.floats(0.0, 1.5), st.floats(0.0, 12.0))
 def test_rejected_takeoff_ends_on_the_surface(height, climb, speed):
+    # Below 1.1 m there is no time to slow down to 10 m/s; the next test but one checks the error.
+    assume(speed <= 10.0 or height >= 1.1)
     path = cat.rejected_takeoff(
         flat_map(1500.0), FlightState(speed, height, climb), BRIEF, min(speed, 10.0)
     )
@@ -241,6 +243,8 @@ def test_rejected_takeoff_refuses_impossible_paths():
         cat.rejected_takeoff(flat_map(), FlightState(0.0, 0.0, 0.0), BRIEF, 0.0)
     with pytest.raises(SizingError, match="too short"):
         cat.rejected_takeoff(flat_map(1500.0), FlightState(24.0, 2.0, 0.0), BRIEF, 0.0)
+    with pytest.raises(SizingError, match="too short"):
+        cat.rejected_takeoff(flat_map(1500.0), FlightState(12.0, 1.0, 0.0), BRIEF, 10.0)
 
 
 # --- decision points --------------------------------------------------------------
@@ -286,6 +290,22 @@ def test_deck_clearance_by_hand():
     # the nose wheels are 6.85 - 1.95 = 4.90 m ahead of the hub: 4.90 sin(atan(1.5/9.80665)).
     drop = 4.90 * 1.5 / math.hypot(1.5, G_M_S2)
     assert cat.deck_clearance_m(path) == pytest.approx(5.0 - drop, abs=1e-9)  # rounding
+
+
+def test_takeoff_distance_ends_where_the_climb_is_established():
+    """29.61(a): speed and height must hold; a later dip of the climb rate does not count."""
+    x = np.array([0.0, 50.0, 100.0, 150.0, 200.0, 250.0])
+    ones = np.ones(6)
+    height = np.array([12.0, 9.0, 11.0, 12.0, 60.0, 59.9])  # the first 12 m does not hold
+    speed = np.full(6, cat.V_TOSS_M_S)
+    climb = np.array([1.0, 1.0, 0.0, 2.0, 1.0, -0.1])  # still level at 100 m, dip at the end
+    path = cat.Path(x, x, height, speed, climb, ones, ones)
+    assert cat.takeoff_distance_m(path) == 150.0
+    slow = cat.Path(x, x, height, 0.98 * speed, climb, ones, ones)
+    level = cat.Path(x, x, height, speed, 0.0 * climb, ones, ones)
+    for never in (slow, level):
+        with pytest.raises(SizingError):
+            cat.takeoff_distance_m(never)
 
 
 def test_path_index_where():

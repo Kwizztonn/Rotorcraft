@@ -32,6 +32,7 @@ from numpy.typing import NDArray
 from rotorcraft.common.constants import (
     CAT_A_CLEARANCE_M,
     CAT_A_NR_FLOOR,
+    CAT_A_SCREEN_M,
     D_VALUE_LIMIT_M,
     G_M_S2,
     MAIN_GEAR_X_M,
@@ -61,6 +62,7 @@ __all__ = [
     "normal_takeoff",
     "rejected_takeoff",
     "runway_decision_speed_m_s",
+    "takeoff_distance_m",
 ]
 
 ACCEL_M_S2 = 1.5  # forward acceleration and deceleration, 8.7 deg of tilt, team choice
@@ -233,6 +235,23 @@ def normal_takeoff(speed_m_s: float) -> tuple[FloatArray, FloatArray, FloatArray
     h = RUNWAY_HOVER_M + rise * q * q * (3.0 - 2.0 * q)
     w = 6.0 * rise * q * (1.0 - q) * ACCEL_M_S2 / speed_m_s  # dh/dt = dh/dq a / V_TDP
     return v * v / (2.0 * ACCEL_M_S2), h, v, w
+
+
+def takeoff_distance_m(path: Path) -> float:
+    """Distance from the engine failure to the end of the runway take-off, m.
+
+    The end is the first point from which the height stays above 35 ft and the speed at
+    V_TOSS, and where the climb rate is positive [CFR14Part29, 29.61(a)]. The rule asks for
+    an established climb, not for one that never dips while the aircraft speeds up later.
+    """
+    # 1 % of V_TOSS: the speed control reaches it asymptotically.
+    held = path.index_where(
+        (path.speed_m_s >= 0.99 * V_TOSS_M_S) & (path.height_m >= CAT_A_SCREEN_M)
+    )
+    climbing = np.flatnonzero(path.climb_m_s[held:] > 0.0)
+    if climbing.size == 0:
+        raise SizingError("no climb after the take-off safety speed is reached")
+    return float(path.distance_m[held + climbing[0]])
 
 
 def deck_clearance_m(path: Path) -> float:

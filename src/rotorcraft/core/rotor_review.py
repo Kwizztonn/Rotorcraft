@@ -12,7 +12,6 @@ from typing import Any
 import numpy as np
 
 from rotorcraft.common.constants import (
-    CAT_A_SCREEN_M,
     CLIMB_POWER_FACTOR,
     CRUISE_ALTITUDE_M,
     DRIVELINE_EFFICIENCY,
@@ -44,6 +43,7 @@ from rotorcraft.core.cat_a_takeoff import (
     normal_takeoff,
     rejected_takeoff,
     runway_decision_speed_m_s,
+    takeoff_distance_m,
 )
 from rotorcraft.core.dynamics import (
     BladeMoments,
@@ -289,9 +289,6 @@ def _runway_case(table: PowerMap, power: EnginePower) -> dict[str, Any]:
     normal, height, _, _ = normal_takeoff(speed)
     go = fly_away(table, start, power)
     stop = rejected_takeoff(table, start, power, min(speed, TOUCHDOWN_SPEED_M_S))
-    # 1 % of V_TOSS: the speed control reaches it asymptotically.
-    fast = go.speed_m_s >= 0.99 * V_TOSS_M_S
-    end = go.index_where(fast & (go.height_m >= CAT_A_SCREEN_M) & (go.climb_m_s > 0.0))
     roll = float(stop.speed_m_s[-1]) ** 2 / (2.0 * ACCEL_M_S2)
     return {
         "tdp_speed_m_s": speed,
@@ -300,7 +297,7 @@ def _runway_case(table: PowerMap, power: EnginePower) -> dict[str, Any]:
         "normal": {"distance_m": normal.tolist(), "height_m": height.tolist()},
         "continued": _path_data(go),
         "rejected": _path_data(stop),
-        "takeoff_distance_m": float(normal[-1] + go.distance_m[end]),
+        "takeoff_distance_m": float(normal[-1]) + takeoff_distance_m(go),
         "rejected_distance_m": float(normal[-1] + stop.distance_m[-1]) + roll,
     }
 
