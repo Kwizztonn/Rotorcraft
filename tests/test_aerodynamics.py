@@ -12,7 +12,7 @@ from rotorcraft.core.aircraft import AircraftModel, TailRotor, level_flight
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.closed_form import hover_cp, hover_fm
 from rotorcraft.core.drag import forward_drag_area_m2
-from rotorcraft.core.forward import forward_bet, momentum_inflow, panel_stall_ratios
+from rotorcraft.core.forward import _Disc, forward_bet, momentum_inflow, panel_stall_ratios
 from rotorcraft.core.hover import hover_bemt
 from rotorcraft.core.rotor import RotorDesign, blade_mesh
 
@@ -46,6 +46,32 @@ def test_forward_trim_converges_with_small_hub_moments():
     assert s.residual < 1e-3  # normalised thrust error and first-harmonic hub moments
 
 
+def test_linear_inflow_is_larger_behind_the_hub():
+    # Glauert: lambda_i = lambda_0 (1 + k_x x cos psi), psi = 0 at the tail [Leishman2006, Eq. 3.175].
+    design, atmos = RotorDesign(), hot_day(1830.0)
+    speed = 80.0
+    disc = _Disc(design, atmos, 97_000.0, speed, 0.0, 0.0)
+    psi = blade_mesh(design).psi_rad
+    aft, front = int(np.argmin(np.abs(psi))), int(np.argmin(np.abs(psi - np.pi)))
+    # The blade meets the same U_T fore and aft, so the inflow angle orders the induced velocity.
+    vz = np.tan(disc.cone) * disc.vt
+    assert np.all(vz[:, aft] > disc.vi)
+    assert np.all(vz[:, front] < disc.vi)
+    gradient = design.skew * speed / np.hypot(speed, disc.vi)
+    expected = disc.vi * (1.0 + gradient * blade_mesh(design).x * np.cos(psi[aft]))
+    np.testing.assert_allclose(vz[:, aft], expected, rtol=1e-9)  # tan(arctan2) round-off only
+
+
+def test_inflow_gradient_sets_lateral_cyclic_and_rear_stall_peak(baseline):
+    # More downwash over the tail needs more pitch there: A_1 > 0 with theta = ... + A_1 cos psi.
+    s = level_flight(baseline.design.aircraft, MGW_REV38, 1830.0, V_LRC_M_S, retain=True).rotor
+    mesh = blade_mesh(baseline.design.aircraft.rotor)
+    assert s.cyclic_vec_deg[0] == pytest.approx(0.31, abs=0.01)  # printed to two decimals
+    lifting = (mesh.x[:, None] >= 0.45) & (s.fields["vt"] > 0.0) & (s.fields["dt"] > 0.0)
+    peak = np.unravel_index(np.argmax(np.where(lifting, s.fields["load"], 0.0)), lifting.shape)
+    assert np.degrees(mesh.psi_rad[peak[1]]) == pytest.approx(246.0, abs=1.9)  # half a cell
+
+
 REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
     RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None, tip=None),
     TailRotor(3.30, 25.0),
@@ -62,7 +88,7 @@ def test_stall_screen_ignores_sections_that_carry_no_lift(baseline):
     lifting = np.where(screen & (f["dt"] > 0.0), f["load"], 0.0)
     assert np.max(np.where(screen, f["load"], 0.0)) > 1.2  # the artefact is in the field
     assert s.stall_ratio_max == pytest.approx(np.max(lifting), rel=1e-12)  # same array maximum
-    # 0.90 at 0.92R, psi 294 deg: slide value, two decimals.
+    # 0.90 at 0.92R, psi 246 deg: slide value, two decimals.
     assert s.stall_ratio_max == pytest.approx(0.90, abs=0.005)
     assert x[np.unravel_index(lifting.argmax(), lifting.shape)[0]] > 0.85
 

@@ -5,7 +5,8 @@ equations require the integrated thrust to equal the demand and the
 first-harmonic hub moments to vanish (articulated rotor, disc tilts with the
 thrust) [Leishman2006, Ch. 4]. Induced velocity: Glauert momentum
 inflow lambda_i = T / (2 rho A sqrt(V^2 + v_i^2)) with a linear longitudinal
-skew v_i(1 - k x cos psi) [Leishman2006, Ch. 3, linear inflow models].
+skew v_i(1 + k x cos psi) [Leishman2006, Eq. 3.175]: psi = 0 is over the tail,
+so the induced velocity is larger in the rear half of the disc.
 Induced power uses kappa T v_i; profile power integrates the section drag
 times the in-plane velocity U_T = Omega r + V sin psi, i.e. rotor torque plus
 the H-force work, which gives P_0 ~ (1 + 3 mu^2) for constant C_d
@@ -94,7 +95,7 @@ class _Disc:
         projection = (u * self.cos_psi + v * self.sin_psi) / max(speed, 0.001)
         self.vi = momentum_inflow(thrust, atmos.density_kg_m3, design.disk_area_m2, speed, axial)
         skew = design.skew * speed / math.hypot(speed, self.vi + max(0.0, axial))
-        vz = axial + self.vi * (1.0 - skew * self.rx * projection)
+        vz = axial + self.vi * (1.0 + skew * self.rx * projection)
         self.cone = np.arctan2(vz, np.maximum(self.vt, 0.01))
         self.mach = np.hypot(self.vt, vz) / atmos.sound_speed_m_s
         sin_cone = np.maximum(np.abs(np.sin(self.cone)), _MIN_CONE_SIN)
