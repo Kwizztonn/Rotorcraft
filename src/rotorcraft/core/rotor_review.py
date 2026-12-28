@@ -286,7 +286,7 @@ def _runway_case(table: PowerMap, power: EnginePower) -> dict[str, Any]:
     """Runway take-off: TDP, accelerate-stop and take-off distances (29.61, 29.62)."""
     speed, all_safe = runway_decision_speed_m_s(table, power)
     start = FlightState(speed, RUNWAY_TDP_HEIGHT_M, 0.0)
-    normal, height, _ = normal_takeoff(speed)
+    normal, height, _, _ = normal_takeoff(speed)
     go = fly_away(table, start, power)
     stop = rejected_takeoff(table, start, power, min(speed, TOUCHDOWN_SPEED_M_S))
     # 1 % of V_TOSS: the speed control reaches it asymptotically.

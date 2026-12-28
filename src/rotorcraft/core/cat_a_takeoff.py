@@ -209,7 +209,8 @@ def rejected_takeoff(
     v = np.interp(t, knots[[1, 4]], [start.speed_m_s, start.speed_m_s - slow])
     path = zip(v, w, np.gradient(v, t), np.gradient(w, t), strict=True)
     need = np.array([table.required_kw(*(float(q) for q in point)) for point in path])
-    nr = rotor_speed_history(t, need, power.limited_kw, power.rotor_energy_kj)
+    avail = np.array([power.at(float(q)) for q in t])
+    nr = rotor_speed_history(t, need, avail, power.rotor_energy_kj)
     return Path(t, _integral(v, t), start.height_m + _integral(w, t), v, w, need, nr)
 
 
@@ -218,8 +219,8 @@ def _integral(rate: FloatArray, t: FloatArray) -> FloatArray:
     return np.concatenate(([0.0], np.cumsum(0.5 * (rate[1:] + rate[:-1]) * np.diff(t))))
 
 
-def normal_takeoff(speed_m_s: float) -> tuple[FloatArray, FloatArray, FloatArray]:
-    """Runway path with both engines up to a speed: distance, height, speed (SI).
+def normal_takeoff(speed_m_s: float) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
+    """Runway path with both engines up to a speed: distance, height, speed, climb rate (SI).
 
     Constant acceleration; the wheel height rises from the hover height to the TDP height
     with zero climb rate at both ends.
@@ -228,8 +229,10 @@ def normal_takeoff(speed_m_s: float) -> tuple[FloatArray, FloatArray, FloatArray
         raise ModelInputError(f"decision speed must be positive, got {speed_m_s}")
     v = np.linspace(0.0, speed_m_s, 41)
     q = v / speed_m_s
-    h = RUNWAY_HOVER_M + (RUNWAY_TDP_HEIGHT_M - RUNWAY_HOVER_M) * q * q * (3.0 - 2.0 * q)
-    return v * v / (2.0 * ACCEL_M_S2), h, v
+    rise = RUNWAY_TDP_HEIGHT_M - RUNWAY_HOVER_M
+    h = RUNWAY_HOVER_M + rise * q * q * (3.0 - 2.0 * q)
+    w = 6.0 * rise * q * (1.0 - q) * ACCEL_M_S2 / speed_m_s  # dh/dt = dh/dq a / V_TDP
+    return v * v / (2.0 * ACCEL_M_S2), h, v, w
 
 
 def deck_clearance_m(path: Path) -> float:
@@ -274,10 +277,10 @@ def runway_decision_speed_m_s(table: PowerMap, power: EnginePower) -> tuple[floa
     for speed in np.arange(4.0, V_TOSS_M_S + 0.1, 0.5):
         start = FlightState(float(speed), RUNWAY_TDP_HEIGHT_M, 0.0)
         if _continues_safely(table, start, power, lambda path: path.height_min_m):
-            _, height, v = normal_takeoff(float(speed))
+            _, height, v, climb = normal_takeoff(float(speed))
             earlier = [
-                FlightState(float(a), float(h), 0.0)
-                for a, h in zip(v[::4], height[::4], strict=True)
+                FlightState(float(a), float(h), float(w))
+                for a, h, w in zip(v, height, climb, strict=True)
             ]
             return float(speed), all(_rejection_is_safe(table, q, power) for q in earlier)
     raise SizingError(f"no runway decision speed up to {V_TOSS_M_S} m/s")

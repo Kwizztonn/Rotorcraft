@@ -1,6 +1,7 @@
 """Category A take-off paths: rules, limits, energy balance and invalid input."""
 
 import math
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -297,11 +298,54 @@ def test_path_index_where():
 
 
 def test_normal_takeoff_path():
-    x, h, v = cat.normal_takeoff(9.5)
+    x, h, v, w = cat.normal_takeoff(9.5)
     assert x[-1] == pytest.approx(9.5**2 / 3.0)  # V^2 / (2 a) with a = 1.5 m/s2
     assert (h[0], h[-1], v[0], v[-1]) == (cat.RUNWAY_HOVER_M, cat.RUNWAY_TDP_HEIGHT_M, 0.0, 9.5)
+    # The climb rate is the time derivative of the height: dh/dt = dh/dV a. Central differences on
+    # 41 points of this cubic are off by h''' dV^2 / 6 = 0.0017 m/s.
+    np.testing.assert_allclose(w[1:-1], np.gradient(h, v)[1:-1] * 1.5, rtol=0.0, atol=0.002)
+    assert (w[0], w[-1]) == (0.0, 0.0)
+    assert w[20] == pytest.approx(6.0 * 8.5 * 0.25 * 1.5 / 9.5)  # by hand at half the speed: 2.01
     with pytest.raises(ModelInputError):
         cat.normal_takeoff(0.0)
+
+
+def _rejections(table: PowerMap, power: EnginePower, speed: float) -> list[float]:
+    _, h, v, w = cat.normal_takeoff(speed)
+    starts = [FlightState(*map(float, s)) for s in zip(v, h, w, strict=True)]
+    return [cat.rejected_takeoff(table, s, power, min(s.speed_m_s, 10.0)).nr_min for s in starts]
+
+
+def test_earlier_runway_failures_start_with_the_climb_rate(airport_map):
+    # Regression: the climb rate at the failure was set to zero, which gave 91.8 %.
+    lowest = min(_rejections(airport_map, BRIEF, 9.5))
+    assert lowest == pytest.approx(0.908, abs=0.001)  # printed in the report with this rounding
+    # 1,955 kW: safe with zero climb rate (91 %), not safe with the real one.
+    weak = replace(BRIEF, limited_kw=1955.0)
+    speed, all_safe = cat.runway_decision_speed_m_s(airport_map, weak)
+    assert min(_rejections(airport_map, weak, speed)) < CAT_A_NR_FLOOR
+    assert not all_safe
+
+
+def test_rejection_margin_holds_with_a_smaller_time_step(airport_map, monkeypatch):
+    coarse = min(_rejections(airport_map, BRIEF, 9.5))
+    monkeypatch.setattr(cat, "_STEP_S", 0.0125)
+    fine = min(_rejections(airport_map, BRIEF, 9.5))
+    assert fine > CAT_A_NR_FLOOR
+    assert fine == pytest.approx(coarse, abs=0.003)  # 0.3 % NR, below the 0.8 % margin
+
+
+@pytest.mark.parametrize("limited_s", [1.0, 1.02, 3.0])  # on a step, inside a step, later
+def test_rejection_loses_the_30_second_power_when_the_time_ends(limited_s):
+    power = EnginePower(2000.0, 1000.0, 1e6, limited_s)
+    table, start = flat_map(2600.0), FlightState(5.0, 10.0, 0.0)  # always needs more than 2,000 kW
+    path = cat.rejected_takeoff(table, start, power, 5.0)
+    full = cat.rejected_takeoff(table, start, replace(power, limited_s=99.0), 5.0)
+    lost = (full.nr[-1] ** 2 - path.nr[-1] ** 2) * power.rotor_energy_kj
+    late = path.time_s[-1] - limited_s
+    # Explicit step: the change comes up to one step late, 0.05 s of 1,000 kW.
+    assert full.nr[1:].max() < 1.0  # never capped, so the energy difference is exact
+    assert 1000.0 * (late - 0.05) - 1.0 <= lost <= 1000.0 * late + 1.0
 
 
 # --- input and rule constants --------------------------------------------------------

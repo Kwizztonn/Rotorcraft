@@ -157,17 +157,19 @@ def rotor_energy_kj(aircraft: AircraftModel, inertia: float) -> float:
 
 
 def rotor_speed_history(
-    time_s: FloatArray, required_kw: FloatArray, available_kw: float, energy_kj: float
+    time_s: FloatArray, required_kw: FloatArray, available_kw: float | FloatArray, energy_kj: float
 ) -> FloatArray:
     """NR fraction when the rotor energy covers the power deficit; capped at 100 %.
 
+    ``available_kw`` is constant or one value per time point, held until the next point.
     Raises ConvergenceError when the rotor energy is used up.
     """
     e, nr = energy_kj, np.empty_like(time_s)
+    avail = np.broadcast_to(available_kw, time_s.shape)
     for i in range(len(time_s)):
         nr[i] = math.sqrt(e / energy_kj)
         if i + 1 < len(time_s):
-            e = min(energy_kj, e + (available_kw - required_kw[i]) * (time_s[i + 1] - time_s[i]))
+            e = min(energy_kj, e + (avail[i] - required_kw[i]) * (time_s[i + 1] - time_s[i]))
             if e <= 0.0:
                 raise ConvergenceError(f"rotor energy used up {time_s[i]:.1f} s after the failure")
     return nr
