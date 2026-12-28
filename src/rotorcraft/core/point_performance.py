@@ -8,7 +8,9 @@ the descent rate is the main- plus tail-rotor shaft power over the weight,
 V_d = (P_req - P_acc) eta / (m g) [UUM527E-8; Johnson2013, §7.2.3]. The service
 ceiling is the altitude where the best climb rate falls to 0.3 m/s, the OGE
 hover ceiling where a rating equals the hover power [UUM527E-8; Johnson2013,
-§7.2.5]. The maximum speed is power-limited (MCP is the drive limit); the turn
+§7.2.5]; both are power limits. The tail rotor has its own hover ceiling, where the
+torque demand in calm air reaches the usable thrust. The maximum speed is
+power-limited (MCP is the drive limit); the turn
 check flies 1.15 g and reports the fastest speed without retreating-blade stall
 [Leishman2006, §6.4.3]; at V_LRC it reports the largest stall-free load
 factor n and the bank angle acos(1/n) of a level turn. The advancing-tip Mach
@@ -32,6 +34,7 @@ from rotorcraft.common.constants import (
     G_M_S2,
     KNOT_M_S,
     SERVICE_CEILING_CLIMB_M_S,
+    TAIL_WIND_EFFECTIVENESS,
     TURN_LOAD_FACTOR,
 )
 from rotorcraft.common.exceptions import ModelInputError
@@ -47,6 +50,7 @@ __all__ = [
     "climb_rate_m_s",
     "max_speed_m_s",
     "point_performance_review",
+    "tail_hover_margin",
     "tip_mach_speed_m_s",
 ]
 
@@ -85,6 +89,19 @@ def ceiling_m(margin: Callable[[float], float]) -> float | None:
         else:
             hi = mid
     return lo
+
+
+def tail_hover_margin(ac: AircraftModel, mass_kg: float) -> Callable[[float], float]:
+    """Usable minus required tail-rotor thrust in a calm OGE hover against altitude, N.
+
+    Usable thrust is TAIL_WIND_EFFECTIVENESS (0.75, team assumption) times the C_T/sigma limit.
+    """
+
+    def margin(h: float) -> float:
+        usable = TAIL_WIND_EFFECTIVENESS * ac.tail.capacity_n(hot_day(h).density_kg_m3)
+        return usable - level_flight(ac, mass_kg, h, 0.0).tail_thrust_n
+
+    return margin
 
 
 def max_speed_m_s(
@@ -187,6 +204,7 @@ def point_performance_review(sized: SizedDesign) -> dict[str, Any]:
         "cruise": _curve(ac, pp, m, CRUISE_ALTITUDE_M),
         "hover_ceiling_top_m": ceiling_m(hover_margin("top_aeo_kw")),
         "hover_ceiling_mcp_m": ceiling_m(hover_margin("mcp_aeo_kw")),
+        "hover_ceiling_tail_m": ceiling_m(tail_hover_margin(ac, m)),
         "service_ceiling_m": ceiling_m(service_margin),
         "turn_stall_free_kt": _turn_stall_free_kt(ac, m, CRUISE_ALTITUDE_M),
         "turn_vlrc": {

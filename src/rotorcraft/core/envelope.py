@@ -5,7 +5,8 @@
   [RFP §2.3]; the radius is where the reserve margin is zero. The curve passes through the
   M1 sizing point by construction and through M2 with its tank margin.
 - WAT hover ceiling: OGE hover ceiling against mass for the TOP and MCP ratings, energy method
-  of the point-performance module [UUM527E-8; Johnson2013, §7.2.5].
+  of the point-performance module [UUM527E-8; Johnson2013, §7.2.5], and the altitude where the
+  usable tail-rotor thrust equals the calm-air torque demand.
 - Speed-altitude envelope: power-limited V_max at MCP, the advancing-tip Mach limit
   V = 0.92 a - Omega R [Prouty1990, Ch. 10] and the fastest 1 g speed with no stalled disc
   area [Leishman2006, §6.4.3].
@@ -36,7 +37,12 @@ from rotorcraft.core.closed_form import forward_power_components
 from rotorcraft.core.drag import forward_drag_area_m2
 from rotorcraft.core.layout import mast_extension_drag_m2
 from rotorcraft.core.mission import fly_mission
-from rotorcraft.core.point_performance import ceiling_m, max_speed_m_s, tip_mach_speed_m_s
+from rotorcraft.core.point_performance import (
+    ceiling_m,
+    max_speed_m_s,
+    tail_hover_margin,
+    tip_mach_speed_m_s,
+)
 from rotorcraft.core.rotor import blade_mesh
 from rotorcraft.core.sizing import SizedDesign, mission_model
 
@@ -89,7 +95,11 @@ def radius_payload(sized: SizedDesign, pax_values: list[int]) -> list[dict[str, 
 
 
 def hover_ceiling_vs_mass(sized: SizedDesign, masses_kg: list[float]) -> list[dict[str, Any]]:
-    """OGE hover ceiling (m) for the TOP and MCP ratings at each mass; None above the search top."""
+    """OGE hover ceiling (m) at each mass: TOP power, MCP power and tail-rotor thrust in calm air.
+
+    The two power ceilings do not check the tail rotor. None: above the search top, or, for the
+    tail rotor, no hover at sea level.
+    """
     ac, pp = sized.design.aircraft, sized.design.powerplant
     rows = []
     for m in masses_kg:
@@ -105,6 +115,8 @@ def hover_ceiling_vs_mass(sized: SizedDesign, masses_kg: list[float]) -> list[di
                 return available - required
 
             row[key] = ceiling_m(margin)
+        tail_margin = tail_hover_margin(ac, m)
+        row["tail_m"] = ceiling_m(tail_margin) if tail_margin(0.0) >= 0.0 else None
         rows.append(row)
     return rows
 

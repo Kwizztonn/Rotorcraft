@@ -8,7 +8,7 @@ import numpy as np
 from rotorcraft.app.deck_content import f0, f1, f2, kt
 from rotorcraft.app.deck_kit import GREY, DeckKit
 from rotorcraft.app.deck_slides_l import lean
-from rotorcraft.common.constants import MR_TIP_START
+from rotorcraft.common.constants import MR_TIP_START, TAIL_WIND_EFFECTIVENESS
 
 __all__ = [
     "p01_dimensions",
@@ -159,21 +159,28 @@ def p05_wat(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         k,
         (
             "Performance · WAT",
-            f"At MGW, ISA+15, the aircraft hovers OGE to {f0(mgw['top_m'])} m on TOP and "
+            f"At MGW, ISA+15, power allows OGE hover to {f0(mgw['top_m'])} m on TOP and "
             f"{f0(mgw['mcp_m'])} m on MCP",
             "Energy method, UUM 527E-8 · Johnson (2013) §7.2.5 · rotorcraft.core.envelope.hover_ceiling_vs_mass",
         ),
         (figs["wat"], 6.9),
         [
-            (f"{f0(mgw['top_m'])} m", "OGE ceiling, TOP, MGW"),
-            (f"{f0(mgw['mcp_m'])} m", "OGE ceiling, MCP, MGW"),
-            (f"{f0(wat[12000.0]['top_m'])} m", "TOP at 12,000 kg (FPSO deck limit)"),
+            (f"{f0(mgw['top_m'])} m", "OGE power ceiling, TOP, MGW"),
+            (f"{f0(mgw['mcp_m'])} m", "OGE power ceiling, MCP, MGW"),
+            (f"≈ {f0(round(mgw['tail_m'], -2))} m", "tail-rotor limit, MGW, calm air"),
         ],
         [
-            f"Every 1,000 kg costs about {f0(wat[8500.0]['top_m'] - wat[9500.0]['top_m'])} m of TOP hover ceiling."
+            f"Every 1,000 kg costs about {f0(wat[8500.0]['top_m'] - wat[9500.0]['top_m'])} m of TOP hover ceiling.",
+            f"TOP and MCP are power limits. With the assumed fin factor of {TAIL_WIND_EFFECTIVENESS} the tail rotor limits "
+            f"the hover at MGW to about {f0(round(mgw['tail_m'], -2))} m in calm air. The missions hover only at sea level, "
+            "so no requirement is affected.",
         ],
-        "EN: The ceiling is where available power equals the installed hover power out of ground effect.\n"
-        "TR: Tavan, mevcut gücün yer etkisi dışı askı kurulu gücüne eşit olduğu irtifa.",
+        "EN: The ceiling is where available power equals the installed hover power out of ground effect. "
+        "The tail rotor sets a lower limit, because its thrust falls with density. That limit depends on the assumed fin "
+        "factor of 0.75: with 0.85 it would be about 2,240 m.\n"
+        "TR: Tavan, mevcut gücün yer etkisi dışı askı kurulu gücüne eşit olduğu irtifa. Kuyruk rotoru daha "
+        "alçak bir sınır koyuyor, çünkü itkisi yoğunlukla düşüyor. Bu sınır varsaydığımız 0,75 fin katsayısına bağlı: 0,85 "
+        "ile yaklaşık 2.240 m olurdu.",
     )
 
 

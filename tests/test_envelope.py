@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from rotorcraft.common.constants import (
+    CEILING_TOLERANCE_M,
     CRUISE_ALTITUDE_M,
     G_M_S2,
     KNOT_M_S,
@@ -43,6 +44,15 @@ def test_hover_ceiling_falls_with_mass_and_top_above_mcp(baseline: SizedDesign) 
     assert top == sorted(top, reverse=True)
     assert mcp == sorted(mcp, reverse=True)
     assert all(t > c for t, c in zip(top, mcp, strict=True))  # TOP > MCP power at every mass
+
+
+def test_tail_rotor_limits_hover_below_the_power_ceiling(baseline: SizedDesign) -> None:
+    light, mgw, heavy = hover_ceiling_vs_mass(baseline, [8000.0, baseline.mgw_kg, 11000.0])
+    assert light["tail_m"] > mgw["tail_m"]
+    assert mgw["tail_m"] < mgw["mcp_m"]
+    # Report value "about 1,300 m"; an independent root search gave 1,313 m, bisection step 10 m.
+    assert mgw["tail_m"] == pytest.approx(1313.0, abs=CEILING_TOLERANCE_M)
+    assert heavy["tail_m"] is None and heavy["mcp_m"] is not None  # torque limit at sea level
 
 
 def test_speed_limits_fall_with_altitude(baseline: SizedDesign) -> None:

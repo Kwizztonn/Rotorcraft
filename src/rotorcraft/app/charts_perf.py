@@ -37,6 +37,7 @@ from rotorcraft.common.constants import (
     MR_TAPER_START,
     MR_TIP_START,
     PAX_MASS_KG,
+    TAIL_WIND_EFFECTIVENESS,
 )
 from rotorcraft.core.blade_design import UH60A_LAYOUT
 
@@ -93,7 +94,7 @@ def fig_radius_payload(d: Data, path: Path) -> Path:
 
 
 def fig_wat(d: Data, path: Path) -> Path:
-    """OGE hover ceiling against mass for TOP and MCP (ISA+15), MGW marked."""
+    """OGE hover ceiling against mass: TOP, MCP and tail-rotor thrust (ISA+15), MGW marked."""
     rows = sorted(d["envelope"]["wat"], key=lambda r: r["mass_kg"])
     mass = [r["mass_kg"] for r in rows]
     fig = new()
@@ -107,6 +108,16 @@ def fig_wat(d: Data, path: Path) -> Path:
             "maximum continuous power (both engines)",
             PURPLE,
             dash="dash",
+        )
+    )
+    held = [r for r in rows if r["tail_m"] is not None]
+    fig.add_trace(
+        line(
+            [r["mass_kg"] for r in held],
+            [r["tail_m"] for r in held],
+            f"tail-rotor thrust, calm air (factor {TAIL_WIND_EFFECTIVENESS} assumed)",
+            RED,
+            dash="dashdot",
         )
     )
     ref_v(fig, d["mgw_kg"], f"MGW {d['mgw_kg']:,.0f} kg", ORANGE, pos="top right")
