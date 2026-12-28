@@ -7,10 +7,23 @@ from rotorcraft.app.charts_stability import LARGER_M2, stabiliser_case
 from rotorcraft.app.deck_content import f0, f1
 from rotorcraft.app.deck_kit import DeckKit
 
-__all__ = ["v01_stability", "v02_stabiliser_size", "v03_dollars"]
+__all__ = ["v01_stability", "v02_stabiliser_size", "v03_dollars", "v04_inputs"]
 
 Data = dict[str, Any]
 Figs = dict[str, Path]
+
+
+# Slide label and case name in assets/input_audit.json
+_INPUT_ROWS = (
+    ("None (design)", "base"),
+    ("Fuel flow × 1.112 (GE part-power data)", "fuel flow x 1.112 (GE part power)"),
+    ("Hover induced power factor +5 %", "kappa hover +5 %"),
+    ("Hover download 7 % (design 3 %)", "hover download 7 %"),
+    ("Hover download 5 %", "hover download 5 %"),
+    ("Blade profile drag C_D0 +10 %", "profile drag CD0 +10 %"),
+    ("Drag area +10 %", "drag area +10 %"),
+    ("Fixed systems, top of the NDARC range", "fixed systems at the top of the NDARC range"),
+)
 
 
 def _knm(value_nm: float) -> str:
@@ -81,8 +94,8 @@ def v02_stabiliser_size(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     added = larger["mgw_kg"] - base["mgw_kg"]
     s = k.slide(
         "Configuration · Stabiliser Size",
-        f"A {f1(LARGER_M2)} m² stabiliser would remove most of the pitch instability for {f0(added)} kg of take-off mass",
-        "scripts/stabiliser_study.py (full re-sizing, same gap to the tail rotor) · UH-60A: Hilbert (1984) NASA TM-85890, Table 1",
+        "The 3.0 m² stabiliser is normal for a helicopter, so the design keeps it and uses the flight control system",
+        "scripts/stabiliser_study.py (full re-sizing) · Heffley et al. (1979) NASA CR-3144 · Hilbert (1984) NASA TM-85890",
     )
     table = [
         [
@@ -120,8 +133,8 @@ def v02_stabiliser_size(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         table,
         size=14,
         row_h=0.4,
-        bold_rows=(4,),
-        tint_rows=(4,),
+        bold_rows=(2,),
+        tint_rows=(2,),
         right_cols=range(1, 8),
     )
     k.bullets(
@@ -131,10 +144,10 @@ def v02_stabiliser_size(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.7,
         1.9,
         [
-            "The design stays frozen at 3.0 m². We recommend 5.0 m² for the next revision: tail volume 0.022, the same as the UH-60A (3.0 m²: 0.013).",
-            "Mission 2 keeps 10 passengers and the D-value does not change. The heavier tail moves the CG up to 21 mm aft at MGW, "
-            "so more area alone does not make the light aircraft fully stable.",
-            "The flight control system is still needed. A larger fixed surface also gives a larger trim change when the rotor wake reaches it.",
+            "Stabiliser area over disc area: fixed ones 0.97 % (CH-53D), 1.07 % (BO 105), 1.34 % (OH-6A); design 1.42 %; "
+            "UH-60A 1.99 %, but it turns automatically; 5.0 m² would be 2.37 %.",
+            f"5.0 m² changes the whole design only a little: {f0(added)} kg more take-off mass, 10 kW more hover power, 0.4 kt less V_LRC. All requirements stay met.",
+            "A large fixed surface can change the trim suddenly when the rotor wake reaches it. So 5.0 m² makes sense only if it turns.",
         ],
         size=14,
     )
@@ -143,11 +156,13 @@ def v02_stabiliser_size(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"EN: We sized the whole aircraft again for each area. Five square metres cost {f0(larger['tail_kg'] - base['tail_kg'])} "
         f"kilograms of tail and {f0(added)} kilograms of take-off mass. The highest instability falls from "
         f"{_knm(_worst(base))} to {_knm(_worst(larger))} kilonewton metres per radian. Above six square metres the gain is small, "
-        "because the heavy tail pulls the centre of gravity aft. This is a recommendation; the numbers of this deck use 3.0.\n"
+        "because the heavy tail pulls the centre of gravity aft. Other helicopters have fixed stabilisers of about 1 to 1.3 percent "
+        "of the disc, and ours has 1.4. So we keep 3.0 square metres, and the flight control system must survive a failure.\n"
         f"TR: Her alan için uçağı baştan boyutlandırdık. 5 m², kuyrukta {f0(larger['tail_kg'] - base['tail_kg'])} kg, kalkış "
         f"kütlesinde {f0(added)} kg ekliyor. En yüksek kararsızlık {_knm(_worst(base))}'den {_knm(_worst(larger))} kN m/rad'a "
-        "iniyor. 6 m²'nin üstünde kazanç az, çünkü ağır kuyruk ağırlık merkezini arkaya çekiyor. Bu bir öneri; sunumdaki "
-        "bütün sayılar 3,0 m² ile.",
+        "iniyor. 6 m²'nin üstünde kazanç az, çünkü ağır kuyruk ağırlık merkezini arkaya çekiyor. Benzer helikopterlerde sabit "
+        "yatay kuyruk, disk alanının yaklaşık % 1 ile 1,3'ü; bizde % 1,4. Bu yüzden 3,0 m²'de kalıyoruz; uçuş kontrol sistemi "
+        "bir arızadan sonra da çalışmalı.",
     )
 
 
@@ -202,4 +217,59 @@ def v03_dollars(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "with consumer inflation, so only the order of magnitude is reliable.\n"
         "TR: Bu ek bir tahmin, brief'in istediği sonuç değil. Fiyat denklemi 1994 fiyatlarından geliyor ve tüketici "
         "enflasyonuyla 2025'e taşındı; yalnız büyüklük mertebesi güvenilir.",
+    )
+
+
+def v04_inputs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
+    """Show which fixed inputs can break a requirement."""
+    rows = {r["case"]: r for r in d["input_audit"]}
+    base = rows["base"]
+    s = k.slide(
+        "Backup · Check of the Fixed Inputs",
+        "Only three of 21 changed inputs break a requirement: fuel flow, hover induced power and download",
+        "scripts/input_audit.py (aircraft sized again, one input at a time) · full list: docs/input-audit.md",
+    )
+    table = [["Changed input", "Take-off mass, kg", "Mission 2 margin, kg", "OEI hover margin, kW"]]
+    for label, case in _INPUT_ROWS:
+        r = rows[case]
+        mass = (
+            f0(r["mgw_kg"])
+            if r is base
+            else f"+{f0(abs(r['mgw_kg'] - base['mgw_kg']))}".replace("+0", "0")
+        )
+        values = (r["m2_margin_kg"], r["oei_hover_margin_kw"])
+        table.append([label, mass, *(f"{v:+.0f}".replace("-", "−") for v in values)])
+    k.table(
+        s,
+        0.83,
+        1.95,
+        [4.9, 2.1, 2.35, 2.35],
+        table,
+        size=14,
+        row_h=0.36,
+        bold_rows=(2, 3, 4),
+        tint_rows=(2, 3, 4),
+        right_cols=range(1, 4),
+    )
+    k.bullets(
+        s,
+        0.83,
+        5.4,
+        11.7,
+        1.45,
+        [
+            "Hover download 3 % is low: the drawn plan area gives 4.7 to 5.0 %. At 5 % the requirement is still met.",
+            "The heights of the mass groups are about 0.2 m too low; all limits stay met with the drawn heights.",
+            "These points are for the next revision. The values of Rev3.8 do not change.",
+        ],
+        size=14,
+    )
+    k.notes(
+        s,
+        "EN: Many inputs are team values. We listed every input without a source and sized the aircraft again with 21 worse "
+        "values, one at a time. Only three break a requirement. With the higher fuel flow, Mission 2 carries nine passengers. "
+        "With more hover power, the margin after an engine failure becomes negative.\n"
+        "TR: Girdilerin bir kısmı ekip değeri. Kaynağı olmayan bütün girdileri listeledik ve uçağı 21 kötü değerle, her "
+        "seferinde birini değiştirerek yeniden boyutlandırdık. Yalnız üçü bir isteri bozuyor. Yakıt akışı yüksekse Görev 2 "
+        "dokuz yolcu taşıyor. Askı gücü artarsa motor arızasındaki pay eksiye düşüyor.",
     )

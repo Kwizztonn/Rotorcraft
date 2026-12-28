@@ -61,9 +61,48 @@ Area & Span & mass & mass & trip fuel & margin & margin & $\mathrm{d}M/\mathrm{d
 8.0 & 5.66 & 101 & 9,706 & 925 & 56 & 43 & +4\\\bottomrule
 \end{tabularx}\end{table}
 
-The tail volume is the area times its distance to the hub, divided by the disc area times the rotor radius. It is 0.013 for the design and 0.022 for 5.0~m$^2$. The UH-60A also has
-0.022 \cite[Table~1]{Hilbert1984}, but its stabiliser can turn. We keep 3.0~m$^2$ in Rev.~3.8 and recommend 5.0~m$^2$ for the next revision, together with the flight control system.
-One risk grows with the area: a large fixed stabiliser can change the trim suddenly when the rotor wake reaches it between hover and forward flight \cite[Ch.~10]{Prouty1990}.
+Table~\ref{tab:H-whole} shows the effect of 5.0~m$^2$ on the whole design. The complete calculation was run again. Every requirement of the Brief stays met,
+and the rotor, the engines, the D-value and the number of aircraft do not change.
+
+\begin{table}[!htbp]\centering\small
+\caption{The whole design with a stabiliser of 3.0 and of 5.0~m$^2$.}\label{tab:H-whole}
+\begin{tabularx}{\linewidth}{Yrr}\toprule
+ & 3.0~m$^2$ (design) & 5.0~m$^2$\\\midrule
+Take-off / empty mass (kg) & 9,614 / 6,354 & 9,649 / 6,384\\
+Usable fuel (l); the cells hold 2,404~l & 2,359 & 2,365\\
+Trip fuel, Mission~1 / Mission~2 (kg) & 915 / 1,556 & 919 / 1,563\\
+Drag area (m$^2$) & 2.82 & 2.85\\
+Power in hover / in cruise on Mission~1 (kW) & 2,162 / 1,959 & 2,172 / 1,968\\
+Long-range cruise speed / maximum speed at 1,830~m (kt) & 165.4 / 189.7 & 165.0 / 188.9\\
+OEI hover margin, Mission~1 (kW) & 67 & 58\\
+OEI climb at the take-off safety speed (m/s) & 2.18 & 2.10\\
+Hover ceiling from engine power / from the tail rotor (m) & 3,129 / 1,312 & 3,094 / 1,271\\
+CG range in the missions (m) & 6.516--6.686 & 6.541--6.713\\
+Largest aft flapping & 6.1$^{\circ}$ & 5.9$^{\circ}$\\
+Fuel of the fleet per day (kg) & 43,010 & 43,200\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Other helicopters.} Table~\ref{tab:H-fleet} compares the size with real helicopters. The tail volume is the area times its distance to the hub, divided by the disc area times the
+rotor radius. Our 3.0~m$^2$ is slightly larger, relative to the disc, than the fixed stabilisers in the table. The statistical trend of Rand and Khromov \cite{RandKhromov2004}, as given by Teles \cite{Teles2023},
+gives 2.2~m$^2$ at our mass. The UH-60A has a tail volume of 0.022, but its stabiliser turns automatically.
+
+\begin{table}[!htbp]\centering\small
+\caption{Horizontal stabilisers of existing helicopters \cite{Heffley1979,Hilbert1984}.}\label{tab:H-fleet}
+\begin{tabularx}{\linewidth}{Yrrrl}\toprule
+Helicopter & Area (m$^2$) & Area / disc area & Tail volume & Type\\\midrule
+CH-53D & 3.71 & 0.97~\% & 0.012 & fixed\\
+BO~105~C & 0.81 & 1.07~\% & 0.010 & fixed\\
+OH-6A & 0.68 & 1.34~\% & 0.015 & fixed\\
+UH-1H & 2.03 & 1.21~\% & 0.010 & moves with the stick\\
+UH-60A & 4.18 & 1.99~\% & 0.022 & turns automatically\\\midrule
+\textbf{Design} & 3.00 & 1.42~\% & 0.013 & fixed\\
+Study, 5.0~m$^2$ & 5.00 & 2.37~\% & 0.022 & fixed\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Decision.} We keep 3.0~m$^2$ and give the pitch stability to an automatic flight control system that survives a failure.
+A fixed stabiliser of 5.0~m$^2$ would be larger, relative to the disc, than all others in the table. A large fixed stabiliser can also change the trim suddenly when the rotor wake reaches it between
+hover and forward flight \cite[Ch.~10]{Prouty1990}, and this change is not calculated yet. If the control system cannot be made safe enough, the next steps are
+4.0~m$^2$ (17~kg more take-off mass) or a larger stabiliser that turns.
 
 The calculation does not cover the stability with speed, the damping, the motion with time or the moment that the airframe itself makes in trim.
 
@@ -181,3 +220,34 @@ Double sweep & Less noise in approach & Noise only \cite{Airbus2021SPN3684}; no 
 
 \textbf{Comparison with existing rotors.} The data cards of 14~helicopters in Prouty \cite[App.~A]{Prouty1990} give a blade twist of \textminus6$^{\circ}$ to \textminus20$^{\circ}$; ours is \textminus18$^{\circ}$, the same as on the
 UH-60A. The ratio of rotor inertia to $mR^2$, with gross mass $m$ and radius $R$, is 0.0172 for our rotor and 0.0143 for the UH-60A. Our rotor therefore stores more energy for an autorotation than most of them.
+
+\subsection{Check of the Fixed Inputs}\label{app:H.7}
+Many inputs of the calculation are team values and not results. We listed every input without a source, looked for a calculation that would show a wrong value, and sized the aircraft
+again with 21~adverse changes, one at a time. Table~\ref{tab:H-inputs} shows the most important ones. The take-off mass never changes by more than 1.7~\%. Only three changes
+break a requirement: a higher fuel flow, a higher induced power in hover and a download of 7~\%.
+
+\begin{table}[!htbp]\centering\small
+\caption{Aircraft sized again with one input changed. The OEI hover margin is for Mission~1 at the FPSO with the 30-second rating of the Brief.}\label{tab:H-inputs}
+\begin{tabularx}{\linewidth}{Yrrr}\toprule
+ & Take-off & Mission~2 margin & OEI hover\\
+Changed input & mass (kg) & with 10 pax (kg) & margin (kW)\\\midrule
+None (design) & 9,614 & +64 & +67\\
+\textbf{Fuel flow $\times$ 1.112, fuel pipes sized for it} & +167 & \textbf{\textminus6} & +34\\
+\textbf{Induced power factor in hover +5~\%} & 0 & +64 & \textbf{\textminus15}\\
+\textbf{Hover download 7~\% instead of 3~\%} & 0 & +64 & \textbf{\textminus34}\\
+Hover download 5~\% & 0 & +64 & +17\\
+Profile drag of the blades $C_{D0}$ +10~\% & +25 & +52 & +25\\
+Efficiency of the drive 0.95 instead of 0.97 & +18 & +55 & +22\\
+Drag area +10~\% & +31 & +45 & +62\\
+Fixed systems at the top of the NDARC range & +119 & +61 & +34\\\bottomrule
+\end{tabularx}\end{table}
+
+The check found the following points for the next revision. They are not in the design values of Rev.~3.8.
+\begin{itemize}
+\item \textbf{Hover download.} The drawn plan area under the rotor wake gives 4.7 to 5.0~\% of the weight and not 3~\% (method: \cite[Ch.~4]{Prouty1990}). With 5~\% the OEI hover margin falls to +17~kW.
+\item \textbf{Height of the masses.} The mass groups are booked about 0.2~m too low against the drawing. With the drawn heights the CG at take-off is at about 2.20~m, the overturn angle rises from 57$^{\circ}$ to 59$^{\circ}$ and the largest flapping from 6.1$^{\circ}$ to 6.4$^{\circ}$. All limits stay met.
+\item \textbf{Fore-and-aft CG.} The mass of the skin is not distributed in detail, so the CG can be 13~mm further forward to 117~mm further aft.
+\item \textbf{Side area.} The values for side force and yaw moment are low, but twice the area and three times the yaw volume still leave 16~\% yaw margin.
+\item \textbf{Tail rotor.} The limit $C_T/\sigma=0.12$ has no source. A limit of 0.102 would use up the whole yaw margin.
+\item \textbf{Mast.} A hand calculation for a tube of 200~$\times$~12~mm at the flapping stop gives an equivalent stress of 343~MPa, or 515~MPa with the factor 1.5. High-strength steel is needed; fatigue is not checked.
+\end{itemize}

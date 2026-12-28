@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.30.0 — 2026-12-28 (audit of the fixed inputs, whole design with a larger stabiliser)
+
+Masses, powers, fuel, speeds and dimensions of Rev3.8 are unchanged (ADR 0032, 0033).
+
+### Fixed
+- Category A runway take-off distance: 221 m (was 875 m) with the Brief rating and 287 m (was 1,039 m) with the certificate
+  rating. The code asked for a climb rate that never dips again; 14 CFR 29.61(a) asks for an established climb.
+- Recommendation of 0.29.0 corrected: a fixed stabiliser of 3.0 m² is normal compared with existing helicopters, so it stays.
+  5.0 m² is only sensible if it turns. Group report H.1, the main deck and the final deck are changed.
+- `docs/assumptions.md` section 10: sensitivities run again for Rev3.8.
+
+### Added
+- `scripts/input_audit.py`, `assets/input_audit.json`, `docs/input-audit.md`: every input without a source, its check, and
+  the aircraft sized again with 21 adverse values. Three of them break a requirement: fuel flow, hover induced power and a
+  download of 7 %. `tests/test_input_audit.py` fails when a new input has neither a source nor a check.
+- `scripts/stabiliser_study.py --full`, `assets/stabiliser_full.json`: the whole review with 5.0 m².
+- Group report: tables of the whole design and of other helicopters in H.1, new section H.7 on the inputs.
+- Decks: slides on the fixed inputs. `docs/references.bib`: Heffley1979, RandKhromov2004, Teles2023.
+
 ## 0.29.0 — 2026-12-28 (study of a larger stabiliser, decks up to date)
 
 Masses, powers, fuel, speeds and dimensions of Rev3.8 are unchanged (ADR 0032).

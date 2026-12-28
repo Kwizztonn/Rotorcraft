@@ -36,7 +36,11 @@ there by hand. Their Creo pictures show older models (Rev3.7 to Rev3.9). `Perfor
 text of the 24 Dec talk and was not updated: its pages on the one-engine landing (1, 2, 8, 9, 16) still say that the rotor speed stays at 100 %.
 
 **Stabiliser study.** `python scripts/stabiliser_study.py` (about 4 min) sizes the aircraft again for other stabiliser
-areas and writes `assets/stabiliser_study.json`, which the deck reads (ADR 0032).
+areas and writes `assets/stabiliser_study.json`, which the deck reads (ADR 0032). With `--full` (about 12 min) it runs the
+whole review with 5.0 m² and writes `assets/stabiliser_full.json`.
+
+**Input audit.** `python scripts/input_audit.py` sizes the aircraft again with one input at a time at an adverse value and
+writes `assets/input_audit.json`. `docs/input-audit.md` lists every input without a source and its check (ADR 0033).
 
 **Notebook.** `deliverables/PDF_Markdown.ipynb` is a Colab notebook that turns textbook PDFs into Markdown with
 LaTeX equations.
@@ -55,7 +59,8 @@ LaTeX equations.
 | M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +64.1 kg; cruise at V_LRC 165.4 kt |
 | D-value / approach mass / FPSO deck touchdown | 20.10 m / 9,202 and 8,873 kg / 9,185 and 8,857 kg (M1 / M2) |
 
-Every value and assumption, with its source and status, is listed in `docs/assumptions.md`.
+Every value and assumption, with its source and status, is listed in `docs/assumptions.md`;
+the inputs without a source and their checks are in `docs/input-audit.md`.
 
 ## Layout
 
@@ -80,7 +85,7 @@ tests/     physics benchmarks, invariants, Rev3.8 golden values (Rev2 aero golde
 assets/    renders, team-deck layout images and book figures (cited on the slides)
 viz/       Sunumatik three.js rotorcraft kit (Drive copy) and the headless block renders (viz/README.md)
 templates/ ITU course template (13.333 x 7.5 in, theme font Calibri)
-docs/      references.bib, reports/ (LaTeX), adr/, specs/, assumptions.md, chapter_audit.md
+docs/      references.bib, reports/ (LaTeX), adr/, specs/, assumptions.md, input-audit.md, chapter_audit.md
 ```
 
 Imports point downward only (`app -> io -> core -> common`, checked by `lint-imports`).

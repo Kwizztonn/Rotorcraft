@@ -130,6 +130,7 @@ ORDER = (
     e.e05_blade_trace,
     e.e06_prouty_cards,
     v.v03_dollars,
+    v.v04_inputs,
     bk.k01_book_check,
     bk.k02_ops_limits,
     c.s32_references,

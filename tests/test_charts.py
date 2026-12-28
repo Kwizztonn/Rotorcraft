@@ -37,7 +37,9 @@ PLOTLY = sorted(
 
 @pytest.fixture(scope="module")
 def review() -> dict[str, Any]:
-    return read_json(REVIEW)
+    data: dict[str, Any] = read_json(REVIEW)
+    data["stabiliser_study"] = read_json(REVIEW.parents[1] / "assets" / "stabiliser_study.json")
+    return data
 
 
 def _strings(node: object) -> Iterator[str]:

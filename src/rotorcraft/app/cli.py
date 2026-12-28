@@ -47,7 +47,8 @@ def main(argv: list[str] | None = None) -> None:
         LOG.info("Running the review calculations (about four minutes)")
         write_json(run_review(), results)
     data = read_json(results)
-    data["stabiliser_study"] = read_json(_ROOT / "assets" / "stabiliser_study.json")
+    for name in ("stabiliser_study", "input_audit"):
+        data[name] = read_json(_ROOT / "assets" / f"{name}.json")
     if args.step in ("geometry", "all"):
         geometry = write_geometry(data, args.out / "team3_geometry.json")
         LOG.info("Geometry written to %s", geometry)
