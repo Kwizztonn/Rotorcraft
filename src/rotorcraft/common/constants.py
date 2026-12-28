@@ -200,7 +200,6 @@ DEFAULT_CG_Z_M = 1.9
 
 # --- Mass model (Rev2) ----------------------------------------------------
 GEAR_MASS_FRACTION = 0.0325 * 1.08 * 1.14  # wheeled gear / MGW
-GEAR_ALLOWANCE_KG = 410.0  # gear mass inside the 6 900 kg group sum
 SIXTH_BLADE_INCREMENT_KG = 100.0
 TAIL_INCREMENT_KG = 35.0  # vs the 3.10 m reference: +25 kg at 3.30 m, linear in diameter
 CREW_STATION_X_M = 2.10

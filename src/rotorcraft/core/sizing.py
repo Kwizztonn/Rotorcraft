@@ -24,7 +24,7 @@ from rotorcraft.common.constants import (
     CRUISE_ALTITUDE_M,
     CT7_8A6_DRY_MASS_KG,
     CT7_8A6_MCP_OUTPUT_RPM,
-    GEAR_ALLOWANCE_KG,
+    ENGINE_COUNT,
     GEAR_MASS_FRACTION,
     M1_PAX,
     M1_RADIUS_M,
@@ -42,7 +42,7 @@ from rotorcraft.core.aircraft import AircraftModel
 from rotorcraft.core.airframe_weights import AirframeInputs, afdd_mass_groups
 from rotorcraft.core.engine import Powerplant
 from rotorcraft.core.layout import mast_extension_kg
-from rotorcraft.core.mass import BASE_GROUP_SUM_KG, MassGroup, empty_groups
+from rotorcraft.core.mass import MassGroup, empty_groups
 from rotorcraft.core.mission import Conditions, MissionModel, MissionResult, fly_mission
 from rotorcraft.core.performance import power_grid
 from rotorcraft.core.rotor import RotorDesign, planform_geometry
@@ -147,24 +147,8 @@ def airframe_inputs(design: Design, mgw_kg: float) -> AirframeInputs:
 
 
 def empty_mass_kg(design: Design, mgw_kg: float) -> float:
-    """Empty mass m_E(MGW), kg: the group sum of the selected budget plus the increment."""
-    if design.mass_budget == "afdd":
-        groups = afdd_mass_groups(airframe_inputs(design, mgw_kg))
-        return sum(g.mass_kg for g in groups) + design.extra_empty_kg
-    engine_delta = design.powerplant.count * (
-        design.powerplant.engine.dry_mass_kg - CT7_8A6_DRY_MASS_KG
-    )
-    return (
-        BASE_GROUP_SUM_KG
-        + SIXTH_BLADE_INCREMENT_KG
-        - GEAR_ALLOWANCE_KG
-        + gear_mass_kg(mgw_kg)
-        + design.aircraft.tail.added_mass_kg
-        + rotor_mass_delta_kg(design.aircraft.rotor)
-        + engine_delta
-        + mast_extension_kg(design.aircraft.mast_extension_m)
-        + design.extra_empty_kg
-    )
+    """Empty mass m_E(MGW), kg: the sum of the mass groups of the selected budget."""
+    return sum(g.mass_kg for g in mass_groups(design, mgw_kg))
 
 
 def mass_groups(design: Design, mgw_kg: float) -> list[MassGroup]:
@@ -175,7 +159,12 @@ def mass_groups(design: Design, mgw_kg: float) -> list[MassGroup]:
         return [*groups[:-1], last._replace(mass_kg=last.mass_kg + design.extra_empty_kg)]
     rotor = SIXTH_BLADE_INCREMENT_KG + rotor_mass_delta_kg(design.aircraft.rotor)
     drive = mast_extension_kg(design.aircraft.mast_extension_m) + design.extra_empty_kg
-    return empty_groups(gear_mass_kg(mgw_kg), rotor, design.aircraft.tail.added_mass_kg, drive)
+    # shortcut: only the dry engine mass follows the engine count; the 205 kg installation of the
+    # team estimate stays at two engines. Use the AFDD budget for a three-engine design.
+    pp = design.powerplant
+    engine = pp.count * pp.engine.dry_mass_kg - ENGINE_COUNT * CT7_8A6_DRY_MASS_KG
+    tail = design.aircraft.tail.added_mass_kg
+    return empty_groups(gear_mass_kg(mgw_kg), rotor, tail, drive, engine)
 
 
 def mission_model(design: Design, mgw_kg: float) -> MissionModel:

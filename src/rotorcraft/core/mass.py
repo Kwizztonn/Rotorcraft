@@ -38,7 +38,6 @@ from rotorcraft.common.constants import (
 from rotorcraft.common.types import FloatArray
 
 __all__ = [
-    "BASE_GROUP_SUM_KG",
     "TEAM_GROUPS",
     "CgPoint",
     "MassGroup",
@@ -72,12 +71,15 @@ TEAM_GROUPS = (
     MassGroup("OGP kits and emergency equipment", 385.0, 7.10, 1.50),
     MassGroup("Maturity allowance", 165.0, 6.85, 1.80),
 )
-BASE_GROUP_SUM_KG = sum(g.mass_kg for g in TEAM_GROUPS)
-_ROTOR, _TAIL, _DRIVE, _GEAR = 1, 2, 3, 5
+_ROTOR, _TAIL, _DRIVE, _ENGINE, _GEAR = 1, 2, 3, 4, 5
 
 
 def empty_groups(
-    gear_kg: float, rotor_increment_kg: float, tail_increment_kg: float, drive_increment_kg: float
+    gear_kg: float,
+    rotor_increment_kg: float,
+    tail_increment_kg: float,
+    drive_increment_kg: float,
+    engine_increment_kg: float,
 ) -> list[MassGroup]:
     """Return the twelve groups with the Rev2 updates applied.
 
@@ -85,14 +87,15 @@ def empty_groups(
     ----------
     gear_kg : float
         Landing gear mass at the current MGW.
-    rotor_increment_kg, tail_increment_kg, drive_increment_kg : float
-        Increments to the rotor, tail-rotor and drive groups.
+    rotor_increment_kg, tail_increment_kg, drive_increment_kg, engine_increment_kg : float
+        Increments to the rotor, tail-rotor, drive and engine groups.
     """
     groups = list(TEAM_GROUPS)
     for index, delta in (
         (_ROTOR, rotor_increment_kg),
         (_TAIL, tail_increment_kg),
         (_DRIVE, drive_increment_kg),
+        (_ENGINE, engine_increment_kg),
     ):
         groups[index] = groups[index]._replace(mass_kg=groups[index].mass_kg + delta)
     groups[_GEAR] = groups[_GEAR]._replace(mass_kg=gear_kg)

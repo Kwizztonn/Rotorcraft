@@ -186,7 +186,7 @@ def test_floats_carry_mass_plus_reserve_with_buoyancy_under_cg(mass: float, x_cg
 
 
 def test_fuel_imbalance_is_capped_by_cross_feed() -> None:
-    groups = empty_groups(415.0, 100.0, 25.0, 0.0)
+    groups = empty_groups(415.0, 100.0, 25.0, 0.0, 0.0)
     balanced = cg_envelope(groups, 16, [("TO", 9650.0)], 1976.5, balanced=True)[0]
     worst = cg_envelope(groups, 16, [("TO", 9650.0)], 1976.5)[0]
     # all 16 seats occupied: seat moments cancel, baggage arm 16 x 13.6 x 0.40 plus 100 kg x 1.775

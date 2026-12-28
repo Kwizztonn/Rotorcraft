@@ -53,7 +53,7 @@ def test_yaw_sweep_any_direction():
 
 
 def test_cg_envelope_single_seating_and_weighted_mean():
-    groups = empty_groups(415.0, 100.0, 25.0, 0.0)
+    groups = empty_groups(415.0, 100.0, 25.0, 0.0, 0.0)
     full = cg_envelope(groups, 16, [("TO", 10374.6)], 2007.0)[0]
     assert full.x_min_m == pytest.approx(
         full.x_max_m, abs=1e-12
