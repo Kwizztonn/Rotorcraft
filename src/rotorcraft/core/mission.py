@@ -187,7 +187,10 @@ class _Ledger:
 
     def _cruise(self, h: float, mass: float, dist: float, align: float) -> tuple[float, ...]:
         tas = self._cruise_speed(mass)
-        gs = math.sqrt(tas * tas - self.cond.crosswind_m_s**2) + align * self.cond.along_wind_m_s
+        along_sq = tas * tas - self.cond.crosswind_m_s**2
+        gs = math.sqrt(max(along_sq, 0.0)) + align * self.cond.along_wind_m_s
+        if along_sq <= 0.0 or gs <= 0.0:
+            raise SizingError(f"no ground speed along the track at {tas:.1f} m/s in {self.cond}")
         return self.model.grid(h).power_kw(mass, tas), dist / gs, tas, gs, dist
 
     def _alternate(self, h: float, mass: float, dist: float, align: float) -> tuple[float, ...]:
@@ -224,7 +227,13 @@ def _route(
     for leg, align in (("outbound", -1.0), ("return", 1.0)):
         book.add("Airport take-off" if leg == "outbound" else "FPSO take-off", "TOP", 0.0)
         climb = book.add(f"Climb {leg}", "CL", RESERVE_ALTITUDE_M)
-        book.add(f"Cruise {leg}", "LRC", CRUISE_ALTITUDE_M, radius_m - climb - descent_m, align)
+        cruise = radius_m - climb - descent_m
+        if cruise < 0.0:
+            raise SizingError(
+                f"radius {radius_m / 1000.0:.1f} km is shorter than the climb and the descent, "
+                f"{(climb + descent_m) / 1000.0:.1f} km"
+            )
+        book.add(f"Cruise {leg}", "LRC", CRUISE_ALTITUDE_M, cruise, align)
         book.add(f"Descent {leg}", "DESC", RESERVE_ALTITUDE_M)
         book.add("FPSO landing" if leg == "outbound" else "Airport landing", "TOP", 0.0)
         if leg == "outbound":
@@ -256,6 +265,11 @@ def fly_mission(
     -------
     MissionResult
         Reserve margin = fuel left after the trip - alternate - final reserve.
+
+    Raises
+    ------
+    SizingError
+        The radius is shorter than climb plus descent, or the wind leaves no ground speed.
     """
     fixed = model.empty_kg + CREW_MASS_KG + pax * PAX_MASS_KG
     takeoff = fuel_kg - cond.preflight_kg

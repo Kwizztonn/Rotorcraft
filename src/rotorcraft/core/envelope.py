@@ -30,7 +30,7 @@ from rotorcraft.common.constants import (
     KNOT_M_S,
     PAX_MASS_KG,
 )
-from rotorcraft.common.exceptions import ConvergenceError, ModelInputError
+from rotorcraft.common.exceptions import ConvergenceError, ModelInputError, SizingError
 from rotorcraft.core.aircraft import level_flight
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.closed_form import forward_power_components
@@ -57,6 +57,7 @@ __all__ = [
 
 _RADIUS_STEP_M = 25_000.0  # outward step that brackets the zero-margin radius
 _RADIUS_TOLERANCE_M = 10.0
+_RADIUS_MIN_M = 75_000.0  # first whole step beyond the climb and the descent (50 km at MGW)
 _ENVELOPE_KT = np.arange(40.0, 222.0, 2.0)  # level-flight grid for V_max and the stall limit
 
 
@@ -64,7 +65,8 @@ def radius_payload(sized: SizedDesign, pax_values: list[int]) -> list[dict[str, 
     """Mission radius at zero reserve margin for each passenger count, take-off at MGW.
 
     Fuel = min(tank, MGW - empty - crew - pax); the zero reserve margin is bracketed by
-    25 km steps and found by Brent's method (the margin falls monotonically with radius).
+    25 km steps from 75 km and found by Brent's method (the margin falls with the radius).
+    SizingError when the fuel does not reach 75 km.
     """
     model = mission_model(sized.design, sized.mgw_kg)
     tank = sized.usable_fuel_kg
@@ -79,7 +81,9 @@ def radius_payload(sized: SizedDesign, pax_values: list[int]) -> list[dict[str, 
             return fly_mission(model, radius, pax, fuel, sized.conditions).reserve_margin_kg
 
         # Step out until the margin turns negative; a fixed far bracket would burn the tank dry.
-        hi = _RADIUS_STEP_M
+        if margin(_RADIUS_MIN_M) <= 0.0:
+            raise SizingError(f"{pax} passengers do not reach {_RADIUS_MIN_M / 1000.0:.0f} km")
+        hi = _RADIUS_MIN_M + _RADIUS_STEP_M
         while margin(hi) > 0.0:
             hi += _RADIUS_STEP_M
         radius = brentq(margin, hi - _RADIUS_STEP_M, hi, xtol=_RADIUS_TOLERANCE_M)
@@ -122,15 +126,21 @@ def hover_ceiling_vs_mass(sized: SizedDesign, masses_kg: list[float]) -> list[di
 
 
 def speed_altitude_envelope(sized: SizedDesign, altitudes_m: list[float]) -> list[dict[str, Any]]:
-    """V_max (MCP), tip-Mach and 1 g stall speed limits at MGW against altitude, kt."""
+    """V_max (MCP), tip-Mach and 1 g stall speed limits at MGW against altitude, kt.
+
+    ``trim_kt`` is the fastest grid speed below the first one without a rotor trim solution
+    (the grid top when every speed is solved). ``vmax_power_kt`` is None when there is still
+    power to spare there: the rotor thrust ends the flight before the engines do.
+    """
     ac, pp, m = sized.design.aircraft, sized.design.powerplant, sized.mgw_kg
     speed = _ENVELOPE_KT * KNOT_M_S
     rows = []
     for h in altitudes_m:
         flights = [level_flight(ac, m, h, v) for v in speed]
-        vmax = max_speed_m_s(
-            speed, np.array([f.installed_kw for f in flights]), pp.ratings(h).mcp_aeo_kw
-        )
+        solved = np.array([f.rotor.converged for f in flights])
+        required = np.where(solved, [f.installed_kw for f in flights], np.nan)
+        vmax = max_speed_m_s(speed, required, pp.ratings(h).mcp_aeo_kw)
+        trim = speed.size if solved.all() else int(np.argmin(solved))
         clean = [
             kt for kt, f in zip(_ENVELOPE_KT, flights, strict=True) if f.rotor.stall_fraction == 0.0
         ]
@@ -138,6 +148,7 @@ def speed_altitude_envelope(sized: SizedDesign, altitudes_m: list[float]) -> lis
             {
                 "altitude_m": h,
                 "vmax_power_kt": None if vmax is None else vmax / KNOT_M_S,
+                "trim_kt": float(_ENVELOPE_KT[trim - 1]),
                 "tip_mach_kt": tip_mach_speed_m_s(ac, h) / KNOT_M_S,
                 "stall_kt": float(max(clean)) if clean else None,
             }

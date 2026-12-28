@@ -37,7 +37,7 @@ from rotorcraft.common.constants import (
     TAIL_WIND_EFFECTIVENESS,
     TURN_LOAD_FACTOR,
 )
-from rotorcraft.common.exceptions import ModelInputError
+from rotorcraft.common.exceptions import ConvergenceError, ModelInputError
 from rotorcraft.common.types import FloatArray
 from rotorcraft.core.aircraft import AircraftModel, level_flight
 from rotorcraft.core.atmosphere import hot_day
@@ -109,22 +109,27 @@ def max_speed_m_s(
 ) -> float | None:
     """Fastest speed where the required power meets the available (linear crossing), m/s.
 
-    None when the curve ends with power to spare; ModelInputError when no point has.
+    ``required_kw`` is NaN where the rotor has no trim solution. None when the curve, or its
+    solved part, ends with power to spare; ModelInputError when no point has.
     """
     excess = available_kw - np.asarray(required_kw, dtype=np.float64)
-    if excess[-1] >= 0.0:
-        return None
     ok = np.nonzero(excess >= 0.0)[0]
     if ok.size == 0:
         raise ModelInputError("required power exceeds the available power at every speed")
     i = int(ok[-1])
+    if i + 1 == excess.size or np.isnan(excess[i + 1]):
+        return None
     frac = excess[i] / (excess[i] - excess[i + 1])
     return float(speed_m_s[i] + frac * (speed_m_s[i + 1] - speed_m_s[i]))
 
 
 def _curve(ac: AircraftModel, pp: Powerplant, mass: float, h: float) -> dict[str, Any]:
     speed = _CURVE_KT * KNOT_M_S
-    req = np.array([level_flight(ac, mass, h, v).installed_kw for v in speed])
+    flights = [level_flight(ac, mass, h, v) for v in speed]
+    unsolved = [kt for kt, f in zip(_CURVE_KT, flights, strict=True) if not f.rotor.converged]
+    if unsolved:
+        raise ConvergenceError(f"no rotor trim at {unsolved[0]:.0f} kt, {h:.0f} m, {mass:.0f} kg")
+    req = np.array([f.installed_kw for f in flights])
     mcp = pp.ratings(h).mcp_aeo_kw
     roc = climb_rate_m_s(mcp, req, mass)
     rod = autorotation_descent_m_s(req, mass)
