@@ -572,7 +572,7 @@ def f08_mast(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         1.3,
         [
             "Each degree of tilt adds about 0.5° aft flapping in hover and lifts the cruise nose by 0.5°. Fuselage and "
-            "stabiliser moments are not modelled, so the cruise attitude is a bound; the stabiliser sizes from it."
+            "stabiliser moments are not in this trim, so the cruise attitude is a bound; the static-stability slide has them."
         ],
         size=11.5,
         bold=False,
@@ -869,7 +869,8 @@ def f13_gear_systems(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             ("Open checks", {"size": 13, "color": GREY}),
             (
-                "Dynamic landing loads and the 0.9144 m/s OEI touchdown; tail clearance with the gear compressed; float "
+                f"Drop check: {f2(d['gear_drop']['limit'])} g on the ground at the limit drop, {f2(d['gear_drop']['reserve'])} g at the reserve-energy drop (stroke 0.25 m, strut efficiency 0.80). "
+                "Still open: tyre and side loads; tail clearance with the gear compressed; float "
                 "and exit clearance; emergency extension. All three legs swing 90° aft: the main wheels stow in the sponsons "
                 "behind the float packs, the nose wheel under the cockpit floor.",
                 {"bold": False, "size": 13},

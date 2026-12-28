@@ -18,6 +18,7 @@ from rotorcraft.app import deck_slides_p as pf
 from rotorcraft.app import deck_slides_r as r
 from rotorcraft.app import deck_slides_s as sy
 from rotorcraft.app import deck_slides_u as u
+from rotorcraft.app import deck_slides_v as v
 from rotorcraft.app import deck_slides_z as z
 from rotorcraft.app.deck_content import equation_registry
 from rotorcraft.app.deck_kit import DeckKit
@@ -65,6 +66,8 @@ ORDER = (
     ln.l06_tail,
     b.s21_cg_flapping,
     n.f08_mast,
+    v.v01_stability,
+    v.v02_stabiliser_size,
     g.g01_clearance,
     z.z03_tail_wheel,
     _D[5],
@@ -126,6 +129,7 @@ ORDER = (
     e.e04_tip_sources,
     e.e05_blade_trace,
     e.e06_prouty_cards,
+    v.v03_dollars,
     bk.k01_book_check,
     bk.k02_ops_limits,
     c.s32_references,

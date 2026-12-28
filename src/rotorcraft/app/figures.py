@@ -15,6 +15,7 @@ from rotorcraft.app import charts_ops as co
 from rotorcraft.app import charts_perf as cp
 from rotorcraft.app import charts_rev3 as c3
 from rotorcraft.app import charts_rotor as cr
+from rotorcraft.app import charts_stability as cs
 from rotorcraft.app import figures_blade as fb
 from rotorcraft.app import figures_clearance as fc
 from rotorcraft.app import figures_dimensions as fd
@@ -83,6 +84,7 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "disc_mach": ch.fig_disc_mach,
     "tip_speed_space": ch.fig_tip_speed_space,
     "engine_options": ch.fig_engine_options,
+    "pitch_stability": cs.fig_pitch_stability,
 }
 
 
