@@ -18,6 +18,7 @@ Masses, powers, fuel, speeds and dimensions are unchanged (ADR 0029).
 ### Changed
 - `power_curve` in `output/review.json`: the closed-form terms are in each row (`notes`), not in one top-level block.
 - Group report: AI declaration covers this check. The individual report is unchanged.
+- `pyproject.toml`: `_Disc.__init__` moved to the 100 % critical targets; the rest of `core/forward.py` stays at 98 %.
 
 ## 0.25.0 — 2026-12-28 (slide decks brought up to date)
 
