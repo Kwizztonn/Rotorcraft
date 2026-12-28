@@ -47,7 +47,7 @@ def test_forward_trim_converges_with_small_hub_moments():
 
 
 def test_linear_inflow_is_larger_behind_the_hub():
-    # Glauert: lambda_i = lambda_0 (1 + k_x x cos psi), psi = 0 at the tail [Leishman2006, Eq. 3.175].
+    # Glauert: lambda_i = lambda_0 (1 + k_x x cos psi), psi = 0 aft [Leishman2006, Eq. 3.175].
     design, atmos = RotorDesign(), hot_day(1830.0)
     speed = 80.0
     disc = _Disc(design, atmos, 97_000.0, speed, 0.0, 0.0)

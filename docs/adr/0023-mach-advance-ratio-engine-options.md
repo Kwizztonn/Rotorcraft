@@ -11,7 +11,7 @@ advance-ratio analysis, and asked what other engines would change. Rev3.8 stays 
 
 1. **Whole-disc check.** `core/advance_ratio.py` compares the normal Mach number with the measured
    section M_dd [Bousman2003] over the trimmed disc, not only at the tip. The critical station is
-   r/R 0.93, just inboard of the swept tip, at azimuth 92°.
+   r/R 0.93, just inboard of the swept tip, at azimuth 88° (92° before the inflow sign fix, ADR 0029).
 2. **Results at MGW, 1,830 m, ISA+15.**
 
    | Speed | mu | tip Mach | M_n - M_dd | disc area over M_dd | stall ratio |

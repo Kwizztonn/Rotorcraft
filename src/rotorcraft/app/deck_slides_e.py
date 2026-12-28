@@ -350,13 +350,13 @@ def e05_blade_trace(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.notes(
         s,
-        "EN: The trace follows one station, 0.9R, around the disk at V_LRC: the angle of attack and the stall ratio peak "
-        "on the retreating side near 270 degrees, the Mach number on the advancing side near 90 degrees; the dashed line "
+        "EN: The trace follows one station, 0.9R, around the disk at V_LRC: the angle of attack peaks near 264 degrees "
+        "and the stall ratio near 242 degrees, both on the retreating side, the Mach number on the advancing side near 90 degrees; the dashed line "
         "is the tip, which passes the SC1095 drag-divergence Mach. Halving or doubling the radial and azimuthal stations "
         "moves the results by hundredths of a percent, so the discretisation is not a source of error. This is "
         "verification; validation against measured UH-60A airloads remains open.\n"
-        "TR: İz, V_LRC'de diskte 0,9R istasyonunu izliyor: hücum açısı ve stall oranı gerileyen tarafta 270 derece "
-        "civarında, Mach ilerleyen tarafta 90 derece civarında tepe yapıyor; kesikli çizgi uç, SC1095'in sürükleme "
+        "TR: İz, V_LRC'de diskte 0,9R istasyonunu izliyor: hücum açısı 264, stall oranı 242 derece civarında, ikisi de gerileyen tarafta, "
+        "Mach ilerleyen tarafta 90 derece civarında tepe yapıyor; kesikli çizgi uç, SC1095'in sürükleme "
         "ıraksama Mach'ını geçiyor. Radyal ve azimut istasyonlarını yarıya indirmek ya da ikiye katlamak sonuçları "
         "yüzdenin yüzde biri düzeyinde (en çok %0,02) değiştiriyor; ayrıklaştırma hata kaynağı değil. Bu doğrulama; ölçülmüş UH-60A "
         "yükleriyle geçerleme açık kaldı.",
