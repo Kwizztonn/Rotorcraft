@@ -14,8 +14,8 @@ from rotorcraft.common.constants import (
     RESERVE_ALTITUDE_M,
 )
 from rotorcraft.common.exceptions import ConvergenceError, ModelInputError, SizingError
-from rotorcraft.core import envelope, point_performance
-from rotorcraft.core.aircraft import AircraftModel
+from rotorcraft.core import advance_ratio, envelope, point_performance, sizing
+from rotorcraft.core.aircraft import AircraftModel, level_flight
 from rotorcraft.core.engine import EngineSpec, Powerplant
 from rotorcraft.core.envelope import radius_payload, speed_altitude_envelope
 from rotorcraft.core.mission import Conditions, MissionModel, fly_mission
@@ -26,7 +26,13 @@ from rotorcraft.core.performance import (
     SpeedSchedule,
 )
 from rotorcraft.core.rotor import RotorDesign
-from rotorcraft.core.sizing import Design, SizedDesign, empty_mass_kg, mass_groups
+from rotorcraft.core.sizing import (
+    Design,
+    SizedDesign,
+    empty_mass_kg,
+    mass_groups,
+    size_design,
+)
 
 MASS, SPEED = np.meshgrid(GRID_MASSES_KG, GRID_SPEEDS_M_S / KNOT_M_S, indexing="ij")
 # Hand-made bucket curve, kW: minimum at 80 kt, 1,000 kW at 9,000 kg, close to the real aircraft.
@@ -206,3 +212,28 @@ def test_engine_refuses_invalid_values(field):
 def test_specific_fuel_consumption_needs_positive_power(power_kw):
     with pytest.raises(ModelInputError):
         Powerplant().psfc_kg_kwh(power_kw, 0.0)
+
+
+def test_a_rotor_speed_without_trim_gives_no_row():
+    # Regression: 220 rpm at V_LRC has no trim solution, but its power and stall ratio were used.
+    base = AircraftModel()
+    slow = replace(base, rotor=replace(base.rotor, rpm=220.0))
+    state = level_flight(slow, 9613.66, CRUISE_ALTITUDE_M, 165.4 * KNOT_M_S, retain=True)
+    assert not state.rotor.converged
+    with pytest.raises(ConvergenceError, match="220 rpm"):
+        advance_ratio._row(slow, 9613.66, 165.4 * KNOT_M_S, state)
+
+
+def test_sizing_search_starts_at_the_heaviest_mass_with_a_trim_solution(monkeypatch):
+    # Regression: an engine that closes at 9.3 t was refused because 11.8 t has no trim solution.
+    def fly(design, mass, *args):
+        if mass > limit_kg:
+            raise ConvergenceError("no rotor trim")
+        return SimpleNamespace(reserve_margin_kg=mass - 9300.0)
+
+    monkeypatch.setattr(sizing, "_fly", fly)
+    limit_kg = 11250.0
+    assert sizing._search_top(Design(), Conditions()) == (11200.0, 1900.0)  # exact 100 kg steps
+    limit_kg = 0.0
+    with pytest.raises(SizingError, match="no search mass"):
+        size_design(Design())

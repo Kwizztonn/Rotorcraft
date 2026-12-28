@@ -24,7 +24,7 @@ from rotorcraft.common.constants import (
     G_M_S2,
     KNOT_M_S,
 )
-from rotorcraft.common.exceptions import ModelInputError
+from rotorcraft.common.exceptions import ConvergenceError, ModelInputError
 from rotorcraft.core.aircraft import AircraftModel, LevelFlight, level_flight
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.hover import RotorState
@@ -43,7 +43,7 @@ __all__ = [
 
 FloatArray = npt.NDArray[np.float64]
 _SWEEP_KT = range(20, 190, 10)  # and V_LRC, V_max
-_RPM_SWEEP = (220.0, 230.0, 240.0, 248.0, 260.0, 270.0)
+_RPM_SWEEP = (230.0, 240.0, 248.0, 260.0, 270.0)  # no trim solution at V_LRC with 220 rpm
 _COLD_DAY_OFFSET_K = -55.0  # -40 degC at sea level
 _DAYS = (  # label, altitude m, ISA offset K
     ("Cruise 1830 m, ISA+15", CRUISE_ALTITUDE_M, DELTA_ISA_K),
@@ -130,6 +130,11 @@ def divergence_check(design: RotorDesign, state: RotorState) -> DivergenceCheck:
 
 
 def _row(ac: AircraftModel, mass_kg: float, speed_m_s: float, s: LevelFlight) -> dict[str, Any]:
+    if not s.rotor.converged:
+        raise ConvergenceError(
+            f"no rotor trim at {speed_m_s / KNOT_M_S:.0f} kt, "
+            f"{ac.rotor.rpm:.0f} rpm, {mass_kg:.0f} kg"
+        )
     mu = speed_m_s / ac.rotor.tip_speed_m_s
     return {
         "speed_kt": speed_m_s / KNOT_M_S,

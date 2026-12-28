@@ -9,6 +9,8 @@ Masses, powers, fuel, speeds and dimensions of Rev3.8 are unchanged (ADR 0030).
   the 30 s power ends after 30 s. The lowest rotor speed is 90.8 %, not 91.8 %; the floor is 90 %.
 - `core/point_performance.py`, `core/envelope.py`, `core/performance.py`: a rotor state without a trim solution gives no
   power and no V_max. The power-limited speeds at 4,000 m and 4,500 m are removed from the chart.
+- `core/advance_ratio.py`, group report: the 220 rpm row of the rotor-speed trade is removed, because the rotor cannot
+  make the thrust at V_LRC. `core/sizing.py`: the search starts at the heaviest mass with a trim solution.
 - `core/mission.py`, `core/performance.py`: a radius shorter than climb plus descent, and a wind that leaves no ground
   speed, raise `SizingError`.
 - `core/mass.py`, `core/sizing.py`: the empty mass is the sum of the groups for every engine and budget.

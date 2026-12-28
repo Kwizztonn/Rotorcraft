@@ -16,6 +16,7 @@ than the Rev2 one changes the empty mass by the AFDD blade + hub difference.
 import math
 from dataclasses import dataclass, field, replace
 
+import numpy as np
 from scipy.optimize import brentq
 
 from rotorcraft.common.constants import (
@@ -44,7 +45,7 @@ from rotorcraft.core.engine import Powerplant
 from rotorcraft.core.layout import mast_extension_kg
 from rotorcraft.core.mass import MassGroup, empty_groups
 from rotorcraft.core.mission import Conditions, MissionModel, MissionResult, fly_mission
-from rotorcraft.core.performance import power_grid
+from rotorcraft.core.performance import GRID_MASSES_KG, power_grid
 from rotorcraft.core.rotor import RotorDesign, planform_geometry
 from rotorcraft.core.weights import rotor_weights
 
@@ -64,6 +65,7 @@ __all__ = [
 ]
 
 _MGW_UPPER_KG = 11800.0
+_BRACKET_STEP_KG = 100.0  # upper bracket: step down while the rotor has no trim solution
 _BRACKET_FUEL_KG = 100.0  # lower bracket: empty + payload + a little fuel (margin < 0 there)
 _MARGIN_TOL_KG = 1e-6
 
@@ -212,6 +214,18 @@ class SizedDesign:
         return _fly(self.design, self.mgw_kg, radius_m, pax, cond, tank_kg)
 
 
+def _search_top(design: Design, cond: Conditions) -> tuple[float, float]:
+    """Heaviest search mass whose Mission 1 has a rotor trim solution, and its margin, kg."""
+    for mass in np.arange(_MGW_UPPER_KG, GRID_MASSES_KG[0], -_BRACKET_STEP_KG):
+        try:
+            return float(mass), _fly(
+                design, mass, M1_RADIUS_M, M1_PAX, cond, None
+            ).reserve_margin_kg
+        except ConvergenceError:
+            continue
+    raise SizingError("no search mass has a rotor trim solution on Mission 1")
+
+
 def size_design(design: Design = Design(), cond: Conditions = Conditions()) -> SizedDesign:
     """Close MGW on Mission 1 and size the Mission 2 payload and tank.
 
@@ -229,13 +243,13 @@ def size_design(design: Design = Design(), cond: Conditions = Conditions()) -> S
     """
     payload = CREW_COUNT * CREW_MEMBER_MASS_KG + M1_PAX * PAX_MASS_KG
     lower = empty_mass_kg(design, _MGW_UPPER_KG) + payload + _BRACKET_FUEL_KG
-    top = _fly(design, _MGW_UPPER_KG, M1_RADIUS_M, M1_PAX, cond, None).reserve_margin_kg
-    if lower >= _MGW_UPPER_KG or top < 0.0:
-        raise SizingError(f"Mission 1 does not close below {_MGW_UPPER_KG:.0f} kg: {top:.0f} kg")
+    upper, top = _search_top(design, cond)
+    if lower >= upper or top < 0.0:
+        raise SizingError(f"Mission 1 does not close below {upper:.0f} kg: {top:.0f} kg")
     mgw, info = brentq(
         lambda m: _fly(design, m, M1_RADIUS_M, M1_PAX, cond, None).reserve_margin_kg,
         lower,
-        _MGW_UPPER_KG,
+        upper,
         xtol=1e-7,
         full_output=True,
     )
