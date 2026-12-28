@@ -1,0 +1,132 @@
+[
+ {
+  "item": "Take-off mass, kg",
+  "design": 9613.656933245382,
+  "larger": 9648.745959113217
+ },
+ {
+  "item": "Empty mass, kg",
+  "design": 6354.103954327573,
+  "larger": 6384.161921796216
+ },
+ {
+  "item": "Usable fuel, L",
+  "design": 2358.9909169114762,
+  "larger": 2365.165358382221
+ },
+ {
+  "item": "Drag area, m2",
+  "design": 2.8199052916332925,
+  "larger": 2.8541052916332923
+ },
+ {
+  "item": "Hover power, kW",
+  "design": 2161.747757800953,
+  "larger": 2171.9301297520333
+ },
+ {
+  "item": "Cruise power, mission 1 outbound, kW",
+  "design": 1958.6952326657752,
+  "larger": 1967.5170868321118
+ },
+ {
+  "item": "Trip fuel, mission 1, kg",
+  "design": 914.8579874228705,
+  "larger": 918.7713304892511
+ },
+ {
+  "item": "Trip fuel, mission 2, kg",
+  "design": 1555.7588032688072,
+  "larger": 1562.8840293690673
+ },
+ {
+  "item": "Fuel margin, mission 2, kg",
+  "design": 64.13207258224537,
+  "larger": 61.02740078391838
+ },
+ {
+  "item": "Long-range cruise speed, m/s",
+  "design": 85.07673421051909,
+  "larger": 84.90346576886793
+ },
+ {
+  "item": "Maximum speed at 1830 m, kt",
+  "design": 189.66722045593312,
+  "larger": 188.87081218156803
+ },
+ {
+  "item": "Best climb at sea level, m/s",
+  "design": 17.0198179203292,
+  "larger": 16.899311796024573
+ },
+ {
+  "item": "Hover ceiling, engine power, m",
+  "design": 3128.90625,
+  "larger": 3093.75
+ },
+ {
+  "item": "Hover ceiling, tail rotor, m",
+  "design": 1312.5,
+  "larger": 1271.484375
+ },
+ {
+  "item": "OEI hover margin, mission 1, kW",
+  "design": 67.48720534855511,
+  "larger": 58.17074747745755
+ },
+ {
+  "item": "OEI climb at V_TOSS, m/s",
+  "design": 2.1845251874934997,
+  "larger": 2.097686837779565
+ },
+ {
+  "item": "Runway take-off distance, m",
+  "design": 221.01014369823955,
+  "larger": 221.11398956660005
+ },
+ {
+  "item": "CG, front limit, m",
+  "design": 6.515530992742526,
+  "larger": 6.540742935583028
+ },
+ {
+  "item": "CG, rear limit, m",
+  "design": 6.686302556417494,
+  "larger": 6.712924648920727
+ },
+ {
+  "item": "CG at 6838 kg, m",
+  "design": 6.786520825095163,
+  "larger": 6.816200396575089
+ },
+ {
+  "item": "Flapping aft, largest, deg",
+  "design": 6.133300368121056,
+  "larger": 5.853512023188632
+ },
+ {
+  "item": "Body pitch at 135 kt, deg",
+  "design": -4.803987098823377,
+  "larger": -4.560393719131489
+ },
+ {
+  "item": "Smallest margin of the door frame",
+  "design": 0.08369910079128928,
+  "larger": 0.08027080301676626
+ },
+ {
+  "item": "Aircraft in the fleet",
+  "design": 9,
+  "larger": 9
+ },
+ {
+  "item": "Fuel per day, kg",
+  "design": 43008.32990187346,
+  "larger": 43201.70788374161
+ },
+ {
+  "item": "Price of one aircraft, US$ of 2025",
+  "design": 31171725.902378656,
+  "larger": 31240030.050510466
+ }
+]
