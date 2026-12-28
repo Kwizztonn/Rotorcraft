@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.26.0 — 2026-12-28 (aerodynamic check of Rev3.8)
+
+Masses, powers, fuel, speeds and dimensions are unchanged (ADR 0029).
+
+### Fixed
+- `core/forward.py`: the linear inflow is larger over the rear of the disc. The disc map mirrors fore and aft, the peak
+  stall ratio at V_LRC moves from 294° to 246°, and the lateral cyclic A1 changes sign.
+- `core/envelope.py`: the lecture power equation uses the trim thrust of each speed and the mast drag. The largest
+  difference from 40 kt is 4.2 % at sea level and 5.5 % at 1,830 m, not 2 %.
+- Reports and decks: the reason for the 16.40 m rotor (lowest hover power only at a fixed 248 rpm).
+
+### Added
+- `core/point_performance.py`: `tail_hover_margin` and `hover_ceiling_tail_m`; `tail_m` in the WAT rows and a third
+  curve in the WAT chart. The 3,129 m and 2,525 m ceilings are now called power limits.
+
+### Changed
+- `power_curve` in `output/review.json`: the closed-form terms are in each row (`notes`), not in one top-level block.
+- Group report: AI declaration covers this check. The individual report is unchanged.
+
 ## 0.25.0 — 2026-12-28 (slide decks brought up to date)
 
 The calculations and the reports are unchanged. The user asked for slides again after round 28.

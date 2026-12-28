@@ -67,7 +67,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Anhedral hover credit: induced power × (1.02)^-1.5 | Source [Sikorsky1987RD] | UH-60A flight test, +2 % GW; hover only (bib authors/year UNVERIFIED) |
 | Drag-divergence Mach 0.814 (SC1095) / 0.798 (SC1094 R8) | Bousman (2003) | replaces the Rev2 value 0.85; with the swept tip M_n 0.819 at V_LRC |
 | CD0 0.0095, CD2 0.011 | Rev2 | |
-| κ hover 1.055, κ forward 1.16, wake skew 0.46 | Rev2 | |
+| κ hover 1.055, κ forward 1.16, wake skew 0.46 | Rev2 | skew: more inflow aft [Leishman2006, Eq. 3.175]; published models give more (Drees 0.88 at V_LRC), small effect (ADR 0029) |
 | Flap/lag hinge 0.382 m (UH-60A scaled), mast tilt 4.5° fwd | Team | |
 | Hub 4.55 m above ground, flapping stop 10° | Team | ADR 0007, 0.27 m roof gap at the stop |
 | No tip masses; blade inertia uniform from the hinge | Team | ADR 0008; J = 11,101 kg m², J/(mR²) 0.0171 |
@@ -80,7 +80,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Value | Status | Note |
 |---|---|---|
 | Ø3.38 m, 4 blades, 1,200 rpm, c 0.26 m | Team | Ø from the yaw sweep (ADR 0003) |
-| FM 0.70 at R 1.55 m; fin effectiveness 0.75 | Team | |
+| FM 0.70 at R 1.55 m; fin effectiveness 0.75 | Team | 0.75 limits the calm hover at MGW to about 1,300 m; 0.85 gives 2,240 m (ADR 0029) |
 | Tip gap to main rotor ≥ 0.30 m; tail arm 10.20 m | Team | |
 | Hub z 3.10 m; bumper at x 17.30 m, z 1.33 m: first contact 8.3° ≥ 8°, disc 8.9° | Source | Prouty1990 Ch. 10 flare angle (ADR 0010) |
 | Rigid gear: oleo stroke and tyre deflection not modelled | Team | stated on the clearance slide (ADR 0010) |

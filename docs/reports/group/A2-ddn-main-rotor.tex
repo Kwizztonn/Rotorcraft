@@ -38,7 +38,7 @@ in cruise at 1,830~m. (4)~No strong drag rise at the advancing blade tip. (5)~Lo
 \caption{Options for the main rotor. The stall number is the used part of the maximum lift on the retreating blade; 1 means stall.}\label{tab:A2-options}
 \begin{tabularx}{\linewidth}{L{27mm}L{41mm}Y}\toprule
 Choice & Options & Result\\\midrule
-Diameter & 15.6 / 16.4 / 17.2~m & Hover power 2,185 / 2,162 / 2,175~kW; the last one is 8~mm over the deck limit\\
+Diameter & 15.6 / 16.4 / 17.2~m at 248~rpm & Hover power 2,185 / 2,162 / 2,175~kW; the last one is 8~mm over the deck limit\\
 Blades, chord 0.49~m & 4 / 5 / 6 / 7 & Stall number at 135~kt: no balance / 0.99 / 0.78 / 0.67\\
 Rotor speed & 230 / 240 / 248 / 260~rpm & Stall number at 165~kt: 1.16 / 0.99 / 0.90 / 0.79; drag rise grows with rpm\\
 Twist & $-8^{\circ}$ / $-14^{\circ}$ / $-18^{\circ}$ / $-20^{\circ}$ & Hover power 2,197 / 2,165 / 2,162 / 2,166~kW\\
@@ -47,8 +47,10 @@ Tip & Straight / swept and drooped & Hover power 2,214 / 2,162~kW\\\bottomrule
 
 \fig[0.95]{stall}{A2-stall}{Left: stall number for the blade options at 135~kt, 1,830~m, 9,614~kg. Right: stall number over the disc for the selected six blades.}
 
-\textbf{Reasons.} \emph{What sized the diameter?} Hover power. Below 16.4~m the rotor needs more power to push the air down; above it the friction of the longer blades costs more, and the
-deck limit is near. \emph{Why six blades?} At cruise speed the blade that moves backward sees slow air and needs area to carry its share. Five blades would need a chord of 0.59~m
+\textbf{Reasons.} \emph{What sized the diameter?} At 248~rpm the hover power is lowest near 16.4~m: a smaller rotor needs more power to push the air down, and in a larger one the friction of
+the faster, longer blades costs more. If the rotor turns slower as it grows (213~m/s at the tip, same solidity), the hover power keeps falling, to 2,134~kW for 17.0~m, and the deck limit ends this at
+17.18~m. This gain is small. In a study with the full mass loop, made at an earlier mass of 9,650~kg, a 17.1~m rotor with the same chord added 112~kg of maximum mass, saved 27~kW in hover and
+carried no more passengers. So the diameter stayed at 16.40~m. \emph{Why six blades?} At cruise speed the blade that moves backward sees slow air and needs area to carry its share. Five blades would need a chord of 0.59~m
 for the same margin. Six narrower blades carry less load each and move the vibration to a higher frequency; the price is a larger hub.
 \emph{Why 213~m/s at the tip?} A slower rotor stalls at 165~kt, and a faster one is noisier and reaches the drag rise of high Mach numbers. 248~rpm keeps 10~\% distance to stall.
 \emph{Why this shape?} The wide inner part carries the lift, the taper and the twist lower the hover power, the sweep delays the drag rise at the advancing tip, and the
