@@ -5,6 +5,7 @@ Every value the sizing uses, where it comes from and how much it matters. The co
 freeze the sizing is ADR 0008; the Rev3.4 tip and the closed open items are ADR 0012; the sponson
 fuel cells are ADR 0019, the parasite-drag build-up ADR 0020 and the final freeze ADR 0021. Mach, advance
 ratio and engine alternatives are ADR 0023, the float pack ADR 0024, the door surround ADR 0025.
+Inputs without a source are checked one by one in `docs/input-audit.md` (ADR 0033).
 
 **Status**: **RFP** = fixed by the Bell/VFS 44th SDC RFP [BellVFS2026RFP];
 **Source** = taken from a cited document; **Lecture** = UUM 527E course notes; **Team** = team
@@ -66,14 +67,14 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Tip: 20° sweep and 20° anhedral from 0.929R | Source [Guillet1984; Robinson2008BERPIV] | ADR 0012; M_n at V_LRC 165 kt 0.819 vs M_dd 0.814 (+0.6 %, inside Johnson §8.4 5–10 %; ADR 0020) |
 | Anhedral hover credit: induced power × (1.02)^-1.5 | Source [Sikorsky1987RD] | UH-60A flight test, +2 % GW; hover only (bib authors/year UNVERIFIED) |
 | Drag-divergence Mach 0.814 (SC1095) / 0.798 (SC1094 R8) | Bousman (2003) | replaces the Rev2 value 0.85; with the swept tip M_n 0.819 at V_LRC |
-| CD0 0.0095, CD2 0.011 | Rev2 | |
+| CD0 0.0095, CD2 0.011 | Rev2 | +10 % leaves every requirement met (section 10) |
 | κ hover 1.055, κ forward 1.16, wake skew 0.46 | Rev2 | skew: more inflow aft [Leishman2006, Eq. 3.175]; published models give more (Drees 0.88 at V_LRC), small effect (ADR 0029) |
 | Flap/lag hinge 0.382 m (UH-60A scaled), mast tilt 4.5° fwd | Team | |
 | Hub 4.55 m above ground, flapping stop 10° | Team | ADR 0007, 0.27 m roof gap at the stop |
 | No tip masses; blade inertia uniform from the hinge | Team | ADR 0008; J = 11,101 kg m², J/(mR²) 0.0171 |
 | Flat-plate area 2.82 m² (rear × 4.1/3.4, side 9.0) | Source [Prouty1990, Ch. 4; Johnson2013, §8.6] | component build-up × 1.20, `core/drag.py` (ADR 0020); was 3.4 m² team value |
-| Hover download 3 % of weight, gone by 25 m/s | Rev2 | |
-| Climb power factor 1.12 | Rev2 | |
+| Hover download 3 % of weight, gone by 25 m/s | Rev2 | low: strips give 4.7–5.0 %, about 27 kW per 1 % (`docs/input-audit.md`, finding 1) |
+| Climb power factor 1.12 | Rev2 | climb efficiency 0.89 against 0.91 of Prouty; +10 % adds 1 kg |
 
 ## 5. Tail rotor
 
@@ -118,7 +119,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 
 Course brief strikes §2.5 (graduate rotor task) and §2.6: 1-s rotor droop, tip masses, elastic
 modes and the fan plot are not part of the sizing. The lag whirl frequencies for ground resonance
-are computed (ADR 0012); the gear/damper check and mast bending are not.
+are computed (ADR 0012); the gear/damper check is not. Mast bending has a hand check only (`docs/input-audit.md`, finding 7).
 
 ## 9. Lecture cross-checks
 
@@ -185,27 +186,27 @@ SL ISA+15 (ρ 1.1644); power curve at the cruise mid-mass 9,455 kg, 1,830 m ISA+
 | Advancing-tip Mach limit 0.92 | upper book value [Prouty1990, Ch. 10] | V = 0.92 a − ΩR at ISA+15: 210 kt SL, 198 kt at 1,830 m, above the power-limited V_max 195 / 190 kt; −40 °C at SL: 133 kt | pass on the design day; a cold day needs a speed limit (ADR 0023) |
 | Ground resonance | lag modes [Seddon2011, §4.4.6] | regressive 3.0 Hz, progressive 5.3 Hz (ν_ζ 0.27/rev, 4.13 Hz rotor) | gear and dampers must keep body modes off 3 Hz (not analysed) |
 
-## 10. Sensitivities (re-sized each time; Rev3.4 base MGW 9,650.4 kg, f 3.4 m²)
+## 10. Sensitivities (Rev3.8, sized again for each change)
 
 | Change | ΔMGW (kg) | OEI M1 hover (kW) | M2 margin (kg) |
 |---|---|---|---|
-| Base | 0 | +63.7 | +26.1 |
-| Flat-plate area +10 % | +33.8 | +57.8 | +4.8 |
-| CD0 +10 % | +25.2 | +21.2 | +13.7 |
-| Driveline efficiency 0.95 | +19.0 | +18.0 | +16.8 |
-| κ forward +5 % | +11.6 | +61.4 | +21.6 |
-| Accessories 60 kW | +9.2 | +47.0 | +21.7 |
-| Hover download 5 % | −0.1 | +13.0 | +25.8 |
-| κ hover +5 % | 0.0 | −18.9 | +26.1 |
-| Fuel flow at GE part-power SFC (× 1.117) | +174.3 | — | 9 pax, −51.4 |
+| Base | 0 | +67.5 | +64.1 |
+| Flat-plate area +10 % | +31.1 | +62.1 | +44.7 |
+| CD0 +10 % | +25.2 | +25.0 | +51.9 |
+| Driveline efficiency 0.95 | +17.9 | +22.0 | +55.4 |
+| κ forward +5 % | +11.6 | +65.2 | +60.3 |
+| Accessories 60 kW | +8.9 | +50.8 | +59.9 |
+| Hover download 5 % | +0.2 | +16.8 | +64.1 |
+| Hover download 7 % | +0.4 | −34.5 | +64.1 |
+| κ hover +5 % | 0.0 | −14.5 | +64.1 |
+| Fixed systems at the top of the NDARC range | +119.3 | +34.4 | +61.3 |
+| Fuel flow at GE part-power SFC (× 1.112) | +166.9 | +34.2 | −5.8, so 9 pax |
 
-These rows were run on the Rev3.4 base and were not re-run for Rev3.8; the drag build-up
-(ADR 0020, f −17 %) moved MGW −0.6 % and the M2 margin +39 kg, in line with the flat-plate row.
-Two rows were checked again on Rev3.8: κ hover +5 % gives an OEI margin of −14.5 kW (base +67.5 kW), and
-the GE part-power SFC (× 1.112) gives MGW 9,774 kg, 9 passengers on M2 and −5.7 kg margin with ten.
-The sizing (MGW) is robust: except for the fuel flow, no single change moves it more than 0.4 %. The OEI
-hover margin at the M1 FPSO mass is less robust: κ hover +5 % makes it negative (Rev3.3: five of seven).
-The GE part-power SFC case is the largest single risk: MGW +1.7 % and M2 loses a passenger.
+`scripts/input_audit.py` gives these rows and the rest of the 21 changes (`docs/input-audit.md`). The sizing is robust: except
+for the fuel flow and the fixed systems, no single change moves MGW by more than 0.4 %. The OEI hover margin at the M1 FPSO mass is
+less robust: κ hover +5 % or a download of 7 % makes it negative. The GE part-power SFC is the largest
+single risk: MGW +1.7 % (9,781 kg) and M2 loses a passenger. `core/fuel_audit.py` gives 9,774 kg for the same case,
+because there the fuel pipes keep the size of the design flow.
 
 ## 11. Open items
 
@@ -216,6 +217,7 @@ The GE part-power SFC case is the largest single risk: MGW +1.7 % and M2 loses a
 - Static stability (`core/static_stability.py`, ADR 0031): fixed controls, constant speed, 1,830 m ISA+15. Without
   help the aircraft is unstable in pitch at most speeds; neutral stability needs up to 6.3 m² of stabiliser at a
   fixed CG. A heavier tail moves the CG aft; the re-sized study (ADR 0032) gives +77 kN m/rad at 3.0 m² and +13 at 5.0 m².
+  3.0 m² is normal for a fixed stabiliser, so the design keeps it and the flight control system must survive a failure.
 - Dollar estimate (`core/cost.py`): 10 % optional equipment [HarrisScully1998], prices × 2.17 from 1994 to 2025
   [BLSCPIU2025], fuel 2.114 US$/gal [EIAJetFuel2025]; an extra, not the cost result of the Brief.
 - Gear drop (`core/gear_drop.py`): stroke 0.25 m (team), strut efficiency 0.80 [PolyULandingGear], rigid tyre.
@@ -226,13 +228,13 @@ The GE part-power SFC case is the largest single risk: MGW +1.7 % and M2 loses a
   data (not modelled).
 - V_max is above the μ 0.40 guide for the maximum speed; vibratory loads there are not computed (ADR 0023).
 - CT7-8A6 SFC is a T700 proxy; GE's part-power value for the class is 11.2 % above the model's
-  cruise SFC [Donohie1986ERF]. Re-closed at that SFC: MGW 9,774 kg, M2 9 pax (section 10).
+  cruise SFC [Donohie1986ERF]. Re-closed at that SFC: MGW 9,774 to 9,781 kg, M2 9 pax (section 10).
 - Maintenance: CTM model gives $934 per flight hour (1994 $, a parts-and-labour cost index)
   [Johnson2012NDARC; HarrisScully1998];
   MH/FH from comparable types: H175 1.2, scheduled tasks only [AirbusH175Brochure, p. 11]; S-92 fleet
   average 2.5, wider scope [Sikorsky2006CSARX]. Neither is a figure for our design.
 - Ground resonance: regressive lag mode 3.0 Hz computed, the gear/damper check is not done; mast
-  bending not checked.
+  bending has a hand check only (`docs/input-audit.md`).
 - Ditching: float volumes from `core/ditching.py`, in fresh water with 25 % excess buoyancy [FAAAC29-2C];
   anti-inversion floats (40 kg) and raft mass (48 kg) are UNVERIFIED. The float pack (34:1, one 1981
   system) fills its bay to about 2 % and needs a supplier quote (ADR 0024).
