@@ -104,7 +104,7 @@ def equation_registry(d: Data) -> dict[str, str]:
         "ratings": r"P_{TOP} = 1.10\,P_{MCP},\quad P_{OEI} = 1.37\,P_{MCP}",
         "install": r"\frac{P_{inst}}{P_{cat}(1 - 0.045)} = (1 - 1.07\,\Delta\theta - 5.4\,\Delta\theta^2)(1 + 1.14\,\Delta\delta + 0.2\,\Delta\delta^2)",
         "static": r"P_{inst}(m_{lim}, V) = P_{OEI,30s}",
-        "preq": r"P_{req} = P_{level}(m, V) + k\,m g\,w + m V \dot{V}",
+        "preq": r"P_{req} = P(m, V, \dot{h}) + S\,(n-1) + m V \dot{V} + m \dot{h} \ddot{h}",
         "erotor": r"\frac{dE_R}{dt} = P_{av} - P_{req},\quad E_R = \frac{1}{2} I \Omega^2",
         "nr": r"n_R = \sqrt{E_R/E_{R0}} \geq 0.90,\quad w_{td} \leq 0.9144\ \mathrm{m/s}",
         "ib": r"I_b = \int_{x_0 R}^{R} m\,r^2\,dr = \frac{m_b R^2 (1 + x_0 + x_0^2)}{3}",

@@ -32,7 +32,7 @@ def p01_dimensions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"{f2(m['main_rotor_diameter_m'])} m rotor, {f2(m['hub_height_m'])} m to the hub",
         "rotorcraft.core.layout.principal_dimensions · drawing to scale from common.constants · RFP §2.2",
     )
-    k.picture(s, figs["dimensions"], 0.83, 1.9, w=8.9)
+    k.picture(s, figs["dimensions"], 0.83, 1.9, w=8.9, h=4.95)
     rows = [
         ("Fuselage length", m["fuselage_length_m"]),
         ("Fuselage width", m["fuselage_width_m"]),

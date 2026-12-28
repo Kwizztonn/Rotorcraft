@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.25.0 — 2026-12-28 (slide decks brought up to date)
+
+The calculations and the reports are unchanged. The user asked for slides again after round 28.
+
+### Changed
+- All five decks in `deliverables/` and the question-and-answer document carry the current numbers and the current
+  charts: one-engine landing (rotor speed 97 % / 99 %, certificate rating 87 % / 92 %), floats 12.0 m³ in fresh
+  water, usable fuel 2,404 L, fuel cell 2.37 m long at x 6.635 m, stowage margins, CG 6.531 m and hover trim.
+- Main deck: door, sponson, skin, engine-data and maintenance slides follow the Rev3.8 drawings and the reports.
+- Final deck, slide 17: the two cell numbers printed inside the team's cabin picture are corrected.
+- `README.md` and `AGENTS.md` say which decks are built and which are edited in place.
+
+### Fixed
+- Main deck, fuel location: the CG shift of the belly and aft tanks was older than the calculation (now −36 mm and
+  −256 mm, each from its own take-off CG).
+- Main deck, belly upsweep: the pitch at 145 kt was used for the cruise speed. At V_LRC the angle is 19.2°, under the
+  20° rule; at 190 kt it is 21.2°, above the rule.
+- Main deck, section 04: a tile showed the tail-rotor tip gap as the blade-to-cabin gap.
+- CAD deck: the plan, cabin, sponson, tail and blade drawings ran off the slide.
+
 ## 0.24.0 — 2026-12-27 (Category A take-off paths, corrected one-engine landing)
 
 The Rev3.8 sizing (masses, powers, fuel, speeds) is unchanged.

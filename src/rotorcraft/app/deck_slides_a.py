@@ -200,8 +200,8 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "OEI at FPSO: LDP, sink ≤ 0.9144 m/s (§2.4)",
             "safe landing",
             f"NR ≥ {100 * o['landing']['m1']['nr_min']:.1f} %, touchdown 0.75 m/s",
-            "Met (screen)",
-            pg(d, "s23_oei"),
+            "Met (Brief rating)",
+            pg(d, "s23_oei", "s24_takeoff"),
         ],
         [
             "Ditching: floats, rafts, upright/inverted egress (§2.4)",

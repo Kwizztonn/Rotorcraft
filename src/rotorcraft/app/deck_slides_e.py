@@ -113,7 +113,7 @@ def e02_blade_inputs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "Bousman (2003) NASA/TP-2003-212265 Table 3 p. 6, Tables 7-10 · Guillet & Philippe (1984) ERF paper 94 · "
         "Edwards & Cox (2002) NASA/CR-2002-211650 §3.1.4 · BERP and double-swept outlines are schematic",
     )
-    k.picture(s, figs["tip_shapes"], 0.83, 1.85, w=7.3)
+    k.picture(s, figs["tip_shapes"], 0.83, 1.85, w=7.3, h=2.7)
     k.picture(s, figs["airfoil_data"], 8.35, 1.85, w=4.3)
     k.bullets(
         s,

@@ -9,6 +9,7 @@ from typing import Any
 
 from rotorcraft.app.deck_content import f0, f1, f2
 from rotorcraft.app.deck_kit import GREY, DeckKit
+from rotorcraft.app.figures_packaging import cruise_pitch_deg
 from rotorcraft.common.constants import (
     BAGGAGE_X_M,
     FUEL_IMBALANCE_LIMIT_KG,
@@ -54,7 +55,9 @@ def r01_fuel_location(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ["Location", "Comparable aircraft", "Fuel x (m)", "CG move, M1 burn (mm)", "Consequence"]
     ]
     for name, example, x_fuel, note in _OPTIONS:
-        dx = fuel_burn_cg_shift_m(to["mass_kg"], to["x_min_m"], to["fuel_kg"], x_fuel)
+        # the take-off CG moves with the tank as well
+        x_cg = to["x_min_m"] + to["fuel_kg"] * (x_fuel - FUEL_X_M) / to["mass_kg"]
+        dx = fuel_burn_cg_shift_m(to["mass_kg"], x_cg, to["fuel_kg"], x_fuel)
         rows.append([name, example, f2(x_fuel), f"{1000 * dx:+.0f}", note])
     s = k.slide(
         "Layout · Fuel location",
@@ -95,13 +98,13 @@ def r01_fuel_location(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "baggage bay behind the cabin, and the H225 and Bell 525 use under-floor cells. A fuel-system design study "
         "for the US Army and the NTSB S-61N case both tie forward under-floor tanks to crash damage and post-crash "
         "fire. The sponsons keep the fuel out of the cabin and over the CG; the aft position would move the CG "
-        "by about 0.3 m as the fuel burns, which is more than our whole CG band.\n"
+        "by about 0.26 m as the fuel burns, which is more than our whole CG band.\n"
         "TR: Hoca tankları benzer helikopterlerin taşıdığı yere koymamızı istedi. S-92 yakıtını sponsonlardaki iki "
         "çarpmaya dayanıklı hücrede taşıyor, AW139 iki ana hücresini kabinin arkasındaki bagaj bölmesinin etrafına "
         "sarıyor, H225 ve Bell 525 taban altı hücre kullanıyor. ABD Ordusu için yapılan bir yakıt sistemi tasarım "
         "çalışması ve NTSB S-61N olayı, öndeki taban altı tankları çarpma hasarı ve çarpma sonrası yangınla "
         "ilişkilendiriyor. Sponsonlar yakıtı kabinin dışında ve ağırlık merkezinin üstünde tutuyor; arka konum yakıt "
-        "yandıkça ağırlık merkezini yaklaşık 0,3 m kaydırırdı, bu bütün CG bandımızdan fazla.",
+        "yandıkça ağırlık merkezini yaklaşık 0,26 m kaydırırdı, bu bütün CG bandımızdan fazla.",
     )
 
 
@@ -123,7 +126,7 @@ def r02_fit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "core/packaging.py and the sponson drawing (mm), from the layout constants · CS 29.815 aisle · baggage 0.08 m³ per bag + 15 % (team) · "
         "ADR 0019",
     )
-    k.table(s, 0.83, 1.95, [3.6, 1.3, 1.3, 0.7], rows, size=10.5, row_h=0.35, right_cols=(1, 2))
+    k.table(s, 0.83, 1.95, [3.6, 1.3, 1.3, 0.7], rows, size=10, row_h=0.31, right_cols=(1, 2))
     k.picture(s, figs["cabin_section"], 8.0, 1.9, h=4.6)
     k.notes(
         s,
@@ -139,14 +142,16 @@ def r02_fit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
 def r03_upsweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Aft-body belly slope against the attached-flow limit."""
     phi = d["packaging"]["belly_upsweep_deg"]
-    alpha = d["flapping"]["cruise145_pitch_deg"]
+    speeds = d["advance_ratio"]
+    v_max = speeds["days"]["Cruise 1830 m, ISA+15"]["vmax"]["speed_kt"]
+    alpha, fast = cruise_pitch_deg(d, speeds["v_lrc_kt"]), cruise_pitch_deg(d, v_max)
     s = k.slide(
         "Layout · Aft body",
-        f"A longer tail-cone fairing cuts the belly upsweep from 45° to {f1(phi)}°, so cruise flow stays attached",
+        f"A longer tail-cone fairing cuts the belly upsweep from 45° to {f1(phi)}°, so the flow stays attached at V_LRC",
         "Seddon and Newman (2011), Basic Helicopter Aerodynamics §6.6: attached flow while φ − α < 20° · "
         "α from the trim model (output/review.json) · ADR 0019",
     )
-    k.picture(s, figs["upsweep"], 0.83, 1.85, w=11.6)
+    k.picture(s, figs["upsweep"], 2.45, 1.85, w=11.6, h=4.4)
     k.text(
         s,
         0.83,
@@ -154,7 +159,8 @@ def r03_upsweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.6,
         0.6,
         [
-            f"φ − α = {f1(phi)}° + {f1(-alpha)}° = {f1(phi - alpha)}° < {f0(UPSWEEP_ATTACHED_LIMIT_DEG)}°. "
+            f"φ − α = {f1(phi)}° + {f1(-alpha)}° = {f1(phi - alpha)}° < {f0(UPSWEEP_ATTACHED_LIMIT_DEG)}° at V_LRC; "
+            f"at V_max ({f0(v_max)} kt) it is {f1(phi - fast)}°, just above the rule. "
             "The Prouty drag build-up takes no credit for the fairing; its extra skin is in the AFDD body weight."
         ],
         size=12,
@@ -165,13 +171,13 @@ def r03_upsweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: The Rev3.4 aft body rose 1 m over 1 m behind the baggage bay, a 45 degree ramp. Seddon's wind-tunnel "
         "work shows that an upswept rear fuselage flips to a high-drag vortex flow, with a download, once the "
-        "surface is inclined more than about 20 degrees to the flight path. In cruise the fuselage flies about 5.5 "
-        "degrees nose down, so the belly may rise at most about 14.5 degrees. The new sections spread the rise over "
+        "surface is inclined more than about 20 degrees to the flight path. At V_LRC the fuselage flies about 7 "
+        "degrees nose down, so the belly may rise at most about 13 degrees. The new sections spread the rise over "
         "4 m, keep the baggage bay inside and add about 6 m² of skin, which the AFDD body weight picks up.\n"
         "TR: Rev3.4 arka gövdesi bagaj bölmesinin arkasında 1 m'de 1 m yükseliyordu, 45 derecelik bir rampa. "
         "Seddon'un rüzgâr tüneli çalışması, yüzey uçuş yönüne yaklaşık 20 dereceden fazla eğildiğinde yukarı kalkık "
-        "arka gövdenin yüksek dirençli ve aşağı kuvvet üreten girdap akışına geçtiğini gösteriyor. Seyirde gövde "
-        "yaklaşık 5,5 derece burun aşağı uçuyor, bu yüzden alt yüzey en fazla yaklaşık 14,5 derece yükselebilir. Yeni "
+        "arka gövdenin yüksek dirençli ve aşağı kuvvet üreten girdap akışına geçtiğini gösteriyor. V_LRC'de gövde "
+        "yaklaşık 7 derece burun aşağı uçuyor, bu yüzden alt yüzey en fazla yaklaşık 13 derece yükselebilir. Yeni "
         "kesitler yükselmeyi 4 m'ye yayıyor, bagaj bölmesini içeride tutuyor ve yaklaşık 6 m² kaplama ekliyor; AFDD "
         "gövde ağırlığı bunu hesaba katıyor.",
     )

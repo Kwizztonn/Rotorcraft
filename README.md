@@ -2,8 +2,7 @@
 
 Preliminary-design calculations for the Bell/VFS 44th Student Design Competition
 offshore crew-transfer rotorcraft, and the generator of the two course reports.
-The numbers and figures of the reports come from this package. The slide decks are
-no longer updated since round 28 (27 Dec 2026).
+The numbers and figures of the reports and the slide decks come from this package.
 
 ## Quick start
 
@@ -25,10 +24,12 @@ the figures of the `figures` and `cad` steps, so run these first. It writes two 
 `Team3_Reports_LaTeX.zip` (opens in Overleaf) to `output/reports/` and stops on a missing figure or an
 undefined reference.
 
-**Decks.** The files in `deliverables/` are the last versions and stay as they are; some of their numbers are
-older than `review.json`. The team deck (`Team3_Ara_Sunum_Rev3.10.pptx`) is the team's own Rev3.9 file edited in
-place (`docs/specs/round21-team-deck-rev310.md`), not a build output. The `deck` step still works; it needs
-`pandoc` for the native Office Math (OMML) equations.
+**Decks.** The five files in `deliverables/` match `review.json` since 28 Dec 2026. `Team3_Design_Review_Rev3.pptx`
+(`deck` step, needs `pandoc` for the native Office Math equations) and `Team3_CAD_Dimensions_Rev3.8.pptx` (`cad` step)
+are build outputs. `Team3_Ara_Sunum_Rev3.10.pptx`, `Team3_Final_Sunum_Rev2.2.pptx` and
+`Team3_Aero_Performance_5min.pptx` are the team's own files, edited in place: a changed number must be corrected
+there by hand. Their Creo pictures show older models (Rev3.7 to Rev3.9). `Performans_EN_TR_v4.pdf` is the speech
+text of the 24 Dec talk and was not updated: its pages on the one-engine landing (1, 2, 8, 9, 16) still say that the rotor speed stays at 100 %.
 
 **Notebook.** `deliverables/PDF_Markdown.ipynb` is a Colab notebook that turns textbook PDFs into Markdown with
 LaTeX equations.

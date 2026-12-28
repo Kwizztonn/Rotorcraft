@@ -29,7 +29,7 @@ def g01_clearance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"{f2(new['gap_stop_m'])} m above the cockpit roof",
         "CS 29.661 rotor blade clearance · Hoerner (1965) cylinder drag · rotorcraft.core.layout.blade_clearance",
     )
-    k.picture(s, figs["clearance"], 1.55, 1.8, w=10.2)
+    k.picture(s, figs["clearance"], 0.83, 1.9, w=6.6, h=4.95)
     rows = [
         [
             "Hub height",
@@ -47,13 +47,13 @@ def g01_clearance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             for name, r in (("Rev3.1", old), ("Rev3.2", new))
         ],
     ]
-    k.table(s, 0.83, 5.85, [2.2, 1.3, 1.9, 1.9], rows, size=10.5, row_h=0.3, tint_rows=(2,))
+    k.table(s, 7.6, 1.95, [1.7, 0.9, 1.2, 1.2], rows, size=11, row_h=0.4, tint_rows=(2,))
     k.text(
         s,
-        8.45,
-        5.8,
-        4.4,
-        1.0,
+        7.6,
+        3.6,
+        5.0,
+        3.2,
         [
             f"Mast tube +{f1(c['mast_kg'])} kg, drag +{f2(c['mast_drag_m2'])} m²: "
             f"MGW {wf[-2]['mgw_kg'] - wf[-3]['mgw_kg']:+.0f} kg, "
@@ -115,13 +115,13 @@ def g02_point(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "UUM 527E Lecture 8 (V_c ≈ ΔP/W; autorotation C_P = 0; service ceiling 0.3 m/s) · Johnson 2013 §7.2 · "
         "Prouty 1990 Ch. 3 · Leishman 2006 §6.4.3 · rotorcraft.core.point_performance · ISA+15",
     )
-    k.picture(s, figs["point"], 0.83, 1.75, w=11.7)
+    k.picture(s, figs["point"], 0.83, 1.9, w=6.6, h=4.95)
     k.text(
         s,
-        0.83,
-        5.95,
-        11.7,
-        0.9,
+        7.7,
+        1.95,
+        4.9,
+        4.8,
         [
             f"Sea level / 1,830 m: best climb {f1(sl['best_climb_m_s'])} / {f1(cr['best_climb_m_s'])} m/s at "
             f"{f0(sl['best_climb_kt'])} / {f0(cr['best_climb_kt'])} kt (V_mp) · V_max on power (MCP) {vmax} kt · "

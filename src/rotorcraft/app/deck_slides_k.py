@@ -86,7 +86,7 @@ def k01_book_check(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Textbook ranges against the frozen Rev3.8 numbers, one row per chapter check."""
     s = k.slide(
         "Book Check by Chapter",
-        "The frozen Rev3.8 numbers sit in or at the edge of the textbook ranges: two slightly above, one slightly below",
+        "Rev3.8 numbers sit in the textbook ranges: two slightly above, one slightly below",
         "Leishman (2006) Ch. 2-3, 6, App. · Seddon & Newman (2011) Ch. 3, 5, 7, 8 · Johnson (2013) §8.6 · "
         "Bramwell (2001) eqs. 4.16-4.17 · ADR 0021, docs/chapter_audit.md",
     )
@@ -143,7 +143,7 @@ def k02_ops_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             "Rotor speed after OEI at the LDP",
             "RFP §2.5: no lower than 90 %",
-            f"{f1(nr)} % (CAT A screen)",
+            f"{f1(nr)} % (landing, Brief rating)",
         ],
         [
             "Tail-rotor drive design torque",

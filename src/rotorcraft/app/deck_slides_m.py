@@ -32,18 +32,19 @@ def m01_mass_allocation(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "airframe, drive and rotor lead",
         "output/review.json: AFDD weight groups (table of group weights) and M1 useful load · RFP §2.3",
     )
-    k.picture(s, figs["mass_allocation"], 0.83, 1.9, w=11.6)
+    k.picture(s, figs["mass_allocation"], 0.83, 1.9, w=7.3, h=4.95)
     big = ", ".join(f"{label.lower()} {f0(kg)} kg" for label, _, kg in top)
     k.text(
         s,
-        0.83,
-        5.35,
-        11.6,
-        0.6,
+        8.35,
+        1.95,
+        4.25,
+        3.0,
         [
-            f"Largest groups: {big}. Useful load (crew, passengers, fuel): {f0(useful)} kg ({f1(100 * useful / total)} %)."
+            f"Largest groups: {big}.",
+            f"Useful load (crew, passengers, fuel): {f0(useful)} kg ({f1(100 * useful / total)} %).",
         ],
-        size=12,
+        size=14,
         color=GREY,
         bold=False,
     )
@@ -71,7 +72,7 @@ def m02_mass_zones(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"{f0(deck.empty_kg)} kg: the mass sits around the mast",
         "core/zones.py (skin-area spread of the shell, lever-rule gear split) · app/cad_mass.py · ADR 0018",
     )
-    k.picture(s, figs["mass_zones"], 0.83, 1.85, w=11.6)
+    k.picture(s, figs["mass_zones"], 1.2, 1.85, w=11.6, h=4.6)
     k.text(
         s,
         0.83,
@@ -109,7 +110,7 @@ def m03_structure(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "Concept layout, only the F4 door surround is sized (ADR 0025) · frame stations common.constants.STRUCTURE_FRAMES_M · "
         "shell mass AFDD body + crashworthiness (output/review.json)",
     )
-    k.picture(s, figs["structure"], 0.83, 1.85, w=11.6)
+    k.picture(s, figs["structure"], 1.55, 1.85, w=11.6, h=4.4)
     frames = [f"F{i} {x:.2f} m {what}" for i, (x, what) in enumerate(STRUCTURE_FRAMES_M, 1)]
     k.text(
         s,

@@ -79,13 +79,13 @@ def h02_ditching(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "RFP §2.4 OGP kits and ditching scenario (calm sea) · Archimedes and moment balance · "
         "FAA AC 29-2C MG 10 (fresh water, 25 % excess) · rotorcraft.core.ditching · raft mass team-cited",
     )
-    k.picture(s, figs["ditching"], 0.83, 1.8, w=11.7)
+    k.picture(s, figs["ditching"], 0.83, 1.9, w=7.1, h=4.95)
     k.text(
         s,
-        0.83,
-        5.55,
-        5.7,
-        1.4,
+        8.1,
+        1.95,
+        4.5,
+        2.3,
         [
             ("Sequence", {"size": 12.5, "color": GREY}),
             (
@@ -99,10 +99,10 @@ def h02_ditching(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.text(
         s,
-        6.85,
-        5.55,
-        5.7,
-        1.4,
+        8.1,
+        4.4,
+        4.5,
+        2.4,
         [
             ("Upright, inverted, mass", {"size": 12.5, "color": GREY}),
             (

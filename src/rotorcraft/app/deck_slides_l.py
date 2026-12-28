@@ -40,7 +40,7 @@ def lean(
     """Chart on the left, up to three stat callouts and the takeaways on the right."""
     s = k.slide(*head)
     path, width = picture
-    k.picture(s, path, 0.83, 1.95, w=width)
+    k.picture(s, path, 0.83, 1.95, w=width, h=4.9)
     y = 1.95
     for value, label in stats:
         k.stat(s, _RIGHT_X, y, value, label, color=NAVY)

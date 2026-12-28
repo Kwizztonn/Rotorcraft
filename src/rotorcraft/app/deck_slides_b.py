@@ -401,10 +401,10 @@ def s18_rbs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     rb = d["retreating_blade"]
     s = k.slide(
         "Aerodynamics · Retreating-Blade Stall",
-        f"Stall margin shrinks smoothly on every panel; at V_LRC the outer blade works at {f2(rb['f_lrc'])} of C_l,max",
+        f"Stall margin shrinks smoothly with speed; at V_LRC the outer blade works at {f2(rb['f_lrc'])} of C_l,max",
         "Bousman (2003) NASA/TP-2003-212265, Table 3 · Leishman (2006) Ch. 4 · MGW, 1830 m, ISA+15",
     )
-    k.picture(s, figs["rbs"], 0.83, 1.9, w=8.2)
+    k.picture(s, figs["rbs"], 0.83, 1.9, w=8.2, h=4.85)
     k.text(
         s,
         9.3,

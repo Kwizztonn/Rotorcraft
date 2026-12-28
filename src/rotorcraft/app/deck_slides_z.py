@@ -112,7 +112,7 @@ def z02_cutaway(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "Fuel in the sponsons, engines and gearbox above the cabin: the masses sit close to the mast",
         "Team 3 layout constants (common.constants) · render viz/team3/team3_model.mjs",
     )
-    _render(k, s, assets, "team3_cutaway", 0.83, 1.9, 11.7)
+    _render(k, s, assets, "team3_cutaway", 1.08, 1.9, 11.2)
     k.notes(
         s,
         "EN: Port skin and main-rotor blades removed. The two sponson fuel cells, the engines on the cabin roof and the "
@@ -322,5 +322,5 @@ def z04_final_table(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"{f0(d['packaging']['fuel_cell_usable_l'])} L usable.\n"
         "TR: Ekip için tek tablo: her değer review sonuçlarından ya da yerleşim sabitlerinden okunuyor, tasarımla "
         "birlikte değişiyor. Güçler deniz seviyesi ISA+15'te iki motor içindir; OEI 30 saniye değeri tek motordur. "
-        "Görevler 2.359 L (1.922 kg) istiyor; iki sponson hücresi 2.504 L kullanılabilir yakıt alıyor.",
+        "Görevler 2.359 L (1.922 kg) istiyor; iki sponson hücresi 2.404 L kullanılabilir yakıt alıyor.",
     )

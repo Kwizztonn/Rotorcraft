@@ -29,28 +29,32 @@ Figs = dict[str, Path]
 
 
 def s23_oei(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """OEI static limit and the CAT A rejected-landing energy screen."""
-    o = d["oei"]
+    """OEI static limit and the Category A landing after a failure at the LDP."""
+    o, gl = d["oei"], d["cat_a"]["balked"]["m1"]["brief"]
     l1, l2 = o["landing"]["m1"], o["landing"]["m2"]
+    nr1, nr2 = 100 * l1["nr_min"], 100 * l2["nr_min"]
+    cert1, cert2 = 100 * l1["nr_min_certificate"], 100 * l2["nr_min_certificate"]
+    peak, power = max(l1["required_kw"]), l1["available_kw"]
+    ldp = f"{f1(l1['ldp_height_m'])} m above and {f0(l1['ldp_distance_m'])} m before"
     s = k.slide(
         "OEI · Category A",
-        f"OEI: one engine (30 s) hovers at both FPSO masses; CAT A landing keeps NR at {f0(100 * min(l1['nr_min'], l2['nr_min']))} %",
-        "RFP §2.4 (LDP, 35 m deck, 30-s OEI, sink ≤ 3 ft/s) · rotorcraft.core.oei energy screen · J = blades only",
+        f"One engine (30 s) hovers at both FPSO masses; in the landing the rotor keeps {f0(nr1)} % of its speed",
+        "RFP §2.4 (LDP, 35 m deck, 30-s OEI, sink ≤ 3 ft/s) · rotorcraft.core.oei energy method · J = blades only",
     )
-    k.picture(s, figs["oei_static"], 0.83, 1.9, w=5.9)
-    k.picture(s, figs["landing"], 6.95, 1.9, w=5.55)
+    k.picture(s, figs["oei_static"], 0.83, 1.9, w=5.7, h=3.5)
+    k.picture(s, figs["landing"], 6.95, 1.9, w=5.55, h=3.5)
     k.equations(s, 0.83, 5.5, ["static", "preq"], size=12, gap=0.08)
     k.equations(s, 6.95, 5.5, ["erotor", "nr"], size=12, gap=0.08)
     k.text(
         s,
         0.83,
-        6.62,
+        6.52,
         11.7,
-        0.3,
+        0.4,
         [
-            f"LDP 24 m/s, {f1(l1['ldp_height_m'])} m above and {f0(l1['ldp_distance_m'])} m before the deck · OEI hover margin "
-            f"{l1['hover_margin_kw']:+.0f} / {l2['hover_margin_kw']:+.0f} kW (M1/M2) · NR min {100 * l1['nr_min']:.1f} / {100 * l2['nr_min']:.1f} % · "
-            f"continued flight: OEI climb {f1(o['oei_climb_80kt_m_s']['m1'])} m/s at 80 kt"
+            f"LDP 24 m/s, {ldp} the deck · hover margin {l1['hover_margin_kw']:+.0f} / {l2['hover_margin_kw']:+.0f} kW "
+            f"(M1/M2) · lowest NR {f1(nr1)} / {f1(nr2)} % with the Brief rating, {f1(cert1)} / {f1(cert2)} % with the "
+            f"certificate rating (team limit 90 %) · fly away: at least {f1(gl['height_min_m'])} m above the deck"
         ],
         size=10.5,
         bold=False,
@@ -58,21 +62,77 @@ def s23_oei(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     )
     k.notes(
         s,
-        f"EN: Left, the static screen: at zero speed one engine at 30-s power holds {o['mass_limit_kg'][0] / 1000:.2f} t, "
-        f"above both landing masses ({l1['mass_kg'] / 1000:.2f} and {l2['mass_kg'] / 1000:.2f} t), so the aircraft can hover "
-        "out of ground effect at the deck on 30-s power; from 46.65 kt the limit is above 12 t with the RFP 137 % rating, not with the certificate ratings. Right, the energy screen "
-        f"required by the RFP: after a failure at the LDP the aircraft descends {f1(l1['ldp_height_m'])} m to the deck. The "
-        "required power stays below the 30-s OEI power, so the screen never draws on rotor energy and NR stays at "
-        f"{100 * min(l1['nr_min'], l2['nr_min']):.0f} %; the 0.75 m/s touchdown sink is the prescribed profile (RFP limit 0.91 m/s). "
-        f"Continued flight from the LDP climbs at {f1(o['oei_climb_80kt_m_s']['m1'])} m/s at 80 kt, so the 35 m deck "
-        "height is not used.\n"
-        f"TR: Solda statik tarama: sıfır hızda tek motor 30 sn güçte {o['mass_limit_kg'][0] / 1000:.2f} t taşıyor; "
-        f"iki iniş kütlesinin de ({l1['mass_kg'] / 1000:.2f} ve {l2['mass_kg'] / 1000:.2f} t) üstünde, yani uçak 30 sn "
-        "güçte güverte üstünde OGE hover yapabiliyor; 46,65 kt'tan sonra RFP'nin %137 değeriyle sınır 12 t'nin üstünde, sertifika değerleriyle değil. Sağda RFP'nin istediği "
-        f"enerji analizi: LDP'de arızadan sonra uçak {f1(l1['ldp_height_m'])} m alçalıyor. Gereken güç 30 sn OEI gücünün "
-        f"altında kaldığı için rotor enerjisine hiç başvurulmuyor, NR %{100 * min(l1['nr_min'], l2['nr_min']):.0f}'de kalıyor; "
-        f"0,75 m/s temas hızı öngörülen profil (RFP sınırı 0,91 m/s). LDP'den devam eden uçuş 80 kt'ta {f1(o['oei_climb_80kt_m_s']['m1'])} m/s tırmanıyor; "
-        "35 m güverte yüksekliği kullanılmıyor.",
+        f"EN: Left, the static limit: at zero speed one engine at 30-second power holds {o['mass_limit_kg'][0] / 1000:.2f} t, "
+        f"above both landing masses ({l1['mass_kg'] / 1000:.2f} and {l2['mass_kg'] / 1000:.2f} t). Right, the landing after "
+        f"an engine failure at the LDP. The flare needs up to {f0(peak)} kW in M1, but one engine gives {f0(power)} kW. The "
+        f"rotor covers the difference with its stored energy, so its speed falls to {f0(nr1)} % in M1 and {f0(nr2)} % in M2, "
+        f"above our limit of 90 %. With the certificate rating it falls to {f0(cert1)} % in M1, so the M1 landing is shown "
+        "only for the 137 % rating of the Brief. The touchdown sink of 0.75 m/s is prescribed; the Brief allows 0.91 m/s. "
+        f"The aircraft can also fly away from the LDP and stays {f1(gl['height_min_m'])} m above the deck.\n"
+        f"TR: Solda statik sınır: sıfır hızda tek motor 30 saniyelik güçte {o['mass_limit_kg'][0] / 1000:.2f} t taşıyor, iki "
+        f"iniş kütlesinin de ({l1['mass_kg'] / 1000:.2f} ve {l2['mass_kg'] / 1000:.2f} t) üstünde. Sağda LDP'de motor "
+        f"arızasından sonraki iniş. M1'de flare {f0(peak)} kW istiyor, tek motor {f0(power)} kW veriyor. Farkı rotor kendi "
+        f"dönme enerjisinden karşılıyor; devir M1'de %{f0(nr1)}, M2'de %{f0(nr2)} değerine düşüyor, %90 sınırımızın üstünde "
+        f"kalıyor. Sertifika gücüyle M1'de %{f0(cert1)} oluyor; bu yüzden M1 inişini yalnızca Brief'in %137 gücü için "
+        "gösteriyoruz. 0,75 m/s temas hızı bizim seçimimiz, Brief 0,91 m/s'ye izin veriyor. Uçak LDP'den uçuşa devam da "
+        f"edebiliyor ve güvertenin en az {f1(gl['height_min_m'])} m üstünde kalıyor.",
+    )
+
+
+def s24_takeoff(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
+    """Category A take-off paths from the runway and the helideck."""
+    c = d["cat_a"]
+    cases = [
+        path[rating]
+        for path in (c["runway"], c["deck"]["m1"], c["deck"]["m2"])
+        for rating in ("brief", "certificate")
+    ]
+    run, deck = c["runway"]["brief"], c["deck"]["m1"]["brief"]
+    cert_deck = c["deck"]["m1"]["certificate"]
+    s = k.slide(
+        "OEI · Category A Take-off",
+        "With the Brief rating the aircraft can stop or fly on after an engine failure at the take-off decision point",
+        "14 CFR 29.59-29.62, 29.67 · point mass in a vertical plane · rotorcraft.core.cat_a_takeoff · SL ISA+15 · no wind, no ground effect",
+    )
+    k.picture(s, figs["takeoff"], 0.83, 1.9, w=6.5, h=4.9)
+    rows = [["", "Runway", "Certif.", "Deck M1", "Certif.", "Deck M2", "Certif."]]
+    for name, value in (
+        ("TDP height (m)", lambda r: f1(r["tdp_height_m"])),
+        ("Lowest height (m)", lambda r: f1(r["continued"]["height_min_m"])),
+        ("NR, fly on (%)", lambda r: f1(100 * r["continued"]["nr_min"])),
+        ("NR, stop (%)", lambda r: f1(100 * r["rejected"]["nr_min"])),
+    ):
+        rows.append([name, *(value(r) for r in cases)])
+    k.table(s, 7.45, 1.95, [1.45, *[0.66] * 6], rows, size=9.5, row_h=0.4)
+    k.bullets(
+        s,
+        7.45,
+        4.2,
+        5.3,
+        2.6,
+        [
+            f"Runway: TDP at {f0(run['tdp_height_m'])} m and {f1(run['tdp_speed_m_s'])} m/s; stop within "
+            f"{f0(run['rejected_distance_m'])} m, take-off distance {f0(run['takeoff_distance_m'])} m.",
+            f"One engine climbs at {f1(c['climb_200ft_m_s'])} m/s at 200 ft and {f1(c['climb_1000ft_m_s'])} m/s at "
+            "1,000 ft (rules 0.5 and 0.8 m/s).",
+            f"Certificate rating, M1: the path sinks {f0(-cert_deck['continued']['height_min_m'])} m below the deck and "
+            f"stays {f0(cert_deck['water_clearance_m'])} m above the sea.",
+        ],
+        size=13,
+    )
+    k.notes(
+        s,
+        "EN: The Brief asks for Category A take-offs. If an engine fails at the take-off decision point, the pilot must be "
+        "able to land again or fly on. The solid lines use the 30-second power of the Brief, the dashed lines the certificate "
+        f"rating. On the runway the aircraft sinks to {f1(run['continued']['height_min_m'])} m; the rule is 4.6 m. On the "
+        f"helideck it goes straight up to {f1(deck['tdp_height_m'])} m in M1 and clears the deck edge by "
+        f"{f1(deck['deck_clearance_m'])} m. We chose the speeds and accelerations. Wind, ground effect and the pilot are not "
+        "modelled, so flight tests must confirm the paths.\n"
+        "TR: Brief kalkışların Kategori A olmasını istiyor. Kalkış karar noktasında bir motor durursa pilot ya geri inebilmeli "
+        "ya da uçuşa devam edebilmeli. Düz çizgiler Brief'in 30 saniyelik gücü, kesikli çizgiler sertifika gücü. Pistte uçak en "
+        f"az {f1(run['continued']['height_min_m'])} m yüksekliğe iniyor, kural 4,6 m. Helikopter güvertesinde M1'de dik olarak "
+        f"{f1(deck['tdp_height_m'])} m'ye çıkıyor ve güverte kenarını {f1(deck['deck_clearance_m'])} m açıklıkla geçiyor. Hızları "
+        "ve ivmeleri biz seçtik. Rüzgâr, yer etkisi ve pilot modellenmedi; yolları uçuş testleri doğrulamalı.",
     )
 
 
@@ -418,9 +478,9 @@ def s30_limits(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "gear-mode frequencies not yet known",
         ],
         [
-            "CAT A path prescribed, no engine spool-up",
+            "Category A paths prescribed; no wind or ground effect",
             "OEI",
-            "energy screen, not a certified procedure",
+            "calculated paths, not a certified procedure",
         ],
         [
             "Single assumed numbers: tail η, wave-drag law (f now from the Prouty build-up)",

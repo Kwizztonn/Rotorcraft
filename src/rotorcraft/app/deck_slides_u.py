@@ -95,7 +95,7 @@ def u02_advance_ratio(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"V_LRC is at μ = {lrc['mu']:.2f}, the guideline value; above it stall on the retreating side sets the limit",
         "rotorcraft.core.advance_ratio · Seddon & Newman (2011) ch. 6 · Leishman (2006) §5.4 · Johnson (2013) §6.1.1 · right: 1,830 m, ISA+15, MGW",
     )
-    k.picture(s, figs["mu_sweep"], 0.83, 1.85, w=9.0)
+    k.picture(s, figs["mu_sweep"], 0.83, 1.9, w=6.6, h=4.95)
     table = [["", "Best L/D", "V_LRC", "V_max"]]
     for name, key, fmt in (
         ("Speed (kt)", "speed_kt", "{:.0f}"),
@@ -108,13 +108,13 @@ def u02_advance_ratio(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     table.append(
         ["Reverse flow", *(f"{100 * r['reverse_flow_area']:.1f} %" for r in (best, lrc, top))]
     )
-    k.table(s, 9.95, 1.95, [1.05, 0.65, 0.6, 0.6], table, size=11, row_h=0.4)
+    k.table(s, 7.8, 1.95, [1.7, 1.05, 1.0, 1.0], table, size=12, row_h=0.4)
     k.bullets(
         s,
-        0.83,
-        5.6,
-        11.8,
-        1.3,
+        7.8,
+        4.9,
+        4.8,
+        1.9,
         [
             "μ = V / ΩR compares flight speed with tip speed. It sets the flow difference between the two sides of the disc.",
             f"{f0(top['speed_kt'])} kt is a power limit, not an operating speed: at μ = {top['mu']:.2f} the stall ratio is "
@@ -146,13 +146,13 @@ def u03_tip_speed(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"{f0(MR_RPM)} rpm sits in the narrow window between retreating-blade stall and drag divergence",
         "rotorcraft.core.advance_ratio (same mass and speed, other rotor speeds) · Johnson (2013) §8 · CH-53E: Standard Aircraft Characteristics",
     )
-    k.picture(s, figs["tip_speed_space"], 0.83, 1.85, w=11.4)
+    k.picture(s, figs["tip_speed_space"], 0.83, 1.9, w=7.9, h=4.95)
     k.bullets(
         s,
-        0.83,
-        6.4,
-        11.8,
-        0.5,
+        9.0,
+        1.95,
+        3.7,
+        3.5,
         [
             f"Slower ({f0(slow['rpm'])} rpm): stall ratio {slow['stall_ratio']:.2f}. Faster ({f0(fast['rpm'])} rpm): M − M_dd "
             f"{fast['margin']:+.3f} and {f0(fast['hover_kw'] - own['hover_kw'])} kW more hover power."
@@ -185,13 +185,13 @@ def u04_engines(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "Three smaller engines or a T901-class pair would close the one-engine gap; CT7-8A6 stays the design",
         f"rotorcraft.core.engine_options · screening, same rotor and cabin · full table and data basis: backup slide {pg(d, 'u05_engine_table')}",
     )
-    k.picture(s, figs["engine_options"], 0.83, 1.8, w=11.0)
+    k.picture(s, figs["engine_options"], 0.83, 1.9, w=7.3, h=4.95)
     k.bullets(
         s,
-        0.83,
-        6.02,
-        11.8,
-        0.8,
+        8.35,
+        1.95,
+        4.3,
+        4.5,
         [
             f"3 × CTS800-4N: {three['mgw_kg'] - base['mgw_kg']:+,.0f} kg gross mass and {three['oei_brief_margin_kw']:+.0f} kW with one engine out, "
             "but a third engine and a new gearbox input.",
@@ -320,7 +320,7 @@ def u06_door(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ]
         )
     rows.append(["Total", "", "", "", f1(door["mass_kg"])])
-    k.table(s, 8.0, 1.95, [1.65, 0.4, 1.75, 0.6, 0.45], rows, size=11, row_h=0.36, bold_rows=(6,))
+    k.table(s, 8.0, 1.95, [1.55, 0.4, 1.65, 0.65, 0.6], rows, size=10.5, row_h=0.36, bold_rows=(6,))
     k.text(
         s,
         8.0,

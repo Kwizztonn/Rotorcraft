@@ -99,7 +99,10 @@ SECTIONS: tuple[Section, ...] = (
         lambda d: [
             ("Ø3.38 m", "tail rotor, 35 kt from any direction"),
             (f"{d['flapping']['mast_tilt_deg']:g}°", "forward mast tilt"),
-            (f"{d['tip_gap_m']:.2f} m", "blade-to-cabin gap at the flapping stop"),
+            (
+                f"{d['clearance']['design']['gap_stop_m']:.2f} m",
+                "blade-to-cabin gap at the flapping stop",
+            ),
         ],
     ),
     Section(

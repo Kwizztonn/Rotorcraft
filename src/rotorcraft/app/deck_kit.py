@@ -122,14 +122,13 @@ class DeckKit:
         w: float | None = None,
         h: float | None = None,
     ) -> object:
-        """Insert a picture; give width or height to keep the aspect ratio."""
-        return slide.shapes.add_picture(  # type: ignore[attr-defined]
-            str(path),
-            Inches(x),
-            Inches(y),
-            None if w is None else Inches(w),
-            None if h is None else Inches(h),
+        """Insert a picture, aspect ratio kept; width and height together are a box to fit in."""
+        pic = slide.shapes.add_picture(  # type: ignore[attr-defined]
+            str(path), Inches(x), Inches(y), None if w is None else Inches(w), None
         )
+        if h is not None and (w is None or pic.height > Inches(h)):
+            pic.width, pic.height = round(pic.width * Inches(h) / pic.height), Inches(h)
+        return pic
 
     def equations(
         self,

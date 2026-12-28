@@ -73,6 +73,7 @@ ORDER = (
     u.u04_engines,
     a.s10_drivetrain,
     c.s23_oei,
+    c.s24_takeoff,
     g.g02_point,
     pf.p04_radius_payload,
     pf.p05_wat,

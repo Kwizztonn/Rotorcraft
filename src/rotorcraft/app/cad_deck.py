@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from pptx.enum.text import PP_ALIGN
+from pptx.util import Inches
 
 from rotorcraft.app import cad_tables
 from rotorcraft.app.deck_kit import GREY, DeckKit
@@ -20,6 +21,12 @@ __all__ = ["build_cad_deck"]
 
 _SOURCE = "Team 3 Rev3.8 frozen geometry (ADR 0021) · rotorcraft.app.cad_tables · all lengths in mm"
 _NOTE = 12  # caption size, pt
+
+
+def _drawing(k: DeckKit, slide: object, path: Path) -> None:
+    """Centre a drawing in the 11.9 x 4.95 inch area under the headline."""
+    pic: Any = k.picture(slide, path, 0.83, 1.95, w=11.9, h=4.95)
+    pic.left += (Inches(11.9) - pic.width) // 2
 
 
 def _title(k: DeckKit, figs: Path) -> None:
@@ -81,7 +88,7 @@ def _side(k: DeckKit, data: dict[str, Any], figs: Path) -> None:
 
 def _plan(k: DeckKit, data: dict[str, Any], figs: Path) -> None:
     s = k.slide("CAD · Plan and Front Views", "Plan and front views: main widths", _SOURCE)
-    k.picture(s, figs / "cad_plan.png", 0.83, 1.95, w=11.9)
+    _drawing(k, s, figs / "cad_plan.png")
 
 
 def _stations(k: DeckKit, geo: dict[str, Any], figs: Path) -> None:
@@ -115,7 +122,7 @@ def _boxes(k: DeckKit, geo: dict[str, Any], figs: Path) -> None:
 
 def _cabin(k: DeckKit, geo: dict[str, Any], figs: Path) -> None:
     s = k.slide("CAD · Cabin Drawing", "Cabin interior: plan and section at a seat row", _SOURCE)
-    k.picture(s, figs / "cad_cabin.png", 0.83, 1.95, w=11.9)
+    _drawing(k, s, figs / "cad_cabin.png")
     s = k.slide(
         "CAD · Cabin Table",
         "Sixteen seats in four rows, a central aisle and two crew seats",
@@ -160,7 +167,7 @@ def _sponson(k: DeckKit, geo: dict[str, Any], data: dict[str, Any], figs: Path) 
         "Each sponson holds the fuel cell, float pack, gas bottle and aft-retracting wheel",
         _SOURCE,
     )
-    k.picture(s, figs / "cad_sponson.png", 0.83, 1.95, w=11.9)
+    _drawing(k, s, figs / "cad_sponson.png")
     s = k.slide(
         "CAD · Gear, Fuel and Float Table",
         "All three legs swing 90° aft; floats stow between the fuel cell and the strut",
@@ -194,7 +201,7 @@ def _tail(k: DeckKit, geo: dict[str, Any], figs: Path) -> None:
         "Fin and tailplane outlines, tail rotor and the drive shaft inside the boom",
         _SOURCE,
     )
-    k.picture(s, figs / "cad_tail.png", 0.83, 1.95, w=6.3)
+    k.picture(s, figs / "cad_tail.png", 1.6, 1.95, w=6.3, h=4.95)
     k.table(
         s,
         7.45,
@@ -221,7 +228,7 @@ def _blade(k: DeckKit, geo: dict[str, Any], figs: Path) -> None:
         "Blade planform, airfoil sections, twist and the swept anhedral tip",
         f"{_SOURCE} · pitch axis at the quarter chord",
     )
-    k.picture(s, figs / "cad_blade.png", 0.83, 1.95, w=6.2)
+    k.picture(s, figs / "cad_blade.png", 1.2, 1.95, w=6.2, h=4.95)
     head = ["r/R", "r", "section", "chord", "pitch °", "sweep", "droop"]
     k.table(
         s,
@@ -245,8 +252,8 @@ def _checks(k: DeckKit, data: dict[str, Any], figs: Path) -> None:
         1.95,
         [5.6, 1.6, 1.6, 1.4, 1.6],
         [head, *cad_tables.check_rows(data)],
-        size=11,
-        row_h=0.27,
+        size=10,
+        row_h=0.255,
     )
 
 
