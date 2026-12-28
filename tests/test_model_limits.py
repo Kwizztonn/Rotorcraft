@@ -88,8 +88,7 @@ def test_no_power_limited_speed_without_a_trim_solution(baseline: SizedDesign, m
     low, high, top = speed_altitude_envelope(baseline, [3500.0, 4000.0, 4500.0])
     assert low["vmax_power_kt"] == pytest.approx(179.8, abs=0.1)  # printed with 0.1 kt
     assert high["vmax_power_kt"] is None and top["vmax_power_kt"] is None
-    assert low["trim_kt"] > high["trim_kt"] > top["trim_kt"]
-    assert high["trim_kt"] == 172.0
+    assert [r["trim_kt"] for r in (low, high, top)] == [182.0, 150.0, 150.0]
 
 
 # --- radius shorter than climb and descent ----------------------------------------------

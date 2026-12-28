@@ -12,7 +12,7 @@ from typing import Any
 import plotly.graph_objects as go
 import pytest
 
-from rotorcraft.app import charts, charts_mach, charts_rev3
+from rotorcraft.app import charts, charts_mach, charts_perf, charts_rev3
 from rotorcraft.app.figures import FIGURES
 from rotorcraft.app.figures_packaging import cruise_pitch_deg
 from rotorcraft.core import sizing
@@ -123,3 +123,16 @@ def test_drawn_cruise_pitch_matches_the_review(review: dict[str, Any]) -> None:
     expected = review["flapping"]["cruise145_pitch_deg"]
     # same solver and inputs, so only rounding of the stored inputs is left
     assert cruise_pitch_deg(review, 145.0) == pytest.approx(expected, abs=1e-3)
+
+
+def test_speed_chart_ends_the_power_line_at_the_last_solved_altitude(monkeypatch) -> None:
+    drawn: list[go.Figure] = []
+    monkeypatch.setattr(charts_perf, "save", lambda fig, path, *size: drawn.append(fig) or path)
+    rows = [
+        {"altitude_m": h, "vmax_power_kt": p, "tip_mach_kt": 200.0, "stall_kt": s}
+        for h, p, s in ((0.0, 190.0, 210.0), (1000.0, 185.0, 180.0), (2000.0, None, 150.0))
+    ]
+    data = {"envelope": {"speed_altitude": rows}, "speeds": {"vlrc_m_s": 85.0}}
+    charts_perf.fig_speed_altitude(data, Path("unused.png"))
+    power, beyond = drawn[0].data[:2]
+    assert max([*power.y, *beyond.y]) == pytest.approx(1000.0, abs=2000.0 / 199)  # one grid step

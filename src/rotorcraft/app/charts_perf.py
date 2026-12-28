@@ -131,19 +131,21 @@ def fig_speed_altitude(d: Data, path: Path) -> Path:
     """Altitude against the three speed limits at MGW: power, tip Mach and retreating stall."""
     rows = d["envelope"]["speed_altitude"]
     h, power, tip, stall = (
-        np.array([r[key] for r in rows])
+        np.array([r[key] for r in rows], dtype=np.float64)  # None becomes NaN
         for key in ("altitude_m", "vmax_power_kt", "tip_mach_kt", "stall_kt")
     )
     # The search stores the last stall-free speed on a 2 kt grid: the limit lies 1 kt higher on
     # average, and a parabola through the points removes the steps (residual below 1.2 kt).
     fine = np.linspace(h[0], h[-1], 200)
     stall_fit = np.polyval(np.polyfit(h, stall + 1.0, 2), fine)
-    power_fine = np.interp(fine, h, power)
-    usable = power_fine <= stall_fit
+    # The power line ends where the rotor thrust, not the power, ends the level flight.
+    known = np.isfinite(power)
+    power_fine = np.interp(fine, h[known], power[known], right=np.nan)
+    usable, stalled = power_fine <= stall_fit, power_fine > stall_fit
     fig = new()
     fig.add_trace(line(power_fine[usable], fine[usable], "power: required = MCP", BLUE))
     beyond = "power, blade already stalled"
-    fig.add_trace(line(power_fine[~usable], fine[~usable], beyond, BLUE, width=1.6, dash="dash"))
+    fig.add_trace(line(power_fine[stalled], fine[stalled], beyond, BLUE, width=1.6, dash="dash"))
     fig.add_trace(line(stall_fit, fine, "retreating-blade stall, 1 g", ORANGE))
     fig.add_trace(line(tip, h, "advancing tip Mach 0.92", RED, dash="dashdot"))
     ref_h(fig, CRUISE_ALTITUDE_M, "cruise 1,830 m", GREY, dash="dot", pos="bottom left")

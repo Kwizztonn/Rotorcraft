@@ -188,7 +188,7 @@ def p06_speed_altitude(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """Speed-altitude envelope: power, tip-Mach and retreating-blade stall limits."""
     rows = {round(r["altitude_m"]): r for r in d["envelope"]["speed_altitude"]}
     sl, hi = rows[0], rows[max(rows)]
-    alt = sorted(rows)
+    alt = [h for h in sorted(rows) if rows[h]["vmax_power_kt"] is not None]
     excess = [rows[h]["vmax_power_kt"] - rows[h]["stall_kt"] for h in alt]
     cross = float(np.interp(0.0, excess, alt))
     lean(
