@@ -55,6 +55,7 @@ from rotorcraft.core.fleet import ctm_maintenance_usd_per_fh, plan_fleet
 from rotorcraft.core.fuel_audit import fuel_audit
 from rotorcraft.core.gear_drop import gear_drop
 from rotorcraft.core.gear_options import taildragger, tricycle
+from rotorcraft.core.hover_validation import hover_validation
 from rotorcraft.core.layout import (
     belly_upsweep_deg,
     fin_area_m2,
@@ -385,6 +386,7 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "m2_ten": mission_dict(sized.m2_ten),
         "ratings": sized.design.powerplant.ratings(0.0)._asdict(),
         "hover": _hover(sized),
+        "hover_validation": hover_validation(),
         "mass": mass_review(sized),
         "drivetrain": _drivetrain(sized),
         "speeds": speeds,

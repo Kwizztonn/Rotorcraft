@@ -57,6 +57,7 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "takeoff": co.fig_takeoff,
     "point": co.fig_point,
     "fuel_laws": c3.fig_fuel_laws,
+    "hover_validation": c3.fig_hover_validation,
     "waterfall": c3.fig_waterfall,
     "sweep": cb.fig_sweep,
     "planform_pitch": cb.fig_planform_pitch,

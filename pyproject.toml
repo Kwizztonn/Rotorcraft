@@ -114,6 +114,7 @@ targets = [
     "src/rotorcraft/core/advance_ratio.py",
     "src/rotorcraft/core/engine_options.py",
     "src/rotorcraft/core/sizing.py",
+    "src/rotorcraft/core/hover_validation.py",
     "src/rotorcraft/core/oei.py",
     "src/rotorcraft/core/cat_a_takeoff.py",
     "src/rotorcraft/core/mission.py",

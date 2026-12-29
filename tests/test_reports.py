@@ -3,6 +3,7 @@
 import re
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from rotorcraft.app.report import build_reports, figure_names
@@ -138,6 +139,14 @@ def test_performance_numbers_match_the_results_file() -> None:
         minutes = round(d[name]["trip_time_s"] / 60)
         expected[f"time {name}"] = f"{minutes // 60} h {minutes % 60} min"
         expected[f"trip fuel {name}"] = f"{d[name]['trip_kg']:,.1f}"
+    # UH-60A flight tests: excess power of the model at our blade loading
+    rows, loading = d["hover_validation"], hover["ct_sigma"]
+    for fit in ("fm_without_fairings", "fm_with_fairings"):
+        measured, model = (
+            np.interp(loading, [r["ct_sigma"] for r in rows], [r[key] for r in rows])
+            for key in (fit, "fm_model")
+        )
+        expected[f"UH-60A excess, {fit}"] = f"{100 * (measured / model - 1):.1f}"
     assert {name: value for name, value in expected.items() if value not in text} == {}
 
 

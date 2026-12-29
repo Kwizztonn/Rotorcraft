@@ -32,6 +32,7 @@ from rotorcraft.common.constants import (
 __all__ = [
     "fig_fuel_laws",
     "fig_helicopters",
+    "fig_hover_validation",
     "fig_mast",
     "fig_waterfall",
     "fig_yaw_candidates",
@@ -104,6 +105,23 @@ def fig_fuel_laws(d: Data, path: Path) -> Path:
     fig.update_xaxes(title_text=title, range=[p[0], p[-1]], tickformat=",.0f")
     fig.update_yaxes(title_text="Fuel flow at 1,830 m (kg/h)", tickformat=",.0f")
     return save(fig, path, 7.2, 4.9)
+
+
+def fig_hover_validation(d: Data, path: Path) -> Path:
+    """Figure of merit of the UH-60A rotor: our hover model and two groups of flight tests."""
+    rows = d["hover_validation"]
+    x = [r["ct_sigma"] for r in rows]
+    fig = new()
+    for key, label, color, dash in (
+        ("fm_without_fairings", "tests, no wing-store fairings", ORANGE, "dash"),
+        ("fm_with_fairings", "tests, with fairings", PURPLE, "dot"),
+        ("fm_model", "our hover model, UH-60A rotor", BLUE, "solid"),
+    ):
+        fig.add_trace(line(x, [r[key] for r in rows], label, color, width=2.6, dash=dash))
+    ref_v(fig, d["hover"]["ct_sigma"], "our helicopter", GREY, pos="bottom right")
+    fig.update_xaxes(title_text="Blade loading C<sub>T</sub>/σ", tickformat=".2f", dtick=0.01)
+    fig.update_yaxes(title_text="Figure of merit", range=[0.64, 0.80], tickformat=".2f")
+    return save(fig, path, 7.2, 4.4)
 
 
 def fig_waterfall(d: Data, path: Path) -> Path:
