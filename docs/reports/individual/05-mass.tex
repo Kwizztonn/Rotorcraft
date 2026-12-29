@@ -42,7 +42,7 @@ Table~\ref{tab:B-groups} lists all stations. Their moment sum is 44,018~kg\,m, a
 
 The two pilots sit at $x=2.10$~m. They move the CG forward by 0.134~m to 6.794~m. The aircraft with fixed masses and crew is then 0.056~m ahead of the mast, and $z_{\mathrm{CG}}$ is 2.522~m.
 
-\textbf{Worked example, M1 take-off.} The 16 passengers add 102.0~kg each at a mean seat station of 5.135~m, and their bags add 13.6~kg each at 8.52~m. The fuel cells are centred at 6.635~m. Eq.~(\ref{eq:5-cg}) gives
+\textbf{Worked example, M1 take-off.} The 16 passengers add 102.0~kg each at a mean seat station of 5.135~m, and their bags add 13.6~kg each at 8.52~m (45~mm behind the centre of the drawn bay, which changes the CG by 1~mm). The fuel cells are centred at 6.635~m. Eq.~(\ref{eq:5-cg}) gives
 \begin{equation}
 \begin{aligned}
 x_{\mathrm{CG}}&=\frac{44{,}018+181.4(2.10)+1{,}632(5.135)+217.6(8.52)+1{,}228.7(6.635)}{6{,}354.1+181.4+1{,}632+217.6+1{,}228.7}\\
@@ -56,7 +56,7 @@ Seat choice matters in M2 and not in M1. In M1 all 16 seats are full, so there i
 
 The baggage works against the passengers. The load centre of the passengers is 1.72~m ahead of the mast, and the load centre of the baggage is 1.67~m behind it. The 218~kg of bags in M1 recovers about 13~\% of the passenger moment about the mast.
 
-The lateral check adds three offsets on the same side: the worst seating, all bags 0.40~m off centre and a fuel difference of 100~kg between the cells. The 100~kg is a team limit for the cross-feed system. The largest lateral CG offset is 0.090~m, with 0.060~m from seating.
+The lateral check adds three offsets on the same side: the worst seating, all bags 0.40~m off centre and a fuel difference of 100~kg between the cells. The 100~kg is a team limit for the cross-feed system. With full tanks at the M2 take-off both cells hold the same mass, so this offset is zero there. The largest lateral CG offset is 0.090~m, with 0.060~m from seating.
 
 \subsection{Fuel Burn and Tank Loading Cases}\label{sec:5.5}
 Fuel burn moves the CG by only 15~mm in M1. When a fuel mass $f$ with its centre at $x_F$ leaves an aircraft of mass $m$, Eq.~(\ref{eq:5-cg}) gives the shift
@@ -97,7 +97,7 @@ The same envelope sets the landing-gear loads. With weight $W$, main-gear statio
 R_n=\frac{W\,(x_M-x_{\mathrm{CG}})}{b_w}.
 \label{eq:5-nose}
 \end{equation}
-The nose gear carries 23.6 to 26.4~\% of the weight in the missions. Its load is 18.0 to 24.6~kN, and it falls to 14.7~kN at the minimum flight mass. The largest load on one main wheel is 37.0~kN, in M2 with all lateral offsets on that side.
+The nose gear carries 23.6 to 26.4~\% of the weight in the missions. Its load is 18.0 to 24.6~kN, and it falls to 14.7~kN at the minimum flight mass. The largest load on one main wheel is 37.0~kN, at the M2 take-off with the seating and baggage offsets on that side.
 
 This envelope is calculated, not certified. Section~\ref{sec:8.5} compares it with the flapping limits.
 
@@ -107,7 +107,7 @@ The CG depends more on where the masses are than on how large they are. The equa
 \sigma_x=\frac{1}{m}\sqrt{\sum_i\bigl[\sigma_i\,(x_i-x_{\mathrm{CG}})\bigr]^2}.
 \label{eq:5-sigma}
 \end{equation}
-Table~\ref{tab:5-unc} compares this effect with the errors of position. Skin-area spreading of the shell mass moves the CG aft by 87~mm, half the width of the mission range. The model station of the airframe group is an early team value, so a CAD mass check must confirm it first.
+Table~\ref{tab:5-unc} compares this effect with the errors of position. Skin-area spreading of the shell mass moves the CG aft by 87~mm, half the width of the mission range. The wider estimate of the group report is 13~mm forward to 117~mm aft. The model station of the airframe group is an early team value, so a CAD mass check must confirm it first.
 
 \begin{table}[!htbp]\centering\small
 \caption{Effect of single uncertainties on the CG at M1 take-off, before any resizing.}\label{tab:5-unc}

@@ -58,8 +58,8 @@ Fuel & 1,228.7 & 6.635 & 1.07 & 8,153\\\midrule
 Take-off & 9,613.9 & 6.531 & 2.199 & 62,786\\\bottomrule
 \end{tabularx}\end{table}
 
-\textbf{Loading cases.} Table~\ref{tab:C-cg} gives the CG and the wheel loads. The ship is the FPSO. The lowest flight mass is the empty aircraft with the crew and the reserve fuel of Mission~2. In Mission~2 ten passengers can choose from 16 seats, so we checked all 8,008 combinations. The lateral case adds the worst seating, all bags
-0.40~m to one side and a fuel difference of 100~kg. The load on the nose gear follows from the moment about the main wheels, $R_\mathrm{n}=m g\,(8.15-x_\mathrm{CG})/6.20$, with the wheelbase of 6.20~m.
+\textbf{Loading cases.} Table~\ref{tab:C-cg} gives the CG and the wheel loads. The ship is the FPSO. The landing rows are the masses after the landing: Mission~1 arrives with 9,202~kg, and the landing burns 16~kg. The lowest flight mass is the empty aircraft with the crew and the reserve fuel of Mission~2. In Mission~2 ten passengers can choose from 16 seats, so we checked all 8,008 combinations. The lateral case adds the worst seating, all bags
+0.40~m to one side and a fuel difference of 100~kg. At the Mission~2 take-off there is no difference, because both cells are filled to the same stop. If the 45~L margin were used on one side, the difference would be 36~kg, $|y_\mathrm{CG}|$ 0.062~m and the main wheel load 37.2~kN. The load on the nose gear follows from the moment about the main wheels, $R_\mathrm{n}=m g\,(8.15-x_\mathrm{CG})/6.20$, with the wheelbase of 6.20~m.
 
 \begin{table}[!htbp]\centering\small\caption{Loading cases: mass, CG range and static wheel loads. The mast is at $x=6.85$~m.}\label{tab:C-cg}
 \begin{tabularx}{\linewidth}{Yrrrrrrr}\toprule
@@ -77,6 +77,6 @@ Lowest flight mass & 6,838.0 & 302.4 & 6.787 & 0.026 & 2.458 & 14.7 & 26.6\\\bot
 \end{tabularx}\end{table}
 
 \textbf{Heights of the groups.} Since Rev.~3.9 the $z$ stations of the first five groups come from the drawing: the skin of the body and the sponsons, the two hubs, the gearbox and the engines. This raised the CG at take-off
-from 2.01 to 2.20~m; the longitudinal CG did not change. The fuel system still uses $x=6.80$~m instead of 6.635~m, which changes $x_\mathrm{CG}$ by only 3~mm.
+from 2.01 to 2.20~m; the longitudinal CG did not change. Two stations differ a little from the drawing. The fuel system is at $x=6.80$~m, 0.165~m behind the centre of the cells. Its feed lines run aft to the engines, but this station is an estimate; it changes $x_\mathrm{CG}$ by 3~mm. The bags are at 8.52~m, and the centre of the drawn bay is at 8.475~m; this changes $x_\mathrm{CG}$ by 1~mm.
 
 \textbf{Rotor inertia.} The rotor dynamics in Section~\ref{sec:3.7} use $472.3/6=78.7$~kg for one blade. The polar moment of inertia of the six blades is 11,101~kg\,m$^2$, or 1,850~kg\,m$^2$ for each blade.

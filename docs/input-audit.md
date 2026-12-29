@@ -13,6 +13,9 @@ Rev. 3.9 uses the 5 % download and the drawn heights that this audit found (ADR 
 only 17 kW (0.8 %) of the OEI hover margin, so **8 of the 20 changed inputs now break that requirement on their own**. In
 Rev. 3.8 there were 3 of 21, because the low download hid 51 kW. The fuel flow is the only input that also costs a passenger.
 
+The yaw margin is the smallest one in calm air and in winds of 17.5 and 35 kt. A very light side wind (below 1 kt) is the worst
+case of the full sweep: there the design has 8 %, and the change of side area and yaw volume does not alter it.
+
 | Input at an adverse value | Take-off mass | Mission 2, 10 passengers | OEI hover margin, mission 1 | Yaw margin |
 |---|---|---|---|---|
 | Design | 9,613.9 kg | +64 kg | +17 kW | 15 % |
@@ -52,9 +55,9 @@ are applied in Rev. 3.9 (ADR 0034). The others are open.
 | 1 | **Hover download 3 % was low.** Strips of the drawn plan area under the wake give 4.7 to 5.0 %, up to 7.1 % with a pessimistic drag coefficient [Prouty1990, Ch. 4; Leishman2006, §6.6.2]. The example of Prouty has 4.2 % | Hover power about +27 kW per 1 %; requirement met at 5 %, not at 7 % | **Applied: 5 %** |
 | 2 | **Heights of the mass groups were about 0.2 m too low** against the drawing (rotor 3.72 m, hub at 4.55 m) | CG height 2.01 → 2.20 m at take-off; overturn angle 57 → 59° (limit 63°); flapping 6.1 → 6.3° (stop 10°) | **Applied: heights from the drawing** |
 | 3 | **Fore-and-aft CG is uncertain** by −13 to +117 mm, because the mass of the skin is not distributed in detail | At +117 mm the light CG is 54 mm behind the mast; nose-wheel load still 20 % | Mass picture with structural parts |
-| 4 | **Side area 9.0 m² and yaw volume 20.2 m³ are low** for a body of 17 m | Yaw margin 15 → 13 % with 2 × and 3 × the values | Take them from the drawn side view |
+| 4 | **Side area 9.0 m² and yaw volume 20.2 m³ are low** for a body of 17 m | Yaw margin 15 → 13 % with 2 × and 3 × the values; the worst case, a light side wind, stays at 8 % | Take them from the drawn side view |
 | 5 | **Stabiliser 3.0 m²** is at the top of the range of fixed stabilisers (table below) | None | Keep 3.0 m²; ADR 0032 |
-| 6 | **Tail-rotor limit C_T/σ 0.12** has no source | It scales the yaw margin directly: 0.104 would leave none | Get data of a real tail rotor |
+| 6 | **Tail-rotor limit C_T/σ 0.12** has no source | It scales the yaw margin directly: 0.111 would leave none in a light side wind, 0.104 none in calm air | Get data of a real tail rotor |
 | 7 | **Mast bending** was not checked. By hand: tube 200 × 12 mm at the 10° stop 132 MPa bending and 183 MPa shear, 343 MPa equivalent, 515 MPa with the factor 1.5 | A high-strength steel carries it; no cited strength, no fatigue | Stress check with the real mast |
 
 ## Stabiliser against other helicopters

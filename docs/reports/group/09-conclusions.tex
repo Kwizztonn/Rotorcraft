@@ -19,13 +19,13 @@ No. & Parameter & SI & US\\\midrule
 9 & Installed 30-second OEI power, SL, ISA+15 & 2,112~kW & 2,832~hp\\
 10 & Rotor diameter, main / tail & 16.40 / 3.38~m & 53.81 / 11.09~ft\\
 11 & Number of blades, main / tail & 6 / 4 & 6 / 4\\
-12 & Moment of inertia of one main blade, $I_b$ & 1,850~kg\,m$^2$ & 1,365~slug\,ft$^2$\\
+12 & Moment of inertia of one main blade, rotor axis & 1,850~kg\,m$^2$ & 1,365~slug\,ft$^2$\\
 13 & Ideal hover power, SL, ISA+15, main rotor & 1,410~kW & 1,891~hp\\
 14 & Hover figure of merit, SL, ISA+15 & 0.739 & 0.739\\
 15 & Thrust-weighted chord $c_e$, main / tail & 0.49 / 0.26~m & 19.3 / 10.2~in\\\bottomrule
 \end{tabularx}\end{table}
 
-The blade inertia is $I_b=\int m\,r^2\,\mathrm{d}r$ with a constant mass per length $m$ from the flapping hinge to the tip; $r$ is the radius. The ideal
+The blade inertia about the rotor axis is $\int m\,r^2\,\mathrm{d}r$ with a constant mass per length $m$ from the flapping hinge to the tip; $r$ is the radius. The ideal
 power is the induced power alone, for a rotor thrust 5~\% above the weight because the rotor wake pushes on the fuselage.
 
 \subsection{Mission Capability Summary}\label{sec:9.2}
@@ -37,10 +37,10 @@ After an engine failure at a decision point it can land or fly on in both missio
 \subsection{Main Design Findings}\label{sec:9.3}
 \begin{enumerate}
 \item \textbf{Mission~1 sets the mass and Mission~2 sets the tanks.} Six empty seats pay for the fuel.
-\item \textbf{The hover with one engine is the closest engine limit.} The margin is 17~kW, or 0.8~\%, in Mission~1.
+\item \textbf{The hover with one engine is the closest engine limit.} Mission~1 has 17~kW, or 0.8~\%.
 \item \textbf{Blade stall limits the speed before the power does:} 184~kt against 190~kt at 1,830~m.
 \item \textbf{A larger rotor brings little, and the tail leaves little space.} In an earlier study a 17.1~m rotor saved 27~kW in hover but added 112~kg,
-and a 17.2~m rotor is 8~mm over the helideck limit.
+and a 17.2~m rotor is 8~mm too long.
 \item \textbf{Fuel in the sponsons keeps the balance but fills the space.} The spare volume is 1.9~\%.
 \end{enumerate}
 
@@ -53,7 +53,7 @@ that can change a conclusion; the next steps are in Section~\ref{sec:8.8}.
 Limitation & Effect\\\midrule
 30-second engine rating: Brief or certificate & Certificate: no hover, rotor below 90~\% in landing\\
 Fuel flow from a model of the engine family & 5~\% more: Mission~2 lands 25~kg below the reserve\\
-Empty mass from statistical equations & $\pm120$~kg; the Mission~2 margin is 64~kg\\
+Empty mass from statistical equations & $\pm120$~kg; 100~kg more: one-engine margin \textminus17~kW\\
 Gain of the blade tip from one flight test \cite{Sikorsky1987RD} & Without it the one-engine margin is \textminus34~kW\\
 Main frame F4 beside the door, sized by hand & Lowest margin 0.08; joints, fatigue not covered\\
 Float pack size from one older system \cite{Boeing1981HEFS} & Needs 150.6~L of a 154.2~L bay\\\bottomrule

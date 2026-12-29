@@ -7,6 +7,13 @@ import numpy as np
 import pytest
 
 from rotorcraft.app.report import build_reports, figure_names
+from rotorcraft.common.constants import (
+    FUEL_DENSITY_KG_L,
+    FUEL_LATERAL_ARM_M,
+    G_M_S2,
+    MAIN_GEAR_TRACK_M,
+    SEAT_ROW_X_M,
+)
 from rotorcraft.common.units import kg_to_lb
 from rotorcraft.io.results import read_json
 
@@ -99,6 +106,49 @@ def test_values_repeated_outside_their_own_chapter_follow_the_results_file() -> 
 
 
 @pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+def test_corrected_statements_of_the_final_review_follow_the_results_file() -> None:
+    d = read_json(REVIEW)
+    group, layout = _text("group"), _text("individual")
+    flap = d["flapping"]
+    edge = {m: d["cat_a"]["deck"][m]["brief"]["deck_clearance_m"] for m in ("m1", "m2")}
+    five, six = (
+        next(r["stall_lrc"] for r in d["trades"]["count"] if (r["blades"], r["chord_m"]) == key)
+        for key in ((5, 0.49), (6, 0.49))
+    )
+    cyclic = f"{flap['hover_cyclic_max_deg']:.1f}"
+    expected = {
+        "cyclic pitch": f"up to {cyclic}$^{{\\circ}}$ of cyclic pitch",
+        "collective pitch": f"{flap['hover_collective_max_deg']:.1f}$^{{\\circ}}$ of collective",
+        "blade number at cruise speed": f"{five:.2f} for five and {six:.2f} for six blades",
+        "deck edge": f"{edge['m1']:.1f} m ({edge['m2']:.1f} m in M2)",
+    }
+    assert {name: value for name, value in expected.items() if value not in group} == {}
+    assert f"{cyclic}\\textdegree{{}} cyclic pitch" in layout
+
+
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+def test_full_tanks_and_the_spare_cell_volume_stay_apart() -> None:
+    # 2,404 L is what the cells hold; full tanks are the Mission 2 fuel, so 45 L stay empty.
+    d = read_json(REVIEW)
+    cell_l, start = d["packaging"]["fuel_cell_usable_l"], d["cg"]["m2"][0]
+    spare_kg = cell_l * FUEL_DENSITY_KG_L - start["fuel_kg"]
+    moment = spare_kg * FUEL_LATERAL_ARM_M
+    side_m = start["y_max_m"] + moment / start["mass_kg"]
+    wheel_kn = start["main_wheel_max_kn"] + moment * G_M_S2 / MAIN_GEAR_TRACK_M / 1000.0
+    group = _text("group")
+    assert f"difference would be {spare_kg:.0f} kg" in group
+    assert f"{side_m:.3f} m and the main wheel load {wheel_kn:.1f} kN" in group
+    for kind in KINDS:
+        assert not re.search(r"2,404 L usable|Usable fuel volume", _text(kind))
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_generators_are_never_placed_on_the_gearbox(kind: str) -> None:
+    # Section 7.3 has one starter-generator on each engine; only the pumps use the gearbox.
+    assert not re.search(r"(?i)generators and hydraulic pumps (on|run from) the", _text(kind))
+
+
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
 def test_layout_report_uses_the_present_balance_and_power() -> None:
     # The layout report stayed at Rev. 3.8 while the group report moved to Rev. 3.9.
     d = read_json(REVIEW)
@@ -181,6 +231,50 @@ def test_no_internal_or_superseded_wording(kind: str) -> None:
     # Rev2/Rev3.x and ADR are repository names; the numbers belong to the December review draft.
     banned = r"Rev2|Rev3|\bADR\b|sliding door|9,650|1,976\.5|2,434|review\.json|TODO|Claude|Codex"
     assert re.findall(banned, _text(kind)) == []
+
+
+def test_dimensions_printed_inside_the_concept_pictures_are_current() -> None:
+    # The labels are pixels in assets/renders/concept_*.jpg: redraw the picture when this fails.
+    dims = read_json(REVIEW)["dimensions"]
+    elevation = {
+        "tail_arm_m": 10.20,
+        "wheelbase_m": 6.20,
+        "fuselage_length_m": 17.30,
+        "length_rotors_turning_m": 20.09,
+        "main_rotor_diameter_m": 16.40,
+        "hub_height_m": 4.55,
+        "tail_rotor_top_m": 4.79,
+        "fuselage_width_m": 2.80,
+        "sponson_span_m": 4.30,
+        "track_m": 3.70,
+    }
+    seating = {"cabin_length_m": 4.40, "aisle_width_m": 0.52}
+    labels = elevation | seating
+    # the labels have two decimals
+    assert {key: round(dims[key], 2) for key in labels} == labels
+    assert SEAT_ROW_X_M == (3.80, 4.69, 5.58, 6.47)
+    occupied = (2, 3, 3, 2)  # filled seats per row in concept_seating_m2
+    mean = np.average(SEAT_ROW_X_M, weights=occupied)
+    assert mean == pytest.approx(5.135, abs=5e-4)  # three decimals in the caption
+
+
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+def test_statements_that_contradicted_each_other_follow_the_results_file() -> None:
+    d = read_json(REVIEW)
+    group, layout = _text("group"), _text("individual")
+    tail = d["gear_options"]["taildragger"]
+    assert f"Main wheels at {tail['x_front_m']:.2f} m" in group
+    assert f"stand at $x={tail['x_front_m']:.2f}$ m" in layout
+    assert f"{tail['pitch_deg']:.1f}$^{{\\circ}}$ nose up" in group
+    assert f"tilt {tail['pitch_deg']:.1f}\\textdegree{{}} nose-up" in layout
+    for case in d["static_stability"]:  # the rotor as a whole works against the fuselage
+        parts = case["pitch_nm_rad"]
+        assert parts["thrust_offset"] + parts["thrust_tilt"] + parts["h_force"] + parts["hub"] < 0.0
+        assert parts["fuselage"] > 0.0
+    matrix = group[group.index("label{tab:8-matrix}") :].split("bottomrule")[0]
+    counts = [matrix.count(f"& {status} &") for status in ("Met", "Analysis", "Concept")]
+    assert counts == [6, 13, 1]
+    assert "six are met directly, thirteen by analysis and one as a concept" in group
 
 
 def test_figure_names_reads_every_figure_command_and_skips_comments(tmp_path: Path) -> None:

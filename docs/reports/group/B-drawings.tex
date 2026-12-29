@@ -2,6 +2,29 @@
 The drawings use the same dimensions as the calculations. All dimensions are in millimetres. $x$ is measured aft from the nose, $y$ to starboard from the
 centre plane and $z$ up from the ground, and $r$ is the radius from the rotor axis. The drawings define the layout for sizing; they are not production drawings.
 
+Figures~\ref{fig:B-aft} and~\ref{fig:B-top} are calculated from the same constants as the drawings. The main rotor turns counter-clockwise seen from above, so the
+swept tips point backwards in the direction of rotation, and the tail rotor is on the port side. Figure~\ref{fig:B-cutaway} opens the port side.
+\fig[0.72]{team3_aft}{B-aft}{Aircraft from the rear starboard side, with the aft cabin door behind the upper edge of the sponson and the tail bumper under the lower fin.}
+\fig[0.72]{team3_top}{B-top}{Aircraft from above, nose to the left and port side at the bottom.}
+\fig{team3_cutaway}{B-cutaway}{Cutaway without the main rotor blades: cockpit, cabin, drive system, sponson equipment and baggage bay.}
+
+Figures~\ref{fig:B-elevation} to~\ref{fig:B-seating} show the same layout in more detail. The span of 20.09~m in Figure~\ref{fig:B-elevation} is measured along the
+aircraft only. The length of 20.10~m in Section~\ref{sec:4.7} also contains the 0.45~m side offset of the tail rotor.
+\fig[0.8]{concept_elevation}{B-elevation}{Port and front elevation with the main dimensions (m).}
+\fig[0.82]{concept_stations}{B-stations}{Main components without the outer skin, port side.}
+\fig[0.72]{concept_cabin_assembly}{B-assembly}{Cockpit, cabin, engines, fuel cells, main gear and baggage without the outer skin.}
+\fig[0.72]{concept_seating_m2}{B-seating}{Seats for the ten passengers of Mission~2 that keep the mean passenger station of 5.135~m, seen from above (stations in m).}
+
+Figures~\ref{fig:B-gear} to~\ref{fig:B-raft} are concept pictures of the systems of Chapter~\ref{sec:7}. They show the working principle; the outer shape is simplified, and lines and boxes are not sized.
+\begin{figure}[!htbp]\centering
+  \includegraphics[width=.49\linewidth]{concept_gear_down}\hfill\includegraphics[width=.49\linewidth]{concept_gear_up}
+  \caption{Main gear in the starboard sponson: extended (left) and retracted aft (right). The fuel cell is orange. The float pack, the gas bottle and the cabin door are not drawn.}\label{fig:B-gear}\end{figure}
+\fig[0.66]{concept_fuel_system}{B-fuel}{Fuel system: each sponson cell feeds the engine on its side, and a cross-feed line with a valve connects the sides.}
+\fig[0.72]{concept_hydraulic_system}{B-hydro3d}{Hydraulic system: both pumps are on the main gearbox. System~1 is blue and System~2, which also supplies the gear, is purple.}
+\fig[0.72]{concept_flight_controls}{B-controls}{Flight controls: rods from the cockpit, three servos with two stages each, and the swashplate.}
+\fig[0.72]{concept_cockpit}{B-cockpit}{Cockpit: two displays for each pilot and the standby instrument in the centre.}
+\fig[0.8]{concept_ditching}{B-raft}{Aircraft after a ditching with the nose and sponson floats filled and one raft in the water. The aft doors, through which the rafts leave, are not drawn.}
+
 Figure~\ref{fig:B-flow} shows the air flow around the smooth body in long-range cruise. The calculation is potential flow with source panels
 \cite{KatzPlotkin2001}: it has no friction, no rotor wake and no separation. The pressure coefficient $C_p$ is the local pressure rise divided by the
 dynamic pressure of the flight speed. Apart from the blunt end of the tail boom, the strongest suction, $C_p=-0.9$, is below the sponson nose. At the tails of the sponsons and of the cowling
@@ -39,7 +62,7 @@ Figure~\ref{fig:B-hydraulics} shows the two hydraulic systems of Section~\ref{se
 Figure~\ref{fig:B-side} fixes the stations and heights of the main parts. The hub is at $x=6{,}850$ and $z=4{,}550$~mm.
 Figure~\ref{fig:B-plan} gives the widths. The engines lie at $y=\pm620$~mm, and the sponsons end at $y=\pm2{,}150$~mm.
 Figure~\ref{fig:B-cabin} shows every seat, the aisle of 520~mm, the two doors and the baggage bay.
-Figure~\ref{fig:B-sponson} shows the equipment in one sponson from front to rear: fuel cell, float pack, gas bottle and retracted wheel.
+Figure~\ref{fig:B-sponson} shows the equipment in one sponson from front to rear: fuel cell, float pack, gas bottle and retracted wheel. The gas bottle and the main gear trunnion have the same $x$ range, but the bottle is above the strut: its lower side is at $z=1{,}130$~mm, and the top of the strut tube is at 1,110~mm. These gaps are very small. The float pack touches the cell and the strut in the drawing, and there is no space yet for brackets, trunnion fittings or tolerances. The swing of the wheel is checked against the bottle, with 177~mm of space. A 3-D check of the complete bay is an open item.
 
 \sheet{cad_side}{B-side}{Side view with stations and heights (mm).}
 \sheet{cad_plan}{B-plan}{Plan view and front view with widths (mm).}

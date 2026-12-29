@@ -63,13 +63,14 @@ Here $\delta$ and $\theta$ are the relative pressure and temperature. With one e
 Fuel data & Law at 1,830~m (kg/h) & MGW (kg) & Fuel M1 (kg) & M2 passengers\\\midrule
 \textbf{T700/CT7 family, adopted} & $154+0.230\,P$ & 9,614 & 1,229 & 10\\
 Adopted law plus 5~\% & $161+0.242\,P$ & 9,685 & 1,292 & 10\\
-T700 part-power point \cite{Donohie1986ERF} & Adopted law $\times\,1.112$ & 9,774 & 1,372 & 9\\
+Class value at part power \cite{Donohie1986ERF} & Adopted law $\times\,1.112$ & 9,774 & 1,372 & 9\\
 RTM322, course chart \cite{UUM527E-Propulsion} & $57+0.283\,P$ & 9,516 & 1,138 & 10\\
 Typical turboshaft \cite{Johnson2012NDARC} & $147+0.220\,P$ & 9,546 & 1,170 & 10\\\bottomrule
 \end{tabularx}\end{table}
 
-The operator data of the S-92A+ give an average of 576~kg/h \cite{LockheedS92A2023}. Our law gives 520, 540 and 570~kg/h for that aircraft at 10.3, 11 and 12~t, which is 1 to 10~\% lower. With the higher part-power consumption
-of the T700 the aircraft would lose one passenger on Mission~2, so a certified fuel flow for the CT7-8A6 is the most important missing engine number.
+The operator data of the S-92A+ give an average of 576~kg/h \cite{LockheedS92A2023}. Our law gives 520, 540 and 570~kg/h for that aircraft at 10.3, 11 and 12~t, which is 1 to 10~\% lower. The class value
+is 0.328~kg/kWh for modern engines of 1,200 to 2,000~hp in part-power cruise \cite[Fig.~3]{Donohie1986ERF}. The curve of the T700/CT7 in the same paper (Fig.~2) stays within 2~\% of the shape of our law from 60 to 90~\% of continuous power, if this power is 1,550~hp.
+With the class value the aircraft would lose one passenger on Mission~2, so a certified fuel flow for the CT7-8A6 is the most important missing engine number.
 
 \subsection{Drivetrain}\label{app:E.4}
 Table~\ref{tab:E-drive} lists the drivetrain. The masses are estimates. The course formula for its mass is $W=0.3507\,P-106.31$ (kg, kW) \cite[p.~9]{UUM527E-Propulsion}. The difference of 5~\% comes from the high mast torque of the slow rotor.

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.34.0 — 2026-12-29 (final review: corrections, pictures and one set of numbers)
+
+No design value changes; Rev3.9 stays frozen. Only new keys were added to `review.json`.
+
+### Added
+- `core/rotor_review.py`: largest cyclic and collective in hover; `review.json` also holds the stall ratio and the trim at V_LRC.
+- `PLANNED_MH_PER_FH` = 1.8 (H175 scheduled value 1.2 plus 50 % for unscheduled work): 128 man-hours a day.
+- Reports: drawings and renders of the slides in the appendices (group B, layout A, performance C). `assets/renders/concept_*`
+  are the slide pictures; `team3_aft` and `team3_top` are new renders of the Team 3 model.
+- `tests/test_reports.py`: the dimensions printed inside those pictures are compared with the results.
+
+### Fixed
+- Reports and decks: the 2 × 1,202 L are the volume of the cells, not usable fuel. Full tanks are 2 × 1,180 L = 1,922.3 kg.
+- Reports and decks: seats and aisle need 2.32 m, two 20 mm seat gaps included; arrival mass (9,202 kg) and mass after the
+  landing (9,185 kg) are named; the door type is open, so no sliding door is claimed.
+- Decks edited in place: maintenance 1.8 instead of 1.2, stall ratio 0.90 at V_LRC, drag area 2.82 + 0.10 m² for the mast.
+- Statements that contradicted each other (16 places): compliance table (offshore equipment is "Analysis", rafts not
+  drawn), sign of the rotor pitching moment (H.1), cost input 3,820 kW, tail-wheel study 5.89 m and 6.6°, two tail drive
+  shafts, empty-mass row of the conclusions. The fit table row is now "Fuel volume, sponson cells"; the fin corners in the
+  tail drawing are P1-P4, because F1-F4 are frames.
+- Decks: the RFP is met "by calculation" and ditching is a "Concept", as in the reports; the helideck mass is the arrival mass.
+- Final deck pictures: blade tips swept aft (slide 71), no door rail (15), no forward door (55), "Tail bumper" (19).
+
 ## 0.33.0 — 2026-12-29 (hover model against UH-60A flight tests)
 
 No calculated design value changes; Rev3.9 stays frozen (ADR 0035).

@@ -16,7 +16,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 
 | Item | Rev. 3.9 |
 |---|---|
-| MGW / empty / usable fuel | 9,613.9 kg / 6,354.1 kg / 1,922.3 kg (2,359 L needed; the two sponson cells hold 2 × 1,202 L = 2,404 L usable) |
+| MGW / empty / usable fuel | 9,613.9 kg / 6,354.1 kg / 1,922.3 kg (2,359 L needed; the two sponson cells hold 2 × 1,202 L = 2,404 L, filled to 2 × 1,180 L) |
 | M1 (16 pax, 193 km) | reserve margin 0.0 kg (sizing case), FPSO mass 9,185 kg |
 | M2 (10 pax, 362 km) | reserve margin +64.1 kg, FPSO mass 8,857 kg |
 | Speeds at 1,830 m ISA+15 | V_LRC 165.4 kt, V_BR 152.5 kt, V_BE 90.0 kt (f 2.82 m², ADR 0020) |
@@ -55,7 +55,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | MCP SFC 0.452 lb/(shp h) | Source [GE2004T700T6A] | T700/T6A1 value used as CT7-family proxy; no CT7-8A6 SFC is published |
 | Part-load shape w/w0 = 0.20 + 0.80 q, referred δ√θ | Source [Johnson2012NDARC, Fig. 18-1] | |
 | Team linear law 95 kg/h + 0.29 kg/kWh | Team | sensitivity only |
-| Driveline efficiency 0.97; accessories 45 kW | Rev2 | 45 kW = generators and hydraulic pumps on the gearbox accessory pads (team allowance, UNVERIFIED), 2 % of the hover power; see sensitivities |
+| Driveline efficiency 0.97; accessories 45 kW | Rev2 | 45 kW = starter-generators on the engines and hydraulic pumps on the gearbox accessory pads (team allowance, UNVERIFIED), 2 % of the hover power; see sensitivities |
 
 ## 4. Main rotor and aerodynamics
 
@@ -86,7 +86,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Hub z 3.10 m; bumper at x 17.30 m, z 1.33 m: first contact 8.3° ≥ 8°, disc 8.9° | Source | Prouty1990 Ch. 10 flare angle (ADR 0010) |
 | Rigid gear: oleo stroke and tyre deflection not modelled | Team | stated on the clearance slide (ADR 0010) |
 | Rotor plane 0.45 m to port: 0.10 m clear of the boom; stabiliser 0.16 m outside the disc | Team | geometric check `tail_rotor_gaps_m` (ADR 0017) |
-| Tricycle gear kept; taildragger mains 16° ahead of the fwd CG would tilt the cabin 6.7° | Source | Raymer2018 Ch. 11, range confirmed in secondary sources, section UNVERIFIED (ADR 0017) |
+| Tricycle gear kept; taildragger mains 16° ahead of the fwd CG would tilt the cabin 6.6° | Source | Raymer2018 Ch. 11, range confirmed in secondary sources, section UNVERIFIED (ADR 0017) |
 
 ## 6. Weights and balance
 
