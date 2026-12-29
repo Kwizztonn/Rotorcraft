@@ -1,6 +1,6 @@
-# Input audit — Rev. 3.8 (28 December 2026)
+# Input audit — Rev. 3.9 (29 December 2026)
 
-One pass over every fixed input of the calculation, to find values that nobody had questioned (ADR 0033). An input is
+One pass over every fixed input of the calculation, to find values that nobody had questioned (ADR 0033, first done for Rev. 3.8). An input is
 listed here when `src/rotorcraft/core` uses it and `common/constants.py` gives no source from `docs/references.bib` for
 it. Inputs with a source are in `docs/assumptions.md`. `tests/test_input_audit.py` fails when a new input has neither.
 
@@ -9,51 +9,52 @@ with one input at a time at an adverse value (`assets/input_audit.json`).
 
 ## Result
 
-Three inputs can break a requirement on their own. None of them is new, but only now all others are ruled out.
+Rev. 3.9 uses the 5 % download and the drawn heights that this audit found (ADR 0034). The more honest hover power leaves
+only 17 kW (0.8 %) of the OEI hover margin, so **8 of the 20 changed inputs now break that requirement on their own**. In
+Rev. 3.8 there were 3 of 21, because the low download hid 51 kW. The fuel flow is the only input that also costs a passenger.
 
 | Input at an adverse value | Take-off mass | Mission 2, 10 passengers | OEI hover margin, mission 1 | Yaw margin |
 |---|---|---|---|---|
-| Design | 9,613.7 kg | +64 kg | +67 kW | 18 % |
-| **Fuel flow × 1.112** (GE part power) | +167 kg | **−6 kg, so 9 passengers** | +34 kW | 16 % |
-| **Hover induced factor +5 %** | 0 | +64 kg | **−15 kW** | 14 % |
-| **Hover download 7 %** (design 3 %) | +0.4 kg | +64 kg | **−34 kW** | 13 % |
-| Hover download 5 % | +0.2 kg | +64 kg | +17 kW | 15 % |
-| Profile drag C_D0 +10 % | +25 kg | +52 kg | +25 kW | 16 % |
-| Profile drag C_D2 +10 % | +7 kg | +61 kg | +58 kW | 18 % |
-| Forward induced factor +5 % | +12 kg | +60 kg | +65 kW | 14 % |
-| Inflow skew 0.88 (design 0.46) | 0 | +64 kg | +67 kW | 18 % |
-| Drag area +10 % | +31 kg | +45 kg | +62 kW | 18 % |
-| Side area × 2 and yaw volume × 3 | 0 | +64 kg | +67 kW | 16 % |
-| Driveline efficiency 0.95 (design 0.97) | +18 kg | +55 kg | +22 kW | 18 % |
-| Accessories 60 kW (design 45 kW) | +9 kg | +60 kg | +51 kW | 18 % |
-| Climb power factor +10 % | +1 kg | +64 kg | +67 kW | 18 % |
-| Tail-rotor figure of merit 0.63 (design 0.70) | +8 kg | +60 kg | +47 kW | 18 % |
-| Tail-rotor C_D0 +50 % | +2 kg | +63 kg | +63 kW | 18 % |
-| Tail-rotor effectiveness 0.70 (design 0.75) | 0 | +64 kg | +67 kW | 10 % |
-| Vertical tail +50 % | +17 kg | +63 kg | +63 kW | 18 % |
-| Tank design capacity +10 % | +4 kg | +64 kg | +66 kW | 18 % |
-| Fixed systems at the top of the NDARC range | +119 kg | +61 kg | +34 kW | 16 % |
-| Empty mass +100 kg | +120 kg | +61 kg | +34 kW | 16 % |
-| Mast tilt 3° (design 4.5°) | 0 | +64 kg | +67 kW | 18 % |
+| Design | 9,613.9 kg | +64 kg | +17 kW | 15 % |
+| **Hover induced factor +5 %** | 0 | +64 kg | **−68 kW** | 11 % |
+| **Hover download 7 % (design 5 %)** | +0.2 kg | +64 kg | **−34 kW** | 13 % |
+| **Driveline efficiency 0.95 (design 0.97)** | +18 kg | +55 kg | **−30 kW** | 15 % |
+| **Profile drag C_D0 +10 %** | +25 kg | +52 kg | **−26 kW** | 13 % |
+| **Fuel flow × 1.112 (GE part power)** | +167 kg | **−6 kg, so 9 passengers** | **−18 kW** | 13 % |
+| **Empty mass +100 kg** | +120 kg | +61 kg | **−17 kW** | 14 % |
+| **Fixed systems at the top of the NDARC range** | +119 kg | +61 kg | **−17 kW** | 14 % |
+| **Tail-rotor figure of merit 0.63 (design 0.70)** | +8 kg | +60 kg | **−5 kW** | 15 % |
+| Accessories 60 kW (design 45 kW) | +9 kg | +60 kg | +0.1 kW | 15 % |
+| Profile drag C_D2 +10 % | +7 kg | +61 kg | +7 kW | 15 % |
+| Drag area +10 % | +31 kg | +45 kg | +11 kW | 15 % |
+| Vertical tail +50 % | +17 kg | +63 kg | +12 kW | 15 % |
+| Tail-rotor C_D0 +50 % | +2 kg | +63 kg | +13 kW | 15 % |
+| Forward induced factor +5 % | +12 kg | +61 kg | +15 kW | 12 % |
+| Tank design capacity +10 % | +4 kg | +64 kg | +16 kW | 15 % |
+| Climb power factor +10 % | +1 kg | +64 kg | +17 kW | 15 % |
+| Inflow skew 0.88 (design 0.46) | 0 | +64 kg | +17 kW | 15 % |
+| Side area × 2 and yaw volume × 3 | 0 | +64 kg | +17 kW | 13 % |
+| Tail-rotor effectiveness 0.70 (design 0.75) | 0 | +64 kg | +17 kW | 8 % |
+| Mast tilt 3° (design 4.5°) | 0 | +64 kg | +17 kW | 15 % |
 
-The rating of 30 s after an engine failure is the one of the Brief. The errors can come together: 5 % download and +5 %
-hover induced factor would add up to about −65 kW. The OEI hover margin is therefore the weak point of the design, after
-the fuel flow. The take-off mass never moves by more than 1.7 %. The fuel-flow row is 9,781 kg here and 9,774 kg in the
+The rating of 30 s after an engine failure is the one of the Brief. The errors can come together, and
+then their effects add up. The OEI hover margin is therefore the weak point of the design. More margin needs less approach
+mass, a larger rotor or a higher 30 s rating. The take-off mass never moves by more than 1.7 %. The fuel-flow row is 9,781 kg here and 9,774 kg in the
 group report, because here the fuel pipes also grow with the flow.
 
 ## Findings
 
-One error was corrected: the runway take-off distance (see *Numbers inside the modules*). Nothing in the table below is
-applied, because each point changes a frozen Rev3.8 number or a table of the individual report.
+One error was corrected in Rev. 3.8: the runway take-off distance (see *Numbers inside the modules*). Findings 1 and 2
+are applied in Rev. 3.9 (ADR 0034). The others are open.
 
-| # | Finding | Effect | Proposal for the next revision |
+| # | Finding | Effect | Action |
 |---|---|---|---|
-| 1 | **Hover download 3 % is low.** Strips of the drawn plan area under the wake give 4.7 to 5.0 %, up to 7.1 % with a pessimistic drag coefficient [Prouty1990, Ch. 4; Leishman2006, §6.6.2]. The example of Prouty has 4.2 % | Hover power about +27 kW per 1 %; requirement still met at 5 %, not at 7 % | Use 5 % |
-| 2 | **Heights of the mass groups are about 0.2 m too low** against the drawing (rotor 3.72 m, hub at 4.55 m) | CG height 2.01 → about 2.20 m at take-off; overturn angle 57 → 59° (limit 63°); flapping 6.1 → 6.4° (stop 10°) | Take the heights from the drawing |
+| 1 | **Hover download 3 % was low.** Strips of the drawn plan area under the wake give 4.7 to 5.0 %, up to 7.1 % with a pessimistic drag coefficient [Prouty1990, Ch. 4; Leishman2006, §6.6.2]. The example of Prouty has 4.2 % | Hover power about +27 kW per 1 %; requirement met at 5 %, not at 7 % | **Applied: 5 %** |
+| 2 | **Heights of the mass groups were about 0.2 m too low** against the drawing (rotor 3.72 m, hub at 4.55 m) | CG height 2.01 → 2.20 m at take-off; overturn angle 57 → 59° (limit 63°); flapping 6.1 → 6.3° (stop 10°) | **Applied: heights from the drawing** |
 | 3 | **Fore-and-aft CG is uncertain** by −13 to +117 mm, because the mass of the skin is not distributed in detail | At +117 mm the light CG is 54 mm behind the mast; nose-wheel load still 20 % | Mass picture with structural parts |
-| 4 | **Side area 9.0 m² and yaw volume 20.2 m³ are low** for a body of 17 m | Yaw margin 18 → 16 % with 2 × and 3 × the values | Take them from the drawn side view |
+| 4 | **Side area 9.0 m² and yaw volume 20.2 m³ are low** for a body of 17 m | Yaw margin 15 → 13 % with 2 × and 3 × the values | Take them from the drawn side view |
 | 5 | **Stabiliser 3.0 m²** is at the top of the range of fixed stabilisers (table below) | None | Keep 3.0 m²; ADR 0032 |
-| 6 | **Tail-rotor limit C_T/σ 0.12** has no source | It scales the yaw margin directly: 0.102 would leave none | Get data of a real tail rotor |
+| 6 | **Tail-rotor limit C_T/σ 0.12** has no source | It scales the yaw margin directly: 0.104 would leave none | Get data of a real tail rotor |
 | 7 | **Mast bending** was not checked. By hand: tube 200 × 12 mm at the 10° stop 132 MPa bending and 183 MPa shear, 343 MPa equivalent, 515 MPa with the factor 1.5 | A high-strength steel carries it; no cited strength, no fatigue | Stress check with the real mast |
 
 ## Stabiliser against other helicopters
@@ -107,7 +108,7 @@ ISA and of units. `FUEL_DENSITY_KG_L`: inside the usual 0.775 to 0.840 kg/L of J
 | `MR_FORWARD_INDUCED_FACTOR` | 1.15 to 1.25 [Leishman2006, §5.4] | Good |
 | `MR_CD0`, `MR_CD2` | Closed-form power within 6 to 7 %, on the safe side | Good |
 | `MR_WAKE_SKEW` | Drees value 0.88 changes nothing | Good |
-| `DOWNLOAD_FRACTION`, `DOWNLOAD_DECAY_SPEED_M_S` | Strip method | Finding 1 |
+| `DOWNLOAD_FRACTION`, `DOWNLOAD_DECAY_SPEED_M_S` | Strip method, 4.7 to 5.0 % | Good since Rev. 3.9 |
 | `REARWARD_DRAG_RATIO`, `SIDE_AREA_M2`, `YAW_MOMENT_VOLUME_M3`, `SIDE_FORCE_HEIGHT_M` | Hover in wind up to 35 kt | Finding 4 |
 | `DRIVELINE_EFFICIENCY`, `ACCESSORY_POWER_KW` | Rotor power over installed power 0.861; Johnson gives 0.84 to 0.87 | Good |
 | `CLIMB_POWER_FACTOR` | Climb efficiency 0.89; Prouty gives 0.91 | Good, safe side |
@@ -118,8 +119,9 @@ ISA and of units. `FUEL_DENSITY_KG_L`: inside the usual 0.775 to 0.840 kg/L of J
 |---|---|---|
 | `TAIL_ARM_M`, `TAIL_DIAMETER_M`, `TAIL_BLADES`, `TAIL_RPM`, `TAIL_CHORD_M`, `MIN_TIP_GAP_M`, `TAIL_LATERAL_OFFSET_M` | Yaw sweep, gap to rotor and boom; diameter 5 % below the trend of Prouty | Good |
 | `TAIL_FIGURE_OF_MERIT`, `TAIL_REFERENCE_RADIUS_M`, `TAIL_PROFILE_CD0` | Share of hover power 10.4 %; Seddon gives 10 to 15 % | Good, low edge |
-| `TAIL_WIND_EFFECTIVENESS` | 0.70 leaves 10 % margin | Good |
+| `TAIL_WIND_EFFECTIVENESS` | 0.70 leaves 8 % margin | Good |
 | `TAIL_CT_SIGMA_LIMIT` | Not checked by any calculation | Finding 6 |
+| `ENGINE_Z_M` | Height of the engine axis in the drawing, also the engine mass height since Rev3.9 (ADR 0034); ±0.1 m moves the CG by 7 mm | Good |
 | `TAIL_HUB_HEIGHT_M`, `TAIL_BUMPER_X_M`, `TAIL_BUMPER_Z_M` | Ground angle 8.3°, at least 8° [Prouty1990, Ch. 10] | Good, rigid gear |
 | `TAIL_SHAFT_RADIUS_M`, `TAIL_SHAFT_DEPTH_M`, `TAIL_SHAFT_MIN_GAP_M`, `TAIL_SHAFT_START_M`, `TAIL_GEARBOX_FORWARD_M` | Shaft stays inside the boom; no torsion or critical speed | Layout only |
 | `REV2_TAIL_DIAMETER_M`, `REV2_TAIL_INCREMENT_KG` | Older design | No effect |
@@ -172,19 +174,19 @@ Some team choices are written in a module and not in `common/constants.py`. They
 
 | Where | Numbers | Check |
 |---|---|---|
-| `core/mass.py` | Stations and heights of the mass groups | Findings 2 and 3 |
-| `core/oei.py`, `LandingProfile` | 24 m/s, sink 1.8 m/s, 9 s to slow down, 3 s flare, touchdown at 0.75 m/s | Speed 20 to 28 m/s, sink 2.5 m/s, 6 to 12 s, flare 2 to 4 s, touchdown at 0.5 m/s: lowest rotor speed 94.7 to 97.1 % with the Brief rating (limit 90 %) and 85.5 to 88.4 % with the certificate rating, which fails in Rev3.8 as well |
-| `core/cat_a_takeoff.py` | Accelerations, climb rates, speeds and heights of the two procedures | Eleven changes. With the Brief rating every take-off meets the rules, except that a runway TDP at 6 m is too low for the rejected take-off |
+| `core/mass.py` | Stations and heights of the mass groups | Heights from the drawing; stations see finding 3 |
+| `core/oei.py`, `LandingProfile` | 24 m/s, sink 1.8 m/s, 9 s to slow down, 3 s flare, touchdown at 0.75 m/s | Speed 20 to 28 m/s, sink 2.5 m/s, 6 to 12 s, flare 2 to 4 s, touchdown at 0.5 m/s: lowest rotor speed 92.5 to 95.1 % with the Brief rating (limit 90 %) and 81.9 to 86.0 % with the certificate rating, which fails in the design as well |
+| `core/cat_a_takeoff.py` | Accelerations, climb rates, speeds and heights of the two procedures | Twelve changes. With the Brief rating every take-off meets the rules. Only a runway TDP at 6 m is too low: the certificate rating then needs so much speed that the aircraft cannot slow down again |
 | `core/weights.py`, `core/cost.py` | AFDD and NDARC coefficients | Sourced |
 | `core/blade_design.py` | Airfoil data | Sourced; the 8 % section is an estimate |
-| `core/rotor.py` | Surrogate airfoil of Rev2 | Not used by Rev3.8, which has the airfoil layout of ADR 0005 |
+| `core/rotor.py` | Surrogate airfoil of Rev2 | Not used by the design, which has the airfoil layout of ADR 0005 |
 | Solvers, `body_flow.py` | Start values, tolerances, grids | No effect on the design |
 
 **Error found here: take-off distance.** The runway take-off distance was 875 m, but 206 to 289 m after small changes of
 the procedure. The code asked for a positive climb rate up to the end of the path. While the aircraft speeds up at 104 m,
 its climb rate falls to −0.07 m/s for 0.5 s, and the distance was counted to that point. 14 CFR 29.61(a) asks that the
-height and the speed *hold* and that a positive climb rate is *established*. The distance is **221 m** with the Brief
-rating and **287 m** with the certificate rating (before: 1,039 m). Fixed in `cat_a_takeoff.takeoff_distance_m`.
+height and the speed *hold* and that a positive climb rate is *established*. In Rev. 3.8 the distance was **221 m** with
+the Brief rating and **287 m** with the certificate rating (before: 1,039 m); in Rev. 3.9 it is 226 m and 288 m. Fixed in `cat_a_takeoff.takeoff_distance_m`.
 
 ## Not covered
 

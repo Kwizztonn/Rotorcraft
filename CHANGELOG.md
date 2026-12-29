@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.31.0 — 2026-12-29 (Rev3.9: 5 % hover download, mass heights from the drawing)
+
+Rev3.9 replaces the frozen Rev3.8 (ADR 0034). MGW 9,613.7 → 9,613.9 kg, usable fuel 1,922.2 → 1,922.3 kg, 16 and 10
+passengers, speeds and dimensions unchanged.
+
+### Changed
+- `DOWNLOAD_FRACTION` 0.03 → 0.05: installed hover power 2,162 → 2,216 kW, OEI hover margin 67.5 → 16.8 kW (Mission 1) and
+  158.7 → 111.1 kW (Mission 2). The certificate rating gives −211 and −116 kW.
+- Heights of the first five mass groups in `core/mass.py` come from the drawing: CG at take-off 2.01 → 2.20 m, overturn angle
+  57° → 59° (limit 63°), largest flapping 6.1° → 6.3°.
+- `core/cat_a_takeoff.py`: the runway decision speed must also allow every earlier rejection: 9.5 → 14.0 m/s.
+- Golden values in `tests/test_sizing.py`. `tests/test_cat_a_takeoff.py`: the values follow the new decision points. The 1,955 kW
+  example of the climb-rate regression is replaced by a direct comparison of zero and real climb rate at the failure, because
+  the decision speed now moves until earlier rejections are safe; the certificate rating covers the case where none is.
+- `tests/test_input_audit.py`: eight of 20 changed inputs now use up the OEI hover margin (three of 21 before).
+- Group report, decks, CAD documents, figures and studies recalculated. The individual report is not changed.
+
+### Added
+- `tests/test_mass_heights.py`: the mass groups stand at the drawn hubs, gearbox and engines.
+
 ## 0.30.0 — 2026-12-28 (audit of the fixed inputs, whole design with a larger stabiliser)
 
 Masses, powers, fuel, speeds and dimensions of Rev3.8 are unchanged (ADR 0032, 0033).
