@@ -26,7 +26,7 @@ MIN_PRINT_PT = 7.5
 FULL_WIDTH_MM = 160.0
 SMALL_WIDTH_MM = 110.0
 SMALL = {"disc_mach", "yaw_polar", "prouty_inertia"}  # square charts, printed 110 mm wide
-OLD_REVISION = re.compile(r"\bRev\.? ?(?:[012]|3(?!\.8))")
+OLD_REVISION = re.compile(r"\bRev\.? ?(?:[012]|3(?!\.9))")
 
 PLOTLY = sorted(
     name

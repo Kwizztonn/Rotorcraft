@@ -9,7 +9,14 @@ import pytest
 
 from rotorcraft.app.geometry_export import geometry_dict
 from rotorcraft.app.page_data import flight_rows, write_page_data
-from rotorcraft.common.constants import CRUISE_ALTITUDE_M, KNOT_M_S, MR_RADIUS_M
+from rotorcraft.common.constants import (
+    CRUISE_ALTITUDE_M,
+    DOWNLOAD_DECAY_SPEED_M_S,
+    DOWNLOAD_FRACTION,
+    G_M_S2,
+    KNOT_M_S,
+    MR_RADIUS_M,
+)
 from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.io.results import read_json
 
@@ -67,13 +74,16 @@ def test_committed_file_is_compact_and_complete(page: dict[str, Any]) -> None:
 
 def test_committed_rows_obey_momentum_theory(page: dict[str, Any]) -> None:
     # Glauert as in core.aircraft.level_flight: T = 2 rho A vi sqrt(V^2 + (V sin a + vi)^2),
-    # a = forward tilt of the thrust
+    # sin a = forward force / T; the page tilt is forward force over vertical force
     rho, area = hot_day(CRUISE_ALTITUDE_M).density_kg_m3, math.pi * MR_RADIUS_M**2
     for r in page["flight"]:
         v, vi, tilt = r["speed_kt"] * KNOT_M_S, r["vi_m_s"], math.radians(r["tilt_deg"])
-        thrust = 2.0 * rho * area * vi * math.hypot(v, v * math.sin(tilt) + vi)
-        # rel 1e-4: vi of 2.4 m/s or more with 4 decimals, side force left out of the tilt
-        assert thrust == pytest.approx(r["thrust_n"], rel=1e-4)
+        download = DOWNLOAD_FRACTION * math.exp(-((v / DOWNLOAD_DECAY_SPEED_M_S) ** 2))
+        vertical = page["facts"]["takeoff_kg"] * G_M_S2 * (1.0 + download)
+        sin_a = math.tan(tilt) * vertical / r["thrust_n"]
+        thrust = 2.0 * rho * area * vi * math.hypot(v, v * sin_a + vi)
+        # rel 5e-5: vi of 2.4 m/s or more with 4 decimals
+        assert thrust == pytest.approx(r["thrust_n"], rel=5e-5)
         assert r["mu"] == pytest.approx(v / page["facts"]["tip_speed_m_s"], abs=2 * HALF_DIGIT)
 
 

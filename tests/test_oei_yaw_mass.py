@@ -22,7 +22,7 @@ REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
 )
 
 
-def test_static_oei_limit_golden():
+def test_static_oei_limit_golden(rev38_download):
     # Rev2 results.json oei[0]: 9,461.04 kg at 0 kt (Rev2 rotor and tail) with the Rev2 OEI power,
     # 1.37 x 1736 kW x (1 - 0.045) x 0.96 (Rev2 hot-day factor; the lecture lapse replaced it,
     # ADR 0008).
@@ -43,7 +43,7 @@ def test_rejected_landing_profile():
     assert rejected_landing(AircraftModel(), 9202.0, OEI, 11_101.0, LandingProfile()).nr_min > 0.9
 
 
-def test_yaw_sweep_any_direction():
+def test_yaw_sweep_any_direction(rev38_download):
     pts = yaw_sweep(REV2, 10374.58, (35 * KNOT_M_S,), step_deg=30.0)
     assert len(pts) == 12
     worst = worst_heading(pts, 35 * KNOT_M_S)

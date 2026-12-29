@@ -50,7 +50,8 @@ def test_tail_rotor_limits_hover_below_the_power_ceiling(baseline: SizedDesign) 
     light, mgw, heavy = hover_ceiling_vs_mass(baseline, [8000.0, baseline.mgw_kg, 11000.0])
     assert light["tail_m"] > mgw["tail_m"]
     assert mgw["tail_m"] < mgw["mcp_m"]
-    # Report value "about 1,300 m"; an independent root search gave 1,313 m, bisection step 10 m.
+    # Report value "about 1,120 m" with 5 % hover download (ADR 0034; 1,313 m with 3 %);
+    # bisection step 10 m.
     assert mgw["tail_m"] == pytest.approx(1119.0, abs=CEILING_TOLERANCE_M)
     assert heavy["tail_m"] is None and heavy["mcp_m"] is not None  # torque limit at sea level
 

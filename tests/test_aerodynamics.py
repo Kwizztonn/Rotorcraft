@@ -6,7 +6,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from rotorcraft.common.constants import KNOT_M_S, REV31_HUB_HEIGHT_M
+from rotorcraft.common.constants import DOWNLOAD_FRACTION, KNOT_M_S, REV31_HUB_HEIGHT_M
 from rotorcraft.common.exceptions import ConvergenceError, ModelInputError
 from rotorcraft.core.aircraft import AircraftModel, TailRotor, level_flight
 from rotorcraft.core.atmosphere import hot_day
@@ -124,7 +124,7 @@ def test_panel_stall_ratios_need_a_retained_layout_state(baseline):
         panel_stall_ratios(plain, state)
 
 
-def test_rev2_hover_golden():
+def test_rev2_hover_golden(rev38_download):
     # Golden values from the 25 Nov Rev2 package (results.json); 1e-9 relative.
     s = level_flight(REV2, MGW, 0.0, 0.0)
     assert s.installed_kw == pytest.approx(2466.6205208985116, rel=1e-9)
@@ -141,7 +141,9 @@ def test_force_balance_in_level_flight():
     drag = 0.5 * hot_day(1830.0).density_kg_m3 * f * (135 * KNOT_M_S) ** 2
     assert s.pitch_deg == pytest.approx(
         math.degrees(
-            math.atan2(drag, weight * (1 + 0.03 * math.exp(-((135 * KNOT_M_S / 25) ** 2))))
+            math.atan2(
+                drag, weight * (1 + DOWNLOAD_FRACTION * math.exp(-((135 * KNOT_M_S / 25) ** 2)))
+            )
         ),
         rel=1e-9,
     )

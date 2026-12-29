@@ -12,16 +12,18 @@ def test_review_rev3_numbers():
     d = run_review()
     # Team-budget Rev3 closure: 10 371.30 kg as presented, +48.07 kg with the Rev3.2 model fixes
     # (AFDD mean chord, H-force work; ADR 0007), -1.75 kg with the lecture lapse (ADR 0008);
-    # 10 417.62 -> 10 349.04 kg with the Prouty drag build-up (ADR 0020).
+    # 10 417.62 -> 10 349.04 kg with the Prouty drag build-up (ADR 0020);
+    # 10 349.26 kg with 5 % hover download and the drawn mass heights (ADR 0034).
     # 1e-6 kg: Brent xtol 1e-7 kg.
-    assert d["rev3"]["waterfall"][3]["mgw_kg"] == pytest.approx(10349.038083671456, abs=1e-6)
+    assert d["rev3"]["waterfall"][3]["mgw_kg"] == pytest.approx(10349.264541299306, abs=1e-6)
     assert d["team_scenario"]["m2"]["pax"] == 10
     # V_LRC 157 -> 165 kt with the drag build-up shortens the sortie cycle: 10 -> 9 aircraft.
     assert d["fleet"]["calm"]["aircraft"] == 9
     assert d["fleet"]["cross35"]["aircraft"] == 9
     # Base M2 margin minus the 8 kg kit: Rev3.4 18.13 kg, sponson fuel and fairing 17.47 kg
-    # (ADR 0019), Prouty drag build-up 56.13 kg (ADR 0020); 0.01 kg rounding.
-    assert d["fuel_study"]["kit_plus_8kg"]["margin_kg"] == pytest.approx(56.13, abs=0.01)
+    # (ADR 0019), Prouty drag build-up 56.13 kg (ADR 0020), 5 % hover download 56.10 kg
+    # (ADR 0034); 0.01 kg rounding.
+    assert d["fuel_study"]["kit_plus_8kg"]["margin_kg"] == pytest.approx(56.10, abs=0.01)
     assert d["rev3"]["waterfall"][-1]["mgw_kg"] == pytest.approx(d["mgw_kg"], abs=1e-6)
     assert d["flapping"]["aft_deg"] < 10.0  # inside the proposed flapping stops
     # Hub moment and tail-rotor height cut the force-only hover roll [Bramwell2001, Eqs. 4.16-4.17];
