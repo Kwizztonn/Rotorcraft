@@ -174,7 +174,9 @@ REARWARD_DRAG_RATIO = 4.1 / 3.4  # rearward / forward flat-plate area, Rev2 team
 SIDE_AREA_M2 = 9.0
 YAW_MOMENT_VOLUME_M3 = 9.0 * 1.8 + 4.0  # side area x arm + fin term
 SIDE_FORCE_HEIGHT_M = 1.8
-DOWNLOAD_FRACTION = 0.03  # hover download, fraction of weight
+# Rev3.9 (was 0.03): strips of the drawn plan area in the wake give 4.7 to 5.0 % of the weight
+# [Prouty1990, Ch. 4; Leishman2006, §6.6.2] (ADR 0034)
+DOWNLOAD_FRACTION = 0.05
 DOWNLOAD_DECAY_SPEED_M_S = 25.0
 DRIVELINE_EFFICIENCY = 0.97
 ACCESSORY_POWER_KW = 45.0
@@ -209,7 +211,7 @@ TAIL_CT_SIGMA_LIMIT = 0.12
 TAIL_WIND_EFFECTIVENESS = 0.75  # fin blockage / interference, team assumption
 TAIL_THRUST_SEED_N = 7800.0
 DEFAULT_CG_X_M = 6.626
-DEFAULT_CG_Z_M = 1.9
+DEFAULT_CG_Z_M = 2.2  # take-off CG height, Rev3.9 (ADR 0034)
 
 # --- Mass model (Rev2) ----------------------------------------------------
 GEAR_MASS_FRACTION = 0.0325 * 1.08 * 1.14  # wheeled gear / MGW

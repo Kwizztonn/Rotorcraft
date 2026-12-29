@@ -51,7 +51,7 @@ def test_tail_rotor_limits_hover_below_the_power_ceiling(baseline: SizedDesign) 
     assert light["tail_m"] > mgw["tail_m"]
     assert mgw["tail_m"] < mgw["mcp_m"]
     # Report value "about 1,300 m"; an independent root search gave 1,313 m, bisection step 10 m.
-    assert mgw["tail_m"] == pytest.approx(1313.0, abs=CEILING_TOLERANCE_M)
+    assert mgw["tail_m"] == pytest.approx(1119.0, abs=CEILING_TOLERANCE_M)
     assert heavy["tail_m"] is None and heavy["mcp_m"] is not None  # torque limit at sea level
 
 
@@ -87,7 +87,7 @@ def test_power_curve_lift_drag_definition_and_split(baseline: SizedDesign) -> No
 
 @pytest.mark.parametrize(
     ("altitude", "largest"),
-    [(0.0, 0.042), (CRUISE_ALTITUDE_M, 0.055)],  # report values, one decimal in per cent
+    [(0.0, 0.043), (CRUISE_ALTITUDE_M, 0.055)],  # report values, one decimal in per cent
 )
 def test_lecture_equation_uses_the_trim_state_of_each_speed(
     baseline: SizedDesign, altitude: float, largest: float

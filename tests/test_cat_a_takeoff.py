@@ -32,8 +32,8 @@ from rotorcraft.core.oei import (
 )
 
 AIRCRAFT = AircraftModel()
-BRIEF = EnginePower(2004.5, 1577.0, 3743.0)  # Rev3.8: 137 % and 110 % MCP net, I = 11,101 kg m2
-TDP = FlightState(0.0, 9.5, cat.DECK_CLIMB_M_S)
+BRIEF = EnginePower(2004.5, 1577.0, 3743.0)  # 137 % and 110 % MCP net, I = 11,101 kg m2
+TDP = FlightState(0.0, 13.5, cat.DECK_CLIMB_M_S)  # Rev3.9 helideck TDP, M1
 
 
 def flat_map(hover_kw: float = 1900.0, slope_kw: float = 45.0) -> PowerMap:
@@ -52,7 +52,7 @@ def deck_map() -> PowerMap:
 @pytest.fixture(scope="module")
 def airport_map() -> PowerMap:
     """Maximum gross mass."""
-    return power_map(AIRCRAFT, 9613.66)
+    return power_map(AIRCRAFT, 9613.86)
 
 
 # --- power map ---------------------------------------------------------------
@@ -233,7 +233,7 @@ def test_rejected_takeoff_ends_on_the_surface(height, climb, speed):
 
 def test_rejected_takeoff_from_the_tdp_keeps_rotor_speed(deck_map, airport_map):
     deck = cat.rejected_takeoff(deck_map, TDP, BRIEF, 0.0)
-    runway = cat.rejected_takeoff(airport_map, FlightState(9.5, 10.0, 0.0), BRIEF, 9.5)
+    runway = cat.rejected_takeoff(airport_map, FlightState(14.0, 10.0, 0.0), BRIEF, 10.0)
     assert min(deck.nr_min, runway.nr_min) > CAT_A_NR_FLOOR
     assert deck.distance_m[-1] == 0.0
 
@@ -252,9 +252,23 @@ def test_rejected_takeoff_refuses_impossible_paths():
 
 def test_runway_decision_speed_is_the_lowest_safe_one(airport_map):
     speed, all_safe = cat.runway_decision_speed_m_s(airport_map, BRIEF)
-    assert all_safe
+    assert (speed, all_safe) == (14.0, True)
     at = cat.fly_away(airport_map, FlightState(speed, 10.0, 0.0), BRIEF)
-    below = cat.fly_away(airport_map, FlightState(speed - 0.5, 10.0, 0.0), BRIEF)
+    assert at.height_min_m >= CAT_A_CLEARANCE_M
+    # Rev3.9: continued flight works from 10.5 m/s, but the steeper climb before that TDP leaves
+    # 89.1 % rotor speed after an earlier failure (ADR 0034).
+    assert min(_rejections(airport_map, BRIEF, 10.5)) < CAT_A_NR_FLOOR
+    limit = CAT_A_NR_FLOOR + 0.003  # time-step error, see the smaller-step test
+    assert min(_rejections(airport_map, BRIEF, speed - 0.5)) < limit
+    assert min(_rejections(airport_map, BRIEF, speed)) >= limit
+
+
+def test_runway_decision_speed_without_safe_rejections_is_the_continued_flight_one(airport_map):
+    weak = replace(BRIEF, limited_kw=1784.0)  # certificate rating, net
+    speed, all_safe = cat.runway_decision_speed_m_s(airport_map, weak)
+    assert not all_safe
+    at = cat.fly_away(airport_map, FlightState(speed, 10.0, 0.0), weak)
+    below = cat.fly_away(airport_map, FlightState(speed - 0.5, 10.0, 0.0), weak)
     assert below.height_min_m < CAT_A_CLEARANCE_M <= at.height_min_m
 
 
@@ -280,6 +294,8 @@ def test_rejection_that_stops_the_rotor_is_unsafe():
     with pytest.raises(ConvergenceError):
         cat.rejected_takeoff(flat_map(), start, weak, 5.0)
     assert not cat._rejection_is_safe(flat_map(), start, weak)
+    fast = FlightState(24.0, 2.0, 0.0)  # no time to slow down to the run-on speed
+    assert not cat._rejection_is_safe(flat_map(1500.0), fast, BRIEF)
 
 
 def test_deck_clearance_by_hand():
@@ -337,22 +353,21 @@ def _rejections(table: PowerMap, power: EnginePower, speed: float) -> list[float
 
 
 def test_earlier_runway_failures_start_with_the_climb_rate(airport_map):
-    # Regression: the climb rate at the failure was set to zero, which gave 91.8 %.
-    lowest = min(_rejections(airport_map, BRIEF, 9.5))
-    assert lowest == pytest.approx(0.908, abs=0.001)  # printed in the report with this rounding
-    # 1,955 kW: safe with zero climb rate (91 %), not safe with the real one.
-    weak = replace(BRIEF, limited_kw=1955.0)
-    speed, all_safe = cat.runway_decision_speed_m_s(airport_map, weak)
-    assert min(_rejections(airport_map, weak, speed)) < CAT_A_NR_FLOOR
-    assert not all_safe
+    # Regression: the climb rate at the failure was set to zero, which gave 1 % more.
+    lowest = min(_rejections(airport_map, BRIEF, 14.0))
+    assert lowest == pytest.approx(0.903, abs=0.001)  # printed in the report with this rounding
+    _, h, v, _ = cat.normal_takeoff(14.0)
+    level = [FlightState(float(a), float(b), 0.0) for a, b in zip(v, h, strict=True)]
+    still = [cat.rejected_takeoff(airport_map, s, BRIEF, min(s.speed_m_s, 10.0)) for s in level]
+    assert min(p.nr_min for p in still) > lowest + 0.005
 
 
 def test_rejection_margin_holds_with_a_smaller_time_step(airport_map, monkeypatch):
-    coarse = min(_rejections(airport_map, BRIEF, 9.5))
+    coarse = min(_rejections(airport_map, BRIEF, 14.0))
     monkeypatch.setattr(cat, "_STEP_S", 0.0125)
-    fine = min(_rejections(airport_map, BRIEF, 9.5))
+    fine = min(_rejections(airport_map, BRIEF, 14.0))
     assert fine > CAT_A_NR_FLOOR
-    assert fine == pytest.approx(coarse, abs=0.003)  # 0.3 % NR, below the 0.8 % margin
+    assert fine == pytest.approx(coarse, abs=cat._NR_STEP_ERROR)
 
 
 @pytest.mark.parametrize("limited_s", [1.0, 1.02, 3.0])  # on a step, inside a step, later

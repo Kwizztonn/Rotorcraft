@@ -39,8 +39,8 @@ def test_committed_results_start_from_the_frozen_design() -> None:
     path = Path(__file__).parents[1] / "assets" / "stabiliser_study.json"
     rows = json.loads(path.read_text(encoding="utf-8"))
     assert [(r["area_m2"], r["aspect"]) for r in rows][:1] == [(3.0, 4.0)]
-    # the frozen Rev3.8 mass of tests/test_sizing.py; the same solver gives it to 1e-3 kg
-    assert rows[0]["mgw_kg"] == pytest.approx(9613.656933245382, abs=1e-3)
+    # the frozen Rev3.9 mass of tests/test_sizing.py; the same solver gives it to 1e-3 kg
+    assert rows[0]["mgw_kg"] == pytest.approx(9613.858150084714, abs=1e-3)
 
 
 def test_committed_full_comparison_starts_from_the_frozen_design(study: ModuleType) -> None:
@@ -48,5 +48,5 @@ def test_committed_full_comparison_starts_from_the_frozen_design(study: ModuleTy
     rows = json.loads(path.read_text(encoding="utf-8"))
     assert [r["item"] for r in rows] == [name for name, _ in study.COMPARED]
     # same frozen mass and tolerance as above
-    assert rows[0]["design"] == pytest.approx(9613.656933245382, abs=1e-3)
+    assert rows[0]["design"] == pytest.approx(9613.858150084714, abs=1e-3)
     assert rows[0]["larger"] > rows[0]["design"]

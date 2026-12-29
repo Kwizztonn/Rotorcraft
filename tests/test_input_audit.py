@@ -87,15 +87,28 @@ def test_committed_results_match_the_cases_and_the_frozen_design(audit: ModuleTy
     for row in rows:
         # the same arithmetic on another machine: round-off only
         assert row["constants"] == pytest.approx(audit.CASES[row["case"]], rel=1e-12)
-    # the frozen Rev3.8 mass of tests/test_sizing.py; the same solver gives it to 1e-3 kg
-    assert rows[0]["mgw_kg"] == pytest.approx(9613.656933245382, abs=1e-3)
+    # the frozen Rev3.9 mass of tests/test_sizing.py; the same solver gives it to 1e-3 kg
+    assert rows[0]["mgw_kg"] == pytest.approx(9613.858150084714, abs=1e-3)
 
 
-def test_only_three_inputs_break_a_requirement_alone(audit: ModuleType) -> None:
+def test_inputs_that_break_a_requirement_alone() -> None:
+    # Rev3.9: 5 % download leaves 17 kW of OEI hover margin, so 8 cases fail, not 3 (ADR 0034)
     rows = json.loads((ROOT / "assets/input_audit.json").read_text("utf-8"))
     broken = {
         r["case"]
         for r in rows
         if r["m2_margin_kg"] < 0.0 or r["oei_hover_margin_kw"] < 0.0 or r["yaw_margin"] < 0.0
     }
-    assert broken == {"kappa hover +5 %", "hover download 7 %", "fuel flow x 1.112 (GE part power)"}
+    assert broken == {
+        "kappa hover +5 %",
+        "hover download 7 %",
+        "driveline efficiency 0.95",
+        "profile drag CD0 +10 %",
+        "fuel flow x 1.112 (GE part power)",
+        "empty mass +100 kg",
+        "fixed systems at the top of the NDARC range",
+        "tail-rotor FM 0.63",
+    }
+    assert [r["case"] for r in rows if r["m2_margin_kg"] < 0.0] == [
+        "fuel flow x 1.112 (GE part power)"
+    ]

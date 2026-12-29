@@ -30,7 +30,6 @@ CASES: dict[str, dict[str, float]] = {
     "kappa hover +5 %": {"MR_HOVER_INDUCED_FACTOR": const.MR_HOVER_INDUCED_FACTOR * 1.05},
     "kappa forward +5 %": {"MR_FORWARD_INDUCED_FACTOR": const.MR_FORWARD_INDUCED_FACTOR * 1.05},
     "wake skew 0.88 (Drees)": {"MR_WAKE_SKEW": 0.88},
-    "hover download 5 %": {"DOWNLOAD_FRACTION": 0.05},
     "hover download 7 %": {"DOWNLOAD_FRACTION": 0.07},
     "side area x2, yaw volume x3": {
         "SIDE_AREA_M2": const.SIDE_AREA_M2 * 2.0,

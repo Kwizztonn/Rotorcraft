@@ -18,8 +18,10 @@ sink limit: [BellVFS2026RFP, §2.4 and DDN 6].
 
 Two procedures: a rolling take-off from the runway and a vertical take-off
 from the helideck. Each decision point (TDP) is the lowest one on a grid
-that meets the path rules. The engine fails at the TDP and the pilot reacts
-after the recognition time; in 29.55 the TDP is the end of that time.
+that meets the path rules. On the runway a faster TDP also makes the earlier
+climb less steep, so the search includes the rejections from there (ADR 0034).
+The engine fails at the TDP and the pilot reacts after the recognition time; in
+29.55 the TDP is the end of that time.
 """
 
 import math
@@ -78,6 +80,7 @@ TOUCHDOWN_SPEED_M_S = 10.0  # largest run-on speed on the runway (19 kt), team c
 TOUCHDOWN_SINK_M_S = 0.75  # as in the landing profile, limit 0.9144
 MAX_SINK_M_S = 2.5  # rejected take-off (500 ft/min), team choice
 _VERTICAL_ACCEL_M_S2 = 1.5  # largest change of climb rate, load factor 1 +- 0.15
+_NR_STEP_ERROR = 0.003  # the explicit rotor speed step reads up to 0.3 % too high
 _LAG_S = 1.0  # time scale of the climb-rate and rotor-speed control
 _STEP_S = 0.05
 _MAX_TIME_S = 300.0  # the 5-minute rating ends
@@ -271,9 +274,10 @@ def _rejection_is_safe(table: PowerMap, start: FlightState, power: EnginePower) 
     """Rejected take-off that keeps the rotor speed above the floor, runway or deck."""
     speed = min(start.speed_m_s, TOUCHDOWN_SPEED_M_S)
     try:
-        return rejected_takeoff(table, start, power, speed).nr_min >= CAT_A_NR_FLOOR
-    except ConvergenceError:  # the rotor stops: an unsafe path, not a failed calculation
+        path = rejected_takeoff(table, start, power, speed)
+    except (ConvergenceError, SizingError):  # the rotor stops or no time to slow down: unsafe
         return False
+    return path.nr_min >= CAT_A_NR_FLOOR + _NR_STEP_ERROR
 
 
 def _continues_safely(
@@ -291,18 +295,26 @@ def runway_decision_speed_m_s(table: PowerMap, power: EnginePower) -> tuple[floa
     """Lowest runway TDP speed, m/s, and whether every earlier failure can be rejected.
 
     From the TDP the wheels must stay 15 ft above the runway [CFR14Part29, 29.59(c)] and the
-    rotor speed above the floor. Grid 0.5 m/s; raises SizingError if no speed up to V_TOSS works.
+    rotor speed above the floor. If no speed also allows every earlier rejection, the lowest one
+    for continued flight is returned with False. Grid 0.5 m/s; raises SizingError if no speed up
+    to V_TOSS works.
     """
-    for speed in np.arange(4.0, V_TOSS_M_S + 0.1, 0.5):
-        start = FlightState(float(speed), RUNWAY_TDP_HEIGHT_M, 0.0)
-        if _continues_safely(table, start, power, lambda path: path.height_min_m):
-            _, height, v, climb = normal_takeoff(float(speed))
-            earlier = [
-                FlightState(float(a), float(h), float(w))
-                for a, h, w in zip(v, height, climb, strict=True)
-            ]
-            return float(speed), all(_rejection_is_safe(table, q, power) for q in earlier)
-    raise SizingError(f"no runway decision speed up to {V_TOSS_M_S} m/s")
+    lowest = None
+    for speed in map(float, np.arange(4.0, V_TOSS_M_S + 0.1, 0.5)):
+        start = FlightState(speed, RUNWAY_TDP_HEIGHT_M, 0.0)
+        if not _continues_safely(table, start, power, lambda path: path.height_min_m):
+            continue
+        _, height, v, climb = normal_takeoff(speed)
+        earlier = (
+            FlightState(float(a), float(h), float(w))
+            for a, h, w in zip(v, height, climb, strict=True)
+        )
+        if all(_rejection_is_safe(table, q, power) for q in earlier):
+            return speed, True
+        lowest = speed if lowest is None else lowest
+    if lowest is None:
+        raise SizingError(f"no runway decision speed up to {V_TOSS_M_S} m/s")
+    return lowest, False
 
 
 def deck_decision_height_m(table: PowerMap, power: EnginePower) -> tuple[float, bool]:

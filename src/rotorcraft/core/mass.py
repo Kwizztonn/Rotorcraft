@@ -21,6 +21,7 @@ from rotorcraft.common.constants import (
     CREW_MEMBER_MASS_KG,
     CREW_STATION_X_M,
     CREW_STATION_Z_M,
+    ENGINE_Z_M,
     FUEL_IMBALANCE_LIMIT_KG,
     FUEL_LATERAL_ARM_M,
     FUEL_X_M,
@@ -28,11 +29,14 @@ from rotorcraft.common.constants import (
     G_M_S2,
     MAIN_GEAR_TRACK_M,
     MAIN_GEAR_X_M,
+    MGB_BOX_M,
+    MR_HUB_HEIGHT_M,
     PAX_BAGGAGE_MASS_KG,
     PAX_MASS_KG,
     SEAT_COLUMN_Y_M,
     SEAT_ROW_X_M,
     SEAT_Z_M,
+    TAIL_HUB_HEIGHT_M,
     WHEELBASE_M,
 )
 from rotorcraft.common.types import FloatArray
@@ -56,13 +60,15 @@ class MassGroup(NamedTuple):
 
 
 # Rev2 group estimates (team), before the 6th-blade, tail and gear updates. The AFDD build-up
-# (airframe_weights) keeps these CG stations and the fixed-group values.
+# (airframe_weights) keeps these CG stations and the fixed-group values. The heights of the first
+# five groups come from the drawing since Rev3.9 (ADR 0034); the fuselage height is the centre of
+# the body and sponson skin, the cabin floor and the tail surfaces.
 TEAM_GROUPS = (
-    MassGroup("Fuselage, sponsons, tail boom and empennage", 2240.0, 6.92, 1.60),
-    MassGroup("Main rotor blades, hub and mast", 780.0, 6.85, 3.72),
-    MassGroup("Tail rotor and tail hub", 135.0, 17.05, 2.68),
-    MassGroup("MGB, IGB, TGB and drive shafts", 625.0, 7.67, 3.08),
-    MassGroup("Two engines and installation", 650.0, 7.35, 3.05),
+    MassGroup("Fuselage, sponsons, tail boom and empennage", 2240.0, 6.92, 1.87),
+    MassGroup("Main rotor blades, hub and mast", 780.0, 6.85, MR_HUB_HEIGHT_M),
+    MassGroup("Tail rotor and tail hub", 135.0, 17.05, TAIL_HUB_HEIGHT_M),
+    MassGroup("MGB, IGB, TGB and drive shafts", 625.0, 7.67, 0.5 * (MGB_BOX_M[2] + MGB_BOX_M[3])),
+    MassGroup("Two engines and installation", 650.0, 7.35, ENGINE_Z_M),
     MassGroup("Wheeled landing gear", 410.0, 7.02, 0.53),
     MassGroup("Fuel system and tank hardware", 235.0, 6.80, 1.02),
     MassGroup("Flight controls and hydraulics", 295.0, 6.42, 2.10),

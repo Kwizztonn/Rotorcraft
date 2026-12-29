@@ -133,7 +133,7 @@ def power_map(aircraft: AircraftModel, mass_kg: float) -> PowerMap:
     """Tabulate the net shaft power of ``level_flight`` at sea level, ISA+15.
 
     The V = 0 row uses the forward model with climb and is shifted to the hover
-    solution at w = 0, so level flight stays the frozen Rev3.8 model.
+    solution at w = 0, so level flight stays the frozen Rev3.9 model.
     """
     speeds = np.array(_MAP_SPEEDS_M_S)
     climbs = np.array(_MAP_CLIMBS_M_S)

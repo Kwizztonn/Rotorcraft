@@ -96,7 +96,7 @@ def test_plotly_charts_are_found() -> None:
 
 @pytest.mark.parametrize(
     ("label", "old"),
-    [("Rev2", True), ("Rev 3.4", True), ("Rev3", True), ("Rev. 3.8", False), ("Rev3.8", False)],
+    [("Rev2", True), ("Rev 3.4", True), ("Rev3", True), ("Rev. 3.9", False), ("Rev3.9", False)],
 )
 def test_old_revision_pattern(label: str, old: bool) -> None:
     assert bool(OLD_REVISION.search(label)) is old

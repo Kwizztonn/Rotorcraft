@@ -2,7 +2,7 @@
 
 Steady, unaccelerated flight with the fuselage level. Forces:
 airframe drag D = q f (forward/rear areas), side force Y = q S_y,
-hover download 3 % W decaying with exp(-(V/25)^2). The main rotor thrust
+hover download 5 % W decaying with exp(-(V/25)^2). The main rotor thrust
 vector balances weight, download, drag, side force and tail-rotor thrust
 [Leishman2006, Ch. 5]. Main rotor shaft power
 P_MR = P_i + P_0 + D V + W V_c; torque Q = P_MR / Omega. Tail-rotor thrust
