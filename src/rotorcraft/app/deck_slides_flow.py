@@ -12,7 +12,7 @@ from typing import Any
 
 from rotorcraft.app.deck_content import f0, f1
 from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, DeckKit
-from rotorcraft.common.constants import H175_SCHEDULED_MH_PER_FH
+from rotorcraft.common.constants import PLANNED_MH_PER_FH
 
 __all__ = ["SECTIONS", "agenda", "dividers"]
 
@@ -140,7 +140,7 @@ SECTIONS: tuple[Section, ...] = (
         "s31_summary",
         lambda d: [
             (str(d["fleet"]["calm"]["aircraft"]), "aircraft in the fleet"),
-            (f1(H175_SCHEDULED_MH_PER_FH), "maintenance hours per flight hour (H175)"),
+            (f1(PLANNED_MH_PER_FH), "maintenance hours per flight hour (planned)"),
             ("Table XX", "SI and US units"),
         ],
     ),

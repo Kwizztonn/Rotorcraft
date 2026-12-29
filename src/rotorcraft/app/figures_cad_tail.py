@@ -100,7 +100,7 @@ def _tail_view(ax: Axes) -> list[str]:
     """Fin, ventral fin, stabiliser, tail-rotor disc and bumper from the side."""
     _boom(ax, 14.2)
     ax.plot(*zip(*tail_shaft_path_m()[-2:], strict=True), color=TEAL, lw=2.0, marker="o", ms=4)
-    lines = _vertices(ax, FIN_OUTLINE_M, _FIN_SIDE, "F")
+    lines = _vertices(ax, FIN_OUTLINE_M, _FIN_SIDE, "P")
     lines += _vertices(ax, VENTRAL_FIN_OUTLINE_M, _VENTRAL_SIDE, "V")
     chord = stabiliser_planform_m()[0]
     x0, z0 = HORIZONTAL_TAIL_LE_X_M, HORIZONTAL_TAIL_Z_M

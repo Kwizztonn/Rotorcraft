@@ -76,7 +76,7 @@ def r01_fuel_location(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Why the sponsons", {"size": 12.5, "color": GREY}),
             (
                 f"Each cell holds {f0(d['tank_l'] / 2)} L of the sized tank inside a "
-                f"{f0(d['packaging']['fuel_cell_usable_l'] / 2)} L usable envelope (90 % of the drawn cell shape: 2 % "
+                f"{f0(d['packaging']['fuel_cell_usable_l'] / 2)} L cell volume (90 % of the drawn cell shape: 2 % "
                 f"expansion space, bladder and baffles). The centroid x = {f2(FUEL_X_M)} m lies inside "
                 f"the CG band, {f2(MR_HUB_STATION_M - FUEL_X_M)} m ahead of the mast, so burning the M1 fuel "
                 f"moves the CG by only {f0(1000 * abs(ours))} mm.",

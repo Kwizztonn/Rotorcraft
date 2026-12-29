@@ -664,10 +664,10 @@ def f10_layout(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             f"(CS 29.815: ≥ {100 * MIN_AISLE_WIDTH_M:.0f} cm) = {dm['seat_row_width_m']:.2f} m of "
             f"{dm['cabin_width_m']:.2f} m",
         ],
-        ["Baggage bay", "aft of cabin, x = 8.52 m, 1.47 m³, 16 × 13.6 kg"],
+        ["Baggage bay", "aft of cabin, x = 8.52 m, 1.49 m³ (1.47 m³ needed), 16 × 13.6 kg"],
         [
             "Fuel",
-            f"2 × {f0(d['tank_l'] / 2)} L needed, 2 × {f0(d['packaging']['fuel_cell_usable_l'] / 2)} L usable in the sponson cells, x = {FUEL_X_M:.2f} m; boost pump per cell, crossfeed keeps L-R within {FUEL_IMBALANCE_LIMIT_KG:.0f} kg",
+            f"2 × {f0(d['tank_l'] / 2)} L needed, 2 × {f0(d['packaging']['fuel_cell_usable_l'] / 2)} L cell volume in the sponsons, x = {FUEL_X_M:.2f} m; boost pump per cell, crossfeed keeps L-R within {FUEL_IMBALANCE_LIMIT_KG:.0f} kg",
         ],
         ["Crashworthiness", "50-ft drop: breakaway valves, frangible mounts, flexible lines"],
         [

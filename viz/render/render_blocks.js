@@ -23,6 +23,8 @@ const JOBS = {
   kit_rotor_head: 'blok=rotor-basligi&yon=1,-1.1,0.45&pay=0.75',
   kit_helicopter: 'blok=heli&yon=1,-1.25,0.4&pay=0.62',
   team3_exterior: 'model=team3&blok=dis&yon=-0.9,-1,0.42&pay=0.78',
+  team3_aft: 'model=team3&blok=dis&yon=0.9,1,0.5&pay=0.78',
+  team3_top: 'model=team3&blok=dis&yon=0,-0.0001,1&pay=0.95&fov=6',
   team3_cutaway: 'model=team3&blok=kesit&yon=0.15,-1,0.55&pay=0.82',
   team3_blade: 'model=team3&blok=pala&yon=0,-0.25,1&pay=1.05&fov=20',
 };

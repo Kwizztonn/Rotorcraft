@@ -96,10 +96,10 @@ def k01_book_check(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: One row per textbook check. The two rows above the book band are the hover roll and the hinge "
         "offset; the main-to-tail rotor diameter ratio of 4.85 sits just under the 4.88 of the UH-60. With the hub moment and the tail rotor 3.10 m above the ground the hover roll drops from about "
-        "4 to about 3.3 degrees; the 4.7 % offset gives that hub moment and the flapping stays inside the stops. "
+        f"4 to about {f1(abs(d['flapping']['hover_roll_min_deg']))} degrees; the 4.7 % offset gives that hub moment and the flapping stays inside the stops. "
         "Neither changes the sizing. Prouty Ch. 1 is a scanned PDF without a text layer and was not read.\n"
         "TR: Her satır bir kitap kontrolü. Bandın biraz üstündeki iki satır hover yatışı ve menteşe kaçıklığı; 4,85'lik ana/kuyruk rotoru çap oranı da UH-60'ın 4,88'inin hemen altında. "
-        "Göbek momenti ve yerden 3,10 m yüksekteki kuyruk rotoruyla hover yatışı yaklaşık 4 dereceden 3,3 "
+        "Göbek momenti ve yerden 3,10 m yüksekteki kuyruk rotoruyla hover yatışı yaklaşık 4 dereceden 3,4 "
         "dereceye iniyor; %4,7 kaçıklık bu göbek momentini veriyor ve çırpma durdurucuların içinde kalıyor. "
         "İkisi de boyutlandırmayı değiştirmiyor. Prouty Bölüm 1 metin katmanı olmayan taranmış PDF, okunmadı.",
     )

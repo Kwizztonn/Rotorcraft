@@ -9,11 +9,11 @@ from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, TEAL, DeckKit
 from rotorcraft.common.constants import (
     FUEL_DENSITY_KG_L,
     G_M_S2,
-    H175_SCHEDULED_MH_PER_FH,
     MR_BLADES,
     MR_HUB_HEIGHT_M,
     MR_RADIUS_M,
     PAX_MASS_KG,
+    PLANNED_MH_PER_FH,
     REV31_HUB_HEIGHT_M,
     TAIL_BLADES,
     TAIL_CHORD_M,
@@ -140,7 +140,7 @@ def s26_cabin(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     """DDN 4-5: inboard profile and plan view to scale."""
     s = k.slide(
         "DDN 4-5 · Cabin and Fuel",
-        "Sixteen seats, a 1.47 m³ baggage bay and two crash-resistant sponson fuel cells",
+        "Sixteen seats, a 1.49 m³ baggage bay and two crash-resistant sponson fuel cells",
         "Team 3 layout drawn to scale from rotorcraft.common.constants (body sections, cabin, seats, bay, tanks, "
         "gear, rotors) · RFP §2.4, DDN 4-5",
     )
@@ -160,7 +160,7 @@ def s26_cabin(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 11},
             ),
             ("Baggage", {"size": 12, "color": GREY}),
-            ("1.47 m³ aft of the cabin, side door", {"bold": False, "size": 11}),
+            ("1.49 m³ aft of the cabin, side door", {"bold": False, "size": 11}),
             ("Fuel", {"size": 12, "color": GREY}),
             (
                 f"2 × {f0(d['tank_l'] / 2)} L needed; sponson cells hold 2 × {f0(d['packaging']['fuel_cell_usable_l'] / 2)} L",
@@ -219,9 +219,9 @@ def s27_fleet(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ],
         ["Flight hours per day, all aircraft", f"{f1(fc['flight_hours_per_day'])} h", ""],
         [
-            "Maintenance hours per flight hour, H175 scheduled",
-            f"{f1(H175_SCHEDULED_MH_PER_FH)} MH/FH ({f0(H175_SCHEDULED_MH_PER_FH * fc['flight_hours_per_day'])} h/day)",
-            "",
+            "Maintenance hours per flight hour, planned",
+            f"{f1(PLANNED_MH_PER_FH)} MH/FH ({f0(PLANNED_MH_PER_FH * fc['flight_hours_per_day'])} h/day)",
+            "H175 scheduled × 1.5",
         ],
         ["Aircraft empty weight", f"{f0(d['empty_kg'])} kg", f"{f0(kg_to_lb(d['empty_kg']))} lb"],
     ]

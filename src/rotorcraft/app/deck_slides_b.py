@@ -380,7 +380,8 @@ def s18_stall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             (
                 f"Five 0.49 m blades reach f = {f2(five['stall'])}, four do not trim. At equal σ_e every count gives "
                 f"{f2(min(r['stall'] for r in same))}-{f2(max(r['stall'] for r in same))}; six blades keep the chord small "
-                f"({len(cnt)}-point sweep, slide {pg(d, 'l05_sweep')}). Dynamic stall is not modelled.",
+                f"({len(cnt)}-point sweep, slide {pg(d, 'l05_sweep')}). At V_LRC the same stall number is {f2(five['stall_lrc'])} with five and {f2(six['stall_lrc'])} with six blades. "
+                "Dynamic stall is not modelled.",
                 {"bold": False, "size": 13},
             ),
         ],

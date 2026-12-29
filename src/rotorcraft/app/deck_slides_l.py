@@ -59,19 +59,19 @@ def l01_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     o, yc = d["oei"], d["rev3"]["yaw_candidates"]["cases"]["Rev3 rotor, Ø3.38"]
     s = k.slide(
         "Design Brief",
-        "Every RFP shall is met; only the §2.5 rotor task is out of scope in the course brief",
+        "The RFP is met by calculation, ditching is a concept; the §2.5 rotor task is out of scope",
         f"Bell/VFS 44th SDC RFP Rev. 2 §§2.2-2.5 · {_detail(d, 's03_compliance')}",
     )
     tiles = [
         ("D-value ≤ 20.88 m", f"{f2(d['turning_d_value_m'])} m", TEAL),
-        ("FPSO deck ≤ 12 t", f"{f0(d['m1']['deck_kg'])} kg", TEAL),
+        ("FPSO deck ≤ 12 t", f"{f0(d['m1']['approach_kg'])} kg", TEAL),
         ("M1: 16 pax, 193 km", f"MGW {f0(d['mgw_kg'])} kg", TEAL),
         ("M2: 362 km, full tanks", f"{d['m2']['pax']} pax", TEAL),
         ("Cruise at V_LRC", f"{kt(d['speeds']['vlrc_m_s'])} kt", TEAL),
         ("Yaw, 0-35 kt any wind", f"min {min(yc[0]) / 1000:+.2f} kN", TEAL),
         ("Cyclic / flapping", f"{f1(d['flapping']['aft_deg'])}° of ±10°", TEAL),
         ("OEI at the FPSO", f"N_R ≥ {100 * o['landing']['m1']['nr_min']:.0f} %", TEAL),
-        ("Ditching, egress", f"floats {f1(d['ditching']['total_m3'])} m³", TEAL),
+        ("Ditching, egress", f"floats {f1(d['ditching']['total_m3'])} m³", NAVY),
         ("Fleet and cost", f"{d['fleet']['calm']['aircraft']} aircraft", TEAL),
         ("Table XX, SI + US", "15 items", TEAL),
         ("§2.5 droop, fan plot", "struck (course)", GREY),
@@ -81,7 +81,7 @@ def l01_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         k.backdrop(s, x, y, 2.82, 1.4, TINT)
         k.text(s, x + 0.15, y + 0.12, 2.55, 0.4, [req], size=14, color=GREY, bold=False)
         k.text(s, x + 0.15, y + 0.52, 2.55, 0.5, [value], size=20, color=NAVY)
-        status = "Met" if color == TEAL else "Out of scope"
+        status = {TEAL: "Met", NAVY: "Concept", GREY: "Out of scope"}[color]
         k.text(s, x + 0.15, y + 0.98, 2.55, 0.3, [status], size=13, color=color)
     k.notes(
         s,
@@ -229,9 +229,9 @@ def l06_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             f"Ø3.40 m adds {(tails[3.4]['capacity_n'] - tails[3.38]['capacity_n']) * 0.75 / 1000:.2f} kN "
             "but sits exactly on the 0.30 m gap rule.",
         ],
-        "EN: The design wind case is 35 kt from any direction at MGW and minimum weight; 75 % of the thrust limit "
-        "must cover it.\nTR: Tasarım rüzgârı MGW ve minimum ağırlıkta her yönden 35 kt; itki sınırının %75'i bunu "
-        "karşılamalı.",
+        "EN: The design case is wind up to 35 kt from any direction at MGW and minimum weight; a light side wind "
+        "needs the most thrust, and 75 % of the thrust limit must cover it.\nTR: Tasarım durumu MGW ve minimum ağırlıkta her yönden 35 kt'ye kadar rüzgâr; en çok itkiyi hafif yan "
+        "rüzgâr istiyor ve itki sınırının %75'i bunu karşılamalı.",
     )
 
 

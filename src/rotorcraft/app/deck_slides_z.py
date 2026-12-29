@@ -319,8 +319,8 @@ def z04_final_table(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "EN: One table for the team: every value is read from the review results or the layout constants, so it "
         "changes with the design. Ratings are both engines at sea level, ISA+15; the OEI 30-second rating is one engine. "
         f"The missions need {f0(d['tank_l'])} L ({f0(d['tank_kg'])} kg); the two sponson cells hold "
-        f"{f0(d['packaging']['fuel_cell_usable_l'])} L usable.\n"
+        f"{f0(d['packaging']['fuel_cell_usable_l'])} L by volume.\n"
         "TR: Ekip için tek tablo: her değer review sonuçlarından ya da yerleşim sabitlerinden okunuyor, tasarımla "
         "birlikte değişiyor. Güçler deniz seviyesi ISA+15'te iki motor içindir; OEI 30 saniye değeri tek motordur. "
-        "Görevler 2.359 L (1.922 kg) istiyor; iki sponson hücresi 2.404 L kullanılabilir yakıt alıyor.",
+        "Görevler 2.359 L (1.922 kg) istiyor; iki sponson hücresi 2.404 L hacim taşıyor.",
     )

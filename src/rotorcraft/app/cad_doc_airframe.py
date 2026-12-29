@@ -293,8 +293,8 @@ def gear_sponsons(doc: DocumentType, geo: dict[str, Any], data: dict[str, Any], 
     doc.add_paragraph(
         f"The long edges of the fuel cell have a radius of {u(FUEL_CELL_CORNER_RADIUS_M)}. Its "
         f"front end tapers: the front face is {mm(width)} wide and {u(height)} high, and the full "
-        f"section starts at x {mm(SPONSON_BOX_M[0] + FUEL_CELL_NOSE_TAPER[0])}. One cell holds "
-        f"{pack['fuel_cell_usable_l'] / 2:.0f} L of usable fuel."
+        f"section starts at x {mm(SPONSON_BOX_M[0] + FUEL_CELL_NOSE_TAPER[0])}. One cell has a "
+        f"volume of {pack['fuel_cell_usable_l'] / 2:.0f} L."
     )
     doc.add_heading("Emergency floats (deployed)", 2)
     add_table(

@@ -240,7 +240,7 @@ def s4_installation(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Layout", {"size": 14, "color": TEAL}),
             (
                 "Engines sit side by side behind the MGB with a firewall between them; the MGB drives the mast, the tail shaft "
-                "through the intermediate and tail gearboxes, and the accessory pads (generators, hydraulic pumps).",
+                "through the intermediate and tail gearboxes, and the two hydraulic pumps. Each engine drives its own starter-generator.",
                 {"bold": False, "size": 14},
             ),
         ],

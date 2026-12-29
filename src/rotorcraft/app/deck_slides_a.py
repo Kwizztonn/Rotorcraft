@@ -9,10 +9,11 @@ from rotorcraft.app.deck_content import f0, f1, f2, kt, panel, pg
 from rotorcraft.app.deck_kit import GREY, NAVY, ORANGE, TEAL, DeckKit
 from rotorcraft.common.constants import (
     DECK_MASS_LIMIT_KG,
+    DOWNLOAD_FRACTION,
     FUEL_FLOW_INTERCEPT_KG_H,
     FUEL_FLOW_SLOPE_KG_KWH,
-    H175_SCHEDULED_MH_PER_FH,
     KNOT_M_S,
+    PLANNED_MH_PER_FH,
 )
 from rotorcraft.common.units import rpm_to_rad_s
 
@@ -80,7 +81,7 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             "Under-floor fuel is unusual; follow similar helicopters",
             "Fuel moved to two crash-resistant sponson cells (S-92 pattern); AW139 and H225 layouts compared",
-            f"{f0(d['tank_l'])} L sized, 2 × {f0(pk['fuel_cell_usable_l'] / 2)} L usable cells",
+            f"{f0(d['tank_l'])} L sized, 2 × {f0(pk['fuel_cell_usable_l'] / 2)} L cells",
             pg(d, "r01_fuel_location"),
         ],
         [
@@ -142,7 +143,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     yc = d["rev3"]["yaw_candidates"]["cases"]["Rev3 rotor, Ø3.38"]
     s = k.slide(
         "Design Brief · Compliance Matrix",
-        "RFP met: the swept anhedral tip is at M_dd at V_LRC; MH/FH from the H175; §2.5 out of scope",
+        "The RFP is met by calculation, ditching is a concept; the §2.5 rotor task is out of scope",
         "Bell/VFS 44th SDC RFP Rev. 2 §§2.2-2.5, DDN 1-6, Table XX",
     )
     rows = [
@@ -155,9 +156,9 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             pg(d, "l02_helicopters", "l06_tail"),
         ],
         [
-            "Mass on FPSO deck (§2.2)",
+            "Mass on FPSO deck at arrival (§2.2)",
             "≤ 12,000 kg",
-            f"{f0(d['m1']['deck_kg'])} / {f0(d['m2']['deck_kg'])} kg",
+            f"{f0(d['m1']['approach_kg'])} / {f0(d['m2']['approach_kg'])} kg",
             "Met",
             pg(d, "s11_mission"),
         ],
@@ -207,7 +208,7 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "Ditching: floats, rafts, upright/inverted egress (§2.4)",
             "describe",
             f"floats {f1(d['ditching']['total_m3'])} m³, roof floats against inversion",
-            "Met (notional)",
+            "Concept",
             pg(d, "l08_hydraulics", "h02_ditching"),
         ],
         [
@@ -221,8 +222,8 @@ def s03_compliance(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "Fleet and mission cost factors (§2.4)",
             "table",
             f"{d['fleet']['calm']['aircraft']} aircraft, {f0(d['fleet']['calm']['fuel_per_day_kg'])} kg fuel/day, "
-            f"{f1(H175_SCHEDULED_MH_PER_FH)} MH/FH",
-            "Met; MH/FH from H175",
+            f"{f1(PLANNED_MH_PER_FH)} MH/FH",
+            "Met; MH/FH from H175 plus 50 %",
             pg(d, "s27_fleet"),
         ],
         [
@@ -379,8 +380,11 @@ def s06_conditions(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ["Crew", "2 × 90.7 kg"],
             ["Passenger + bag", "115.6 kg"],
             ["Empty mass", "AFDD groups (NDARC §19)"],
-            ["Drag area f", f"{d['drag']['total_m2']:.2f} m² (Prouty Ch. 4)"],
-            ["Download", "3 % W in hover"],
+            [
+                "Drag area f",
+                f"{d['drag']['total_m2']:.2f} + {d['clearance']['mast_drag_m2']:.2f} m² (raised mast)",
+            ],
+            ["Download", f"{f0(100 * DOWNLOAD_FRACTION)} % W in hover"],
             [
                 "Fuel flow",
                 f"{f0(FUEL_FLOW_INTERCEPT_KG_H)} δ√θ + {FUEL_FLOW_SLOPE_KG_KWH:.3f} P kg/h",
