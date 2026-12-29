@@ -505,7 +505,7 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     lighter = d["rev3"]["waterfall"][3]["mgw_kg"] - d["mgw_kg"]
     s = k.slide(
         "Summary",
-        f"Rev3.9 closes at {f0(d['mgw_kg'])} kg with sponson fuel, the Prouty drag build-up and 5 % hover download (ADR 0034)",
+        f"Rev3.9 closes at {f0(d['mgw_kg'])} kg with sponson fuel and 5 % hover download",
         "Team 3 · design freeze Rev3.9 · github.com/Kwizztonn/Rotorcraft",
     )
     stats = [

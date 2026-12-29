@@ -189,7 +189,7 @@ def s14_rotor(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         6.6,
         0.9,
         [
-            f"Ø16.80 m changes hover power by {rad[8.4]['hover_kw'] - rad[8.2]['hover_kw']:+.0f} kW but moves the tail "
+            f"Ø16.80 m needs {f0(rad[8.4]['hover_kw'])} kW in hover against {f0(rad[8.2]['hover_kw'])} kW, but moves the tail "
             f"rotor aft and uses {f2(rad[8.4]['d_value_m'] - rad[8.2]['d_value_m'])} m of the deck margin."
         ],
         size=13,
