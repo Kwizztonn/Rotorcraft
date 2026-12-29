@@ -275,6 +275,12 @@ def test_statements_that_contradicted_each_other_follow_the_results_file() -> No
     counts = [matrix.count(f"& {status} &") for status in ("Met", "Analysis", "Concept")]
     assert counts == [6, 13, 1]
     assert "six are met directly, thirteen by analysis and one as a concept" in group
+    # The aircraft arrives with 9,202 kg; 9,185 kg is the mass after the landing minute.
+    m1, m2 = (f"{d[m]['deck_kg']:,.0f} kg" for m in ("m1", "m2"))
+    assert f"After the landing the aircraft has {m1} in M1 and {m2} in M2" in layout
+    assert f"triangles mark the mass after the landing on the vessel, {m1} and {m2}" in _text(
+        "performance"
+    )
 
 
 def test_figure_names_reads_every_figure_command_and_skips_comments(tmp_path: Path) -> None:
