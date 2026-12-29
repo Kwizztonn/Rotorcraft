@@ -25,7 +25,17 @@ def test_review_rev3_numbers():
     # (ADR 0034); 0.01 kg rounding.
     assert d["fuel_study"]["kit_plus_8kg"]["margin_kg"] == pytest.approx(56.10, abs=0.01)
     assert d["rev3"]["waterfall"][-1]["mgw_kg"] == pytest.approx(d["mgw_kg"], abs=1e-6)
-    assert d["flapping"]["aft_deg"] < 10.0  # inside the proposed flapping stops
+    flap = d["flapping"]
+    assert flap["aft_deg"] < 10.0  # inside the proposed flapping stops
+    # Swashplate cyclic in 35 kt wind; the forward CG case is hand-checked with the vector sum of
+    # cyclic and flapping (8.07 deg at 135 deg wind); 0.05 deg covers the bound against the sum.
+    assert flap["hover_cyclic_max_deg"] == pytest.approx(8.1, abs=0.05)
+    assert flap["hover_cyclic_max_deg"] > flap["aft_deg"]
+    assert flap["hover_collective_max_deg"] == pytest.approx(9.34, abs=0.01)  # calm hover, MGW
+    # Blade number at V_LRC: five 0.49 m blades stall, six are inside; 0.005 is the rounding.
+    lrc = {(r["blades"], r["chord_m"]): r["stall_lrc"] for r in d["trades"]["count"]}
+    assert lrc[5, 0.49] == pytest.approx(1.223, abs=0.005)
+    assert lrc[6, 0.49] == pytest.approx(0.902, abs=0.005)
     # Hub moment and tail-rotor height cut the force-only hover roll [Bramwell2001, Eqs. 4.16-4.17];
     # Seddon Ch. 8 quotes 2-3 deg for typical helicopters.
     roll = d["flapping"]["hover_roll_min_deg"], d["flapping"]["hover_roll_max_deg"]

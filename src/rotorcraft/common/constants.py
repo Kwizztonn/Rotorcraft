@@ -65,6 +65,7 @@ CPI_1994 = 148.2  # CPI-U, US city average, 1982-84 = 100, annual average [BLSCP
 CPI_2025 = 321.943  # the same index; the 2025 average has no October value [BLSCPIU2025]
 JET_FUEL_USD_2025_PER_GAL = 2.114  # US Gulf Coast spot, annual average [EIAJetFuel2025]
 H175_SCHEDULED_MH_PER_FH = 1.2  # comparable type, scheduled tasks only [AirbusH175Brochure, p. 11]
+PLANNED_MH_PER_FH = 1.5 * H175_SCHEDULED_MH_PER_FH  # team value: 50 % more for repairs
 TOP_TO_MCP = 1.10  # 5-min take-off power = 110 % MCP (DDN 6)
 OEI30_TO_MCP = 1.37  # 30-s OEI power = 137 % MCP (DDN 6)
 INSTALLATION_LOSS = 0.045  # 4.5 % of rated power (DDN 6)

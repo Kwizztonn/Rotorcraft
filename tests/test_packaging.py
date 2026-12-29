@@ -111,7 +111,7 @@ def test_every_item_fits_with_the_sized_tank() -> None:
     assert by_item["Baggage volume"].have == pytest.approx(1.4875, rel=1e-12)
     assert (bx1 - bx0) * 2 * hw * (bz1 - bz0) == pytest.approx(1.4875, rel=1e-12)
     assert by_item["Cabin aisle width"].have == pytest.approx(0.52, abs=1e-12)  # 0.96 - 0.44
-    assert by_item["Usable fuel, sponson cells"].need == pytest.approx(1922.15 / 0.81482, rel=1e-12)
+    assert by_item["Fuel volume, sponson cells"].need == pytest.approx(1922.15 / 0.81482, rel=1e-12)
 
 
 def _row(fuel: float, pack: float, item: str) -> FitRow:
@@ -121,7 +121,7 @@ def _row(fuel: float, pack: float, item: str) -> FitRow:
 def test_fit_row_boundary_and_failure() -> None:
     assert FitRow("x", 1.0, 1.0, "m").fits
     assert not FitRow("x", 1.0 + 1e-9, 1.0, "m").fits
-    assert not _row(3000.0, FLOAT_PACK_M3, "Usable fuel").fits  # 3682 L > 2404 L
+    assert not _row(3000.0, FLOAT_PACK_M3, "Fuel volume").fits  # 3682 L > 2404 L
     assert _row(1922.15, 0.154, "Float pack").fits
     assert not _row(1922.15, 0.155, "Float pack").fits  # bay 154.2 L
 
@@ -138,7 +138,7 @@ def test_fit_table_rejects_non_positive_or_nan_fuel(fuel: float) -> None:
 
 @given(st.floats(min_value=1.0, max_value=5000.0))
 def test_fuel_need_grows_linearly_and_fits_up_to_the_cells(fuel: float) -> None:
-    row = _row(fuel, FLOAT_PACK_M3, "Usable fuel")
+    row = _row(fuel, FLOAT_PACK_M3, "Fuel volume")
     assert row.need == pytest.approx(fuel / 0.81482, rel=1e-12)  # density, round-off only
     assert row.fits == (row.need <= fuel_cell_usable_l())
 

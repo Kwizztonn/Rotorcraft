@@ -229,7 +229,7 @@ def _fuel_study(sized: SizedDesign) -> dict[str, Any]:
     return out
 
 
-def _trades(sized: SizedDesign) -> dict[str, Any]:
+def _trades(sized: SizedDesign, vlrc_m_s: float) -> dict[str, Any]:
     base = sized.design.aircraft
     mass = sized.mgw_kg
     out: dict[str, Any] = {"radius": [], "count": [], "twist": [], "taper": []}
@@ -253,12 +253,15 @@ def _trades(sized: SizedDesign) -> dict[str, Any]:
     for blades, chord in ((4, 0.49), (5, 0.49), (6, 0.49), (7, 0.49), (5, 0.588), (4, 0.735)):
         ac = replace(base, rotor=replace(base.rotor, blades=blades, c_eq_m=chord))
         s = level_flight(ac, mass, CRUISE_ALTITUDE_M, 135 * KNOT_M_S)
+        lrc = level_flight(ac, mass, CRUISE_ALTITUDE_M, vlrc_m_s)
         out["count"].append(
             {
                 "blades": blades,
                 "chord_m": chord,
                 "stall": s.rotor.stall_ratio_max,
                 "trim": s.rotor.converged,
+                "stall_lrc": lrc.rotor.stall_ratio_max,
+                "trim_lrc": lrc.rotor.converged,
                 "sigma_e": ac.rotor.equivalent_solidity,
             }
         )
@@ -415,7 +418,7 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
         "engine_options": engine_options_review(design),
         "door_surround": door_surround(sized.mgw_kg, stop_moment),
         "dynamics": dynamics_review(sized),
-        "trades": _trades(sized),
+        "trades": _trades(sized, speeds["vlrc_m_s"]),
         "power_curve": power_curve(sized),
         "envelope": envelope_review(sized),
         "dimensions": principal_dimensions(),

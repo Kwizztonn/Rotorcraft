@@ -256,7 +256,7 @@ def fit_table(fuel_kg: float, float_pack_m3: float, bottle_gas_m3: float) -> lis
             "m^3",
         ),
         FitRow(
-            "Usable fuel, sponson cells", fuel_kg / FUEL_DENSITY_KG_L, fuel_cell_usable_l(), "L"
+            "Fuel volume, sponson cells", fuel_kg / FUEL_DENSITY_KG_L, fuel_cell_usable_l(), "L"
         ),
         FitRow(
             "Float pack, cell to gear strut (one side)",

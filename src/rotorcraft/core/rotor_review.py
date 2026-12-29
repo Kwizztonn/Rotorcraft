@@ -151,15 +151,23 @@ def flapping_review(
             }
         )
     chosen = next(row for row in study if row["mast_tilt_deg"] == MR_MAST_TILT_DEG)
-    # Calm-air hover attitude with hub moment and tail-rotor height [Bramwell2001, Eqs. 4.16-4.17].
-    calm = [
-        flapping_trim(st, MR_MAST_TILT_DEG, k_hub, ac.hub_height_m - zc)
-        for zc, st in hover[:: len(airs)]
+    chosen_flap = [
+        flapping_trim(st, MR_MAST_TILT_DEG, k_hub, ac.hub_height_m - zc) for zc, st in hover
     ]
+    # Calm-air hover attitude with hub moment and tail-rotor height [Bramwell2001, Eqs. 4.16-4.17].
+    calm = chosen_flap[:: len(airs)]
     return {
         **chosen,
         "study": study,
         "cyclic145_deg": cruise[145].rotor.cyclic_deg,
+        # Swashplate cyclic relative to the shaft = cyclic relative to the tip-path plane + flapping
+        # (equivalence of flapping and feathering) [Leishman2006, Ch. 4]. The sum of the two
+        # magnitudes is an upper bound for every direction of the two vectors.
+        "hover_cyclic_max_deg": max(
+            st.rotor.cyclic_deg + math.hypot(f.flap_aft_deg, f.flap_starboard_deg)
+            for (_, st), f in zip(hover, chosen_flap, strict=True)
+        ),
+        "hover_collective_max_deg": max(st.rotor.collective_deg for _, st in hover),
         "hover_roll_min_deg": min(f.roll_deg for f in calm),
         "hover_roll_max_deg": max(f.roll_deg for f in calm),
         "hub_stiffness_nm_deg": k_hub * math.pi / 180.0,
