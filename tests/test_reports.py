@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from rotorcraft.app.report import build_reports, figure_names
+from rotorcraft.common.units import kg_to_lb
 from rotorcraft.io.results import read_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +63,28 @@ def test_headline_numbers_match_the_results_file(kind: str) -> None:
     }
     missing = {name: value for name, value in expected.items() if value not in text}
     assert not missing
+
+
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+def test_values_repeated_outside_their_own_chapter_follow_the_results_file() -> None:
+    # Rev. 3.9 left these at the old values: the design choice, the final table, the engine table.
+    d = read_json(REVIEW)
+    text, hover = _text("group"), d["hover"]
+    margin = next(o for o in d["engine_options"] if o["name"] == "CT7-2E1")
+    share = 100 * hover["tail_kw"] / hover["installed_kw"]
+    expected = {
+        "tail rotor": f"takes {hover['tail_kw']:.0f} kW, or {share:.1f} \\%",
+        "gross weight in lb": f"{kg_to_lb(d['mgw_kg']):,.0f} lb",
+        "CT7-2E1 margin": f"${margin['oei_brief_margin_kw']:.0f}$",
+    }
+    assert {name: value for name, value in expected.items() if value not in text} == {}
+
+
+def test_cover_revision_is_the_frozen_revision() -> None:
+    cover = re.search(r"\\revision\}\{([\d.]+)\}", (REPORTS / "details.tex").read_text("utf-8"))
+    frozen = re.search(r"design Rev\. ([\d.]+), frozen on", _text("group", "08-*.tex"))
+    assert cover and frozen
+    assert cover.group(1) == frozen.group(1)
 
 
 @pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
