@@ -105,7 +105,7 @@ def _steps() -> list[list[str]]:
 
 
 def _intro(doc: DocumentType) -> None:
-    doc.add_heading("Team 3 offshore helicopter: CAD dimensions, Rev. 3.8", 0)
+    doc.add_heading("Team 3 offshore helicopter: CAD dimensions, Rev. 3.9", 0)
     doc.add_paragraph(
         "This document gives the dimensions, positions and drawings that you need to model the "
         "aircraft in CAD. It holds geometry only. The CSV files in the same folder hold the "

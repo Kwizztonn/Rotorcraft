@@ -1,9 +1,9 @@
-"""Rev3.8 text edits on the team's own slides in ``templates/team_base.pptx``.
+"""Rev3.9 text edits on the team's own slides in ``templates/team_base.pptx``.
 
 The base deck holds the title, the team systems slides (2-5), the CAD section 08
 (6-19) and the structures slides that go to the backup (20-27), all taken from the
 team's Rev3.7 deck. Their text still names the Rev3.4/3.7 numbers and the
-under-floor fuel; these edits bring it to the Rev3.8 review data and shorten the
+under-floor fuel; these edits bring it to the Rev3.9 review data and shorten the
 bullet subtitles to one line. Slide numbers are 1-based in the base deck.
 """
 
@@ -20,7 +20,7 @@ PLACEHOLDER_PREFIXES = ("IMAGE PLACEHOLDER",)  # banners over pictures that are 
 _TEAM_AIRFRAME_KG = (685, 238, 317)  # team CAD split of the Rev3.7 1,240 kg airframe
 _CAD_FOOTER = (
     "PTC Creo Parametric · Master-Skeleton Assembly · model at Rev3.7 (under-floor fuel, "
-    "old floats); Rev3.8 moves the fuel cells into the sponsons"
+    "old floats); Rev3.8 moved the fuel cells into the sponsons"
 )
 # Base CAD slides 7-14 shared one title and subtitle; each now says what its picture shows.
 _CAD_VIEWS = {
@@ -138,7 +138,7 @@ def base_edits(data: dict[str, Any]) -> Edits:
         ("Fuel & Ignition-Zone Segregation", "Fuel Bay Now Empty"),
         (
             "Dual underfloor fuel cells (1,976.5 kg usable capacity) sit inside sealed inter-frame bays isolated by vapor-tight bulkheads and physical clearance from high-current electrical lines.",
-            "Rev3.8 moves both fuel cells into the sponsons, so this bay carries wiring only; the skeleton still shows the Rev3.7 bay.",
+            "Rev3.8 moved both fuel cells into the sponsons, so this bay carries wiring only; the skeleton still shows the Rev3.7 bay.",
         ),
         routing[-1],
     ]
@@ -161,7 +161,7 @@ def base_edits(data: dict[str, Any]) -> Edits:
         )
     ]
     edits: Edits = {
-        1: [("Rev. 3.7", "Rev. 3.8")],
+        1: [("Rev. 3.7", "Rev. 3.9")],
         2: [
             ("DDN 4-5 · Layout", "Layout · Component Positions"),
             ("Fuel tanks (2 × 1,213 L)", f"Fuel cells (2 × {cell_l:,.0f} L)"),
@@ -179,26 +179,26 @@ def base_edits(data: dict[str, Any]) -> Edits:
             ("taban altındaki tankları", "sponson yakıt hücrelerini"),
             (
                 "Team 3 Rev3.4, slides 10, 39–41 and 43  ·  Design Brief §2.4  ·  03 December 2026",
-                "Team 3 Rev3.8  ·  Design Brief §2.4",
+                "Team 3 Rev3.9  ·  Design Brief §2.4",
             ),
-            ("Rev3.4", "Rev3.8"),
+            ("Rev3.4", "Rev3.9"),
         ],
         4: [
             (
                 "Team 3 Rev3.4, slides 13, 16, 39–40 and 43  ·  Design Brief DDN 5",
-                "Team 3 Rev3.8  ·  Design Brief DDN 5",
+                "Team 3 Rev3.9  ·  Design Brief DDN 5",
             )
         ],
-        5: [("Team 3 Rev3.4, slides 22 and 41", "Team 3 Rev3.8"), ("Rev3.4", "Rev3.8")],
+        5: [("Team 3 Rev3.4, slides 22 and 41", "Team 3 Rev3.9"), ("Rev3.4", "Rev3.9")],
         6: [
             (
                 "Which structural philosophy and materials carry the loads, and how are they represented in the preliminary CAD?",
-                "How does the preliminary Creo CAD model represent the Rev3.8 layout?",
+                "How does the preliminary Creo CAD model represent the Rev3.9 layout?",
             ),
             ("CAD Model and Structural Subsystem", "CAD Model and Integration"),
             ("carries the 9.65 t MGW loads", f"carries the {mgw / 1000:.2f} t MGW loads"),
             ("12.9 % of MGW", f"{share} of MGW"),
-            ("Slides 13–20 · Team 3 · Rev. 3.7", "Team 3 · Rev3.8"),
+            ("Slides 13–20 · Team 3 · Rev. 3.7", "Team 3 · Rev3.9"),
             *mass,
         ],
         **cad,

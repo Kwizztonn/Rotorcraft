@@ -250,7 +250,7 @@ def f03_fuel_ledger_audit(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None
 
 
 def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """MGW change from Rev2 to Rev3.8 as a step table (the chart is on the main slide)."""
+    """MGW change from Rev2 to Rev3.9 as a step table (the chart is on the main slide)."""
     wf = d["rev3"]["waterfall"]
     rev3, afdd = wf[3]["mgw_kg"], wf[-3]["mgw_kg"] - wf[-4]["mgw_kg"]
     hub = wf[-2]["mgw_kg"] - wf[-3]["mgw_kg"]
@@ -260,7 +260,7 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "Mass Closure · Step Table",
         f"Each step re-closes Mission 1: AFDD masses −{f0(-afdd)} kg, hub raise +{f0(hub)} kg, M2 margin "
         f"{wf[-1]['m2_ten_margin_kg']:+.1f} kg at the end",
-        "rotorcraft.core.trade_studies · each step re-closes MGW on Mission 1 with the Rev3.8 models · ADR 0004-0020",
+        "rotorcraft.core.trade_studies · each step re-closes MGW on Mission 1 with the Rev3.9 models · ADR 0004-0034",
     )
     rows = [["Step", "MGW kg", "M2 10 pax kg"]]
     rows.append(["Rev2 (old fuel law, 135 KTAS)", f1(d["rev2_mgw_kg"]), "+1.8"])
@@ -275,7 +275,7 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         4.4,
         4.9,
         [
-            ("Why each Rev3.1 to Rev3.8 step", {"size": 13, "color": GREY}),
+            ("Why each Rev3.1 to Rev3.9 step", {"size": 13, "color": GREY}),
             (
                 "CT7 fuel flow: RFP §6 lets us use the selected engine's MCP flow (GE data).",
                 {"bold": False, "size": 10},
@@ -297,7 +297,7 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 10},
             ),
             (
-                f"Model fixes (blade chord, H-force) and the Rev3.3-3.8 models (lapse, sponson fuel, drag build-up) "
+                f"Model fixes (blade chord, H-force) and the Rev3.3-3.9 models (lapse, sponson fuel, drag build-up, 5 % download) "
                 f"shift every bar: {fixes:+.0f} kg on the published Rev3.1 ({f1(REV31_MGW_KG)} kg).",
                 {"bold": False, "size": 10},
             ),
@@ -315,8 +315,8 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "profile power includes the work against the rotor H-force (Leishman Ch. 5). Rev3.3 then applies the lecture "
         "power lapse and drops the droop tip masses on every bar. Together they move the published Rev3.1 closure of "
         f"{f1(REV31_MGW_KG)} kg by {fixes:+.0f} kg. Rev3.4 adds the 20° swept, 20° anhedral tip: {tip:+.1f} kg, because "
-        "the sizing mission is fuel-driven and the anhedral credit is a hover-only induced-power gain. Rev3.5 to Rev3.8 "
-        "changed models, not configuration steps: sponson fuel and the Prouty Ch. 4 drag build-up re-close every bar.\n"
+        "the sizing mission is fuel-driven and the anhedral credit is a hover-only induced-power gain. Rev3.5 to Rev3.9 "
+        "changed models, not configuration steps: sponson fuel, the Prouty Ch. 4 drag build-up and the 5 % hover download re-close every bar.\n"
         f"TR: İlk dört adım Rev3 kararları; {f1(rev3)} kg'da kapanmıştı. Rev3.1 üç hesap düzeltmesi ekliyor: motora özgü "
         "yakıt yasası ve ölçülmüş profil verisi MGW'yi birkaç kilogram oynatıyor; AFDD boş kütlesi "
         f"{f0(-afdd)} kg düşürüyor, çünkü takımın gövde bütçesi AFDD gövde denkleminin çok üstündeydi. Rev3.2 pala açıklığı için göbeği {f2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M).replace('.', ',')} m "
@@ -325,8 +325,8 @@ def f04_waterfall(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         f"rotor H-kuvvetine karşı yapılan işi içeriyor (Leishman Bölüm 5). Rev3.3 her sütunda dersin güç düşüş yasasını "
         f"kullanıyor ve droop uç kütlelerini kaldırıyor. Hepsi birlikte sunulan Rev3.1 kapanışını ({f1(REV31_MGW_KG)} kg) "
         f"{fixes:+.0f} kg değiştiriyor. Rev3.4 20° süpürmeli, 20° anhedrallı ucu ekliyor: {tip:+.1f} kg; boyutlandırma "
-        "yakıt güdümlü ve anhedral kazancı yalnız hover'daki indüklenmiş güçte. Rev3.5-3.8 adım değil model değiştirdi: "
-        "sponson yakıtı ve Prouty Bölüm 4 sürükleme dökümü her sütunu yeniden kapatıyor.",
+        "yakıt güdümlü ve anhedral kazancı yalnız hover'daki indüklenmiş güçte. Rev3.5-3.9 adım değil model değiştirdi: "
+        "sponson yakıtı, Prouty Bölüm 4 sürükleme dökümü ve %5 hover download'u her sütunu yeniden kapatıyor.",
     )
 
 
@@ -391,7 +391,7 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             ("Screens and choice", {"size": 12.5, "color": GREY}),
             (
                 f"{len(ok)} of {len(pts)} pass f ≤ 1 and M_adv ≤ 0.85 at 145 KTAS. Lower rpm on six blades saves 12-28 kW "
-                "in hover and lowers the tip Mach, but raises torque and drive mass; at Rev3.8 masses it passes yaw, so it is a "
+                "in hover and lowers the tip Mach, but raises torque and drive mass; at Rev3.9 masses it passes yaw, so it is a "
                 "Rev4 trade. R = 8.4 m needs the tail 0.2 m further aft "
                 f"(D = {f2(next(r['d_value_m'] for r in d['trades']['radius'] if r['radius_m'] == 8.4))} m) and a new "
                 "CG and boom; kept as a Rev4 option.",
@@ -403,11 +403,11 @@ def f05_sweep(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         s,
         "EN: We swept blade count, radius, rpm, twist and taper with the same BEMT and blade-element models that close the "
         "design, at constant equivalent solidity. More twist and more taper lower hover power at every blade count. We keep six "
-        "blades, 8.2 m and 248 rpm for this review: with the lighter Rev3.8 aircraft the lower-rpm rotors pass the yaw "
+        "blades, 8.2 m and 248 rpm for this review: with the lighter Rev3.9 aircraft the lower-rpm rotors pass the yaw "
         "check and lower the tip Mach, but they need a new drive and torque check, so they are the first Rev4 trade.\n"
         "TR: Pal sayısı, yarıçap, devir, twist ve taper'ı tasarımı kapatan aynı BEMT ve pal elemanı modelleriyle, sabit "
         "eşdeğer solidity'de taradık. Daha fazla twist ve taper her pal sayısında hover gücünü düşürüyor. Altı pal, 8,2 m ve 248 rpm'i "
-        "bu inceleme için koruyoruz: hafifleyen Rev3.8 uçağında düşük devirli rotorlar yaw kontrolünü geçiyor ve uç Mach'ını "
+        "bu inceleme için koruyoruz: hafifleyen Rev3.9 uçağında düşük devirli rotorlar yaw kontrolünü geçiyor ve uç Mach'ını "
         "düşürüyor, ama yeni aktarma ve tork kontrolü istiyor; Rev4'ün ilk ödünleşimi.",
     )
 

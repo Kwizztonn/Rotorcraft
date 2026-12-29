@@ -340,7 +340,7 @@ def s28_table_xx(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 {"bold": False, "size": 11},
             ),
             (
-                f"Rev3.8: −18° / 0.68 blade, swept anhedral tip, Ø3.38 m tail, CT7 fuel law, lecture lapse, AFDD masses, hub {MR_HUB_HEIGHT_M} m, sponson fuel, f {d['drag']['total_m2']:.2f} m² + {mast_extension_drag_m2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M):.2f} m² taller mast.",
+                f"Rev3.9: −18° / 0.68 blade, swept anhedral tip, Ø3.38 m tail, CT7 fuel law, lecture lapse, AFDD masses, hub {MR_HUB_HEIGHT_M} m, sponson fuel, f {d['drag']['total_m2']:.2f} m² + {mast_extension_drag_m2(MR_HUB_HEIGHT_M - REV31_HUB_HEIGHT_M):.2f} m² taller mast.",
                 {"bold": False, "size": 11},
             ),
         ],
@@ -365,7 +365,7 @@ def s29_scenarios(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "cruise leg",
     )
     rows = [
-        ["Re-closed design", "Rev3.8 (AFDD)", "Rev3 team budget", "35 kt crosswind"],
+        ["Re-closed design", "Rev3.9 (AFDD)", "Rev3 team budget", "35 kt crosswind"],
         ["Empty mass (kg)", f1(b["empty_kg"]), f1(tm["empty_kg"]), f1(cx["empty_kg"])],
         ["MGW (kg)", f1(b["mgw_kg"]), f1(tm["mgw_kg"]), f1(cx["mgw_kg"])],
         [
@@ -505,8 +505,8 @@ def s31_summary(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     lighter = d["rev3"]["waterfall"][3]["mgw_kg"] - d["mgw_kg"]
     s = k.slide(
         "Summary",
-        f"Rev3.8 closes at {f0(d['mgw_kg'])} kg with sponson fuel and the Prouty drag build-up; frozen for CAD (ADR 0021)",
-        "Team 3 · design freeze Rev3.8 · github.com/Kwizztonn/Rotorcraft",
+        f"Rev3.9 closes at {f0(d['mgw_kg'])} kg with sponson fuel, the Prouty drag build-up and 5 % hover download (ADR 0034)",
+        "Team 3 · design freeze Rev3.9 · github.com/Kwizztonn/Rotorcraft",
     )
     stats = [
         (f"{f1(d['mgw_kg'])} kg", "maximum gross weight"),

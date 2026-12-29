@@ -29,7 +29,7 @@ __all__ = ["main"]
 
 _ROOT = Path(__file__).resolve().parents[3]
 LOG = logging.getLogger("rotorcraft")
-_CAD_DECK = "Team3_CAD_Dimensions_Rev3.8.pptx"
+_CAD_DECK = "Team3_CAD_Dimensions_Rev3.9.pptx"
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> None:
         team = build_team_deck(
             args.out / "Team3_Design_Review_Rev3.pptx",
             _ROOT / "templates" / "team_base.pptx",
-            args.out / "Team3_Ara_Sunum_Rev3.8.pptx",
+            args.out / "Team3_Ara_Sunum_Rev3.9.pptx",
             groups=(
                 BaseGroup(names.index("h02_ditching") + 1, (2, 3, 4, 5)),  # team systems slides
                 BaseGroup(names.index("s31_summary") + 1, tuple(range(6, 20)), "08."),  # CAD
@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> None:
             cabin_figure=args.out / "figures" / "cabin_section.png",
             agenda=(
                 "CAD model and integration",
-                "How does the Creo CAD model show the Rev3.8 layout?",
+                "How does the Creo CAD model show the Rev3.9 layout?",
             ),
         )
         LOG.info("Team deck written to %s", team)

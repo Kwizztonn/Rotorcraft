@@ -32,7 +32,7 @@ def s01_title(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         2.95,
         11.33,
         0.45,
-        ["Preliminary Design Review · Rev. 3.8 · Team 3"],
+        ["Preliminary Design Review · Rev. 3.9 · Team 3"],
         size=18,
         bold=False,
         color=GREY,
@@ -73,7 +73,7 @@ def s02_response(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Review Response",
         "Each comment from the 17 Dec review changed the layout and was re-sized",
-        "Instructor notes, 17 Dec review · ADR 0019, 0020 · Team 3 Rev3.8",
+        "Instructor notes, 17 Dec review · ADR 0019, 0020 · Team 3 Rev3.9",
     )
     rows = [
         ["Comment", "What we did", "Result", "Slide"],

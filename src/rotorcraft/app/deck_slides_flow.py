@@ -160,7 +160,7 @@ def agenda(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Agenda",
         "Seven questions, answered in order; inputs and checks sit in the backup",
-        "Team 3 · Rev3.8",
+        "Team 3 · Rev3.9",
     )
     y = 1.95
     for i, sec in enumerate((*SECTIONS, BACKUP), start=1):

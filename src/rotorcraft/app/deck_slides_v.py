@@ -16,13 +16,15 @@ Figs = dict[str, Path]
 # Slide label and case name in assets/input_audit.json
 _INPUT_ROWS = (
     ("None (design)", "base"),
-    ("Fuel flow × 1.112 (GE part-power data)", "fuel flow x 1.112 (GE part power)"),
     ("Hover induced power factor +5 %", "kappa hover +5 %"),
-    ("Hover download 7 % (design 3 %)", "hover download 7 %"),
-    ("Hover download 5 %", "hover download 5 %"),
+    ("Hover download 7 % (design 5 %)", "hover download 7 %"),
+    ("Drive efficiency 0.95 (design 0.97)", "driveline efficiency 0.95"),
     ("Blade profile drag C_D0 +10 %", "profile drag CD0 +10 %"),
-    ("Drag area +10 %", "drag area +10 %"),
+    ("Fuel flow × 1.112 (GE part-power data)", "fuel flow x 1.112 (GE part power)"),
+    ("Empty mass +100 kg", "empty mass +100 kg"),
     ("Fixed systems, top of the NDARC range", "fixed systems at the top of the NDARC range"),
+    ("Tail-rotor figure of merit 0.63 (design 0.70)", "tail-rotor FM 0.63"),
+    ("Drag area +10 %", "drag area +10 %"),
 )
 
 
@@ -120,7 +122,7 @@ def v02_stabiliser_size(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
                 f0(r["mgw_kg"]),
                 f0(r["trip_fuel_kg"][0]),
                 f"+{r['m2_margin_kg']:.0f}",
-                f"+{r['oei_hover_margin_kw']:.0f}",
+                f"{r['oei_hover_margin_kw']:+.0f}".replace("-", "−"),
                 _knm(_worst(r)),
             ]
         )
@@ -146,7 +148,7 @@ def v02_stabiliser_size(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [
             "Stabiliser area over disc area: fixed ones 0.97 % (CH-53D), 1.07 % (BO 105), 1.34 % (OH-6A); design 1.42 %; "
             "UH-60A 1.99 %, but it turns automatically; 5.0 m² would be 2.37 %.",
-            f"5.0 m² changes the whole design only a little: {f0(added)} kg more take-off mass, 10 kW more hover power, 0.4 kt less V_LRC. All requirements stay met.",
+            f"5.0 m² changes the whole design only a little: {f0(added)} kg more take-off mass, 11 kW more hover power, 0.4 kt less V_LRC. But only {larger['oei_hover_margin_kw']:.0f} kW of the one-engine hover margin remain, and 8.0 m² no longer meets it.",
             "A large fixed surface can change the trim suddenly when the rotor wake reaches it. So 5.0 m² makes sense only if it turns.",
         ],
         size=14,
@@ -226,7 +228,7 @@ def v04_inputs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     base = rows["base"]
     s = k.slide(
         "Backup · Check of the Fixed Inputs",
-        "Only three of 21 changed inputs break a requirement: fuel flow, hover induced power and download",
+        "The one-engine hover margin is thin: eight of 20 worse inputs, one at a time, use it up",
         "scripts/input_audit.py (aircraft sized again, one input at a time) · full list: docs/input-audit.md",
     )
     table = [["Changed input", "Take-off mass, kg", "Mission 2 margin, kg", "OEI hover margin, kW"]]
@@ -246,9 +248,9 @@ def v04_inputs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         [4.9, 2.1, 2.35, 2.35],
         table,
         size=14,
-        row_h=0.36,
-        bold_rows=(2, 3, 4),
-        tint_rows=(2, 3, 4),
+        row_h=0.31,
+        bold_rows=range(2, 10),
+        tint_rows=range(2, 10),
         right_cols=range(1, 4),
     )
     k.bullets(
@@ -258,18 +260,19 @@ def v04_inputs(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         11.7,
         1.45,
         [
-            "Hover download 3 % is low: the drawn plan area gives 4.7 to 5.0 %. At 5 % the requirement is still met.",
-            "The heights of the mass groups are about 0.2 m too low; all limits stay met with the drawn heights.",
-            "These points are for the next revision. The values of Rev3.8 do not change.",
+            "Rev3.9 uses two results of this check: 5 % hover download (was 3 %) and mass heights from the drawing.",
+            "The download took 51 kW of the one-engine hover margin: 67 kW before, 17 kW now.",
+            "Only the higher fuel flow also costs a passenger on Mission 2.",
         ],
         size=14,
     )
     k.notes(
         s,
-        "EN: Many inputs are team values. We listed every input without a source and sized the aircraft again with 21 worse "
-        "values, one at a time. Only three break a requirement. With the higher fuel flow, Mission 2 carries nine passengers. "
-        "With more hover power, the margin after an engine failure becomes negative.\n"
-        "TR: Girdilerin bir kısmı ekip değeri. Kaynağı olmayan bütün girdileri listeledik ve uçağı 21 kötü değerle, her "
-        "seferinde birini değiştirerek yeniden boyutlandırdık. Yalnız üçü bir isteri bozuyor. Yakıt akışı yüksekse Görev 2 "
-        "dokuz yolcu taşıyor. Askı gücü artarsa motor arızasındaki pay eksiye düşüyor.",
+        "EN: Many inputs are team values. We listed every input without a source and sized the aircraft again with 20 worse "
+        "values, one at a time. Eight of them make the hover margin after an engine failure negative. That margin is only "
+        "17 kilowatts, so it is the weak point of the design. With the higher fuel flow, Mission 2 also carries nine "
+        "passengers instead of ten.\n"
+        "TR: Girdilerin bir kısmı ekip değeri. Kaynağı olmayan bütün girdileri listeledik ve uçağı 20 kötü değerle, her "
+        "seferinde birini değiştirerek yeniden boyutlandırdık. Sekizi tek motorla askı payını eksiye düşürüyor. Bu pay "
+        "yalnız 17 kW; tasarımın zayıf noktası bu. Yakıt akışı yüksekse Görev 2 on yerine dokuz yolcu taşıyor.",
     )

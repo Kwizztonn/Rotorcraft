@@ -309,7 +309,7 @@ def build_team_deck(
 ) -> Path:
     """Write the team deck: base title, review slides 2..n, base slide ``groups`` in between.
 
-    Base slides get the Rev3.8 text edits (``team_edits``); the base slide ``fuel_slide``
+    Base slides get the Rev3.9 text edits (``team_edits``); the base slide ``fuel_slide``
     is refilled from ``data`` and its cabin picture replaced by ``cabin_figure``.
     ``agenda`` = (title, question) adds a numbered agenda row for the first prefixed group.
     """

@@ -55,7 +55,7 @@ _STEPS = (  # one label per entry of review["rev3"]["waterfall"], between the tw
     "AFDD mass equations",
     "hub raised 0.50 m",
     "swept tip, 20° anhedral",
-    "Rev. 3.8",
+    "Rev. 3.9",
 )
 _LOADING_LABEL = {"H160": "top center", "S-92A": "bottom left"}  # keeps the labels apart
 _YAW_CASES = (  # key of review["rev3"]["yaw_candidates"]["cases"], label, colour, dash
@@ -107,7 +107,7 @@ def fig_fuel_laws(d: Data, path: Path) -> Path:
 
 
 def fig_waterfall(d: Data, path: Path) -> Path:
-    """MGW from the November sizing to the Rev. 3.8 closure, one design step per bar."""
+    """MGW from the November sizing to the Rev. 3.9 closure, one design step per bar."""
     values = [d["rev2_mgw_kg"], *(s["mgw_kg"] for s in d["rev3"]["waterfall"])]
     deltas = [values[0], *np.diff(values), values[-1]]
     fig = new()

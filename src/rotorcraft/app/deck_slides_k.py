@@ -22,7 +22,7 @@ def _book_rows(d: Data) -> list[list[str]]:
     vmax_seddon = m_s_to_kt(seddon_vmax_m_s(sl["mcp_kw"], h["density"], drag["total_m2"]))
     roll = max(abs(fl["hover_roll_min_deg"]), abs(fl["hover_roll_max_deg"]))
     return [
-        ["Check (chapter)", "Book value", "Team 3 Rev3.8", "Verdict"],
+        ["Check (chapter)", "Book value", "Team 3 Rev3.9", "Verdict"],
         ["Hover FM (Leishman Ch. 2-3)", "0.70-0.80 good rotors", f2(h["fm"]), "inside"],
         [
             "Mean C_L = 6 C_T/σ (Seddon Ch. 3)",
@@ -83,10 +83,10 @@ def _book_rows(d: Data) -> list[list[str]]:
 
 
 def k01_book_check(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
-    """Textbook ranges against the frozen Rev3.8 numbers, one row per chapter check."""
+    """Textbook ranges against the frozen Rev3.9 numbers, one row per chapter check."""
     s = k.slide(
         "Book Check by Chapter",
-        "Rev3.8 numbers sit in the textbook ranges: two slightly above, one slightly below",
+        "Rev3.9 numbers sit in the textbook ranges: two slightly above, one slightly below",
         "Leishman (2006) Ch. 2-3, 6, App. · Seddon & Newman (2011) Ch. 3, 5, 7, 8 · Johnson (2013) §8.6 · "
         "Bramwell (2001) eqs. 4.16-4.17 · ADR 0021, docs/chapter_audit.md",
     )
