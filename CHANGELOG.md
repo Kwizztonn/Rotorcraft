@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.32.0 — 2026-12-29 (individual report on performance)
+
+No calculated value changes.
+
+### Added
+- `docs/reports/Team3_Performance_Report.tex` and `docs/reports/performance/`: individual technical report for the performance
+  role. The course template exists only for the layout role, so its structure is adapted.
+- `docs/reports/shared/`: mission, speed, take-off and fleet tables printed by the group and the performance report.
+- `tests/test_reports.py`: the wording and headline checks run for all three reports; the numbers of the performance report and
+  the balance and power of the layout report are compared with the results file.
+
+### Fixed
+- Group report: Rev3.8 values left on the cover, in Section 2.7 (tail rotor 191 → 198 kW) and in Section 8.1; gross mass
+  21,194 → 21,195 lb; diversion speed explained.
+- Configuration and Layout report brought from Rev3.8 to Rev3.9. The one-engine hover leaves 58 kg, so only about 50 kg of extra
+  empty mass is allowed (about 200 kg before).
+- Final deck, slide 109, Turkish note: 10,349.0 → 10,349.3 kg as on the slide.
+
 ## 0.31.0 — 2026-12-29 (Rev3.9: 5 % hover download, mass heights from the drawing)
 
 Rev3.9 replaces the frozen Rev3.8 (ADR 0034). MGW 9,613.7 → 9,613.9 kg, usable fuel 1,922.2 → 1,922.3 kg, 16 and 10

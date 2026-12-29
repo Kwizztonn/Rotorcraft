@@ -9,7 +9,7 @@ The numbers and figures of the reports and the slide decks come from this packag
 ```bash
 pip install -e ".[dev]"
 python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + geometry + CAD doc + reports + decks
-python -m rotorcraft.app.cli report   # group and individual report (PDF) + LaTeX ZIP -> output/reports
+python -m rotorcraft.app.cli report   # group and two individual reports (PDF) + LaTeX ZIP -> output/reports
 python -m rotorcraft.app.cli cad      # CAD drawings DOCX + dimension PPTX (mm, geometry only) + CSV -> output/cad (copy: deliverables/cad; export the PDF from the DOCX by hand)
 node viz/render/render_blocks.js      # optional: re-render assets/renders (team3_* read the geometry)
 pytest                                # all tests (pytest -m "not slow": fast subset)
@@ -24,7 +24,7 @@ Outputs go to `output/` (git-ignored): `review.json`, `figures/` (each figure as
 **Reports.** The LaTeX sources are in `docs/reports/`; names, student numbers and dates of the cover are
 in `docs/reports/details.tex`. The `report` step needs `latexmk` and `biber` (TeX Live) on the PATH. It uses
 the figures of the `figures` and `cad` steps, so run these first. It writes the PDFs
-(two course reports and `Team3_Aero_Check.pdf`, the internal check of ADR 0029) and
+(three course reports and `Team3_Aero_Check.pdf`, the internal check of ADR 0029) and
 `Team3_Reports_LaTeX.zip` (opens in Overleaf) to `output/reports/` and stops on a missing figure or an
 undefined reference.
 
