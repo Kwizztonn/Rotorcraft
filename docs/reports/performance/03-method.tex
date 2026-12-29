@@ -60,17 +60,26 @@ The first term is the fuel that the turning engines need without load, 20~\% of 
 Appendix~\ref{app:B} shows the derivation. A turbine is therefore less efficient at low power: at 90~kt the engines need 0.35~kg per kWh, and at long-range cruise 0.31~kg.
 
 \subsection{Checks of the Power Model}\label{sec:3.5}
-The model agrees with independent formulas. A comparison with a measured hover of a complete helicopter is still to be made. Table~\ref{tab:3-checks} gives the checks.
+The model agrees with independent formulas, and it needs more power than flight tests of a UH-60A show. Table~\ref{tab:3-checks} gives the checks.
 
 \begin{table}[!htbp]\centering\small
 \caption{Checks of the model.}\label{tab:3-checks}
 \begin{tabularx}{\linewidth}{L{31mm}YL{47mm}}\toprule
 Quantity & Compared with & Result\\\midrule
 Hover, main rotor & Lecture formula with $\kappa=1.15$ and $C_{d0}=0.01$ & The formula gives 2.7~\% more\\
+Hover, UH-60A rotor & Two groups of flight tests \cite{Bousman2001} & The model needs 4.3 to 7.6~\% more\\
 Level flight, main rotor & Closed lecture equations, 40~kt and faster & Within 4.3~\% at sea level, 5.5~\% at 1,830~m\\
 Fuel flow & Average of the S-92A+, 576~kg/h \cite{LockheedS92A2023} & Our law gives 520 to 570~kg/h for 10.3 to 12~t: 1 to 10~\% lower\\
 Climb, autorotation, reserve & Hand calculation, Appendix~\ref{app:B} & Same values after rounding\\\bottomrule
 \end{tabularx}\end{table}
+
+\textbf{Comparison with a measured helicopter.} We gave the hover model the main rotor of the UH-60A and compared it with curves through flight-test points that Bousman collected \cite{Bousman2001,Shinoda2002}. One group of aircraft had the fairings of the wing stores, the other did not.
+Figure~\ref{fig:3-uh60} shows the figure of merit, the ideal power divided by the real power. The model is below both groups for every blade loading $C_T/\sigma$ that was tested. At our value of 0.078 it needs 4.3 to 7.6~\% more power than measured.
+
+The tests give engine power, so two corrections are necessary: 87~\% of the engine power goes to the main rotor, and the download is 3.0~\% of the thrust. Bousman gives an uncertainty of up to 4.5~\% for the engine power, and the two groups differ by 3~\%.
+The comparison therefore shows that the hover power of our model is probably not too low. It cannot prove a margin of 17~kW, which is only 0.8~\% of the power. It also does not test our sixth blade and our anhedral tip. We keep the calculated power and take no credit for the difference.
+
+\fig[0.72]{hover_validation}{3-uh60}{Figure of merit of the UH-60A main rotor against blade loading: our hover model and curves through two groups of flight tests \cite{Bousman2001}. The vertical line shows the blade loading of our helicopter.}
 
 \textbf{A limit of the method.} Hover and forward flight use two models. They do not meet exactly: at 5~kt the forward model gives 2,349~kW, 6~\% more than the hover model at zero speed. In reality the power falls from the start. The forward model is therefore on the safe side below
 about 20~kt, but it creates a peak that a real helicopter does not show. This matters only for the one-engine limit at 10~kt (Section~\ref{sec:6.2}).

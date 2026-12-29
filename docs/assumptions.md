@@ -163,7 +163,7 @@ SL ISA+15 (ρ 1.1644); power curve at the cruise mid-mass 9,455 kg, 1,830 m ISA+
 | Check | Book | Rev. 3.3 | Result |
 |---|---|---|---|
 | Ideal hover power T^1.5/√(2ρA) | [Leishman2006, Ch. 2] | 1,377.9 kW, same as the model (Rev. 3.9: 1,410 kW) | pass |
-| Hover κ_eff = P_i / P_ideal | ≈ 1.15 [Seddon2011, Ch. 7; Leishman2006] | 1.107 (BEMT with tip loss × 1.055); Rev. 3.9: 1.075 | 4 % optimistic vs generic κ; OEI hover is the only sensitive margin |
+| Hover κ_eff = P_i / P_ideal | ≈ 1.15 [Seddon2011, Ch. 7; Leishman2006] | 1.107 (BEMT with tip loss × 1.055); Rev. 3.9: 1.075 | 4 % optimistic vs generic κ, but 4.3 to 7.6 % more power than UH-60A flight tests at our C_T/σ (`core/hover_validation.py`, ADR 0035); OEI hover is the only sensitive margin |
 | Figure of merit | 0.7–0.8 good rotors [Leishman2006, Ch. 2] | 0.72 (0.70 with κ 1.15); Rev. 3.9: 0.739 | pass |
 | Overall efficiency P_MR / P_installed in hover | 0.84–0.87 [Johnson2013, §7.1.1] | 0.861 | pass |
 | Tail power share in hover | 10–15 % [Seddon2011, Ch. 7] | 10.4 % | pass, low edge |

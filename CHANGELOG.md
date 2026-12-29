@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.33.0 — 2026-12-29 (hover model against UH-60A flight tests)
+
+No calculated design value changes; Rev3.9 stays frozen (ADR 0035).
+
+### Added
+- `core/hover_validation.py`, chart `hover_validation` and key `hover_validation` in `review.json`: the hover model with the
+  UH-60A rotor needs 4.3 to 7.6 % more power than flight tests at our blade loading.
+- Performance report: comparison in Section 3.5; abstract, 8.4, 9.3 and 9.4 follow. Group report: one check in Appendix D.
+- ADR 0035 also records two studies without a design change: fuel under the cabin floor, and how close Rev3.9 is to an optimum.
+
 ## 0.32.0 — 2026-12-29 (individual report on performance)
 
 No calculated value changes.
