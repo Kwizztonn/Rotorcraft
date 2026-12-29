@@ -9,7 +9,7 @@ floor (the first layout), and whether Rev. 3.9 is really the optimum for the Des
 ## 1. Hover model against UH-60A flight tests
 `core/hover_validation.py` runs the unchanged hover model (κ factor, drag polar, root cut and tip credit of our rotor) with the
 UH-60A main rotor and compares it with the fits of [Bousman2001]. Engine power → rotor shaft × 0.87 [Shinoda2002]; download
-3.0 to 4.5 % of thrust.
+4.0 to 2.9 % of thrust over the range.
 
 - The model needs more power in the whole range C_T/σ 0.069 to 0.106. At our C_T/σ of 0.078: **+7.6 %** (aircraft without
   wing-store fairings) and **+4.3 %** (with fairings).
