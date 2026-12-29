@@ -1,0 +1,54 @@
+\section{Design Requirements and Inputs}\label{sec:2}
+Mission~1 sets the gross mass, Mission~2 sets the tank volume, and the engine failure at the vessel sets the power. These three facts explain most of the results.
+
+\subsection{Mission Requirements Affecting the Performance}\label{sec:2.1}
+Table~\ref{tab:2-mission} translates the Brief into performance tasks.
+
+\begin{table}[!htbp]\centering\small\caption{Requirements of the Brief \cite[pp.~12--20]{BellVFS2026RFP} for the performance work.}\label{tab:2-mission}
+\begin{tabularx}{\linewidth}{L{31mm}L{66mm}Y}\toprule
+Subject & Requirement & Effect on the calculation\\\midrule
+Atmosphere & ISA+15 for all flights & Less engine power and air density\\
+Mission~1 & 16 passengers of 115.6~kg with baggage, 193~km each way & Sets the fuel at take-off and the gross mass\\
+Mission~2 & 362~km each way, same gross mass, tanks full & Sets the tank volume; passengers are a result\\
+Flight profile & Cruise at 1,830~m, descent at 120~kt and 152~m/min, one minute at take-off power for each take-off and landing, 15~min on the vessel & Fixes the segments of the fuel calculation\\
+Reserve & 50~km at $V_{BR}$ and then 30~min at $V_{BE}$, at 915~m & 302 to 314~kg of fuel\\
+Engine ratings & Take-off 110~\%, 30~s with one engine 137~\% of continuous power; 4.5~\% installation loss & Sets the available power\\
+Engine failure & Category~A: fly away from or land after a failure at the decision point; sink rate at touchdown up to 0.91~m/s & Take-off and landing paths, one-engine hover\\
+Daily service & 200 passengers to each ring in 12~h; 40~min at the airport & Number of aircraft\\
+Cost & Cost factors, not dollars & Fuel, time and maintenance hours per day\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Hard Requirements and Soft Objectives}\label{sec:2.2}
+\textbf{Hard requirements.} Both missions must end with the complete reserve. The aircraft must stay inside the engine ratings, and it must survive an engine failure at any
+time of the take-off and the landing. A design that fails one of these points is rejected.
+
+\textbf{Soft objectives.} These rank the designs that remain: few aircraft, little fuel per passenger, short flight time and low empty mass \cite[p.~16]{BellVFS2026RFP}.
+
+The team added three limits of its own. The rotor speed must stay above 90~\% after an engine failure. The rotor must not stall in level cruise. The Mach number of the
+advancing blade tip must stay below 0.92, the limit in \cite[Ch.~10]{Prouty1990}.
+
+\subsection{Technical Inputs Received from the Team}\label{sec:2.3}
+Table~\ref{tab:2-inputs} lists the inputs that this work uses but does not calculate. They belong to the frozen design Rev.~3.9.
+
+\begin{table}[!htbp]\centering\small\caption{Inputs from the other technical areas.}\label{tab:2-inputs}
+\begin{tabularx}{\linewidth}{L{34mm}Y}\toprule
+Source & Input\\\midrule
+Aerodynamics & Main rotor: radius 8.20~m, six blades, 248~rpm (tip speed 213~m/s), solidity 0.114 with the thrust-weighted chord of 0.49~m. Tail rotor: radius 1.69~m, four blades. Drag area
+$f=2.92$~m$^2$. Hover download 5~\% of the weight\\
+Powerplant and Transmission & Two CT7-8A6 engines with 1,736~kW of continuous power each \cite{EASA2023CT7}; transmission efficiency 0.97; fuel consumption 0.275~kg/kWh at continuous power \cite{GE2004T700T6A}\\
+Configuration and Layout & Empty mass 6,354~kg; tank volume 2,404~L; fuel density 0.8148~kg/L\\
+Systems & 45~kW for generators and hydraulic pumps, a team estimate\\
+Technical Integration & Crew 181~kg; 115.6~kg for one passenger with baggage\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Assumptions and Open Issues}\label{sec:2.4}
+The calculation rests on these assumptions:
+\begin{itemize}
+\item There is no wind in the missions. Section~\ref{sec:8.1} shows the effect of a 35~kt side wind.
+\item All hover values are out of ground effect. Near the deck the real power is lower, so this is on the safe side.
+\item The factor 1.12 for extra losses in climb is an estimate.
+\item On the helideck the engines run at 10~\% of the continuous power.
+\item The pilot needs 1~s to notice an engine failure.
+\end{itemize}
+Four inputs are open and are repeated where they matter: the fuel flow of the CT7-8A6 at part load, its 30-second rating, the height-velocity
+diagram, and the flare after a failure of both engines.

@@ -32,13 +32,29 @@ Subsystem Design and Integration|Main Rotor and Mast Integration|Engine and Tran
 Mission Performance and Operational Assessment|Mission Data Used in the Layout Analysis|Mission One Mass and Loading Conditions|Mission Two Mass and Loading Conditions|Mission Dependent Layout Constraints|Operational Access and Turnaround Considerations
 Requirement Verification and Design Trade Studies|Layout Alternatives and Design Iterations|Cabin and Baggage Trade Studies|Tank Placement and Centre of Gravity Trade Studies|Geometric Requirement Verification|Comparison with Control Related Centre of Gravity Limits|Layout Requirement Compliance Matrix|Remaining Verification Tasks
 Final Configuration and Conclusions|Final Layout Parameters|Summary of Individual Technical Contribution|Main Findings and Design Limitations|Future Work"""  # noqa: E501
-CASES = [("group", GROUP), ("individual", INDIVIDUAL)]
+# The course gives no template for this role; the individual one is adapted, chapter by chapter.
+PERFORMANCE = """Introduction and Scope|Project Overview|Scope of Individual Contribution|Interfaces with Other Team Members
+Design Requirements and Inputs|Mission Requirements Affecting the Performance|Hard Requirements and Soft Objectives|Technical Inputs Received from the Team|Assumptions and Open Issues
+Performance Method and Power Model|Atmosphere and Available Power|Hover Power|Forward Flight Power|Fuel Flow|Checks of the Power Model
+Point Performance|Hover and Hover Ceiling|Level Flight Speeds|Climb|Speed Limits|Autorotation
+Mission Performance|Mission Profile and Fuel Calculation|Mission One|Mission Two|Reserve Fuel|Fuel and Passenger Capacity
+One Engine Inoperative and Category A Performance|Ratings|Hover on One Engine|Category A Take-off|Landing Decision Point and Landing Profile|Continued Flight
+Operational Assessment|Daily Operations and Fleet Sizing|Mission Cost Factors
+Requirement Verification and Design Trade Studies|Sensitivity|Engine and Fuel Data|Performance Requirement Compliance Matrix|Remaining Verification Tasks
+Final Configuration and Conclusions|Final Performance Parameters|Summary of Individual Technical Contribution|Main Findings and Design Limitations|Future Work"""  # noqa: E501
+CASES = [("group", GROUP), ("individual", INDIVIDUAL), ("performance", PERFORMANCE)]
+KINDS = [kind for kind, _ in CASES]
 
 
 def _text(kind: str, pattern: str = "*.tex") -> str:
     files = sorted((REPORTS / kind).glob(pattern))
     assert files, f"no LaTeX sources for {kind} {pattern}"
     text = "\n".join(re.sub(r"(?<!\\)%.*", "", f.read_text(encoding="utf-8")) for f in files)
+    text = re.sub(
+        r"\\input\{(shared/[^}]*)\}",
+        lambda m: (REPORTS / f"{m[1]}.tex").read_text(encoding="utf-8"),
+        text,
+    )
     return re.sub(r"\s+", " ", text.replace("{,}", ",").replace("~", " ").replace(r"\,", " "))
 
 
@@ -49,7 +65,7 @@ def test_main_chapters_have_exactly_the_template_headings(kind: str, headings: s
 
 
 @pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
-@pytest.mark.parametrize("kind", ["group", "individual"])
+@pytest.mark.parametrize("kind", KINDS)
 def test_headline_numbers_match_the_results_file(kind: str) -> None:
     d = read_json(REVIEW)
     text = _text(kind)
@@ -58,9 +74,10 @@ def test_headline_numbers_match_the_results_file(kind: str) -> None:
         "empty mass": f"{d['empty_kg']:,.0f} kg",
         "fuel mass": f"{d['tank_kg']:,.0f} kg",
         "fuel volume": f"{d['tank_l']:,.0f} L",
-        "size with rotors turning": f"{d['turning_d_value_m']:.2f} m",
-        "door surround mass": f"{d['door_surround']['mass_kg']:.1f} kg",
     }
+    if kind != "performance":
+        expected["size with rotors turning"] = f"{d['turning_d_value_m']:.2f} m"
+        expected["door surround mass"] = f"{d['door_surround']['mass_kg']:.1f} kg"
     missing = {name: value for name, value in expected.items() if value not in text}
     assert not missing
 
@@ -77,6 +94,50 @@ def test_values_repeated_outside_their_own_chapter_follow_the_results_file() -> 
         "gross weight in lb": f"{kg_to_lb(d['mgw_kg']):,.0f} lb",
         "CT7-2E1 margin": f"${margin['oei_brief_margin_kw']:.0f}$",
     }
+    assert {name: value for name, value in expected.items() if value not in text} == {}
+
+
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+def test_layout_report_uses_the_present_balance_and_power() -> None:
+    # The layout report stayed at Rev. 3.8 while the group report moved to Rev. 3.9.
+    d = read_json(REVIEW)
+    text, hover, light = _text("individual"), d["hover"], d["cg_minimum_weight"]
+    share = 100 * hover["tail_kw"] / hover["installed_kw"]
+    expected = {
+        "tail rotor": f"takes {hover['tail_kw']:.0f} kW, which is {share:.1f} \\%",
+        "hover power": f"{hover['installed_kw']:,.0f} kW",
+        "flapping": f"{d['flapping']['aft_deg']:.1f}\\textdegree{{}} flapping",
+        "minimum flight mass": f"{light['mass_kg']:,.1f} & {light['fuel_kg']:.1f}",
+        "its CG": f"{light['x_max_m']:.3f} & {light['z_m']:.3f}",
+        "one-engine mass limit": f"{d['oei']['mass_limit_kg'][0]:,.0f} kg",
+    }
+    for m1, m2 in zip(d["cg"]["m1"], d["cg"]["m2"], strict=True):
+        if m1["phase"] in {"Take-off", "FPSO landing", "Airport landing", "Final reserve 30 min"}:
+            expected[f"M1 {m1['phase']}"] = f"{m1['x_min_m']:.3f} & {m1['z_m']:.3f}"
+            expected[f"M2 {m2['phase']}"] = f"{m2['x_max_m']:.3f} & {m2['z_m']:.3f}"
+    del expected["M2 Airport landing"]  # only in the burn table, which has a range and y_CG
+    assert {name: value for name, value in expected.items() if value not in text} == {}
+
+
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+def test_performance_numbers_match_the_results_file() -> None:
+    d = read_json(REVIEW)
+    text, hover, landing = _text("performance"), d["hover"], d["oei"]["landing"]
+    expected = {
+        "hover power": f"{hover['installed_kw']:,.0f} kW",
+        "figure of merit": f"{hover['fm']:.3f}",
+        "OEI rating of the Brief": f"{d['oei']['oei30_kw']:,.0f} kW",
+        "OEI rating of the certificate": f"{d['oei']['certificate_oei30_kw']:,.0f} kW",
+        "OEI margin M1": f"{landing['m1']['hover_margin_kw']:.0f} kW",
+        "OEI margin M2": f"+{landing['m2']['hover_margin_kw']:.0f}",
+        "one-engine mass limit": f"{d['oei']['mass_limit_kg'][0]:,.0f} kg",
+        "landing power M1": f"{max(landing['m1']['required_kw']):,.0f} kW",
+        "aircraft in the fleet": "nine aircraft",
+    }
+    for name in ("m1", "m2"):
+        minutes = round(d[name]["trip_time_s"] / 60)
+        expected[f"time {name}"] = f"{minutes // 60} h {minutes % 60} min"
+        expected[f"trip fuel {name}"] = f"{d[name]['trip_kg']:,.1f}"
     assert {name: value for name, value in expected.items() if value not in text} == {}
 
 
@@ -106,7 +167,7 @@ def test_category_a_numbers_match_the_results_file() -> None:
     assert {name: value for name, value in expected.items() if value not in text} == {}
 
 
-@pytest.mark.parametrize("kind", ["group", "individual"])
+@pytest.mark.parametrize("kind", KINDS)
 def test_no_internal_or_superseded_wording(kind: str) -> None:
     # Rev2/Rev3.x and ADR are repository names; the numbers belong to the December review draft.
     banned = r"Rev2|Rev3|\bADR\b|sliding door|9,650|1,976\.5|2,434|review\.json|TODO|Claude|Codex"

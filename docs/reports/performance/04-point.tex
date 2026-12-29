@@ -1,0 +1,78 @@
+\section{Point Performance}\label{sec:4}
+Point performance describes single flight states at the gross mass of 9,614~kg on an ISA+15 day. Table~\ref{tab:4-point} is the summary.
+
+\begin{table}[!htbp]\centering\small\caption{Point performance at 9,614~kg, ISA+15.}\label{tab:4-point}
+\begin{tabularx}{\linewidth}{Yrr}\toprule
+Quantity & Sea level & 1,830~m\\\midrule
+Hover power out of ground effect (kW) & 2,216 & 2,366\\
+Part of the continuous power in hover (\%) & 72 & 92\\
+Lowest power in level flight (kW), speed & 1,231, 85~kt & 1,257, 90~kt\\
+Best rate of climb at continuous power (m/s), speed & 17.0, 85~kt & 12.0, 90~kt\\
+Highest speed by continuous power (kt) & 195 & 190\\
+Highest speed without blade stall (kt) & 206 & 184\\
+Speed at the tip Mach limit 0.92 (kt) & 210 & 198\\
+Lowest rate of descent in autorotation (m/s), speed & 12.2, 85~kt & 12.5, 90~kt\\
+Hover ceiling, take-off / continuous power (m) & \multicolumn{2}{c}{2,959 / 2,350}\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Hover and Hover Ceiling}\label{sec:4.1}
+At sea level 28~\% of the continuous power is free in hover. The power alone would allow hover up to 2,959~m with take-off power and 2,350~m with continuous power (Figure~\ref{fig:4-wat}).
+
+The tail rotor reaches its limit earlier. At high altitude the main rotor needs more torque, but the thin air gives the tail rotor less thrust. In calm air, with the assumption that the fin blocks 25~\% of the thrust, the limit is about 1,100~m. With 15~\% blocking it would be about 2,050~m. This
+does not affect a requirement, because both missions hover only at sea level. But the real hover ceiling of the aircraft is the lower value, and it should be quoted as such.
+
+\fig[0.74]{wat}{4-wat}{Hover ceiling out of ground effect against mass, ISA+15.}
+
+\subsection{Level Flight Speeds}\label{sec:4.2}
+The aircraft cruises at 165~kt. Three speeds follow from the fuel flow and from the specific range $SR=V/\dot m_f$, the distance per kilogram of fuel \cite{UUM527E-8}:
+\begin{itemize}
+\item The best endurance speed $V_{BE}$ has the lowest fuel flow. It is used in climb and in the hold.
+\item The best range speed $V_{BR}$ has the highest $SR$. It is used in the diversion.
+\item The long-range cruise speed $V_{LRC}$ is the faster speed at which $SR$ is 99~\% of its maximum. It is used in cruise.
+\end{itemize}
+At the mean mass of the first cruise in M1 (9,428~kg, 1,830~m) $V_{BE}$ is 90~kt with 437~kg/h, $V_{BR}$ is 152~kt with 552~kg/h, and $V_{LRC}$ is 165~kt with 605~kg/h. The curve is very flat at the top (Figure~\ref{fig:4-range}), so $V_{LRC}$ gives 13~kt more for 1~\% of the range. Table~\ref{tab:F-speeds} in
+Appendix~\ref{app:A} lists the speeds for other masses. Table~\ref{tab:4-power} shows the power terms.
+
+\fig[0.72]{specific_range}{4-range}{Specific range at 1,830~m and 9,428~kg.}
+
+\begin{table}[!htbp]\centering\small
+\caption{Power terms and blade limits at 9,614~kg, 1,830~m, ISA+15. The speeds are rounded values of Section~\ref{sec:4.2}.}\label{tab:4-power}
+\begin{tabularx}{\linewidth}{Yrrrr}\toprule
+ & Endurance & Best range & Long range & Power limit\\
+True airspeed & 90~kt & 152~kt & 165~kt & 190~kt\\\midrule
+Induced power (kW) & 541 & 322 & 297 & 261\\
+Profile power (kW) & 399 & 495 & 522 & 599\\
+Parasite power (kW) & 141 & 685 & 873 & 1,317\\
+Tail rotor power (kW) & 95 & 152 & 181 & 261\\
+\textbf{Installed power (kW)} & \textbf{1,257} & \textbf{1,749} & \textbf{1,977} & \textbf{2,559}\\
+Part of the continuous power (\%) & 49 & 68 & 77 & 100\\\midrule
+Advance ratio $\mu$ & 0.22 & 0.37 & 0.40 & 0.46\\
+Mach number of the advancing tip & 0.76 & 0.85 & 0.87 & 0.91\\
+Highest $C_l/C_{l,\max}$ on the blade (limit 1) & 0.74 & 0.84 & 0.90 & 1.04\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Climb}\label{sec:4.3}
+The best rate of climb is 17.0~m/s at sea level and 12.0~m/s at 1,830~m, both with continuous power. The excess power lifts the weight:
+\begin{equation}
+V_c=\frac{\eta\,(P_{MCP}-P_{level})}{k\,m\,g}=\frac{0.97\,(3{,}083-1{,}231)\cdot10^3}{1.12\cdot9{,}614\cdot9.807}=17.0~\mathrm{m/s}.\label{eq:4-climb}
+\end{equation}
+The factor $k=1.12$ covers the extra download and the extra tail-rotor power in climb. In the missions the climb to 1,830~m takes about two minutes at a mean rate of 14.5~m/s (Figure~\ref{fig:4-point}, top). A normal passenger flight would climb more slowly. This changes the fuel very little, because each climb needs only 3~\% of the trip fuel.
+
+\fig[0.72]{point}{4-point}{Rate of climb with continuous power (top) and rate of descent in autorotation (bottom) at 9,614~kg.}
+
+\subsection{Speed Limits}\label{sec:4.4}
+Blade stall limits the speed at cruise altitude to 184~kt; power limits it near sea level to 195~kt (Figure~\ref{fig:4-speed}). The Mach limit is always faster on an ISA+15 day. Long-range cruise at 165~kt keeps 19~kt to the first limit.
+
+This margin holds for level flight. In a turn the rotor must carry more, and the blade stalls earlier. At 165~kt the rotor can carry 1.09~times the weight, which is a level turn with 24$^\circ$ of bank. For 1.15~times the weight the aircraft must slow down to
+152~kt. We accept this, because the missions need no steep turn at cruise speed; the flight manual would have to state it.
+
+The advance ratio $\mu$ is 0.40 in cruise. This is also the guide value for the maximum speed, because the vibration of the rotor grows quickly above it \cite[Sec.~6.8]{Seddon2011}. The power limit of 190~kt at 1,830~m ($\mu=0.46$) is above the guide value and above the stall limit, so it is not an operating speed.
+
+\fig[0.72]{speed_altitude}{4-speed}{Speed limits at 9,614~kg. The power line ends at 3,500~m: above it the rotor cannot make the thrust at the speed where the power would run out.}
+
+\subsection{Autorotation}\label{sec:4.5}
+If both engines stop, the lowest rate of descent is 12.2~m/s at 85~kt at sea level and 12.5~m/s at 90~kt at 1,830~m. The weight then gives the power that the rotors need \cite{UUM527E-8}:
+\begin{equation}
+V_d=\frac{\eta\,(P_{level}-P_{acc})}{m\,g}=\frac{0.97\,(1{,}231-45)\cdot10^3}{9{,}614\cdot9.807}=12.2~\mathrm{m/s}.\label{eq:4-auto}
+\end{equation}
+From cruise altitude the pilot has about 2.5~minutes. In a vertical descent the rate would be about twice the induced velocity in hover \cite[Ch.~2]{Prouty1990}, $2\times14.2=28.4$~m/s, so forward speed is essential. The rotor stores 3,744~kJ, as much as 1.7~s of hover power. This energy must feed the flare before the touchdown. The flare itself is not calculated.

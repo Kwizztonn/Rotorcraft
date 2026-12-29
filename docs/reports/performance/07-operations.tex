@@ -1,0 +1,30 @@
+\section{Operational Assessment}\label{sec:7}
+Nine active aircraft do the daily service. The plan works, but one aircraft has only 2.6~minutes of free time.
+
+\subsection{Daily Operations and Fleet Sizing}\label{sec:7.1}
+The Brief asks for 200 passengers per day to each ring in 12~hours. This needs $\lceil200/16\rceil=13$ flights of M1 and $\lceil200/10\rceil=20$ flights of M2. One flight with 40~minutes at the airport takes 2~h~23~min in M1 and 3~h~31~min in M2. In 12~hours one aircraft can therefore fly
+five M1 flights, two of each, or three M2 flights. A search over all combinations gives nine aircraft (Table~\ref{tab:F-fleet}).
+
+\input{shared/daily-plan}
+
+The plan is tight. With 43~instead of 40~minutes at the airport nine aircraft could no longer fly all 33~flights, and a tenth would be necessary. With a 35~kt side wind nine aircraft are still enough. Spare aircraft for maintenance are not included; an operator would need them.
+
+\subsection{Mission Cost Factors}\label{sec:7.2}
+The Brief asks for cost factors instead of dollars \cite[p.~16]{BellVFS2026RFP}. Table~\ref{tab:7-cost} gives them. M2 sets the cost: it carries half of the passengers but burns 72~\% of the daily fuel. The empty mass is the weak point: it is 66~\% of the gross mass.
+
+\begin{table}[!htbp]\centering\small\caption{Mission cost factors.}\label{tab:7-cost}
+\begin{tabularx}{\linewidth}{L{62mm}rrY}\toprule
+Factor & M1 & M2 & Note\\\midrule
+Mission time & 1~h~43~min & 2~h~51~min & With 15~min at the vessel\\
+Fuel at take-off (kg) & 1,229 & 1,922 & With reserve\\
+Fuel burned per flight (kg) & 915 & 1,556 & Without reserve\\
+Flights per day & 13 & 20 & \\
+Fuel burned per passenger (kg) & 59 & 156 & Daily fuel / 200 passengers\\\midrule
+Active aircraft & \multicolumn{2}{c}{9} & Without spares\\
+Fuel burned per day (kg) & \multicolumn{2}{c}{43,010} & All aircraft\\
+Flight hours per day & \multicolumn{2}{c}{71.2} & Without the time at the vessel\\
+Maintenance hours per flight hour & \multicolumn{2}{c}{1.8} & Range 1.2 to 2.5\\
+Maintenance hours per day & \multicolumn{2}{c}{128} & Range 85 to 178\\\bottomrule
+\end{tabularx}\end{table}
+
+The maintenance value is a planning assumption. The lower end is the scheduled maintenance of the H175 \cite[p.~11]{AirbusH175Brochure}; 50~\% more for repairs gives 1.8. The upper end is a fleet average of the S-92 \cite{Sikorsky2006CSARX}.

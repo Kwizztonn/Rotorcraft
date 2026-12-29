@@ -1,0 +1,40 @@
+\section{Final Configuration and Conclusions}\label{sec:9}
+
+\subsection{Final Performance Parameters}\label{sec:9.1}
+Table~\ref{tab:9-final} gives the final performance of Rev.~3.9.
+
+\begin{table}[!htbp]\centering\small
+\caption{Final performance parameters, Rev.~3.9, ISA+15.}\label{tab:9-final}
+\begin{tabularx}{\linewidth}{Yr@{\hspace{8mm}}Yr}\toprule
+Parameter & Value & Parameter & Value\\\midrule
+Gross mass & 9,614~kg & Mission~1 passengers & 16\\
+Empty mass & 6,354~kg & Mission~1 fuel, trip & 1,229, 915~kg\\
+Hover power, sea level & 2,216~kW & Mission~1 time & 1~h~43~min\\
+Continuous power, sea level & 3,083~kW & Mission~2 passengers & 10\\
+30-second power, one engine & 2,112~kW & Mission~2 fuel, trip & 1,922, 1,556~kg\\
+Cruise speed & 165~kt & Mission~2 time & 2~h~51~min\\
+Stall limit at 1,830~m & 184~kt & Fuel volume needed & 2,359~L\\
+Best rate of climb, sea level & 17.0~m/s & One-engine mass limit & 9,260~kg\\
+Autorotation, sea level & 12.2~m/s & Active aircraft & 9\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Summary of Individual Technical Contribution}\label{sec:9.2}
+The performance work delivers these results by calculation:
+\begin{itemize}
+\item The power needed and available in each flight state, with checks by hand formulas (Chapter~\ref{sec:3}).
+\item Hover ceiling, speeds, climb, speed limits and autorotation (Chapter~\ref{sec:4}).
+\item The fuel of both missions, the gross mass closure and the number of passengers (Chapter~\ref{sec:5}).
+\item Hover, take-off and landing with one engine for two ratings (Chapter~\ref{sec:6}).
+\item The fleet plan, the cost factors and the sensitivity of the results (Chapters~\ref{sec:7} and~\ref{sec:8}).
+\end{itemize}
+
+\subsection{Main Findings and Design Limitations}\label{sec:9.3}
+The aircraft completes both missions, and with two engines it always has enough power: 28~\% of the continuous power is free in hover and 23~\% in cruise.
+
+Three limits remain. First, the one-engine hover at the vessel has only 17~kW of margin with the rating of the Brief and is not possible with the rating of the certificate. Second, the fuel flow at part load is an estimate from the engine family, and 3.6~\% more would use the M2 margin. Third, the fleet plan has only 2.6~minutes of free time for its busiest aircraft.
+
+The results are steady-state calculations without test data, so they support a concept decision and not a certification claim.
+
+\subsection{Future Work}\label{sec:9.4}
+The first step is engine data from the maker, because it affects both small margins at once. If the 30-second rating stays at the certificate value, the design must change. The arrival mass would have to fall from 9,202 to 8,456~kg, or the aircraft would need a stronger engine or a larger rotor. The rotor diameter can grow only to 17.18~m before the helideck limit is reached. The second step is a comparison of the hover model with measured data, and the third is a
+flight simulation of the engine failure at the vessel.
