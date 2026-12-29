@@ -8,11 +8,11 @@ AFDD equations in \cite[Sec.~19]{Johnson2012NDARC}. Avionics and cabin have no e
 \begin{table}[!htbp]\centering\small\caption{Empty mass groups: mass $m_i$, average error of the equations, and CG station.}\label{tab:C-groups}
 \begin{tabularx}{\linewidth}{Yrrrrr}\toprule
 Group & $m_i$ (kg) & Share (\%) & Error (kg) & $x_i$ (m) & $z_i$ (m)\\\midrule
-Fuselage, sponsons, boom and empennage & 1,258.9 & 19.8 & $\pm74.2$ & 6.92 & 1.60\\
-Main rotor blades and hub & 837.3 & 13.2 & $\pm52.0$ & 6.85 & 3.72\\
-Tail rotor & 68.2 & 1.1 & $\pm11.4$ & 17.05 & 2.68\\
-Gearboxes, shafts, mast and rotor brake & 1,023.8 & 16.1 & $\pm72.1$ & 7.67 & 3.08\\
-Engines and installation & 689.8 & 10.9 & $\pm15.3$ & 7.35 & 3.05\\
+Fuselage, sponsons, boom and empennage & 1,258.9 & 19.8 & $\pm74.2$ & 6.92 & 1.87\\
+Main rotor blades and hub & 837.3 & 13.2 & $\pm52.0$ & 6.85 & 4.55\\
+Tail rotor & 68.2 & 1.1 & $\pm11.4$ & 17.05 & 3.10\\
+Gearboxes, shafts, mast and rotor brake & 1,023.8 & 16.1 & $\pm72.1$ & 7.67 & 3.50\\
+Engines and installation & 689.8 & 10.9 & $\pm15.3$ & 7.35 & 3.47\\
 Landing gear & 307.8 & 4.8 & $\pm21.0$ & 7.02 & 0.53\\
 Fuel system & 167.7 & 2.6 & $\pm2.0$ & 6.80 & 1.02\\
 Flight controls and hydraulics & 390.7 & 6.1 & $\pm11.7$ & 6.42 & 2.10\\
@@ -20,7 +20,7 @@ Avionics, electrical system, APU and wiring & 489.9 & 7.7 & range 490 to 1,383 &
 Cabin, seats and doors & 570.0 & 9.0 & range 386 to 748 & 5.60 & 1.65\\
 Offshore and emergency equipment & 385.0 & 6.1 & fixed & 7.10 & 1.50\\
 Allowance for growth & 165.0 & 2.6 & fixed & 6.85 & 1.80\\\midrule
-Empty aircraft & 6,354.1 & 100.0 & $\pm119.8$ & 6.928 & 2.262\\\bottomrule
+Empty aircraft & 6,354.1 & 100.0 & $\pm119.8$ & 6.928 & 2.542\\\bottomrule
 \end{tabularx}\end{table}
 
 \textbf{Example of an equation.} The body mass (in lb, with the maximum gross weight $W$ in lb, the wetted area $S$ in ft$^2$ and the length $l$ in ft) is
@@ -50,12 +50,12 @@ avionics and cabin ranges. The allowance for growth is also almost used: the roo
 \begin{table}[!htbp]\centering\small\caption{CG calculation for the Mission~1 take-off.}\label{tab:C-takeoff}
 \begin{tabularx}{\linewidth}{Yrrrr}\toprule
 Item & Mass (kg) & $x$ (m) & $z$ (m) & Moment $m\,x$ (kg\,m)\\\midrule
-Empty aircraft & 6,354.1 & 6.928 & 2.262 & 44,018\\
+Empty aircraft & 6,354.1 & 6.928 & 2.542 & 44,018\\
 Two pilots, 90.7~kg each & 181.4 & 2.10 & 1.82 & 381\\
 16 passengers, 102.0~kg each & 1,632.0 & 5.135 & 1.84 & 8,380\\
 16 bags, 13.6~kg each & 217.6 & 8.52 & 1.55 & 1,854\\
-Fuel & 1,228.6 & 6.635 & 1.07 & 8,151\\\midrule
-Take-off & 9,613.7 & 6.531 & 2.013 & 62,785\\\bottomrule
+Fuel & 1,228.7 & 6.635 & 1.07 & 8,153\\\midrule
+Take-off & 9,613.9 & 6.531 & 2.199 & 62,786\\\bottomrule
 \end{tabularx}\end{table}
 
 \textbf{Loading cases.} Table~\ref{tab:C-cg} gives the CG and the wheel loads. The ship is the FPSO. The lowest flight mass is the empty aircraft with the crew and the reserve fuel of Mission~2. In Mission~2 ten passengers can choose from 16 seats, so we checked all 8,008 combinations. The lateral case adds the worst seating, all bags
@@ -65,18 +65,18 @@ Take-off & 9,613.7 & 6.531 & 2.013 & 62,785\\\bottomrule
 \begin{tabularx}{\linewidth}{Yrrrrrrr}\toprule
 Case & Mass & Fuel & $x_\mathrm{CG}$ & Side $|y_\mathrm{CG}|$ & $z_\mathrm{CG}$ & Nose gear & Main wheel\\
  & (kg) & (kg) & (m) & (m) & (m) & (kN) & (kN)\\\midrule
-M1 take-off & 9,613.7 & 1,228.6 & 6.531 & 0.028 & 2.013 & 24.6 & 35.5\\
-M1 ship landing & 9,185.3 & 800.1 & 6.526 & 0.029 & 2.057 & 23.6 & 33.9\\
-M1 airport landing & 8,698.8 & 313.7 & 6.520 & 0.030 & 2.113 & 22.4 & 32.1\\
-M1 reserves used & 8,385.1 & 0.0 & 6.516 & 0.010 & 2.152 & 21.7 & 30.5\\
-M2 take-off & 9,613.7 & 1,922.2 & 6.544--6.676 & 0.056 & 1.960 & 22.4--24.4 & 37.0\\
-M2 ship landing & 8,856.8 & 1,165.3 & 6.536--6.680 & 0.081 & 2.036 & 20.6--22.6 & 34.7\\
-M2 airport landing & 8,057.9 & 366.4 & 6.527--6.684 & 0.089 & 2.132 & 18.7--20.7 & 31.7\\
-M2 reserves used & 7,755.6 & 64.1 & 6.522--6.686 & 0.084 & 2.174 & 18.0--20.0 & 30.4\\
-Lowest flight mass & 6,837.8 & 302.3 & 6.787 & 0.026 & 2.197 & 14.7 & 26.6\\\bottomrule
+M1 take-off & 9,613.9 & 1,228.7 & 6.531 & 0.028 & 2.199 & 24.6 & 35.5\\
+M1 ship landing & 9,185.4 & 800.3 & 6.526 & 0.029 & 2.252 & 23.6 & 33.9\\
+M1 airport landing & 8,699.0 & 313.8 & 6.520 & 0.030 & 2.318 & 22.4 & 32.1\\
+M1 reserves used & 8,385.1 & 0.0 & 6.516 & 0.010 & 2.364 & 21.7 & 30.5\\
+M2 take-off & 9,613.9 & 1,922.3 & 6.544--6.676 & 0.056 & 2.146 & 22.4--24.4 & 37.0\\
+M2 ship landing & 8,857.0 & 1,165.5 & 6.536--6.680 & 0.081 & 2.238 & 20.6--22.6 & 34.7\\
+M2 airport landing & 8,058.1 & 366.5 & 6.527--6.684 & 0.089 & 2.353 & 18.7--20.7 & 31.7\\
+M2 reserves used & 7,755.6 & 64.1 & 6.522--6.686 & 0.084 & 2.404 & 18.0--20.0 & 30.4\\
+Lowest flight mass & 6,838.0 & 302.4 & 6.787 & 0.026 & 2.458 & 14.7 & 26.6\\\bottomrule
 \end{tabularx}\end{table}
 
-\textbf{Known limit of the stations.} The $z$ stations of the main and tail rotor groups (3.72 and 2.68~m) belong to an earlier, lower hub position. The hubs are now at 4.55 and 3.10~m. With these heights the CG would be 0.08~m higher at take-off
-and 0.11~m higher at the lowest mass. The longitudinal CG does not change. The fuel system also still uses $x=6.80$~m instead of 6.635~m, which changes $x_\mathrm{CG}$ by only 3~mm.
+\textbf{Heights of the groups.} Since Rev.~3.9 the $z$ stations of the first five groups come from the drawing: the skin of the body and the sponsons, the two hubs, the gearbox and the engines. This raised the CG at take-off
+from 2.01 to 2.20~m; the longitudinal CG did not change. The fuel system still uses $x=6.80$~m instead of 6.635~m, which changes $x_\mathrm{CG}$ by only 3~mm.
 
 \textbf{Rotor inertia.} The rotor dynamics in Section~\ref{sec:3.7} use $472.3/6=78.7$~kg for one blade. The polar moment of inertia of the six blades is 11,101~kg\,m$^2$, or 1,850~kg\,m$^2$ for each blade.

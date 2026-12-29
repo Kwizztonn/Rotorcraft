@@ -1,5 +1,5 @@
 \section{Additional Checks and Details}\label{app:H}
-This appendix holds first checks and design details that support the main part. None of them changes the masses, powers, fuel, speeds or dimensions of design Rev.~3.8.
+This appendix holds first checks and design details that support the main part. None of them changes the masses, powers, fuel, speeds or dimensions of design Rev.~3.9.
 
 \subsection{Static Stability}\label{app:H.1}
 An aircraft is statically stable in pitch if a small increase of the angle of attack makes a nose-down moment. We calculated the change of the pitching
@@ -8,7 +8,7 @@ rotor derivatives of Bramwell \cite[Ch.~5]{Bramwell2001}; the fuselage and tail 
 of Raymer \cite[Ch.~12]{Raymer2018}. The altitude is 1,830~m on the hot day (ISA+15).
 
 Table~\ref{tab:H-pitch} shows the result. The rotor and the fuselage both turn the nose further up, and the stabiliser of 3.0~m$^2$ does not
-fully balance them. The aircraft is only stable at the front CG limit below about 90~kt. With an unchanged CG, neutral stability in all cases would need up to 6.3~m$^2$;
+fully balance them. The aircraft is only stable at the front CG limit below about 95~kt. With an unchanged CG, neutral stability in all cases would need up to 6.5~m$^2$;
 Table~\ref{tab:H-size} includes the CG shift of a heavier tail.
 
 \begin{table}[!htbp]\centering\small
@@ -17,11 +17,11 @@ Table~\ref{tab:H-size} includes the CG shift of a heavier tail.
  & \multicolumn{2}{c}{9,614~kg, front CG} & \multicolumn{2}{c}{9,614~kg, rear CG} & \multicolumn{2}{c}{6,838~kg, 6.787~m}\\
 Speed & $\mathrm{d}M/\mathrm{d}\alpha$ & Area & $\mathrm{d}M/\mathrm{d}\alpha$ & Area & $\mathrm{d}M/\mathrm{d}\alpha$ & Area\\
 (kt) & (kN\,m/rad) & (m$^2$) & (kN\,m/rad) & (m$^2$) & (kN\,m/rad) & (m$^2$)\\\midrule
-60 & \textminus7 & 0.3 & +5 & 5.2 & +8 & 6.3\\
-80 & \textminus3 & 2.5 & +15 & 5.4 & +17 & 5.9\\
-100 & +4 & 3.3 & +28 & 5.4 & +30 & 5.6\\
-135 & +21 & 3.8 & +57 & 5.2 & +53 & 5.1\\
-165 & +32 & 3.7 & +77 & 4.9 & +62 & 4.5\\\bottomrule
+60 & \textminus7 & 0.0 & +5 & 5.1 & +9 & 6.5\\
+80 & \textminus4 & 2.3 & +14 & 5.3 & +18 & 5.9\\
+100 & +2 & 3.2 & +27 & 5.3 & +30 & 5.6\\
+135 & +18 & 3.7 & +55 & 5.2 & +54 & 5.1\\
+165 & +29 & 3.7 & +76 & 4.8 & +66 & 4.6\\\bottomrule
 \end{tabularx}\end{table}
 
 Table~\ref{tab:H-parts} gives the parts at 135~kt. In yaw a positive value is stable, because the nose turns back into the wind. The tail rotor and
@@ -32,11 +32,11 @@ the fin are several times stronger than the fuselage, so the aircraft is stable 
 \caption{Parts of the stability at 135~kt, 9,614~kg and rear CG (kN\,m/rad).}\label{tab:H-parts}
 \begin{tabularx}{\linewidth}{Yr@{\hspace{12mm}}Yr}\toprule
 Pitch (negative is stable) & Value & Yaw (positive is stable) & Value\\\midrule
-Rotor thrust behind the CG & \textminus72 & Tail rotor & +196\\
-Tilt of the thrust, blade drag, hub & +70 & Fin & +91\\
+Rotor thrust behind the CG & \textminus71 & Tail rotor & +196\\
+Tilt of the thrust, blade drag, hub & +68 & Fin & +91\\
 Fuselage & +134 & Fuselage & \textminus46\\
 Stabiliser & \textminus76 & & \\\midrule
-Total & +57 & Total & +241\\\bottomrule
+Total & +55 & Total & +241\\\bottomrule
 \end{tabularx}\end{table}
 
 This behaviour is common: the example helicopter of Prouty is also unstable in this sense, and the book names a larger stabiliser or a stability system as the
@@ -45,7 +45,8 @@ stability \cite{EASACS29,CFR14Part29}, so the system must stay available after a
 
 \textbf{Larger stabiliser.} We sized the whole aircraft again for four larger areas with the same aspect ratio of 4. The trailing edge does not move, so the
 gap to the tail rotor stays 0.16~m. Table~\ref{tab:H-size} shows the result. An area of 5.0~m$^2$ adds 26~kg to the tail and 35~kg to the take-off mass.
-The largest instability falls from +77 to +13~kN\,m/rad, and the aircraft is stable at the front CG limit at every speed. Mission~2 still carries 10~passengers.
+The largest instability falls from +76 to +14~kN\,m/rad, and the aircraft is stable at the front CG limit at every speed. Mission~2 still carries 10~passengers.
+With 8.0~m$^2$ the aircraft could no longer hover on one engine at the arrival mass of Mission~1.
 The heavier tail moves the CG aft, by 21~mm at 9,649~kg and 29~mm at 6,838~kg. For this reason the light aircraft stays slightly unstable at 60~kt even with 8.0~m$^2$.
 
 \begin{table}[!htbp]\centering\small
@@ -54,14 +55,14 @@ The heavier tail moves the CG aft, by 21~mm at 9,649~kg and 29~mm at 6,838~kg. F
  & & Tail & Take-off & Mission 1 & Mission 2 & OEI hover & Highest\\
 Area & Span & mass & mass & trip fuel & margin & margin & $\mathrm{d}M/\mathrm{d}\alpha$\\
 (m$^2$) & (m) & (kg) & (kg) & (kg) & (kg) & (kW) & (kN\,m/rad)\\\midrule
-3.0 (design) & 3.46 & 31 & 9,614 & 915 & 64 & 67 & +77\\
-4.0 & 4.00 & 44 & 9,631 & 917 & 63 & 63 & +40\\
-5.0 & 4.47 & 58 & 9,649 & 919 & 61 & 58 & +13\\
-6.0 & 4.90 & 71 & 9,667 & 921 & 59 & 53 & +6\\
-8.0 & 5.66 & 101 & 9,706 & 925 & 56 & 43 & +4\\\bottomrule
+3.0 (design) & 3.46 & 31 & 9,614 & 915 & 64 & 17 & +76\\
+4.0 & 4.00 & 44 & 9,631 & 917 & 63 & 12 & +39\\
+5.0 & 4.47 & 58 & 9,649 & 919 & 61 & 7 & +14\\
+6.0 & 4.90 & 71 & 9,667 & 921 & 59 & 2 & +7\\
+8.0 & 5.66 & 101 & 9,706 & 925 & 56 & \textbf{\textminus9} & +4\\\bottomrule
 \end{tabularx}\end{table}
 
-Table~\ref{tab:H-whole} shows the effect of 5.0~m$^2$ on the whole design. The complete calculation was run again. Every requirement of the Brief stays met,
+Table~\ref{tab:H-whole} shows the effect of 5.0~m$^2$ on the whole design. The complete calculation was run again. Every requirement of the Brief stays met, but only 7~kW of the OEI hover margin remain,
 and the rotor, the engines, the D-value and the number of aircraft do not change.
 
 \begin{table}[!htbp]\centering\small
@@ -72,13 +73,13 @@ Take-off / empty mass (kg) & 9,614 / 6,354 & 9,649 / 6,384\\
 Usable fuel (l); the cells hold 2,404~l & 2,359 & 2,365\\
 Trip fuel, Mission~1 / Mission~2 (kg) & 915 / 1,556 & 919 / 1,563\\
 Drag area (m$^2$) & 2.82 & 2.85\\
-Power in hover / in cruise on Mission~1 (kW) & 2,162 / 1,959 & 2,172 / 1,968\\
+Power in hover / in cruise on Mission~1 (kW) & 2,216 / 1,959 & 2,227 / 1,968\\
 Long-range cruise speed / maximum speed at 1,830~m (kt) & 165.4 / 189.7 & 165.0 / 188.9\\
-OEI hover margin, Mission~1 (kW) & 67 & 58\\
-OEI climb at the take-off safety speed (m/s) & 2.18 & 2.10\\
-Hover ceiling from engine power / from the tail rotor (m) & 3,129 / 1,312 & 3,094 / 1,271\\
+OEI hover margin, Mission~1 (kW) & 17 & 7\\
+OEI climb at the take-off safety speed (m/s) & 2.02 & 1.93\\
+Hover ceiling from engine power / from the tail rotor (m) & 2,959 / 1,119 & 2,924 / 1,078\\
 CG range in the missions (m) & 6.516--6.686 & 6.541--6.713\\
-Largest aft flapping & 6.1$^{\circ}$ & 5.9$^{\circ}$\\
+Largest aft flapping & 6.3$^{\circ}$ & 6.0$^{\circ}$\\
 Fuel of the fleet per day (kg) & 43,010 & 43,200\\\bottomrule
 \end{tabularx}\end{table}
 
@@ -135,15 +136,15 @@ the main wheels go into the sponsons behind the float packs, and the nose wheel 
 equation \cite[Sec.~19]{Johnson2012NDARC}, including the retraction. The largest static load on one main wheel is 37.0~kN.
 
 \textbf{Layout.} Table~\ref{tab:H-gear} compares the tricycle gear with a tail-wheel gear. The tail wheel would tilt the cabin, load the main
-wheels more and move the sponsons with the fuel 2.21~m forward, away from the CG. The S-92, AW189 and H175 also have a nose wheel.
+wheels more and move the sponsons with the fuel 2.27~m forward, away from the CG. The S-92, AW189 and H175 also have a nose wheel.
 
 \begin{table}[!htbp]\centering\small\caption{Nose-wheel and tail-wheel gear.}\label{tab:H-gear}
 \begin{tabularx}{\linewidth}{YL{44mm}L{44mm}}\toprule
  & Nose wheel and bumper, \textbf{adopted} & Tail wheel\\\midrule
-Front gear & Nose wheel at 1.95~m & Main wheels at 5.94~m\\
+Front gear & Nose wheel at 1.95~m & Main wheels at 5.89~m\\
 Rear gear & Main wheels at 8.15~m & Tail wheel at 17.30~m\\
-Load on the front gear, front / rear CG & 26 / 24~\% & 95 / 93~\%\\
-Angle of the cabin floor on the ground & Level & 6.7$^{\circ}$ nose up\\
+Load on the front gear, front / rear CG & 26 / 24~\% & 94 / 93~\%\\
+Angle of the cabin floor on the ground & Level & 6.6$^{\circ}$ nose up\\
 Largest load on one main wheel & Baseline & +24~\%\\
 Change for a nearly level floor (3$^{\circ}$) & None & Tail leg 0.73~m longer\\\bottomrule
 \end{tabularx}\end{table}
@@ -192,15 +193,15 @@ F5 & 7.70 & Rear wall of the cabin & F10 & 17.05 & Tail gearbox\\\bottomrule
 
 \subsection{Rotor Details}\label{app:H.6}
 \textbf{Mast tilt.} A larger forward tilt of the mast keeps the cabin more level in cruise but tilts the nose up in hover and needs more flapping (Table~\ref{tab:H-mast}). We chose 4.5$^{\circ}$ as a compromise; it leaves
-3.9$^{\circ}$ to the flapping stops.
+3.7$^{\circ}$ to the flapping stops.
 
 \begin{table}[!htbp]\centering\small\caption{Effect of the mast tilt. Positive pitch is nose up.}\label{tab:H-mast}
 \begin{tabularx}{\linewidth}{Yrrr}\toprule
 Mast tilt & Largest aft flapping & Highest pitch in hover & Pitch at 135~kt\\\midrule
-0$^{\circ}$ & 3.8$^{\circ}$ & \textminus0.1$^{\circ}$ & \textminus7.1$^{\circ}$\\
-2$^{\circ}$ & 4.9$^{\circ}$ & +1.1$^{\circ}$ & \textminus6.1$^{\circ}$\\
-4.5$^{\circ}$, \textbf{adopted} & 6.1$^{\circ}$ & +2.6$^{\circ}$ & \textminus4.8$^{\circ}$\\
-6$^{\circ}$ & 6.9$^{\circ}$ & +3.5$^{\circ}$ & \textminus4.0$^{\circ}$\\\bottomrule
+0$^{\circ}$ & 4.0$^{\circ}$ & \textminus0.1$^{\circ}$ & \textminus7.2$^{\circ}$\\
+2$^{\circ}$ & 5.0$^{\circ}$ & +1.1$^{\circ}$ & \textminus6.1$^{\circ}$\\
+4.5$^{\circ}$, \textbf{adopted} & 6.3$^{\circ}$ & +2.7$^{\circ}$ & \textminus4.8$^{\circ}$\\
+6$^{\circ}$ & 7.0$^{\circ}$ & +3.6$^{\circ}$ & \textminus4.0$^{\circ}$\\\bottomrule
 \end{tabularx}\end{table}
 
 \textbf{Calculation grid.} The rotor model divides the blade into 42 radial and 96 angular steps. Half or twice as many steps change the power in hover and at 145~kt by less than 0.02~\%, so the
@@ -223,31 +224,35 @@ UH-60A. The ratio of rotor inertia to $mR^2$, with gross mass $m$ and radius $R$
 
 \subsection{Check of the Fixed Inputs}\label{app:H.7}
 Many inputs of the calculation are team values and not results. We listed every input without a source, looked for a calculation that would show a wrong value, and sized the aircraft
-again with 21~adverse changes, one at a time. Table~\ref{tab:H-inputs} shows the most important ones. The take-off mass never changes by more than 1.7~\%. Only three changes
-break a requirement: a higher fuel flow, a higher induced power in hover and a download of 7~\%.
+again with 20~adverse changes, one at a time. Table~\ref{tab:H-inputs} shows the most important ones. The take-off mass never changes by more than 1.7~\%. The OEI hover margin of Rev.~3.9 is so small that eight changes
+remove it, each on its own. The fuel flow is the only one that also costs a passenger in Mission~2.
 
 \begin{table}[!htbp]\centering\small
 \caption{Aircraft sized again with one input changed. The OEI hover margin is for Mission~1 at the FPSO with the 30-second rating of the Brief.}\label{tab:H-inputs}
 \begin{tabularx}{\linewidth}{Yrrr}\toprule
  & Take-off & Mission~2 margin & OEI hover\\
 Changed input & mass (kg) & with 10 pax (kg) & margin (kW)\\\midrule
-None (design) & 9,614 & +64 & +67\\
-\textbf{Fuel flow $\times$ 1.112, fuel pipes sized for it} & +167 & \textbf{\textminus6} & +34\\
-\textbf{Induced power factor in hover +5~\%} & 0 & +64 & \textbf{\textminus15}\\
-\textbf{Hover download 7~\% instead of 3~\%} & 0 & +64 & \textbf{\textminus34}\\
-Hover download 5~\% & 0 & +64 & +17\\
-Profile drag of the blades $C_{D0}$ +10~\% & +25 & +52 & +25\\
-Efficiency of the drive 0.95 instead of 0.97 & +18 & +55 & +22\\
-Drag area +10~\% & +31 & +45 & +62\\
-Fixed systems at the top of the NDARC range & +119 & +61 & +34\\\bottomrule
+None (design) & 9,614 & +64 & +17\\
+\textbf{Fuel flow $\times$ 1.112, fuel pipes sized for it} & +167 & \textbf{\textminus6} & \textbf{\textminus18}\\
+\textbf{Induced power factor in hover +5~\%} & 0 & +64 & \textbf{\textminus68}\\
+\textbf{Hover download 7~\% instead of 5~\%} & 0 & +64 & \textbf{\textminus34}\\
+\textbf{Profile drag of the blades $C_{D0}$ +10~\%} & +25 & +52 & \textbf{\textminus26}\\
+\textbf{Efficiency of the drive 0.95 instead of 0.97} & +18 & +55 & \textbf{\textminus30}\\
+\textbf{Empty mass +100~kg} & +120 & +61 & \textbf{\textminus17}\\
+\textbf{Fixed systems at the top of the NDARC range} & +119 & +61 & \textbf{\textminus17}\\
+\textbf{Figure of merit of the tail rotor 0.63 instead of 0.70} & +8 & +60 & \textbf{\textminus5}\\
+Power of the accessories 60~kW instead of 45~kW & +9 & +60 & 0\\
+Drag area +10~\% & +31 & +45 & +11\\\bottomrule
 \end{tabularx}\end{table}
 
-The check found the following points for the next revision. They are not in the design values of Rev.~3.8.
+Errors can also come together. More margin needs a lower approach mass, a larger rotor or a higher 30-second rating.
+
+The check found six points. The first two are applied in Rev.~3.9; the other four are open.
 \begin{itemize}
-\item \textbf{Hover download.} The drawn plan area under the rotor wake gives 4.7 to 5.0~\% of the weight and not 3~\% (method: \cite[Ch.~4]{Prouty1990}). With 5~\% the OEI hover margin falls to +17~kW.
-\item \textbf{Height of the masses.} The mass groups are booked about 0.2~m too low against the drawing. With the drawn heights the CG at take-off is at about 2.20~m, the overturn angle rises from 57$^{\circ}$ to 59$^{\circ}$ and the largest flapping from 6.1$^{\circ}$ to 6.4$^{\circ}$. All limits stay met.
+\item \textbf{Hover download.} The drawn plan area under the rotor wake gives 4.7 to 5.0~\% of the weight and not the earlier 3~\% (method: \cite[Ch.~4]{Prouty1990}). \emph{Applied: 5~\%.} The OEI hover margin fell from 67 to 17~kW.
+\item \textbf{Height of the masses.} The mass groups were about 0.2~m too low against the drawing. \emph{Applied: heights from the drawing.} The CG at take-off is now at 2.20~m, the overturn angle rose from 57$^{\circ}$ to 59$^{\circ}$ (limit 63$^{\circ}$ \cite[Ch.~11]{Raymer2018}) and the largest flapping from 6.1$^{\circ}$ to 6.3$^{\circ}$.
 \item \textbf{Fore-and-aft CG.} The mass of the skin is not distributed in detail, so the CG can be 13~mm further forward to 117~mm further aft.
-\item \textbf{Side area.} The values for side force and yaw moment are low, but twice the area and three times the yaw volume still leave 16~\% yaw margin.
-\item \textbf{Tail rotor.} The limit $C_T/\sigma=0.12$ has no source. A limit of 0.102 would use up the whole yaw margin.
+\item \textbf{Side area.} The values for side force and yaw moment are low, but twice the area and three times the yaw volume still leave 13~\% yaw margin.
+\item \textbf{Tail rotor.} The limit $C_T/\sigma=0.12$ has no source. A limit of 0.104 would use up the whole yaw margin.
 \item \textbf{Mast.} A hand calculation for a tube of 200~$\times$~12~mm at the flapping stop gives an equivalent stress of 343~MPa, or 515~MPa with the factor 1.5. High-strength steel is needed; fatigue is not checked.
 \end{itemize}

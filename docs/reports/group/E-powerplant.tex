@@ -35,15 +35,15 @@ Figure~\ref{fig:5-options} shows the gross mass and the margin with the Brief ru
 \begin{tabularx}{\linewidth}{Yrrrrrrr}\toprule
 Engine & Dry mass & MCP & MGW & Fuel M1 & M2 & \multicolumn{2}{c}{Margin (kW)}\\
  & (kg) & (kW) & (kg) & (kg) & (pax) & Brief & cert.\\\midrule
-\textbf{2 $\times$ CT7-8A6} \cite{EASA2023CT7} & 246 & 1,736 & 9,614 & 1,229 & 10 & $+67$ & $-160$\\
-2 $\times$ CT7-8F5 \cite{EASA2023CT7} & 240 & 1,604 & 9,472 & 1,186 & 10 & $-57$ & $-205$\\
-2 $\times$ RTM322-01/9A \cite{EASA2024E009} & 232 & 1,566 & 9,415 & 1,173 & 10 & $-88$ & $-36$\\
-2 $\times$ CT7-2E1 \cite{EASA2023CT7} & 223 & 1,395 & 9,225 & 1,118 & 10 & $-248$ & $-479$\\
-3 $\times$ PT6C-67E \cite{EASA2021IME022} & 217 & 900 & 9,503 & 1,121 & 10 & $+168$ & $+616$\\
-3 $\times$ CTS800-4N \cite{EASA232} & 185 & 955 & 9,438 & 1,139 & 10 & $+321$ & $+143$\\
-2 $\times$ T901 (*) \cite{GET901} & 207 & 1,933 & 9,504 & 1,133 & 11 & $+328$ & --\\
-2 $\times$ T901, fuel goal $-25$~\% (*) & 207 & 1,933 & 9,296 & 956 & 11 & $+369$ & --\\
-2 $\times$ T64-GE-416A, CH-53E class \cite{GET64} & 327 & 2,759 & 10,850 & 1,629 & 9 & $+984$ & --\\
+\textbf{2 $\times$ CT7-8A6} \cite{EASA2023CT7} & 246 & 1,736 & 9,614 & 1,229 & 10 & $+17$ & $-211$\\
+2 $\times$ CT7-8F5 \cite{EASA2023CT7} & 240 & 1,604 & 9,472 & 1,186 & 10 & $-106$ & $-254$\\
+2 $\times$ RTM322-01/9A \cite{EASA2024E009} & 232 & 1,566 & 9,415 & 1,173 & 10 & $-137$ & $-85$\\
+2 $\times$ CT7-2E1 \cite{EASA2023CT7} & 223 & 1,395 & 9,225 & 1,118 & 10 & $-296$ & $-526$\\
+3 $\times$ PT6C-67E \cite{EASA2021IME022} & 217 & 900 & 9,503 & 1,121 & 10 & $+118$ & $+566$\\
+3 $\times$ CTS800-4N \cite{EASA232} & 185 & 955 & 9,438 & 1,139 & 10 & $+272$ & $+94$\\
+2 $\times$ T901 (*) \cite{GET901} & 207 & 1,933 & 9,504 & 1,133 & 11 & $+278$ & --\\
+2 $\times$ T901, fuel goal $-25$~\% (*) & 207 & 1,933 & 9,296 & 956 & 11 & $+321$ & --\\
+2 $\times$ T64-GE-416A, CH-53E class \cite{GET64} & 327 & 2,759 & 10,850 & 1,629 & 9 & $+923$ & --\\
 2 $\times$ T408, CH-53K class (*) \cite{GET408} & 501 & 4,833 & \multicolumn{3}{c}{no solution} & -- & --\\\bottomrule
 \end{tabularx}\end{table}
 
@@ -63,9 +63,9 @@ Here $\delta$ and $\theta$ are the relative pressure and temperature. With one e
 Fuel data & Law at 1,830~m (kg/h) & MGW (kg) & Fuel M1 (kg) & M2 passengers\\\midrule
 \textbf{T700/CT7 family, adopted} & $154+0.230\,P$ & 9,614 & 1,229 & 10\\
 Adopted law plus 5~\% & $161+0.242\,P$ & 9,685 & 1,292 & 10\\
-T700 part-power point \cite{Donohie1986ERF} & Adopted law $\times\,1.112$ & 9,774 & 1,371 & 9\\
+T700 part-power point \cite{Donohie1986ERF} & Adopted law $\times\,1.112$ & 9,774 & 1,372 & 9\\
 RTM322, course chart \cite{UUM527E-Propulsion} & $57+0.283\,P$ & 9,516 & 1,138 & 10\\
-Typical turboshaft \cite{Johnson2012NDARC} & $147+0.220\,P$ & 9,546 & 1,171 & 10\\\bottomrule
+Typical turboshaft \cite{Johnson2012NDARC} & $147+0.220\,P$ & 9,546 & 1,170 & 10\\\bottomrule
 \end{tabularx}\end{table}
 
 The operator data of the S-92A+ give an average of 576~kg/h \cite{LockheedS92A2023}. Our law gives 520, 540 and 570~kg/h for that aircraft at 10.3, 11 and 12~t, which is 1 to 10~\% lower. With the higher part-power consumption
@@ -81,10 +81,10 @@ Quantity & Value & Note\\\midrule
 Engine, main rotor, tail rotor speed & 21,945 / 248 / 1,200~rpm & Constant in flight\\
 Reduction to main rotor, tail rotor & 88.5:1, 18.3:1 & Stages not yet chosen\\
 Engine torque at continuous power & 671~N\,m & One engine, installed\\
-Mast torque in hover, at 195~kt & 71.7, 101.3~kN\,m & Sea level, 9,614~kg\\
+Mast torque in hover, at 195~kt & 73.5, 101.3~kN\,m & Sea level, 9,614~kg\\
 Mast torque for the design & 113.5~kN\,m & (3,083 $-$ 45)~kW $\times$ 0.97\\
 Mast torque at take-off power & 125.0~kN\,m & Short limit open\\
-Tail rotor torque in hover, design & 1.52, 3.05~kN\,m & Factor 2 \cite[p.~116]{Prouty1990}\\
+Tail rotor torque in hover, design & 1.58, 3.15~kN\,m & Factor 2 \cite[p.~116]{Prouty1990}\\
 Gearboxes and rotor shaft & 928~kg & Three gearboxes\\
 Drive shafts, rotor brake, mast extension & 48, 20, 28~kg & Two tail shafts\\
 Drivetrain total & 1,024~kg & Course formula: 975~kg\\

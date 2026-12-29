@@ -1,8 +1,8 @@
 \section{Powerplant and Transmission}\label{sec:5}
 
 \subsection{Powerplant Requirements}\label{sec:5.1}
-Three conditions set the engine size; all apply to the ISA$+15\,^{\circ}$C day \cite{BellVFS2026RFP}. Hover at MGW at sea level needs 2,162~kW, long-range cruise at 1,830~m
-needs 1,977~kW (Section~\ref{sec:3.5}), and hover at the platform with one engine failed needs 2,044~kW at the Mission~1 arrival mass of 9,202~kg.
+Three conditions set the engine size; all apply to the ISA$+15\,^{\circ}$C day \cite{BellVFS2026RFP}. Hover at MGW at sea level needs 2,216~kW, long-range cruise at 1,830~m
+needs 1,977~kW (Section~\ref{sec:3.5}), and hover at the platform with one engine failed needs 2,095~kW at the Mission~1 arrival mass of 9,202~kg.
  The last case is the hardest.
 
 \subsection{Reference Engines and Comparison}\label{sec:5.2}
@@ -14,15 +14,15 @@ CH-53K class the mass grows in every sizing step and finds no solution. The smal
 but their one-engine margin is negative.
 
 Two options are better than our choice in some points. Three PT6C-67E or CTS800-4N engines hover with one engine failed even with their certificate ratings, but need a third
-gearbox input, cowling, firewall and fuel feed, whose mass and drag are not in the comparison. The new T901 saves 110~kg of MGW and gives 328~kW of margin,
+gearbox input, cowling, firewall and fuel feed, whose mass and drag are not in the comparison. The new T901 saves 110~kg of MGW and gives 278~kW of margin,
 but it has no civil certificate yet and its data are not confirmed by a published document.
 
 \subsection{Engine Selection and Number of Engines}\label{sec:5.3}
 We selected two CT7-8A6 turboshafts. The engine has a civil type certificate \cite{EASA2023CT7}, weighs 246~kg dry and is the lightest certified twin solution that can
-hover on one engine with the 30-second rating of the Brief; the margin is 67~kW on Mission~1.
+hover on one engine with the 30-second rating of the Brief; the margin is only 17~kW on Mission~1.
 
 Two engines are the minimum over the sea, because one engine must bring the helicopter home. A third engine reduces the power lost in a failure from one half to
-one third, at the price of more parts and maintenance. The decision depends on the rating rule: with the certificate rating our margin is $-160$~kW (Section~\ref{sec:6.7}).
+one third, at the price of more parts and maintenance. The decision depends on the rating rule: with the certificate rating our margin is $-211$~kW (Section~\ref{sec:6.7}).
 
 
 \subsection{Power Ratings and Installation Losses}\label{sec:5.4}
@@ -45,7 +45,7 @@ The factor 0.955 is the 4.5~\% installation loss of the Brief for the intake, ex
 The \textbf{accessory power} of 45~kW drives the generators and hydraulic pumps on the main gearbox.  This team estimate is part of the power needed, so Table~\ref{tab:5-ratings} does not subtract it.
 
 \subsection{Available Power at Operating Conditions}\label{sec:5.5}
-Both engines together give 3,083~kW of continuous power at sea level and 2,559~kW at 1,830~m, so 30~\% of the power is free in hover and 23~\% in long-range cruise. The course formula gives
+Both engines together give 3,083~kW of continuous power at sea level and 2,559~kW at 1,830~m, so 28~\% of the power is free in hover and 23~\% in long-range cruise. The course formula gives
 the ratio of available power $P_{av}$ to rated power $P_r$ from the relative temperature $\theta$ and pressure $\delta$ \cite[p.~9]{UUM527E-Systems}:
 \begin{equation}
 P_{av}/P_r=(1-1.07\,\Delta\theta-5.4\,\Delta\theta^2)(1+1.14\,\Delta\delta+0.2\,\Delta\delta^2),\qquad \Delta\theta=\theta-1,\quad\Delta\delta=\delta-1.\label{eq:5-lapse}
@@ -72,7 +72,7 @@ The drivetrain weighs 1,024~kg, 10.6~\% of MGW. The gear stages are not yet chos
 \subsection{Rotor Speed and Torque Compatibility}\label{sec:5.8}
 The gearbox reduces 21,945~rpm of the engine to 248~rpm of the main rotor (88.5:1) and 1,200~rpm of the tail rotor (18.3:1). The rotor speed is constant in all phases.
 
-Torque sets the gearbox mass, because the rotor turns slowly: $Q=P/\Omega$. The mast carries 71.7~kN\,m in hover and 101.3~kN\,m at the maximum speed at sea level. The gearbox is sized for 113.5~kN\,m, the full continuous power at the mast. The limit at take-off power (125.0~kN\,m) is an open item.
+Torque sets the gearbox mass, because the rotor turns slowly: $Q=P/\Omega$. The mast carries 73.5~kN\,m in hover and 101.3~kN\,m at the maximum speed at sea level. The gearbox is sized for 113.5~kN\,m, the full continuous power at the mast. The limit at take-off power (125.0~kN\,m) is an open item.
 
 \subsection{Engine Isolation and Failure Interfaces}\label{sec:5.9}
 A failure of one engine must not stop the other one. A firewall separates the two engines, each engine has its own fuel cell, pump and shut-off valve, and the crossfeed is normally closed

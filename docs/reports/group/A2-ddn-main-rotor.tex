@@ -21,9 +21,9 @@ Solidity, disc loading & 0.114; 45.5~kg/m$^2$\\
 Rotor speed, tip speed & 248~rpm, 213~m/s, the same in all flight phases\\
 Direction of rotation & Counter-clockwise seen from above\\
 Hub & Articulated with elastomeric bearings; hinge offset 0.382~m\\
-Flapping relative to the mast & Needed: 6.1$^{\circ}$ aft, 0$^{\circ}$ forward, 0.9$^{\circ}$ to the side; stops at 10$^{\circ}$ in every direction\\
+Flapping relative to the mast & Needed: 6.3$^{\circ}$ aft, 0$^{\circ}$ forward, 0.8$^{\circ}$ to the side; stops at 10$^{\circ}$ in every direction\\
 Mast tilt & 4.5$^{\circ}$ forward, 0$^{\circ}$ to the side\\
-Power and torque at the mast in hover & 1,862~kW, 71.7~kN\,m\\
+Power and torque at the mast in hover & 1,908~kW, 73.5~kN\,m\\
 Mast torque for the gearbox design & 113.5~kN\,m\\\bottomrule
 \end{tabularx}\end{table}
 
@@ -38,17 +38,17 @@ in cruise at 1,830~m. (4)~No strong drag rise at the advancing blade tip. (5)~Lo
 \caption{Options for the main rotor. The stall number is the used part of the maximum lift on the retreating blade; 1 means stall.}\label{tab:A2-options}
 \begin{tabularx}{\linewidth}{L{27mm}L{41mm}Y}\toprule
 Choice & Options & Result\\\midrule
-Diameter & 15.6 / 16.4 / 17.2~m at 248~rpm & Hover power 2,185 / 2,162 / 2,175~kW; the last one is 8~mm over the deck limit\\
+Diameter & 15.6 / 16.4 / 17.2~m at 248~rpm & Hover power 2,243 / 2,216 / 2,226~kW; the last one is 8~mm over the deck limit\\
 Blades, chord 0.49~m & 4 / 5 / 6 / 7 & Stall number at 135~kt: no balance / 0.99 / 0.78 / 0.67\\
 Rotor speed & 230 / 240 / 248 / 260~rpm & Stall number at 165~kt: 1.16 / 0.99 / 0.90 / 0.79; drag rise grows with rpm\\
-Twist & $-8^{\circ}$ / $-14^{\circ}$ / $-18^{\circ}$ / $-20^{\circ}$ & Hover power 2,197 / 2,165 / 2,162 / 2,166~kW\\
-Tip & Straight / swept and drooped & Hover power 2,214 / 2,162~kW\\\bottomrule
+Twist & $-8^{\circ}$ / $-14^{\circ}$ / $-18^{\circ}$ / $-20^{\circ}$ & Hover power 2,254 / 2,220 / 2,216 / 2,220~kW\\
+Tip & Straight / swept and drooped & Hover power 2,270 / 2,216~kW\\\bottomrule
 \end{tabularx}\end{table}
 
 \fig[0.95]{stall}{A2-stall}{Left: stall number for the blade options at 135~kt, 1,830~m, 9,614~kg. Right: stall number over the disc for the selected six blades.}
 
 \textbf{Reasons.} \emph{What sized the diameter?} At 248~rpm the hover power is lowest near 16.4~m: a smaller rotor needs more power to push the air down, and in a larger one the friction of
-the faster, longer blades costs more. If the rotor turns slower as it grows (213~m/s at the tip, same solidity), the hover power keeps falling, to 2,134~kW for 17.0~m, and the deck limit ends this at
+the faster, longer blades costs more. If the rotor turns slower as it grows (213~m/s at the tip, same solidity), the hover power keeps falling, to 2,186~kW for 17.0~m, and the deck limit ends this at
 17.18~m. This gain is small. In a study with the full mass loop, made before the final mass was fixed, a 17.1~m rotor with the same chord added 112~kg of maximum mass, saved 27~kW in hover and
 carried no more passengers. So the diameter stayed at 16.40~m. \emph{Why six blades?} At cruise speed the blade that moves backward sees slow air and needs area to carry its share. Five blades would need a chord of 0.59~m
 for the same margin. Six narrower blades carry less load each and move the vibration to a higher frequency; the price is a larger hub.
@@ -57,7 +57,7 @@ for the same margin. Six narrower blades carry less load each and move the vibra
 droop moves the tip vortex away from the next blade. The airfoils are those of the UH-60A, because their test data are published \cite{Bousman2003}.
 
 \textbf{Effect on other groups.} \emph{Powerplant:} the 88.5:1 reduction and the high torque set the gearbox mass. \emph{Layout:} the hub is 4.55~m above the ground to keep the blades clear of the roof
-(Section~\ref{sec:4.8}). \emph{Tail rotor:} it must balance 71.7~kN\,m in hover. \emph{Performance:} the maximum speed at 1,830~m is limited by stall at 184~kt, before the power limit of 190~kt.
+(Section~\ref{sec:4.8}). \emph{Tail rotor:} it must balance 73.5~kN\,m in hover. \emph{Performance:} the maximum speed at 1,830~m is limited by stall at 184~kt, before the power limit of 190~kt.
 
 \textbf{Open items.} Blade bending, vibration above an advance ratio of 0.40, ground resonance and fatigue are not calculated. The gain of the drooped tip comes from a test on another helicopter.
 The twist is larger than on most helicopters, so its effect on vibration needs an elastic blade model.
