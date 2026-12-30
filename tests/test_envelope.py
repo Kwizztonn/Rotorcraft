@@ -13,6 +13,8 @@ from rotorcraft.common.constants import (
     M1_RADIUS_M,
     M2_RADIUS_M,
 )
+from rotorcraft.core.aircraft import level_flight
+from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.closed_form import KAPPA_NOTES
 from rotorcraft.core.engine import Powerplant
 from rotorcraft.core.envelope import (
@@ -65,9 +67,9 @@ def test_tail_rotor_limits_hover_below_the_power_ceiling(baseline: SizedDesign) 
     light, mgw, heavy = hover_ceiling_vs_mass(baseline, [8000.0, baseline.mgw_kg, 11000.0])
     assert light["tail_m"] > mgw["tail_m"]
     assert mgw["tail_m"] < mgw["mcp_m"]
-    # Report value "about 1,120 m" with 5 % hover download (ADR 0034; 1,313 m with 3 %);
-    # bisection step 10 m.
-    assert mgw["tail_m"] == pytest.approx(1119.0, abs=CEILING_TOLERANCE_M)
+    # Report value "about 980 m"; bisection step 10 m. It was 1,119 m in Rev3.9: the main
+    # rotor torque in hover is 1.7 % higher (0.9 % from 248 -> 244 rpm, 0.7 % from the mass).
+    assert mgw["tail_m"] == pytest.approx(978.5, abs=CEILING_TOLERANCE_M)
     assert heavy["tail_m"] is None and heavy["mcp_m"] is not None  # torque limit at sea level
 
 
@@ -101,9 +103,15 @@ def test_power_curve_lift_drag_definition_and_split(baseline: SizedDesign) -> No
     assert r["lift_drag_e"] == pytest.approx(expected, rel=1e-12)
 
 
+def _induced_velocity_m_s(vh_squared: float, speed: float, axial: float) -> float:
+    """Positive root of v^2 (V^2 + (V_z + v)^2) = v_h^4 [Leishman2006, Ch. 2]."""
+    roots = np.roots([1.0, 2.0 * axial, speed**2 + axial**2, 0.0, -(vh_squared**2)])
+    return float(max(roots[np.isreal(roots)].real))
+
+
 @pytest.mark.parametrize(
     ("altitude", "largest"),
-    [(0.0, 0.043), (CRUISE_ALTITUDE_M, 0.055)],  # report values, one decimal in per cent
+    [(0.0, 0.045), (CRUISE_ALTITUDE_M, 0.058)],  # report values, one decimal in per cent
 )
 def test_lecture_equation_uses_the_trim_state_of_each_speed(
     baseline: SizedDesign, altitude: float, largest: float
@@ -112,11 +120,24 @@ def test_lecture_equation_uses_the_trim_state_of_each_speed(
     for r in rows:
         # Same drag area, density and speed: the parasite terms are one formula, round-off only.
         assert r["notes"]["parasite"] == pytest.approx(r["parasite"], rel=1e-12)
-    # Same thrust: the induced powers differ by kappa and by the small flow through the tilted
-    # disc, which the lecture form leaves out: 1 %. The hover thrust would give 5 % more.
-    ratio = [r["notes"]["induced"] / r["induced"] for r in rows if r["kt"] >= 40]
-    kappa = KAPPA_NOTES / baseline.design.aircraft.rotor.forward_induced_factor
-    np.testing.assert_allclose(ratio, kappa, rtol=0.01)
+    # Same thrust: the induced powers differ by kappa and by the flow D V / T through the tilted
+    # disc, which the lecture form leaves out (0.2 % at 40 kt, 1.0 % at 155 kt at sea level).
+    # That flow is solved here from the momentum quartic, so the tolerance covers the root finder
+    # of the rotor model only (1e-7 m/s of about 2 m/s). The hover thrust would give 5 % more.
+    rotor = baseline.design.aircraft.rotor
+    for r in (r for r in rows if r["kt"] >= 40):
+        speed = r["kt"] * KNOT_M_S
+        trim = level_flight(baseline.design.aircraft, baseline.mgw_kg, altitude, speed)
+        lecture, tilted = (
+            _induced_velocity_m_s(
+                trim.thrust_n / (2.0 * hot_day(altitude).density_kg_m3 * rotor.disk_area_m2),
+                speed,
+                axial,
+            )
+            for axial in (0.0, 1e3 * trim.parasite_kw / trim.thrust_n)
+        )
+        expected = KAPPA_NOTES * lecture / (rotor.forward_induced_factor * tilted)
+        assert r["notes"]["induced"] / r["induced"] == pytest.approx(expected, rel=1e-6)
     gap = [
         sum(r["notes"].values()) / (r["induced"] + r["profile"] + r["parasite"]) - 1.0
         for r in rows

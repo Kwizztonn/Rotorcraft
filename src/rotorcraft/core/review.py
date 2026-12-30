@@ -105,7 +105,7 @@ __all__ = ["mission_dict", "run_review"]
 _TRADE_RADII_M = (7.8, 8.0, 8.2, 8.4, 8.6)
 _TRADE_BLADES = ((4, 0.49), (5, 0.49), (6, 0.49), (7, 0.49), (5, 0.588), (4, 0.735))  # N_b, c_e (m)
 _TRADE_TWISTS_DEG = (0.0, -8.0, -14.0, -18.0, -20.0)
-_TRADE_RPMS = (230.0, 240.0, 248.0, 255.0, 262.0)
+_TRADE_RPMS = (230.0, 238.0, 244.0, 248.0, 255.0, 262.0)
 
 
 def mission_dict(res: MissionResult) -> dict[str, Any]:

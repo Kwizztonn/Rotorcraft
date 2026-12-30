@@ -8,6 +8,7 @@ import pytest
 from rotorcraft.common.constants import (
     CABIN_WIDTH_M,
     COWLING_BOX_M,
+    COWLING_SECTION_POWER,
     COWLING_SKIN_X_M,
     FLAPPING_STOP_DEG,
     MAIN_GEAR_X_M,
@@ -59,8 +60,11 @@ def test_level_blade_clears_the_cowling_nose_by_hand():
     # Span grid 7.8 m / 199 = 0.039 m times the disc slope tan 4.5 deg = 0.003 m.
     assert c.gap_m == pytest.approx(gap, abs=0.005)
     assert c.x_m == pytest.approx(x0, abs=0.05)  # one span station
-    # the crown of the cowling is flat across, so the grid azimuth beside 180 deg may win: 0.02 m
-    assert c.y_m == pytest.approx(0.0, abs=0.02)
+    # The crown is flat across, so a span station of a neighbour azimuth may meet x0 better than the
+    # one on the centre line. There the crown must still be as high as in the middle: 0.01 mm.
+    share = abs(c.y_m) / COWLING_BOX_M[2]
+    drop = height * (1.0 - (1.0 - share**COWLING_SECTION_POWER) ** (1.0 / COWLING_SECTION_POWER))
+    assert drop < 1e-5
 
 
 def test_raising_the_hub_shifts_every_gap_by_the_same_height():
@@ -153,7 +157,7 @@ def test_drawn_tail_surfaces_match_the_weight_model_areas() -> None:
     # 1 %: the fin outline is rounded to 1 cm, which moves its area by ~0.02 m^2
     assert fin_area_m2() == pytest.approx(VERTICAL_TAIL_AREA_M2, rel=0.01)
     chord, span = stabiliser_planform_m()
-    assert chord * span == pytest.approx(3.0)  # S = 3.0 m^2 by construction
+    assert chord * span == pytest.approx(4.0)  # S = 4.0 m^2 by construction
     assert span / chord == pytest.approx(4.0)  # AR 4
 
 

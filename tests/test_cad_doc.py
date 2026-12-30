@@ -211,7 +211,7 @@ def test_pictures_have_an_alternative_text(doc: DocumentType) -> None:
 
 def test_only_drawing_content_and_no_internal_names(doc: DocumentType) -> None:
     text = "\n".join(_texts(doc))
-    assert text.count("Rev. 3.9") == 1
+    assert text.count("Rev. 4.0") == 1
     for word in (
         r"Rev\d",
         r"\bADR\b",

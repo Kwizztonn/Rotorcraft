@@ -28,7 +28,7 @@ from typing import Any
 
 import rotorcraft.common.constants as const
 
-CASES = ((3.0, 4.0), (4.0, 4.0), (5.0, 4.0), (6.0, 4.0), (8.0, 4.0), (5.0, 5.0))  # m^2, aspect
+CASES = ((4.0, 4.0), (3.0, 4.0), (5.0, 4.0), (6.0, 4.0), (8.0, 4.0), (5.0, 5.0))  # m^2, aspect
 FULL_CASE = (5.0, 4.0)  # case of the complete review
 REVIEW = Path("output/review.json")
 _WORKERS = 3

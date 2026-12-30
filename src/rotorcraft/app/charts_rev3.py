@@ -47,7 +47,7 @@ _LAW_STYLE = {
 }
 _STEPS = (  # one label per entry of review["rev3"]["waterfall"], between the two totals
     "November sizing",
-    "fuel law, f = 2.82 m²",
+    "fuel law, airframe drag",
     "tail rotor Ø3.38 m",
     "blade −18° / 0.68",
     "cruise at V<sub>LRC</sub>",
@@ -56,14 +56,15 @@ _STEPS = (  # one label per entry of review["rev3"]["waterfall"], between the tw
     "AFDD mass equations",
     "hub raised 0.50 m",
     "swept tip, 20° anhedral",
-    "Rev. 3.9",
+    "rotor speed 244 rpm",
+    "Rev. 4.0",
 )
 _LOADING_LABEL = {"H160": "top center", "S-92A": "bottom left"}  # keeps the labels apart
 _YAW_CASES = (  # key of review["rev3"]["yaw_candidates"]["cases"], label, colour, dash
     ("Rev2 rotor, Ø3.30", "earlier blade, Ø3.30 m", ORANGE, "dash"),
     ("Rev3 rotor, Ø3.30", "adopted blade, Ø3.30 m", ORANGE, "solid"),
-    ("Rev3 rotor, Ø3.38", "adopted, Ø3.38 m, 248 rpm", BLUE, "solid"),
-    ("Rev3 244 rpm, Ø3.38", "244 rpm, Ø3.38 m", PURPLE, "dash"),
+    ("Rev3 rotor, Ø3.38", "adopted, Ø3.38 m, 244 rpm", BLUE, "solid"),
+    ("Rev3 248 rpm, Ø3.38", "248 rpm, Ø3.38 m", PURPLE, "dash"),
     ("Rev3 238 rpm, Ø3.38", "238 rpm, Ø3.38 m", PURPLE, "dot"),
 )
 
@@ -125,7 +126,7 @@ def fig_hover_validation(d: Data, path: Path) -> Path:
 
 
 def fig_waterfall(d: Data, path: Path) -> Path:
-    """MGW from the November sizing to the Rev. 3.9 closure, one design step per bar."""
+    """MGW from the November sizing to the Rev. 4.0 closure, one design step per bar."""
     values = [d["rev2_mgw_kg"], *(s["mgw_kg"] for s in d["rev3"]["waterfall"])]
     deltas = [values[0], *np.diff(values), values[-1]]
     fig = new()

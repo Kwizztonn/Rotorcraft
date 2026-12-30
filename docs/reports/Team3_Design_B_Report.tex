@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+\usepackage{report}
+\input{details}
+\hypersetup{pdftitle={Conceptual Design of an Offshore Passenger Rotorcraft: Design B Technical Report},pdfauthor={Team 3}}
+\running{Design~B Technical Report}
+\begin{document}
+\renewcommand{\revision}{Design~B, built on Rev.~4.0}
+\cover{Design~B Technical Report\\[2mm]\large Alternative with a certified 30-second engine rating}{%
+  \member{\nameAero}{\numAero}{Aerodynamics}
+  \member{\nameLayout}{\numLayout}{Configuration and Layout}
+  \member{\namePower}{\numPower}{Powerplant and Transmission}
+  \member{\namePerformance}{\numPerformance}{Performance}
+  \member{\nameSystems}{\numSystems}{Systems}
+  \member{\nameIntegration}{\numIntegration}{Technical Integration}}{DDN communication specialist: \ddnSpecialist}
+\setcounter{page}{2}
+\input{design_b/00-summary}
+\contents
+\clearpage
+\input{design_b/01-introduction}
+\input{design_b/02-requirements}
+\input{design_b/03-aerodynamics}
+\input{design_b/04-layout}
+\input{design_b/05-powerplant}
+\input{design_b/06-performance}
+\input{design_b/07-systems}
+\input{design_b/08-integration}
+\input{design_b/09-conclusions}
+\input{design_b/10-comparison}
+\front{REFERENCES}
+\printbibliography[heading=none]
+\input{design_b/00-nomenclature}
+\appendices
+\input{design_b/A-notifications}
+\input{design_b/B-drawings}
+\input{design_b/C-mass-balance}
+\input{design_b/D-rotor}
+\input{design_b/E-powerplant}
+\input{design_b/F-missions}
+\input{design_b/G-review-changes}
+\input{design_b/H-additional-checks}
+\front{AI USE DECLARATION}
+\input{ai-use}
+
+For Design~B, Claude Code searched for engines with a certified 30-second rating, matched the rotor to the selected engine, repeated all calculations of the main design with the inputs of Design~B, and wrote
+the text, the figures and the drawings of this report from the results. It also wrote the comparison in Chapter~\ref{sec:10}.
+\end{document}

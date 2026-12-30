@@ -47,13 +47,13 @@ _TEXT_PT = 9.5  # 8 pt on paper when the 7.4 in wide drawing is printed 160 mm w
 def _dim(
     ax: Axes, p0: tuple[float, float], p1: tuple[float, float], text: str, **kw: object
 ) -> None:
-    """Dimension line with arrows at both ends and a label 2 pt off its middle."""
+    """Dimension line with arrows at both ends and a label 3 to 4 pt off its middle."""
     ax.annotate("", p0, p1, arrowprops={"arrowstyle": "<->", "color": _INK, "lw": 0.9})
     mid = (0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1]))
     style: dict[str, Any] = {"ha": "center", "va": "bottom", "fontsize": _TEXT_PT, "color": _INK}
     style.update(kw)
-    side = {"left": (2, 0), "right": (-2, 0)}.get(style["ha"], (0, 2))
-    offset = (0, -2) if style["va"] == "top" else side
+    side = {"left": (4, 0), "right": (-4, 0)}.get(style["ha"], (0, 3))
+    offset = (0, -4) if style["va"] == "top" else side
     ax.annotate(text, mid, offset, textcoords="offset points", **style)
 
 
@@ -117,7 +117,7 @@ def _front(ax: Axes, dims: dict[str, float]) -> None:
         va="top",
     )
     half = 0.5 * dims["sponson_span_m"]
-    _dim(ax, (-half, -1.9), (half, -1.9), f"sponsons {dims['sponson_span_m']:.2f} m", va="top")
+    _dim(ax, (-half, -2.35), (half, -2.35), f"sponsons {dims['sponson_span_m']:.2f} m", va="top")
     ax.axhline(0.0, color=_INK, lw=0.8)
 
 
@@ -132,8 +132,8 @@ def _plan(ax: Axes, dims: dict[str, float]) -> None:
     tail_x, rt = MR_HUB_STATION_M + TAIL_ARM_M, 0.5 * dims["tail_rotor_diameter_m"]
     ax.plot([tail_x - rt, tail_x + rt], [-TAIL_LATERAL_OFFSET_M] * 2, color=_INK, lw=2.4)
     ax.text(
-        tail_x - rt,
-        -TAIL_LATERAL_OFFSET_M - 0.25,
+        HORIZONTAL_TAIL_LE_X_M + chord + 0.25,
+        -TAIL_LATERAL_OFFSET_M - 0.3,
         f"TR Ø {2 * rt:.2f} m",
         ha="left",
         va="top",
@@ -176,8 +176,8 @@ def fig_dimensions(data: dict[str, Any], path: Path) -> Path:
     span = (MR_HUB_STATION_M - r - 1.6, MR_HUB_STATION_M + TAIL_ARM_M + 2.4)
     for ax, xlim, ylim in (
         (side, span, (-2.1, 5.8)),
-        (front, (-r - 0.3, r + 0.3), (-2.9, 5.5)),
-        (plan, (_X[0] - 1.6, _X[-1] + 1.8), (-3.1, 2.9)),
+        (front, (-r - 0.3, r + 0.3), (-3.9, 5.8)),
+        (plan, (_X[0] - 1.6, _X[-1] + 2.4), (-3.1, 2.9)),
     ):
         ax.set_xlim(*xlim)
         ax.set_ylim(*ylim)

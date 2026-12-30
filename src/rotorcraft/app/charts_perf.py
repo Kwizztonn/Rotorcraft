@@ -153,7 +153,7 @@ def fig_speed_altitude(d: Data, path: Path) -> Path:
     ref_v(fig, vlrc, f"V<sub>LRC</sub> {vlrc:.0f} kt", GREY, dash="dot", pos="bottom left")
     fig.update_xaxes(title_text="True airspeed, MGW, ISA+15 (kt)", range=[100, 220])
     fig.update_yaxes(title_text="Pressure altitude (m)", range=[0, 4600], tickformat=",.0f")
-    fig.update_layout(legend=legend_box(0.02, 0.66))
+    fig.update_layout(legend=legend_box(0.33, 0.98))
     return save(fig, path, 7.0, 4.4)
 
 

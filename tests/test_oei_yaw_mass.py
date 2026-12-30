@@ -16,7 +16,7 @@ OEI = Powerplant().ratings(0.0).oei30_kw
 
 
 REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
-    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None, tip=None),
+    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None, tip=None, rpm=248.0),
     TailRotor(3.30, 25.0),
     REV31_HUB_HEIGHT_M,
 )

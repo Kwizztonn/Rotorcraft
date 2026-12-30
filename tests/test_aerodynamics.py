@@ -17,8 +17,8 @@ from rotorcraft.core.hover import hover_bemt
 from rotorcraft.core.rotor import RotorDesign, blade_mesh
 
 MGW = 10374.579262349642
-MGW_REV38 = 9613.66
-V_LRC_M_S = 165.375 * KNOT_M_S
+MGW_REV40 = 9669.54
+V_LRC_M_S = 163.5 * KNOT_M_S
 
 
 def test_momentum_inflow_limits():
@@ -64,16 +64,16 @@ def test_linear_inflow_is_larger_behind_the_hub():
 
 def test_inflow_gradient_sets_lateral_cyclic_and_rear_stall_peak(baseline):
     # More downwash over the tail needs more pitch there: A_1 > 0 with theta = ... + A_1 cos psi.
-    s = level_flight(baseline.design.aircraft, MGW_REV38, 1830.0, V_LRC_M_S, retain=True).rotor
+    s = level_flight(baseline.design.aircraft, MGW_REV40, 1830.0, V_LRC_M_S, retain=True).rotor
     mesh = blade_mesh(baseline.design.aircraft.rotor)
-    assert s.cyclic_vec_deg[0] == pytest.approx(0.31, abs=0.01)  # printed to two decimals
+    assert s.cyclic_vec_deg[0] == pytest.approx(0.32, abs=0.01)  # printed to two decimals
     lifting = (mesh.x[:, None] >= 0.45) & (s.fields["vt"] > 0.0) & (s.fields["dt"] > 0.0)
     peak = np.unravel_index(np.argmax(np.where(lifting, s.fields["load"], 0.0)), lifting.shape)
     assert np.degrees(mesh.psi_rad[peak[1]]) == pytest.approx(246.0, abs=1.9)  # half a cell
 
 
 REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
-    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None, tip=None),
+    RotorDesign(twist_deg=-14.0, taper=0.82, airfoils=None, tip=None, rpm=248.0),
     TailRotor(3.30, 25.0),
     REV31_HUB_HEIGHT_M,
 )
@@ -82,31 +82,31 @@ REV2 = AircraftModel(  # Rev2 planform and surrogate polar (airfoils=None)
 def test_stall_screen_ignores_sections_that_carry_no_lift(baseline):
     # A station at the edge of the reverse-flow region (0.47R, psi ~ 268 deg) sees U_T of a few
     # m/s, so its C_l is large while its thrust is about zero; it must not set the stall ratio.
-    s = level_flight(baseline.design.aircraft, MGW_REV38, 1830.0, V_LRC_M_S, retain=True).rotor
+    s = level_flight(baseline.design.aircraft, MGW_REV40, 1830.0, V_LRC_M_S, retain=True).rotor
     f, x = s.fields, blade_mesh(baseline.design.aircraft.rotor).x
     screen = (x[:, None] >= 0.45) & (f["vt"] > 0.0)
     lifting = np.where(screen & (f["dt"] > 0.0), f["load"], 0.0)
     assert np.max(np.where(screen, f["load"], 0.0)) > 1.2  # the artefact is in the field
     assert s.stall_ratio_max == pytest.approx(np.max(lifting), rel=1e-12)  # same array maximum
-    # 0.90 at 0.92R, psi 246 deg: slide value, two decimals.
-    assert s.stall_ratio_max == pytest.approx(0.90, abs=0.005)
+    # 0.95 at 0.92R, psi 246 deg: report value, two decimals.
+    assert s.stall_ratio_max == pytest.approx(0.95, abs=0.005)
     assert x[np.unravel_index(lifting.argmax(), lifting.shape)[0]] > 0.85
 
 
 def test_panel_stall_curves_are_smooth_where_the_envelope_kinks(baseline):
-    # Regression (instructor, 24 Dec 2026): the peak-over-the-disc curve bends sharply near 125 kt.
+    # Regression (instructor, 24 Dec 2026): the peak-over-the-disc curve bends sharply near 120 kt.
     # The peak jumps from the inner SC1095 end (0.47R) to the outer SC1095 panel (0.86R); the outer
     # panel alone is smooth and governs cruise.
     ac = baseline.design.aircraft
     kts = np.arange(100.0, 156.0, 5.0)
-    states = [level_flight(ac, MGW_REV38, 1830.0, k * KNOT_M_S, retain=True).rotor for k in kts]
+    states = [level_flight(ac, MGW_REV40, 1830.0, k * KNOT_M_S, retain=True).rotor for k in kts]
     panels = [panel_stall_ratios(ac.rotor, s) for s in states]
     inner, middle, outer = (np.array([p[i] for p in panels]) for i in range(3))
     peak = np.array([s.stall_ratio_max for s in states])
     # The panels cover the whole screened span, so their maximum is the disc maximum.
     np.testing.assert_allclose(np.max([inner, middle, outer], axis=0), peak, rtol=1e-12)
-    assert np.all(peak[kts <= 120.0] == inner[kts <= 120.0])
-    assert np.all(peak[kts >= 130.0] == outer[kts >= 130.0])
+    assert np.all(peak[kts <= 115.0] == inner[kts <= 115.0])
+    assert np.all(peak[kts >= 120.0] == outer[kts >= 120.0])
     # Slope change between 5-kt steps: 0.015 at the envelope kink; a smooth curve stays under a
     # third of that.
     bend = np.max(np.abs(np.diff(peak, 2)))
@@ -117,9 +117,9 @@ def test_panel_stall_curves_are_smooth_where_the_envelope_kinks(baseline):
 def test_panel_stall_ratios_need_a_retained_layout_state(baseline):
     ac = baseline.design.aircraft
     with pytest.raises(ModelInputError, match="retain"):
-        panel_stall_ratios(ac.rotor, level_flight(ac, MGW_REV38, 1830.0, V_LRC_M_S).rotor)
+        panel_stall_ratios(ac.rotor, level_flight(ac, MGW_REV40, 1830.0, V_LRC_M_S).rotor)
     plain = replace(ac.rotor, airfoils=None)
-    state = level_flight(replace(ac, rotor=plain), MGW_REV38, 1830.0, V_LRC_M_S, retain=True).rotor
+    state = level_flight(replace(ac, rotor=plain), MGW_REV40, 1830.0, V_LRC_M_S, retain=True).rotor
     with pytest.raises(ModelInputError, match="layout"):
         panel_stall_ratios(plain, state)
 

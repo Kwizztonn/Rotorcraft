@@ -55,6 +55,7 @@ Requirement Verification and Design Trade Studies|Sensitivity|Engine and Fuel Da
 Final Configuration and Conclusions|Final Performance Parameters|Summary of Individual Technical Contribution|Main Findings and Design Limitations|Future Work"""  # noqa: E501
 CASES = [("group", GROUP), ("individual", INDIVIDUAL), ("performance", PERFORMANCE)]
 KINDS = [kind for kind, _ in CASES]
+TEXTS = [*KINDS, "design_b"]  # numbers of Design B: tests/test_design_b_report.py
 
 
 def _text(kind: str, pattern: str = "*.tex") -> str:
@@ -113,7 +114,8 @@ def test_corrected_statements_of_the_final_review_follow_the_results_file() -> N
     d = read_json(REVIEW)
     group, layout = _text("group"), _text("individual")
     flap = d["flapping"]
-    edge = {m: d["cat_a"]["deck"][m]["brief"]["deck_clearance_m"] for m in ("m1", "m2")}
+    edge = {f"{d['cat_a']['deck'][m]['brief']['deck_clearance_m']:.1f} m" for m in ("m1", "m2")}
+    assert len(edge) == 1  # Rev. 4.0: both missions round to one clearance, given once
     five, six = (
         next(r["stall_lrc"] for r in d["trades"]["count"] if (r["blades"], r["chord_m"]) == key)
         for key in ((5, 0.49), (6, 0.49))
@@ -123,7 +125,7 @@ def test_corrected_statements_of_the_final_review_follow_the_results_file() -> N
         "cyclic pitch": f"up to {cyclic}$^{{\\circ}}$ of cyclic pitch",
         "collective pitch": f"{flap['hover_collective_max_deg']:.1f}$^{{\\circ}}$ of collective",
         "blade number at cruise speed": f"{five:.2f} for five and {six:.2f} for six blades",
-        "deck edge": f"{edge['m1']:.1f} m ({edge['m2']:.1f} m in M2)",
+        "deck edge": f"clear the deck edge by {edge.pop()}, the same as in M2",
     }
     assert {name: value for name, value in expected.items() if value not in group} == {}
     assert f"{cyclic}\\textdegree{{}} cyclic pitch" in layout
@@ -201,7 +203,7 @@ def test_reports_name_the_brief_version_and_the_design_rating() -> None:
 
 @pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
 def test_full_tanks_and_the_spare_cell_volume_stay_apart() -> None:
-    # 2,404 L is what the cells hold; full tanks are the Mission 2 fuel, so 45 L stay empty.
+    # 2,404 L is what the cells hold; full tanks are the Mission 2 fuel, so 37 L stay empty.
     d = read_json(REVIEW)
     cell_l, start = d["packaging"]["fuel_cell_usable_l"], d["cg"]["m2"][0]
     spare_kg = cell_l * FUEL_DENSITY_KG_L - start["fuel_kg"]
@@ -215,7 +217,7 @@ def test_full_tanks_and_the_spare_cell_volume_stay_apart() -> None:
         assert not re.search(r"2,404 L usable|Usable fuel volume", _text(kind))
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", TEXTS)
 def test_generators_are_never_placed_on_the_gearbox(kind: str) -> None:
     # Section 7.3 has one starter-generator on each engine; only the pumps use the gearbox.
     assert not re.search(r"(?i)generators and hydraulic pumps (on|run from) the", _text(kind))
@@ -286,9 +288,12 @@ def test_category_a_numbers_match_the_results_file() -> None:
     cat, landing = d["cat_a"], d["oei"]["landing"]
     text = _text("group")
     runway, deck = cat["runway"]["brief"], cat["deck"]["m1"]
+    # Rev. 4.0: the faster decision point (17.5 m/s) removes the dip below the point itself.
+    assert runway["continued"]["height_min_m"] == pytest.approx(runway["tdp_height_m"])
     expected = {
         "runway TDP speed": f"{runway['tdp_speed_m_s']:.1f} m/s",
-        "runway lowest height": f"sinks to {runway['continued']['height_min_m']:.1f} m",
+        "runway lowest height": f"TDP is at {runway['tdp_height_m']:.0f} m and "
+        f"{runway['tdp_speed_m_s']:.1f} m/s. In continued flight the aircraft does not sink below",
         "rejected distance": f"stops {runway['rejected_distance_m']:.0f} m",
         "deck TDP": f"{deck['brief']['tdp_height_m']:.1f} m above the deck",
         "certificate descent": f"{-deck['certificate']['continued']['height_min_m']:.0f} m below",
@@ -299,7 +304,7 @@ def test_category_a_numbers_match_the_results_file() -> None:
     assert {name: value for name, value in expected.items() if value not in text} == {}
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", TEXTS)
 def test_no_internal_or_superseded_wording(kind: str) -> None:
     # Rev2/Rev3.x and ADR are repository names; the numbers belong to the December review draft.
     banned = r"Rev2|Rev3|\bADR\b|sliding door|9,650|1,976\.5|2,434|review\.json|TODO|Claude|Codex"
@@ -341,15 +346,21 @@ def test_statements_that_contradicted_each_other_follow_the_results_file() -> No
     assert f"stand at $x={tail['x_front_m']:.2f}$ m" in layout
     assert f"{tail['pitch_deg']:.1f}$^{{\\circ}}$ nose up" in group
     assert f"tilt {tail['pitch_deg']:.1f}\\textdegree{{}} nose-up" in layout
-    for case in d["static_stability"]:  # the rotor as a whole works against the fuselage
+    rotor: dict[float, list[float]] = {}  # the rotor as a whole at the CG limits, kN m/rad
+    for case in d["static_stability"]:
         parts = case["pitch_nm_rad"]
-        assert parts["thrust_offset"] + parts["thrust_tilt"] + parts["h_force"] + parts["hub"] < 0.0
         assert parts["fuselage"] > 0.0
+        if case["mass_kg"] == pytest.approx(d["mgw_kg"]):
+            whole = sum(parts[k] for k in ("thrust_offset", "thrust_tilt", "h_force", "hub"))
+            rotor.setdefault(case["x_cg_m"], []).append(whole / 1000.0)
+    front, rear = rotor[min(rotor)], rotor[max(rotor)]
+    assert f"\\textminus{-max(front):.0f} to \\textminus{-min(front):.0f} kN m/rad" in group
+    assert f"\\textminus{-min(rear):.0f} to +{max(rear):.0f} kN m/rad" in group
     matrix = group[group.index("label{tab:8-matrix}") :].split("bottomrule")[0]
     counts = [matrix.count(f"& {status} &") for status in ("Met", "Analysis", "Concept")]
     assert counts == [6, 13, 1]
     assert "six are met directly, thirteen by analysis and one as a concept" in group
-    # The aircraft arrives with 9,202 kg; 9,185 kg is the mass after the landing minute.
+    # The aircraft arrives with 9,254 kg; 9,238 kg is the mass after the landing minute.
     m1, m2 = (f"{d[m]['deck_kg']:,.0f} kg" for m in ("m1", "m2"))
     assert f"After the landing the aircraft has {m1} in M1 and {m2} in M2" in layout
     assert f"triangles mark the mass after the landing on the vessel, {m1} and {m2}" in _text(

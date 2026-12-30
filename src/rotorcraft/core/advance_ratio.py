@@ -43,7 +43,7 @@ __all__ = [
 
 FloatArray = npt.NDArray[np.float64]
 _SWEEP_KT = range(20, 190, 10)  # and V_LRC, V_max
-_RPM_SWEEP = (230.0, 240.0, 248.0, 260.0, 270.0)  # no trim solution at V_LRC with 220 rpm
+_RPM_SWEEP = (230.0, 238.0, 244.0, 248.0, 260.0, 270.0)  # no trim solution at V_LRC with 220 rpm
 _COLD_DAY_OFFSET_K = -55.0  # -40 degC at sea level
 _DAYS = (  # label, altitude m, ISA offset K
     ("Cruise 1830 m, ISA+15", CRUISE_ALTITUDE_M, DELTA_ISA_K),

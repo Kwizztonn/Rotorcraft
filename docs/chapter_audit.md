@@ -1,6 +1,7 @@
 # Rev3.8 freeze audit: Design Brief first, textbooks second
 
-Date: 2026-12-19 (round 20, ADR 0021). Numbers updated on 2026-12-29 to Rev3.9 (ADR 0034).
+Date: 2026-12-19 (round 20, ADR 0021). Numbers updated on 2026-12-29 to Rev3.9 (ADR 0034). This record stays at Rev3.9; the Rev4.0 values (ADR 0037) are in
+`docs/assumptions.md` and no verdict changes with them.
 
 ## 1. Design Brief (governing constraint)
 

@@ -2,91 +2,91 @@
  {
   "case": "base",
   "constants": {},
-  "mgw_kg": 9613.858150084714,
-  "empty_kg": 6354.12616241506,
-  "tank_kg": 1922.3319876696537,
+  "mgw_kg": 9669.541032587302,
+  "empty_kg": 6403.769654068788,
+  "tank_kg": 1928.3713785185132,
   "m2_pax": 10,
-  "m2_margin_kg": 64.09557643002265,
-  "oei_hover_margin_kw": 16.84464124361375,
-  "yaw_margin": 0.15338315451489382
+  "m2_margin_kg": 59.16304296312666,
+  "oei_hover_margin_kw": 13.544241214899557,
+  "yaw_margin": 0.13451167311674306
  },
  {
   "case": "profile drag CD0 +10 %",
   "constants": {
    "MR_CD0": 0.010450000000000001
   },
-  "mgw_kg": 9638.746062039481,
-  "empty_kg": 6356.8718827756775,
-  "tank_kg": 1944.4741792638038,
+  "mgw_kg": 9693.93894061613,
+  "empty_kg": 6406.4564332910895,
+  "tank_kg": 1950.0825073250403,
   "m2_pax": 10,
-  "m2_margin_kg": 51.93712644652865,
-  "oei_hover_margin_kw": -25.86328348184952,
-  "yaw_margin": 0.13070557498214352
+  "m2_margin_kg": 47.4279263584794,
+  "oei_hover_margin_kw": -27.3707724378919,
+  "yaw_margin": 0.1131190368169781
  },
  {
   "case": "profile drag CD2 +10 %",
   "constants": {
    "MR_CD2": 0.0121
   },
-  "mgw_kg": 9620.62811015408,
-  "empty_kg": 6354.873270051143,
-  "tank_kg": 1928.354840102938,
+  "mgw_kg": 9676.462792051128,
+  "empty_kg": 6404.532118911367,
+  "tank_kg": 1934.530673139761,
   "m2_pax": 10,
-  "m2_margin_kg": 60.99491816745115,
-  "oei_hover_margin_kw": 7.390081503152487,
-  "yaw_margin": 0.14780638598725648
+  "m2_margin_kg": 56.006606721930154,
+  "oei_hover_margin_kw": 3.794758533658296,
+  "yaw_margin": 0.1288702650421354
  },
  {
   "case": "kappa hover +5 %",
   "constants": {
    "MR_HOVER_INDUCED_FACTOR": 1.10775
   },
-  "mgw_kg": 9613.858150084714,
-  "empty_kg": 6354.12616241506,
-  "tank_kg": 1922.3319876696537,
+  "mgw_kg": 9669.541032587302,
+  "empty_kg": 6403.769654068788,
+  "tank_kg": 1928.3713785185132,
   "m2_pax": 10,
-  "m2_margin_kg": 64.09557643002265,
-  "oei_hover_margin_kw": -67.69482552968748,
-  "yaw_margin": 0.10901362172658868
+  "m2_margin_kg": 59.16304296312666,
+  "oei_hover_margin_kw": -72.00699655600738,
+  "yaw_margin": 0.09049731834094876
  },
  {
   "case": "kappa forward +5 %",
   "constants": {
    "MR_FORWARD_INDUCED_FACTOR": 1.218
   },
-  "mgw_kg": 9625.416688160285,
-  "empty_kg": 6355.401619365182,
-  "tank_kg": 1932.6150687951026,
+  "mgw_kg": 9681.416398453313,
+  "empty_kg": 6405.077676448226,
+  "tank_kg": 1938.9387220050871,
   "m2_pax": 10,
-  "m2_margin_kg": 60.52288923946372,
-  "oei_hover_margin_kw": 14.529926917549346,
-  "yaw_margin": 0.11843858817098907
+  "m2_margin_kg": 55.235230788178484,
+  "oei_hover_margin_kw": 11.15202584472172,
+  "yaw_margin": 0.0997600798621161
  },
  {
   "case": "wake skew 0.88 (Drees)",
   "constants": {
    "MR_WAKE_SKEW": 0.88
   },
-  "mgw_kg": 9613.883649425761,
-  "empty_kg": 6354.128976739585,
-  "tank_kg": 1922.3546726861764,
+  "mgw_kg": 9669.566857358683,
+  "empty_kg": 6403.772499111241,
+  "tank_kg": 1928.3943582474417,
   "m2_pax": 10,
-  "m2_margin_kg": 64.08723862191954,
-  "oei_hover_margin_kw": 16.839485002543825,
-  "yaw_margin": 0.15337926265580948
+  "m2_margin_kg": 59.15477435945081,
+  "oei_hover_margin_kw": 13.538972266948804,
+  "yaw_margin": 0.134507770655228
  },
  {
   "case": "hover download 7 %",
   "constants": {
    "DOWNLOAD_FRACTION": 0.07
   },
-  "mgw_kg": 9614.054073217532,
-  "empty_kg": 6354.147786100613,
-  "tank_kg": 1922.5062871169189,
+  "mgw_kg": 9669.740819954412,
+  "empty_kg": 6403.791664018695,
+  "tank_kg": 1928.5491559357165,
   "m2_pax": 10,
-  "m2_margin_kg": 64.06180428309659,
-  "oei_hover_margin_kw": -34.461763932268695,
-  "yaw_margin": 0.12591339948385083
+  "m2_margin_kg": 59.1213873772121,
+  "oei_hover_margin_kw": -38.568734619898805,
+  "yaw_margin": 0.10716435806573732
  },
  {
   "case": "side area x2, yaw volume x3",
@@ -94,104 +94,104 @@
    "SIDE_AREA_M2": 18.0,
    "YAW_MOMENT_VOLUME_M3": 60.599999999999994
   },
-  "mgw_kg": 9613.858150084714,
-  "empty_kg": 6354.12616241506,
-  "tank_kg": 1922.3319876696537,
+  "mgw_kg": 9669.541032587302,
+  "empty_kg": 6403.769654068788,
+  "tank_kg": 1928.3713785185132,
   "m2_pax": 10,
-  "m2_margin_kg": 64.09557643002265,
-  "oei_hover_margin_kw": 16.84464124361375,
-  "yaw_margin": 0.1332324827404332
+  "m2_margin_kg": 59.16304296312666,
+  "oei_hover_margin_kw": 13.544241214899557,
+  "yaw_margin": 0.11522673138329309
  },
  {
   "case": "driveline efficiency 0.95",
   "constants": {
    "DRIVELINE_EFFICIENCY": 0.95
   },
-  "mgw_kg": 9631.732549114822,
-  "empty_kg": 6356.098354875617,
-  "tank_kg": 1938.2341942392054,
+  "mgw_kg": 9687.496837603398,
+  "empty_kg": 6405.747215284565,
+  "tank_kg": 1944.3496223188326,
   "m2_pax": 10,
-  "m2_margin_kg": 55.323766242670644,
-  "oei_hover_margin_kw": -29.795831142886982,
-  "yaw_margin": 0.15065996833730866
+  "m2_margin_kg": 50.313588042736626,
+  "oei_hover_margin_kw": -33.21304017433249,
+  "yaw_margin": 0.1318032718818376
  },
  {
   "case": "accessories 60 kW",
   "constants": {
    "ACCESSORY_POWER_KW": 60.0
   },
-  "mgw_kg": 9622.748164621229,
-  "empty_kg": 6355.107197205331,
-  "tank_kg": 1930.2409674158976,
+  "mgw_kg": 9678.50570854169,
+  "empty_kg": 6404.757122954731,
+  "tank_kg": 1936.348585586959,
   "m2_pax": 10,
-  "m2_margin_kg": 59.828888562767446,
-  "oei_hover_margin_kw": 0.0652419477382864,
-  "yaw_margin": 0.15202752196645353
+  "m2_margin_kg": 54.91394595437848,
+  "oei_hover_margin_kw": -3.264607967081247,
+  "yaw_margin": 0.13315822767694452
  },
  {
   "case": "climb power factor +10 %",
   "constants": {
    "CLIMB_POWER_FACTOR": 1.2320000000000002
   },
-  "mgw_kg": 9614.956766388634,
-  "empty_kg": 6354.247412930879,
-  "tank_kg": 1923.3093534577542,
+  "mgw_kg": 9670.620290028774,
+  "empty_kg": 6403.8885507791565,
+  "tank_kg": 1929.331739249617,
   "m2_pax": 10,
-  "m2_margin_kg": 64.05044531857072,
-  "oei_hover_margin_kw": 16.674490530667754,
-  "yaw_margin": 0.15321549541549562
+  "m2_margin_kg": 59.11660096671804,
+  "oei_hover_margin_kw": 13.375540915955753,
+  "yaw_margin": 0.1343486006972281
  },
  {
   "case": "tail-rotor FM 0.63",
   "constants": {
    "TAIL_FIGURE_OF_MERIT": 0.63
   },
-  "mgw_kg": 9621.35840235588,
-  "empty_kg": 6354.953852451183,
-  "tank_kg": 1929.004549904697,
+  "mgw_kg": 9677.226815575359,
+  "empty_kg": 6404.616269180882,
+  "tank_kg": 1935.2105463944768,
   "m2_pax": 10,
-  "m2_margin_kg": 60.26209746936351,
-  "oei_hover_margin_kw": -4.7195694231158996,
-  "yaw_margin": 0.15223928548901755
+  "m2_margin_kg": 55.196037969265745,
+  "oei_hover_margin_kw": -8.549630406620054,
+  "yaw_margin": 0.1333511577027091
  },
  {
   "case": "tail-rotor CD0 +50 %",
   "constants": {
    "TAIL_PROFILE_CD0": 0.015
   },
-  "mgw_kg": 9615.7775118458,
-  "empty_kg": 6354.337992935381,
-  "tank_kg": 1924.0395189104179,
+  "mgw_kg": 9671.475844503915,
+  "empty_kg": 6403.982800206313,
+  "tank_kg": 1930.0930442976019,
   "m2_pax": 10,
-  "m2_margin_kg": 63.21105629600265,
-  "oei_hover_margin_kw": 12.764078767746469,
-  "yaw_margin": 0.1530902662731244
+  "m2_margin_kg": 58.288427326807636,
+  "oei_hover_margin_kw": 9.457403370214706,
+  "yaw_margin": 0.13421935461260048
  },
  {
   "case": "tail-rotor effectiveness 0.70",
   "constants": {
    "TAIL_WIND_EFFECTIVENESS": 0.7
   },
-  "mgw_kg": 9613.858150084714,
-  "empty_kg": 6354.12616241506,
-  "tank_kg": 1922.3319876696537,
+  "mgw_kg": 9669.541032587302,
+  "empty_kg": 6403.769654068788,
+  "tank_kg": 1928.3713785185132,
   "m2_pax": 10,
-  "m2_margin_kg": 64.09557643002265,
-  "oei_hover_margin_kw": 16.84464124361375,
-  "yaw_margin": 0.07649094421390079
+  "m2_margin_kg": 59.16304296312666,
+  "oei_hover_margin_kw": 13.544241214899557,
+  "yaw_margin": 0.058877561575626736
  },
  {
   "case": "drag area +10 %",
   "constants": {
    "DRAG_GROWTH_FACTOR": 1.32
   },
-  "mgw_kg": 9644.999296663504,
-  "empty_kg": 6357.561408718835,
-  "tank_kg": 1950.0378879446685,
+  "mgw_kg": 9701.406404675663,
+  "empty_kg": 6407.278347958485,
+  "tank_kg": 1956.7280567171779,
   "m2_pax": 10,
-  "m2_margin_kg": 44.985250277633554,
-  "oei_hover_margin_kw": 11.22417470284654,
-  "yaw_margin": 0.1486451038320058
+  "m2_margin_kg": 39.48242364077947,
+  "oei_hover_margin_kw": 7.7468299741531155,
+  "yaw_margin": 0.12971199768282204
  },
  {
   "case": "fuel flow x 1.112 (GE part power)",
@@ -199,39 +199,39 @@
    "FUEL_FLOW_INTERCEPT_KG_H": 212.30225469339936,
    "FUEL_FLOW_SLOPE_KG_KWH": 0.256112933014934
   },
-  "mgw_kg": 9780.797465771599,
-  "empty_kg": 6377.914896578001,
-  "tank_kg": 2181.082569193597,
+  "mgw_kg": 9837.423304421653,
+  "empty_kg": 6427.628478346636,
+  "tank_kg": 2187.994826075016,
   "m2_pax": 9,
-  "m2_margin_kg": -5.817020116059524,
-  "oei_hover_margin_kw": -17.523314739605667,
-  "yaw_margin": 0.12832719338478804
+  "m2_margin_kg": -11.245834386072431,
+  "oei_hover_margin_kw": -21.3100149260531,
+  "yaw_margin": 0.10957061035806515
  },
  {
   "case": "vertical tail +50 %",
   "constants": {
    "VERTICAL_TAIL_AREA_M2": 4.800000000000001
   },
-  "mgw_kg": 9630.588383644877,
-  "empty_kg": 6368.634332967251,
-  "tank_kg": 1924.5540506776265,
+  "mgw_kg": 9686.2647523395,
+  "empty_kg": 6418.273742945089,
+  "tank_kg": 1930.5910093944117,
   "m2_pax": 10,
-  "m2_margin_kg": 62.74097135397977,
-  "oei_hover_margin_kw": 12.237214525869149,
-  "yaw_margin": 0.15083398918167035
+  "m2_margin_kg": 57.794198720301125,
+  "oei_hover_margin_kw": 8.89168885162826,
+  "yaw_margin": 0.13198879928584817
  },
  {
   "case": "tank design capacity +10 %",
   "constants": {
    "TANK_DESIGN_CAPACITY_L": 2673.0
   },
-  "mgw_kg": 9617.824101989248,
-  "empty_kg": 6357.882584101354,
-  "tank_kg": 1922.5415178878943,
+  "mgw_kg": 9673.513428894077,
+  "empty_kg": 6407.525987372277,
+  "tank_kg": 1928.5874415218,
   "m2_pax": 10,
-  "m2_margin_kg": 63.99893477265354,
-  "oei_hover_margin_kw": 15.713279005326058,
-  "yaw_margin": 0.15277808843566598
+  "m2_margin_kg": 59.06673588153649,
+  "oei_hover_margin_kw": 12.400518522656512,
+  "yaw_margin": 0.13391163360458358
  },
  {
   "case": "fixed systems at the top of the NDARC range",
@@ -240,38 +240,38 @@
    "AFDD_AFCS_LB": 200.0,
    "AFDD_HYDRAULIC_EQUIPMENT_LB": 300.0
   },
-  "mgw_kg": 9733.20182057837,
-  "empty_kg": 6467.062566585348,
-  "tank_kg": 1928.739253993022,
+  "mgw_kg": 9789.054004735246,
+  "empty_kg": 6516.700804585565,
+  "tank_kg": 1934.9532001496814,
   "m2_pax": 10,
-  "m2_margin_kg": 61.2923923976964,
-  "oei_hover_margin_kw": -17.333485652491163,
-  "yaw_margin": 0.13538543446394113
+  "m2_margin_kg": 56.32142045140057,
+  "oei_hover_margin_kw": -20.998839499149653,
+  "yaw_margin": 0.11666958152226137
  },
  {
   "case": "mast tilt 3 deg",
   "constants": {
    "MR_MAST_TILT_DEG": 3.0
   },
-  "mgw_kg": 9613.858150084714,
-  "empty_kg": 6354.12616241506,
-  "tank_kg": 1922.3319876696537,
+  "mgw_kg": 9669.541032587302,
+  "empty_kg": 6403.769654068788,
+  "tank_kg": 1928.3713785185132,
   "m2_pax": 10,
-  "m2_margin_kg": 64.09557643002265,
-  "oei_hover_margin_kw": 16.84464124361375,
-  "yaw_margin": 0.15338315451489382
+  "m2_margin_kg": 59.16304296312666,
+  "oei_hover_margin_kw": 13.544241214899557,
+  "yaw_margin": 0.13451167311674306
  },
  {
   "case": "empty mass +100 kg",
   "constants": {
    "extra_empty_kg": 100.0
   },
-  "mgw_kg": 9733.452681904579,
-  "empty_kg": 6467.2998244981145,
-  "tank_kg": 1928.752857406464,
+  "mgw_kg": 9789.305134455402,
+  "empty_kg": 6516.938042110437,
+  "tank_kg": 1934.9670923449653,
   "m2_pax": 10,
-  "m2_margin_kg": 61.28664740661716,
-  "oei_hover_margin_kw": -17.40562232174534,
-  "yaw_margin": 0.13534805602810196
+  "m2_margin_kg": 56.31535551587476,
+  "oei_hover_margin_kw": -21.071729107773535,
+  "yaw_margin": 0.1166325444460512
  }
 ]

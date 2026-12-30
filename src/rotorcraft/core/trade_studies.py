@@ -29,6 +29,7 @@ from rotorcraft.common.constants import (
     REV2_TAPER_RATIO,
     REV2_TWIST_DEG,
     REV31_HUB_HEIGHT_M,
+    REV39_RPM,
     TEAM_FUEL_FLOW_INTERCEPT_KG_H,
     TEAM_FUEL_FLOW_SLOPE_KG_KWH,
 )
@@ -49,12 +50,14 @@ _CD0_INCREMENT = 0.001
 
 
 def _rev2_rotor(rotor: RotorDesign) -> RotorDesign:
-    return replace(rotor, twist_deg=REV2_TWIST_DEG, taper=REV2_TAPER_RATIO)
+    return replace(rotor, twist_deg=REV2_TWIST_DEG, taper=REV2_TAPER_RATIO, rpm=REV39_RPM)
 
 
 def _waterfall(design: Design) -> list[dict[str, float | str]]:
+    """Close the aircraft after each design step; every step has the airframe drag of the design."""
     rev2_tail = TailRotor(REV2_TAIL_DIAMETER_M, REV2_TAIL_INCREMENT_KG)
-    straight = replace(design.aircraft.rotor, tip=None)  # Rev2-Rev3.3 straight tip
+    rev39_rotor = replace(design.aircraft.rotor, rpm=REV39_RPM)
+    straight = replace(rev39_rotor, tip=None)  # Rev2-Rev3.3 straight tip
     surrogate = replace(straight, airfoils=None)  # Rev2/Rev3 polar
     cap = Conditions(cruise_cap_m_s=REV2_CRUISE_CAP_KT * KNOT_M_S)
     team_law = replace(
@@ -75,7 +78,7 @@ def _waterfall(design: Design) -> list[dict[str, float | str]]:
     rev31 = replace(design, aircraft=rev31_ac)
     steps = (
         (
-            "Rev2 geometry, referred fuel law, f = 2.82 m²",
+            "Rev2 geometry, referred fuel law, airframe of the design",
             replace(rev3, aircraft=AircraftModel(_rev2_rotor(surrogate), rev2_tail, low)),
             cap,
         ),
@@ -94,7 +97,12 @@ def _waterfall(design: Design) -> list[dict[str, float | str]]:
             replace(design, aircraft=rev32_ac),
             Conditions(),
         ),
-        ("+ 20° sweep, 20° anhedral tip (Rev3.4)", design, Conditions()),
+        (
+            "+ 20° sweep, 20° anhedral tip (Rev3.4)",
+            replace(design, aircraft=replace(design.aircraft, rotor=rev39_rotor)),
+            Conditions(),
+        ),
+        ("+ rotor speed 248 -> 244 rpm (Rev4.0)", design, Conditions()),
     )
     out: list[dict[str, float | str]] = []
     for label, case, cond in steps:
@@ -112,7 +120,7 @@ def _yaw_candidates(design: Design, masses: tuple[float, float]) -> dict[str, An
         "Rev2 rotor, Ø3.30": AircraftModel(_rev2_rotor(rotor), rev2_tail),
         "Rev3 rotor, Ø3.30": AircraftModel(rotor, rev2_tail),
         "Rev3 rotor, Ø3.38": design.aircraft,
-        "Rev3 244 rpm, Ø3.38": AircraftModel(replace(rotor, rpm=244.0), tail),
+        "Rev3 248 rpm, Ø3.38": AircraftModel(replace(rotor, rpm=REV39_RPM), tail),
         "Rev3 238 rpm, Ø3.38": AircraftModel(replace(rotor, rpm=238.0), tail),
     }
     winds = tuple(w * KNOT_M_S for w in _YAW_WINDS_KT)

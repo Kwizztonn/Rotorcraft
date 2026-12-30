@@ -11,8 +11,9 @@ from typing import Any
 
 import plotly.graph_objects as go
 import pytest
+from matplotlib.axes import Axes
 
-from rotorcraft.app import charts, charts_mach, charts_perf, charts_rev3
+from rotorcraft.app import charts, charts_mach, charts_perf, charts_rev3, figures_layout
 from rotorcraft.app.figures import FIGURES
 from rotorcraft.app.figures_packaging import cruise_pitch_deg
 from rotorcraft.core import sizing
@@ -112,6 +113,50 @@ def test_hover_line_keeps_hover_apart_from_forward_flight() -> None:
 
 def test_mass_search_limit_is_the_one_of_the_sizing() -> None:
     assert charts_mach.MASS_SEARCH_LIMIT_KG == sizing._MGW_UPPER_KG
+
+
+def _engine_row(name: str, *, closes: bool) -> dict[str, Any]:
+    return {"name": name, "count": 2, "basis": "", "mgw_kg": 9500.0, "closes": closes,
+            "oei_brief_margin_kw": 10.0}  # fmt: skip
+
+
+def test_engine_chart_marks_the_first_row_and_every_engine_that_does_not_close(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    drawn: list[go.Figure] = []
+    monkeypatch.setattr(charts_mach, "save", lambda fig, path, *_: drawn.append(fig) or path)
+    rows = [
+        _engine_row("Selected", closes=True),
+        _engine_row("CT7-8A6", closes=True),
+        _engine_row("Heavy", closes=False),
+        _engine_row("Heavier", closes=False),
+    ]
+    charts_mach.fig_engine_options({"engine_options": rows}, tmp_path / "x.png")
+    bar = drawn[0].data[0]
+    color = dict(zip(bar.y, bar.marker.color, strict=True))
+    assert color["2 × Selected"] == charts.BLUE
+    assert color["2 × CT7-8A6"] == charts_mach.LIGHT
+    assert color["2 × Heavy"] == color["2 × Heavier"] == "white"
+    texts = [a.y for a in drawn[0].layout.annotations if "does not close" in a.text]
+    assert sorted(texts) == ["2 × Heavier", "2 × Heavy"]
+
+
+@needs_review
+@pytest.mark.parametrize("engine", ["CT7-8A6", "RTM322-01/9A C3098"])
+def test_layout_drawing_names_the_engine_of_the_results(
+    review: dict[str, Any], engine: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    labels: list[str] = []
+    real = figures_layout._labels_side
+
+    def spy(ax: Axes, d_value: float, radius: float, name: str) -> None:
+        real(ax, d_value, radius, name)
+        labels.extend(t.get_text() for t in ax.texts)
+
+    monkeypatch.setattr(figures_layout, "_labels_side", spy)
+    first = {**review["engine_options"][0], "name": engine}
+    figures_layout.fig_layout({**review, "engine_options": [first]}, tmp_path / "layout.png")
+    assert sum(f"2 × {engine}," in text for text in labels) == 1
 
 
 @needs_review

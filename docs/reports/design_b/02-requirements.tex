@@ -1,0 +1,106 @@
+\section{Design Requirements and Configuration Selection}\label{sec:2}
+The Brief fixes the missions, the passenger mass, the helideck and the safety rules. Mission~1 sets the cabin and the gross mass; Mission~2
+sets the fuel tanks. A conventional helicopter with one main rotor meets these requirements with the lowest technical risk.
+
+\subsection{Mission One Requirements}\label{sec:2.1}
+The aircraft carries 2~pilots and 16~passengers over 193~km
+(104.2~nm), lands on the helideck, exchanges all passengers and flies back without new fuel \cite[p.~14]{BellVFS2026RFP}. The tanks are
+only partly filled. A passenger with baggage counts 115.6~kg and a pilot 90.7~kg, so the payload is 2,031~kg.
+
+The Brief gives 102.3~kg for a passenger without the 13.6~kg bag in a table note, but a total of 115.6~kg in the mission rules. We use the total.
+
+\subsection{Mission Two Requirements}\label{sec:2.2}
+The aircraft starts at the same gross mass with full tanks and flies 362~km (195.5~nm) out and
+back. The number of passengers is a result, not a requirement: the Brief asks for the largest number that the gross mass allows. Our result is
+10~passengers. Six fewer passengers save 694~kg, and the aircraft carries this mass as additional fuel.
+
+Both missions use the same profile: climb at maximum continuous power to 1,830~m, cruise at the long-range speed, descent at 120~kt, and
+15~minutes on the helideck at 10~\% of continuous power. The aircraft must land with fuel for a 50~km diversion and 30~minutes
+of flight at the best endurance speed. Every segment is at ISA+15 \cite[pp.~14--15]{BellVFS2026RFP}.
+
+\subsection{Hard Requirements and Soft Objectives}\label{sec:2.3}
+The aircraft must meet every hard requirement; a soft objective helps to choose between aircraft that do so.
+Table~\ref{tab:2-hard} lists the hard requirements that shape the design, and Section~\ref{sec:8.5} gives the status of all.
+
+\begin{table}[!htbp]\centering\small\caption{Hard requirements that shape the design \cite{BellVFS2026RFP}. TOP: take-off power; MCP: maximum continuous power.}\label{tab:2-hard}
+\begin{tabularx}{\linewidth}{L{31mm}Ylr}\toprule
+Subject & Requirement & Drives & Brief page\\\midrule
+Helideck & Length with rotors turning up to 20.88~m; mass up to 12,000~kg; deck 35~m above the sea & Rotor, tail & 12\\
+Safety class & Transport Category~A & Whole aircraft & 14, 16\\
+Engine ratings & TOP 110~\%, 2-minute power 126.3~\% and 30-second power 137~\% of MCP; installation loss 4.5~\% & Engine & 20\\
+Engine failure & Land or fly away from the landing decision point; sink rate up to 0.91~m/s & Rotor, engine & 17\\
+Wind & Cyclic and yaw control in hover with 35~kt from any side, lightest and heaviest case & Rotors, balance & 17\\
+Offshore equipment & Floats, two rafts for 18 persons, emergency lights, locator beacon, weather radar, air conditioning & Mass, layout & 16\\
+Daily service & 200 passengers to each ring in 12~h, 40~min at the airport & Fleet & 15\\\bottomrule
+\end{tabularx}\end{table}
+
+The soft objectives come from the cost section of the Brief: simple design, low empty mass, acceptable risk, mature technology, easy
+maintenance and mission effectiveness \cite[p.~16]{BellVFS2026RFP}.  Mature technology and maintenance are also criteria of the decision matrix (Section~\ref{sec:2.6}).
+
+\subsection{Reference Aircraft and Benchmarking}\label{sec:2.4}
+With 9,456~kg Design~B lies between the Bell~525 and the H225. It is 10~\% heavier than the AW189 and 21~\% heavier than the H175,
+which also seat~16 (Table~\ref{tab:2-reference}).
+
+\begin{table}[!htbp]\centering\small\caption{Reference helicopters in order of gross mass. Data from the team note \cite{Team3EngineReview2026}; S-92A
+also \cite{LockheedS92A2023}.}\label{tab:2-reference}
+\begin{tabularx}{\linewidth}{Yrrrrrr}\toprule
+Aircraft & Gross mass & Offshore & Rotor & Main & Length, rotors & Disc loading\\
+ & (kg) & seats & diameter (m) & blades & turning (m) & (kg/m$^2$)\\\midrule
+AW139 & 6,400 & 12 & 13.80 & 5 & 16.66 & 42.8\\
+H175 & 7,800 & 16 & 14.80 & 5 & 18.06 & 45.3\\
+AW189 & 8,600 & 16 & 14.60 & 5 & 17.57 & 51.4\\
+Bell 525 & 9,300 & 16 & 16.61 & 5 & 19.75 & 42.9\\
+\textbf{Design B} & \textbf{9,456} & \textbf{16} & \textbf{17.16} & \textbf{6} & \textbf{20.85} & \textbf{40.9}\\
+H225 & 11,160 & 19 & 16.20 & 5 & 19.50 & 54.1\\
+S-92A & 12,020 & 19 & 17.17 & 4 & 20.88 & 51.9\\\bottomrule
+\end{tabularx}\end{table}
+
+The comparison confirms two choices. In this group the length with rotors turning is on average 1.21 times the rotor diameter, so the
+20.88~m limit allows a rotor of about 17~m, and Design~B uses this space. Its disc loading (gross mass divided by rotor disc area) is the lowest of the group;
+a low value reduces the hover power.
+
+The comparison also gives a warning. Our empty mass is 66~\% of the gross mass, but the manufacturer brochure gives 60~\% for the H175 (typical offshore empty mass 4,701~kg of 7,800~kg) \cite[p.~18]{AirbusH175Brochure}. Our estimate comes from
+statistical equations for existing helicopters \cite[Sec.~19]{Johnson2012NDARC} and takes no credit for composite parts. We keep the heavier
+value until suppliers confirm the masses; Section~\ref{sec:4.9} gives the breakdown.
+
+\textbf{Market and competitors.} The offshore fleet has 165~S-92, 47~AW189 and 46~H175. Gearbox shortages kept just over 30~S-92 on the ground at the worst point, and
+an analyst expects a market of about 300~offshore helicopters in ten years, 44~\% of them of the size of the AW189 and H175 \cite{Perry2025Offshore}. These two types are our main competitors: they also seat~16, are in service and weigh less. Our design must win
+customers with the missions of the Brief; the competitors were not calculated for these missions.
+
+\subsection{Alternative Configurations}\label{sec:2.5}
+We compared four configurations for the same cabin and the same helideck.
+\begin{itemize}
+\item \textbf{Conventional helicopter:} one main rotor and a tail rotor. The technology is mature, but the tail rotor uses power in hover.
+\item \textbf{Tandem helicopter:} two lifting rotors. No power goes to a tail rotor, but a long shaft must keep the rotors synchronised.
+\item \textbf{Tiltrotor:} two rotors that tilt forward for cruise. It is fast, but wide on the helideck and complex.
+\item \textbf{Compound helicopter:} a helicopter with an additional propulsor. It is faster, but it needs more installed power and more empty mass.
+\end{itemize}
+
+\subsection{Configuration Decision Matrix}\label{sec:2.6}
+The conventional helicopter has the highest score, 4~points against 3 for the tandem. Table~\ref{tab:2-matrix} shows the scores: +1 is an
+advantage, 0 is neutral and \textminus1 is a disadvantage, and all criteria have the same weight. The scores are judgements of the team, not calculated values.
+
+\begin{table}[!htbp]\centering\small\caption{Decision matrix for the four configurations (scores by the team).}\label{tab:2-matrix}
+\begin{tabularx}{\linewidth}{Yrrrr}\toprule
+Criterion & Conventional & Tandem & Tiltrotor & Compound\\\midrule
+Size with rotors turning & 0 & 0 & \textminus1 & 0\\
+Long-range cruise potential & 0 & 0 & +1 & +1\\
+Experience with Category~A and engine failure & +1 & +1 & 0 & 0\\
+Seat capacity at the target mass & +1 & +1 & 0 & 0\\
+Technology maturity & +1 & +1 & \textminus1 & \textminus1\\
+Cost and maintenance & +1 & 0 & \textminus1 & \textminus1\\
+Speed of the daily cycle & 0 & 0 & +1 & +1\\\midrule
+\textbf{Total} & \textbf{+4} & \textbf{+3} & \textbf{\textminus1} & \textbf{0}\\\bottomrule
+\end{tabularx}\end{table}
+
+The result depends on the weights. Without the maintenance criterion, the conventional helicopter and the tandem are equal with 3~points. If both
+speed criteria count three times, the compound helicopter also reaches 4~points and the tiltrotor 3. But speed has a limited value here: 10~\% less flight time
+saves 16~minutes in Mission~2, which is 7~\% of a cycle of 216~minutes with the stop at the airport.
+
+\subsection{Rationale for the Selected Configuration}\label{sec:2.7}
+We selected the conventional helicopter for both designs because it can meet the hard requirements with proven technology. All reference aircraft in
+Table~\ref{tab:2-reference} have this configuration, so data for mass, power and maintenance exist. One main gearbox above the cabin combines
+both engines, and the fuel stays close to the centre of gravity.
+
+The choice has a price. The tail rotor takes 186~kW, or 9.0~\% of the installed hover power, and it needs a shaft and two more gearboxes. The
+ tail also adds length. We accept both, because the aircraft still fits the helideck, although with only 0.03~m of margin, and 802~kW remain between the hover power and the continuous power of both engines.

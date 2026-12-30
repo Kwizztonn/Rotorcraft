@@ -1,118 +1,118 @@
 [
  {
   "item": "Take-off mass, kg",
-  "design": 9613.858150084714,
-  "larger": 9648.953925425685
+  "design": 9669.541032587302,
+  "larger": 9687.447060631876
  },
  {
   "item": "Empty mass, kg",
-  "design": 6354.12616241506,
-  "larger": 6384.184848390931
+  "design": 6403.769654068788,
+  "larger": 6419.146240211611
  },
  {
   "item": "Usable fuel, L",
-  "design": 2359.210608072524,
-  "larger": 2365.392451136146
+  "design": 2366.6225405838263,
+  "larger": 2369.7268358904594
  },
  {
   "item": "Drag area, m2",
-  "design": 2.8199052916332925,
-  "larger": 2.8541052916332923
+  "design": 2.9246086027786435,
+  "larger": 2.9417086027786437
  },
  {
   "item": "Hover power, kW",
-  "design": 2216.269455444742,
-  "larger": 2226.789407471019
+  "design": 2221.6691778212103,
+  "larger": 2227.0871645431766
  },
  {
   "item": "Cruise power, mission 1 outbound, kW",
-  "design": 1958.7296604895096,
-  "larger": 1967.5518889891923
+  "design": 1952.6896943050142,
+  "larger": 1956.7388201145327
  },
  {
   "item": "Trip fuel, mission 1, kg",
-  "design": 914.8912678362711,
-  "larger": 918.8052717760025
+  "design": 920.572319320047,
+  "larger": 922.5286043159581
  },
  {
   "item": "Trip fuel, mission 2, kg",
-  "design": 1555.7974736017907,
-  "larger": 1562.9235054202975
+  "design": 1566.7333301356402,
+  "larger": 1570.3295430121889
  },
  {
   "item": "Fuel margin, mission 2, kg",
-  "design": 64.09557643002265,
-  "larger": 60.9947571768796
+  "design": 59.16304296312666,
+  "larger": 57.58731983002798
  },
  {
   "item": "Long-range cruise speed, m/s",
-  "design": 85.07716444836359,
-  "larger": 84.9038840997462
+  "design": 84.09181702661373,
+  "larger": 83.9981428773348
  },
  {
   "item": "Maximum speed at 1830 m, kt",
-  "design": 189.6665465089314,
-  "larger": 188.87011764952783
+  "design": 187.95699225902527,
+  "larger": 187.5676240855992
  },
  {
   "item": "Best climb at sea level, m/s",
-  "design": 17.008587261737624,
-  "larger": 16.888022029547823
+  "design": 16.93537577121976,
+  "larger": 16.87415250715013
  },
  {
   "item": "Hover ceiling, engine power, m",
-  "design": 2958.984375,
-  "larger": 2923.828125
+  "design": 2912.109375,
+  "larger": 2894.53125
  },
  {
   "item": "Hover ceiling, tail rotor, m",
-  "design": 1119.140625,
-  "larger": 1078.125
+  "design": 978.515625,
+  "larger": 960.9375
  },
  {
   "item": "OEI hover margin, mission 1, kW",
-  "design": 16.84464124361375,
-  "larger": 7.219921047053049
+  "design": 13.544241214899557,
+  "larger": 8.58180960250911
  },
  {
   "item": "OEI climb at V_TOSS, m/s",
-  "design": 2.021558464770406,
-  "larger": 1.9340804702392111
+  "design": 2.0169673045601844,
+  "larger": 1.9722966772087929
  },
  {
   "item": "Runway take-off distance, m",
-  "design": 225.51014369823992,
-  "larger": 227.01014369823997
+  "design": 228.6139895666005,
+  "larger": 230.84285470542756
  },
  {
   "item": "CG, front limit, m",
-  "design": 6.515532088685244,
-  "larger": 6.540743994278518
+  "design": 6.533988447910288,
+  "larger": 6.546751332499506
  },
  {
   "item": "CG, rear limit, m",
-  "design": 6.686303493731741,
-  "larger": 6.712925613295058
+  "design": 6.705206598486493,
+  "larger": 6.718685523045183
  },
  {
   "item": "CG at 6838 kg, m",
-  "design": 6.786517370461073,
-  "larger": 6.816196073200903
+  "design": 6.807165505676601,
+  "larger": 6.822166539016619
  },
  {
   "item": "Flapping aft, largest, deg",
-  "design": 6.257265872991742,
-  "larger": 5.963809441142038
+  "design": 6.1878146347251715,
+  "larger": 6.035085855980492
  },
  {
   "item": "Body pitch at 135 kt, deg",
-  "design": -4.821113476233138,
-  "larger": -4.567163370596061
+  "design": -4.860833345115986,
+  "larger": -4.72734913145518
  },
  {
   "item": "Smallest margin of the door frame",
-  "design": 0.08367937930149338,
-  "larger": 0.08025054877456506
+  "design": 0.08422719359009578,
+  "larger": 0.08247330249232054
  },
  {
   "item": "Aircraft in the fleet",
@@ -121,12 +121,12 @@
  },
  {
   "item": "Fuel per day, kg",
-  "design": 43009.53595390734,
-  "larger": 43202.93864149398
+  "design": 43302.10675387341,
+  "larger": 43399.462716351234
  },
  {
   "item": "Price of one aircraft, US$ of 2025",
-  "design": 31171776.432231102,
-  "larger": 31240082.083338324
+  "design": 31284494.044500917,
+  "larger": 31319312.121201336
  }
 ]

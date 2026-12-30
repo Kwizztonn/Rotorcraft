@@ -1,26 +1,26 @@
 \section{Mass and Balance}\label{app:C}
-This appendix gives the inputs of the mass and CG calculation in Sections~\ref{sec:4.9} and~\ref{sec:4.10}. The empty mass is 6,354.1~kg with a statistical error of $\pm119.8$~kg (1.9~\%), and the
-CG stays between $x=6.516$ and 6.686~m in all mission cases. Section~\ref{sec:8.3} shows the sizing steps that lead to this mass.
+This appendix gives the inputs of the mass and CG calculation in Sections~\ref{sec:4.9} and~\ref{sec:4.10}. The empty mass is 6,403.8~kg with a statistical error of $\pm121.2$~kg (1.9~\%), and the
+CG stays between $x=6.534$ and 6.705~m in all mission cases. Section~\ref{sec:8.3} shows the sizing steps that lead to this mass.
 
-\textbf{Mass groups.} Table~\ref{tab:C-groups} lists the twelve groups with their CG stations. The moment sum is 44,018~kg\,m, so the empty CG is at $44{,}018/6{,}354.1=6.928$~m. The equations are the statistical
+\textbf{Mass groups.} Table~\ref{tab:C-groups} lists the twelve groups with their CG stations. The moment sum is 44,497~kg\,m, so the empty CG is at $44{,}497/6{,}403.8=6.949$~m. The equations are the statistical
 AFDD equations in \cite[Sec.~19]{Johnson2012NDARC}. Avionics and cabin have no equation. For them we check the team value against the published range of the same source.
 
 \begin{table}[!htbp]\centering\small\caption{Empty mass groups: mass $m_i$, average error of the equations, and CG station.}\label{tab:C-groups}
 \begin{tabularx}{\linewidth}{Yrrrrr}\toprule
 Group & $m_i$ (kg) & Share (\%) & Error (kg) & $x_i$ (m) & $z_i$ (m)\\\midrule
-Fuselage, sponsons, boom and empennage & 1,258.9 & 19.8 & $\pm74.2$ & 6.92 & 1.87\\
-Main rotor blades and hub & 837.3 & 13.2 & $\pm52.0$ & 6.85 & 4.55\\
-Tail rotor & 68.2 & 1.1 & $\pm11.4$ & 17.05 & 3.10\\
-Gearboxes, shafts, mast and rotor brake & 1,023.8 & 16.1 & $\pm72.1$ & 7.67 & 3.50\\
-Engines and installation & 689.8 & 10.9 & $\pm15.3$ & 7.35 & 3.47\\
-Landing gear & 307.8 & 4.8 & $\pm21.0$ & 7.02 & 0.53\\
+Fuselage, sponsons, boom and empennage & 1,276.5 & 19.9 & $\pm74.8$ & 7.00 & 1.87\\
+Main rotor blades and hub & 827.5 & 12.9 & $\pm51.4$ & 6.85 & 4.55\\
+Tail rotor & 69.1 & 1.1 & $\pm11.5$ & 17.05 & 3.10\\
+Gearboxes, shafts, mast and rotor brake & 1,033.2 & 16.1 & $\pm72.8$ & 7.67 & 3.50\\
+Engines and installation & 726.9 & 11.4 & $\pm21.0$ & 7.35 & 3.55\\
+Landing gear & 309.0 & 4.8 & $\pm21.1$ & 7.02 & 0.53\\
 Fuel system & 167.7 & 2.6 & $\pm2.0$ & 6.80 & 1.02\\
-Flight controls and hydraulics & 390.7 & 6.1 & $\pm11.7$ & 6.42 & 2.10\\
-Avionics, electrical system, APU and wiring & 489.9 & 7.7 & range 490 to 1,383 & 5.35 & 1.70\\
-Cabin, seats and doors & 570.0 & 9.0 & range 386 to 748 & 5.60 & 1.65\\
-Offshore and emergency equipment & 385.0 & 6.1 & fixed & 7.10 & 1.50\\
+Flight controls and hydraulics & 383.9 & 6.0 & $\pm11.2$ & 6.42 & 2.10\\
+Avionics, electrical system, APU and wiring & 489.9 & 7.6 & range 490 to 1,383 & 5.35 & 1.70\\
+Cabin, seats and doors & 570.0 & 8.9 & range 386 to 748 & 5.60 & 1.65\\
+Offshore and emergency equipment & 385.0 & 6.0 & fixed & 7.10 & 1.50\\
 Allowance for growth & 165.0 & 2.6 & fixed & 6.85 & 1.80\\\midrule
-Empty aircraft & 6,354.1 & 100.0 & $\pm119.8$ & 6.928 & 2.542\\\bottomrule
+Empty aircraft & 6,403.8 & 100.0 & $\pm121.2$ & 6.949 & 2.553\\\bottomrule
 \end{tabularx}\end{table}
 
 \textbf{Example of an equation.} The body mass (in lb, with the maximum gross weight $W$ in lb, the wetted area $S$ in ft$^2$ and the length $l$ in ft) is
@@ -28,55 +28,57 @@ Empty aircraft & 6,354.1 & 100.0 & $\pm119.8$ & 6.928 & 2.542\\\bottomrule
 W_\mathrm{body}=25.41\,(1.1627)(1.1437)\left(\frac{W}{1000}\right)^{0.4879}\left(\frac{n_z W}{1000}\right)^{0.2075}S^{0.1676}\,l^{0.1512}.
 \label{eq:C-body}
 \end{equation}
-The two factors in brackets stand for a landing gear on the body and for a retractable gear, and $n_z=1.5\times3.5=5.25$ is the ultimate load factor. With $W=21{,}195$~lb, $S=1{,}487$~ft$^2$ and $l=56.8$~ft the result is
-2,497~lb or 1,132.4~kg. A share of 6~\% (67.9~kg) for crash protection is added. The rest of the group is the stabiliser (31.4~kg) and the fin (27.1~kg). Table~\ref{tab:C-items} lists the main items of the other groups.
+The two factors in brackets stand for a landing gear on the body and for a retractable gear, and $n_z=1.5\times3.5=5.25$ is the ultimate load factor. With $W=21{,}318$~lb, $S=1{,}487$~ft$^2$ and $l=56.8$~ft the result is
+2,507~lb or 1,137.0~kg. A share of 6~\% (68.2~kg) for crash protection is added. The rest of the group is the stabiliser (44.2~kg) and the fin (27.1~kg). Table~\ref{tab:C-items} lists the main items of the other groups.
 
 \begin{table}[!htbp]\centering\small\caption{Main items inside the groups.}\label{tab:C-items}
 \begin{tabularx}{\linewidth}{L{31mm}Y}\toprule
 Group & Items (kg)\\\midrule
-Main rotor & Six blades 472.3; hub 365.0\\
-Drive system & Gearboxes and rotor shaft 928.4; tail drive shafts 47.5; longer mast 27.8; rotor brake 20.1\\
-Engines & Two engines 491.8; cowling 67.9; accessories 65.2; engine mounts 45.4; air intakes 19.4\\
-Landing gear & Basic gear 250.0; retraction 20.0; crash protection 37.8\\
+Main rotor & Six blades 467.2; hub 360.3\\
+Drive system & Gearboxes and rotor shaft 938.1; tail drive shafts 48.0; longer mast 27.8; rotor brake 19.2\\
+Engines & Two engines 491.8; cowling 105.1; accessories 65.2; engine mounts 45.4; air intakes 19.4\\
+Landing gear & Basic gear 251.0; retraction 20.1; crash protection 38.0\\
 Fuel system & Cells 43.5; lines, pumps and valves 124.3\\
-Controls, hydraulics & Rotor controls 187.1; hydraulic equipment 99.3; automatic flight control 53.3; cockpit controls 51.0\\\bottomrule
+Controls, hydraulics & Rotor controls 180.9; hydraulic equipment 98.6; automatic flight control 53.3; cockpit controls 51.0\\\bottomrule
 \end{tabularx}\end{table}
 
-\textbf{Error of the sum.} We treat the errors $\sigma_i$ of the first eight groups as independent and add them as squares: $\sigma=\sqrt{\sum\sigma_i^2}=119.8$~kg. This number covers only the scatter of the equations. It does not cover the
-avionics and cabin ranges. The allowance for growth is also almost used: the roof floats need about 40~kg, the door frame 111.5~kg and the smooth outer skins 10.3~kg, so 3~kg of 165~kg remain.
+\textbf{Error of the sum.} We treat the errors $\sigma_i$ of the first eight groups as independent and add them as squares: $\sigma=\sqrt{\sum\sigma_i^2}=121.2$~kg. This number covers only the scatter of the equations. It does not cover the
+avionics and cabin ranges. The allowance for growth is also almost used: the roof floats need about 40~kg, the door frame 111.5~kg and the smooth outer skins 8.3~kg, so 5~kg of 165~kg remain.
 
 \textbf{Balance at take-off.} Table~\ref{tab:C-takeoff} is the worked example for Eq.~(\ref{eq:4-cg}) in Mission~1.
 
 \begin{table}[!htbp]\centering\small\caption{CG calculation for the Mission~1 take-off.}\label{tab:C-takeoff}
 \begin{tabularx}{\linewidth}{Yrrrr}\toprule
 Item & Mass (kg) & $x$ (m) & $z$ (m) & Moment $m\,x$ (kg\,m)\\\midrule
-Empty aircraft & 6,354.1 & 6.928 & 2.542 & 44,018\\
-Two pilots, 90.7~kg each & 181.4 & 2.10 & 1.82 & 381\\
-16 passengers, 102.0~kg each & 1,632.0 & 5.135 & 1.84 & 8,380\\
-16 bags, 13.6~kg each & 217.6 & 8.52 & 1.55 & 1,854\\
-Fuel & 1,228.7 & 6.635 & 1.07 & 8,153\\\midrule
-Take-off & 9,613.9 & 6.531 & 2.199 & 62,786\\\bottomrule
+Empty aircraft & 6,403.8 & 6.949 & 2.553 & 44,497\\
+Two pilots, 90.7~kg each & 181.4 & 2.100 & 1.820 & 381\\
+16 passengers, 102.0~kg each & 1,632.0 & 5.135 & 1.840 & 8,380\\
+16 bags, 13.6~kg each & 217.6 & 8.520 & 1.550 & 1,854\\
+Fuel & 1,234.8 & 6.635 & 1.070 & 8,193\\\midrule
+Take-off & 9,669.5 & 6.547 & 2.207 & 63,305\\\bottomrule
 \end{tabularx}\end{table}
 
-\textbf{Loading cases.} Table~\ref{tab:C-cg} gives the CG and the wheel loads. The ship is the FPSO. The landing rows are the masses after the landing: Mission~1 arrives with 9,202~kg, and the landing burns 16~kg. The lowest flight mass is the empty aircraft with the crew and the reserve fuel of Mission~2. In Mission~2 ten passengers can choose from 16 seats, so we checked all 8,008 combinations. The lateral case adds the worst seating, all bags
-0.40~m to one side and a fuel difference of 100~kg. At the Mission~2 take-off there is no difference, because both cells are filled to the same stop. If the 45~L margin were used on one side, the difference would be 36~kg, $|y_\mathrm{CG}|$ 0.062~m and the main wheel load 37.2~kN. The load on the nose gear follows from the moment about the main wheels, $R_\mathrm{n}=m g\,(8.15-x_\mathrm{CG})/6.20$, with the wheelbase of 6.20~m.
+\textbf{Loading cases.} Table~\ref{tab:C-cg} gives the CG and the wheel loads. The ship is the FPSO. The landing rows are the masses after the landing: Mission~1 arrives with 9,254~kg, and the landing burns 16~kg. The lowest flight mass is the empty aircraft with the crew and the reserve fuel of Mission~2. In Mission~2 ten passengers can choose from 16 seats, so we checked all 8,008 combinations. The lateral case adds the worst seating, all bags
+0.40~m to one side and a fuel difference of 100~kg. At the Mission~2 take-off there is no difference, because both cells are filled to the same stop. If the 37~L margin were used on one side, the difference would be 30~kg, $|y_\mathrm{CG}|$ 0.061~m and the main wheel load 37.5~kN. The load on the nose gear follows from the moment about the main wheels, $R_\mathrm{n}=m g\,(8.15-x_\mathrm{CG})/6.20$, with the wheelbase of 6.20~m.
 
 \begin{table}[!htbp]\centering\small\caption{Loading cases: mass, CG range and static wheel loads. The mast is at $x=6.85$~m.}\label{tab:C-cg}
 \begin{tabularx}{\linewidth}{Yrrrrrrr}\toprule
 Case & Mass & Fuel & $x_\mathrm{CG}$ & Side $|y_\mathrm{CG}|$ & $z_\mathrm{CG}$ & Nose gear & Main wheel\\
  & (kg) & (kg) & (m) & (m) & (m) & (kN) & (kN)\\\midrule
-M1 take-off & 9,613.9 & 1,228.7 & 6.531 & 0.028 & 2.199 & 24.6 & 35.5\\
-M1 ship landing & 9,185.4 & 800.3 & 6.526 & 0.029 & 2.252 & 23.6 & 33.9\\
-M1 airport landing & 8,699.0 & 313.8 & 6.520 & 0.030 & 2.318 & 22.4 & 32.1\\
-M1 reserves used & 8,385.1 & 0.0 & 6.516 & 0.010 & 2.364 & 21.7 & 30.5\\
-M2 take-off & 9,613.9 & 1,922.3 & 6.544--6.676 & 0.056 & 2.146 & 22.4--24.4 & 37.0\\
-M2 ship landing & 8,857.0 & 1,165.5 & 6.536--6.680 & 0.081 & 2.238 & 20.6--22.6 & 34.7\\
-M2 airport landing & 8,058.1 & 366.5 & 6.527--6.684 & 0.089 & 2.353 & 18.7--20.7 & 31.7\\
-M2 reserves used & 7,755.6 & 64.1 & 6.522--6.686 & 0.084 & 2.404 & 18.0--20.0 & 30.4\\
-Lowest flight mass & 6,838.0 & 302.4 & 6.787 & 0.026 & 2.458 & 14.7 & 26.6\\\bottomrule
+M1 take-off & 9,669.5 & 1,234.8 & 6.547 & 0.027 & 2.207 & 24.5 & 35.9\\
+M1 ship landing & 9,238.1 & 803.4 & 6.543 & 0.029 & 2.260 & 23.5 & 34.3\\
+M1 airport landing & 8,749.0 & 314.2 & 6.538 & 0.030 & 2.327 & 22.3 & 32.4\\
+M1 reserves used & 8,434.8 & 0.0 & 6.534 & 0.010 & 2.374 & 21.6 & 30.8\\
+M2 take-off & 9,669.5 & 1,928.4 & 6.560--6.692 & 0.055 & 2.154 & 22.3--24.3 & 37.3\\
+M2 ship landing & 8,906.8 & 1,165.6 & 6.554--6.696 & 0.080 & 2.247 & 20.5--22.5 & 35.0\\
+M2 airport landing & 8,102.8 & 361.6 & 6.546--6.703 & 0.088 & 2.364 & 18.6--20.6 & 32.0\\
+M2 reserves used & 7,800.3 & 59.2 & 6.542--6.705 & 0.082 & 2.414 & 17.8--19.8 & 30.7\\
+Lowest flight mass & 6,887.6 & 302.5 & 6.807 & 0.026 & 2.469 & 14.6 & 26.9\\\bottomrule
 \end{tabularx}\end{table}
 
-\textbf{Heights of the groups.} Since Rev.~3.9 the $z$ stations of the first five groups come from the drawing: the skin of the body and the sponsons, the two hubs, the gearbox and the engines. This raised the CG at take-off
-from 2.01 to 2.20~m; the longitudinal CG did not change. Two stations differ a little from the drawing. The fuel system is at $x=6.80$~m, 0.165~m behind the centre of the cells. Its feed lines run aft to the engines, but this station is an estimate; it changes $x_\mathrm{CG}$ by 3~mm. The bags are at 8.52~m, and the centre of the drawn bay is at 8.475~m; this changes $x_\mathrm{CG}$ by 1~mm.
+\textbf{Heights of the groups.} The $z$ stations of the first five groups come from the drawing: the skin of the body and the sponsons, the two hubs, the gearbox and the engines. The input check of Appendix~\ref{app:H.7} changed them: the CG at take-off
+went up from 2.01 to 2.20~m, and the longitudinal CG did not change. Two stations differ a little from the drawing. The fuel system is at $x=6.80$~m, 0.165~m behind the centre of the cells. Its feed lines run aft to the engines, but this station is an estimate; it changes $x_\mathrm{CG}$ by 3~mm. The bags are at 8.52~m, and the centre of the drawn bay is at 8.475~m; this changes $x_\mathrm{CG}$ by 1~mm.
 
-\textbf{Rotor inertia.} The rotor dynamics in Section~\ref{sec:3.7} use $472.3/6=78.7$~kg for one blade. The polar moment of inertia of the six blades is 11,101~kg\,m$^2$, or 1,850~kg\,m$^2$ for each blade.
+\textbf{Changes of Rev.~4.0.} The empty mass is 49.7~kg higher than in Rev.~3.9. The wider cowling adds 37.2~kg, the larger stabiliser 12.8~kg, the gearbox, the gear and the body follow the higher gross mass and torque, and the slower rotor needs 9.8~kg less for blades and hub and 6.8~kg less for its controls. The empty CG moved 0.021~m aft, because the stabiliser and the cowling are behind the mast.
+
+\textbf{Rotor inertia.} The rotor dynamics in Section~\ref{sec:3.7} use $467.2/6=77.9$~kg for one blade. The polar moment of inertia of the six blades is 10,981~kg\,m$^2$, or 1,830~kg\,m$^2$ for each blade.

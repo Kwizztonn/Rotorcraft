@@ -1,5 +1,6 @@
 """Alternative engines: fuel law, three-engine OEI, closure and the no-closure case."""
 
+import re
 from dataclasses import replace
 
 import pytest
@@ -70,13 +71,27 @@ def test_output_speed_of_the_option_reaches_the_gearbox_mass() -> None:
 
 
 @pytest.mark.slow
-def test_too_heavy_powerplant_raises_a_sizing_error(baseline: SizedDesign) -> None:
-    del baseline  # only warms the power-grid cache shared by both tests
-    with pytest.raises(SizingError, match="does not close"):
-        size_design(Design(powerplant=option_powerplant(_BY_NAME["T408"])))
-    huge = replace(_BY_NAME["T408"], dry_mass_kg=3000.0)
-    with pytest.raises(SizingError):
-        size_design(Design(powerplant=option_powerplant(huge)))
+@pytest.mark.parametrize(
+    ("engine", "dry_mass_kg", "message"),
+    [
+        # The engine of the design, only heavier: 1,200 kg each leaves the reserve 565 kg short
+        # at the 11.8 t search limit; with 3,000 kg each the cabin load itself does not fit.
+        ("CT7-8A6", 1200.0, "Mission 1 does not close below 11800 kg: -565 kg"),
+        ("CT7-8A6", 3000.0, "payload exceeds MGW 11800.0 kg with 16 passengers"),
+        # At part load the fuel flow of the T408 hardly rises with power, so the best-range
+        # speed runs out of the speed grid of the model before the mass question is reached.
+        ("T408", None, "V_LRC above the 100.3 m/s power grid"),
+    ],
+)
+def test_too_heavy_powerplant_raises_a_sizing_error(
+    baseline: SizedDesign, engine: str, dry_mass_kg: float | None, message: str
+) -> None:
+    del baseline  # only warms the power-grid cache shared by the cases
+    option = _BY_NAME[engine]
+    if dry_mass_kg is not None:
+        option = replace(option, dry_mass_kg=dry_mass_kg)
+    with pytest.raises(SizingError, match=re.escape(message)):
+        size_design(Design(powerplant=option_powerplant(option)))
 
 
 @pytest.mark.slow

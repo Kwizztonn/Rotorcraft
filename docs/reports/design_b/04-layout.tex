@@ -1,0 +1,149 @@
+\section{Configuration and Layout}\label{sec:4}
+
+\subsection{Layout Requirements and Design Inputs}\label{sec:4.1}
+The fuselage of 17.67~m holds 16~passengers, their baggage and the offshore equipment, and the centre of
+gravity (CG) stays in a band of 0.17~m ahead of the mast. The Brief sets the cabin load, the deck length and the offshore equipment
+\cite[pp.~12--16]{BellVFS2026RFP}. The other groups set the inputs: rotors (Chapter~\ref{sec:3}), engines and gearboxes (Chapter~\ref{sec:5}) and
+a fuel mass of 1,856~kg (Chapter~\ref{sec:6}).
+
+A space check compares what each item needs with what the layout gives. All 14~checked items fit. The tightest are the
+baggage bay (1.49~m$^3$ against 1.47~m$^3$), the aisle (0.52~m against 0.51~m), the bay of the nose wheel (1.28~m against 1.25~m of height) and the float packs
+(154.2~L against 148.8~L). These margins are 1 to 4~\%. The fuel cells (2,404~L against 2,278~L) have 6~\%.
+
+\subsection{Reference Coordinate System}\label{sec:4.2}
+All groups use one right-angled frame: $x$ is positive aft from the nose tip, $y$ is positive to starboard from the centre plane and $z$ is positive
+up from the ground under the extended wheels. The mast axis meets the hub at $x=6.85$~m, $z=4.55$~m, and it is tilted 4.5$^{\circ}$ forward.
+Every station in this report is in this frame.
+
+\subsection{Cockpit and Passenger Cabin Arrangement}\label{sec:4.3}
+The cabin is 4.40~m long, 2.55~m wide and 1.78~m high, and it seats 16~passengers in four rows of four. The rows have a pitch of 0.89~m, which leaves
+0.43~m between a 0.46~m deep seat and the next one. Four 0.44~m seats take 2.32~m of the width, with an aisle of 0.52~m and two 20~mm gaps. CS-29 asks for 0.51~m from
+0.64~m above the floor upward, for 11 to 19~seats \cite[CS~29.815]{EASACS29}. Two pilots sit side by side at $x=2.10$~m. A door of $0.75\times1.62$~m
+on each side is behind the last row, at $x=6.80$ to 7.55~m, so no seat blocks it. Notification~4 (Appendix~\ref{app:A.4}) gives the seat data and the reasons.
+
+\subsection{Baggage Compartment Sizing}\label{sec:4.4}
+The bay gives 1.49~m$^3$ for a need of 1.47~m$^3$. The need follows from the number of bags, a bag volume of 0.08~m$^3$ and
+15~\% for packing loss, both team estimates:
+\begin{equation}
+V_\mathrm{bag}=16\times0.08\times1.15=1.47~\mathrm{m^3},\qquad V_\mathrm{bay}=1.25\times1.70\times0.70=1.49~\mathrm{m^3}.
+\end{equation}
+The bay is behind the cabin at $x=7.85$ to 9.10~m with a hatch at the side. There the 218~kg of bags of Mission~1 balance about 13~\% of the passenger
+moment about the mast. Soft bags are necessary, because the bay is only 0.70~m high.
+
+\subsection{Placement of Major Components}\label{sec:4.5}
+Heavy items sit close to the mast, and items with a safety function are separated (Table~\ref{tab:4-placement}).
+
+\begin{table}[!htbp]\centering\small\caption{Position of the major components. MGB: main gearbox.}\label{tab:4-placement}
+\begin{tabularx}{\linewidth}{L{31mm}rrY}\toprule
+Component & $x$ (m) & $z$ (m) & Reason\\\midrule
+Crew; panel & 2.10; 1.30 & -- & View over the nose; crew mass balances the tail\\
+Cabin & 3.30--7.70 & 1.33--3.11 & Load centre 1.72~m ahead of the mast\\
+MGB & 6.35--7.30 & 3.20--3.80 & Under the hub; mounts on frames F3 and F4\\
+Two engines & 6.75--7.93 & 3.55 & At $y=\pm0.80$~m beside the MGB; separate fire zones\\
+Fuel cells & 5.45--7.82 & 0.65--1.49 & In the sponsons at the CG, outside the cabin\\
+Baggage bay & 7.85--9.10 & 1.24--1.94 & Behind the cabin, balances the passengers\\
+Nose, main gear & 1.95; 8.15 & 0.30 & Both retract aft; wheelbase 6.20~m, track 3.70~m\\
+Float pack, bottle & 7.82--8.43 & 0.65--1.49 & Behind the fuel cell, ahead of the stowed wheel\\
+Stabiliser; fin & 14.64; 16.27 & 2.62; -- & 4.0~m$^2$ and 3.2~m$^2$, on the tail boom\\
+Tail rotor & 17.42 & 3.10 & At $y=-0.45$~m; the disc clears the main rotor\\\bottomrule
+\end{tabularx}\end{table}
+
+The tail drive shaft follows the top of the boom, 0.15~m below the skin line. Both gears swing aft because a wheel that swings forward would meet the
+fuel cell or the rising nose. In an emergency the airflow then does not help to extend them.
+
+\subsection{General Arrangement Drawings}\label{sec:4.6}
+Figure~\ref{fig:4-layout} shows the general arrangement. The fuselage is 2.80~m wide and 2.58~m high, and the sponsons span 4.30~m. All corners of the body lines are blended, and cowling and sponsons have a round nose and a long tapered tail. The belly behind the
+cabin rises at 12.0$^{\circ}$. The flow should stay attached while the rise angle minus the fuselage pitch stays below
+20$^{\circ}$ \cite[Sec.~6.6]{Seddon2011}; we get 17.9$^{\circ}$ at 145~kt and 19$^{\circ}$ at 160~kt. With the most forward CG it is 20.1$^{\circ}$ at 160~kt, just above this value, so the flow behind the cabin may separate there. Appendix~\ref{app:B} contains the drawings and the calculated flow around the body.
+
+\fig[0.88]{b_layout}{4-layout}{General arrangement in side view and plan view, with the positions of Table~\ref{tab:4-placement}.}
+
+\subsection{Rotating Envelope and Helideck Compatibility}\label{sec:4.7}
+The aircraft is 20.85~m long with rotors turning, 0.03~m less than the limit of 20.88~m \cite[p.~12]{BellVFS2026RFP}. The length follows from the main
+rotor radius $R=8.58$~m, the tail rotor radius $R_\mathrm{TR}=1.69$~m, the distance between the rotor shafts $l_\mathrm{TR}=10.57$~m and the offset of
+the tail rotor $y_\mathrm{TR}=0.45$~m:
+\begin{equation}
+D=R+\sqrt{(l_\mathrm{TR}+R_\mathrm{TR})^2+y_\mathrm{TR}^2}=8.58+\sqrt{12.26^2+0.45^2}=20.85~\mathrm{m}.\label{eq:4-dvalue}
+\end{equation}
+The rotor disc starts 1.73~m ahead of the nose, and the tail rotor ends at $x=19.11$~m. The margin of 0.03~m is smaller than a normal building tolerance, so the length must be controlled in the detail design. The gross mass of 9,456~kg is 79~\% of the deck limit of 12,000~kg.
+
+\subsection{Geometric Clearances and Maintenance Access}\label{sec:4.8}
+No blade touches the airframe or the other rotor, even with the main blades at their flapping stop. CS~29.661 asks for this clearance
+but gives no distance \cite{EASACS29}, so the limits in Table~\ref{tab:4-clearance} are team values. The critical case is a
+main blade at the 10$^{\circ}$ stop above the cockpit roof, for example during a rotor start in strong wind. The first hub height of 4.05~m failed this
+case by 0.23~m. We raised the hub by 0.50~m, which adds 27.8~kg and 0.10~m$^2$ of drag area.
+
+\begin{table}[!htbp]\centering\small\caption{Clearances with rigid blades and rigid landing gear.}\label{tab:4-clearance}
+\begin{tabularx}{\linewidth}{Yrr}\toprule
+Clearance & Value & Limit\\\midrule
+Main blade to cowling at 0$^{\circ}$ / 6.4$^{\circ}$ (largest in trim); to cockpit roof at 10$^{\circ}$ (stop) & 0.51 / 0.48; 0.27~m & $>0$\\
+Main rotor disc to tail rotor disc & 0.30~m & 0.30~m\\
+Tail rotor disc to tail boom / to stabiliser & 0.10 / 0.16~m & $>0$\\
+Nose-up angle on the ground until the tail bumper touches & 8.2$^{\circ}$ & 8$^{\circ}$ \cite[Ch.~10]{Prouty1990}\\
+Nose-up angle until the tail rotor touches & 8.5$^{\circ}$ & 8.2$^{\circ}$\\\bottomrule
+\end{tabularx}\end{table}
+
+The engines and the MGB are under one cowling on the roof ($x=5.30$ to 10.30~m). It is 2.60~m wide and its top is 4.00~m above the ground, so the engines, 0.65~m wide and 0.69~m high, fit inside. Also, the tail shaft is close to the top skin of the boom.
+Mechanics can therefore reach the drive system from outside. Panels, steps and removal paths are not
+designed yet. Boom bending and gear compression will reduce these values and must be checked.
+
+\subsection{Mass Estimation and Component Mass Breakdown}\label{sec:4.9}
+The empty mass is 6,263~kg, or 66~\% of the gross mass (Table~\ref{tab:4-mass}). Statistical equations fitted to existing helicopters give the structure,
+drive system, controls, gear and fuel system \cite[Sec.~19]{Johnson2012NDARC}. Engine data and team allowances give the rest. The equations depend on
+the gross mass, so the mass is a result of the sizing loop (Section~\ref{sec:8.3}). If the group errors are independent, their root sum square is
+$\pm$119~kg, or 1.9~\% of the empty mass.
+
+\begin{table}[!htbp]\centering\small\caption{Empty mass by group. E: equation with its standard error; A: team allowance.}\label{tab:4-mass}
+\begin{tabularx}{\linewidth}{Yrrcr}\toprule
+Group & Mass (kg) & Share (\%) & Method & Error (kg)\\\midrule
+Fuselage, sponsons, tail boom, tail surfaces & 1,264 & 20.2 & E & $\pm$74\\
+Gearboxes, shafts, rotor brake, mast & 1,006 & 16.1 & E & $\pm$71\\
+Main rotor blades and hub & 805 & 12.8 & E & $\pm$50\\
+Engines and installation & 693 & 11.1 & E, data & $\pm$21\\
+Cabin: seats, doors, furnishing & 570 & 9.1 & A & 386--748\\
+Avionics, electrical system, auxiliary power unit & 490 & 7.8 & A & 490--1,383\\
+Flight controls and hydraulics & 349 & 5.6 & E & $\pm$9\\
+Offshore equipment & 385 & 6.1 & A & --\\
+Landing gear & 304 & 4.9 & E & $\pm$21\\
+Fuel system & 164 & 2.6 & E & $\pm$2\\
+Allowance for later growth & 165 & 2.6 & A & --\\
+Tail rotor & 68 & 1.1 & E & $\pm$11\\\midrule
+\textbf{Empty mass} & \textbf{6,263} & \textbf{100} & & $\pm$\textbf{119}\\\bottomrule
+\end{tabularx}\end{table}
+
+The H175 is near 60~\% with its typical offshore equipment (Section~\ref{sec:2.4}). Our value also contains a crash and retraction penalty
+and the growth allowance. The largest risk is the avionics group, at the low end of its published range.
+Appendix~\ref{app:C} gives all stations, the main items and one example of the equations.
+
+\subsection{Centre of Gravity and Loading Analysis}\label{sec:4.10}
+In all mission cases the CG stays between $x=6.539$ and 6.714~m, which is 0.14 to 0.31~m ahead of the mast. The CG is the moment sum of all masses $m_i$ at their
+stations $x_i$:
+\begin{equation}
+x_\mathrm{CG}=\sum_i m_i x_i\Big/\sum_i m_i .\label{eq:4-cg}
+\end{equation}
+The calculation covers every fuel state of both missions and, for ten passengers, every seat combination. Figure~\ref{fig:4-cg} shows
+that Mission~1 is a line and Mission~2 is a band, because ten passengers can choose their seats. The minimum-weight case (crew and reserve fuel only)
+is at 6.820~m, still ahead of the mast. The largest lateral offset is 0.09~m; it assumes the worst seating, all bags on
+one side and a fuel difference of 100~kg. The vertical CG is at $z=2.15$ to 2.46~m (Appendix~\ref{app:C}). Section~\ref{sec:8.4} shows that the rotor can trim these cases in a 35~kt wind.
+The aircraft is statically stable in yaw; in pitch, with the most forward CG, the 4.0~m$^2$ stabiliser makes it stable up to about 100~kt and nearly neutral in cruise, so the automatic flight control system must help (Appendix~\ref{app:H.1}).
+
+\fig[0.72]{b_cg}{4-cg}{CG station from take-off to the airport landing. M1: 16~passengers; M2: 10~passengers with any choice of seats.}
+
+\subsection{Fuel Tank and Offshore Equipment Placement}\label{sec:4.11}
+The fuel is in two crash-resistant cells, one in each sponson, with the centre at $x=6.635$~m. This station is close to the CG, so the complete Mission~1 fuel moves
+the CG by only 12~mm. A tank behind the cabin, at the baggage station, would move it by 243~mm, more than the complete band. Notification~5 (Appendix~\ref{app:A.5}) compares the options.
+
+The nose floats are in the nose fairing, and the main floats are folded behind the fuel cells. The two life rafts are at the
+doors, and the inversion-prevention floats are at the roof edges. Section~\ref{sec:7.9} explains how they work together.
+
+\subsection{Structural Attachment and Emergency Access}\label{sec:4.12}
+Four frames carry the main loads. The MGB stands on F3 ($x=6.35$~m) and F4 (7.30~m), the cabin ends at F5 (7.70~m), and the main gear
+trunnions are on F6 (8.15~m). The boom starts at 9.70~m, and the fin spar and the tail gearbox have frames at 16.27 and 17.42~m.
+
+The passenger door cuts frame F4. A door between F3 and F4 would remove the last seat row, and F4 must stay under the gearbox mount. A closed frame around the
+door therefore carries the load to a new frame at $x=6.75$~m and to F5. With 3.5~g, a factor of 1.5 and the hub moment at the
+flapping stop, F4 carries 485~kN. The frame is the one of the main design, 111.5~kg of 7050 aluminium \cite{Alro7050}, inside the
+growth allowance. Its smallest margin of safety rises to 0.11, because the aircraft is lighter. Joints, fatigue, lateral-torsional buckling and crash loads are not checked, and there is no finite-element model.
+
+In an emergency the passengers leave through the two doors and through push-out windows at each row. The number and size of these exits are an open
+item.

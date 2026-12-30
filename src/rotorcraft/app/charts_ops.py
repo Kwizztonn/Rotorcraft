@@ -76,7 +76,8 @@ def fig_oei_static(d: Data, path: Path) -> Path:
     fig.add_hline(y=DECK_MASS_LIMIT_KG / 1000.0, line={"color": GREY, "width": 1})
     fig.update_xaxes(title_text="Airspeed at sea level ISA+15 (kt)", range=[-3, 83])
     title = "Mass held by one engine, 1.37 MCP (t)"
-    fig.update_yaxes(title_text=title, range=[8.6, 12.3])
+    lowest = o["landing"]["m2"]["mass_kg"] / 1000.0 - 0.35  # room for the label below the line
+    fig.update_yaxes(title_text=title, range=[lowest, 12.3])
     return save(fig, path, 7.2, 4.4)
 
 
@@ -86,7 +87,7 @@ def fig_landing(d: Data, path: Path) -> Path:
     t = ld["time_s"]
     floor = 100 * CAT_A_NR_FLOOR
     fig = new(3, 1, shared_xaxes=True, vertical_spacing=0.05, row_heights=[0.46, 0.27, 0.27])
-    power = "required: P(V, w) + load factor + m V dV/dt"
+    power = "required: P(V, w) + load factor + m V dV/dt + m w dw/dt"
     fig.add_trace(line(t, ld["required_kw"], power, BLUE), row=1, col=1)
     available = [ld["available_kw"]] * len(t)
     fig.add_trace(
@@ -97,7 +98,7 @@ def fig_landing(d: Data, path: Path) -> Path:
     fig.add_trace(line(t, 100 * np.array(ld["nr"]), "", PURPLE, showlegend=False), row=2, col=1)
     ref_h(fig, floor, f"team limit {floor:.0f} %", RED, dash="solid", row=2, col=1)
     fig.add_trace(line(t, ld["height_m"], "", GREY, showlegend=False), row=3, col=1)
-    fig.update_yaxes(title_text="Power (kW)", range=[400, 2250], tickformat=",.0f", row=1, col=1)
+    fig.update_yaxes(title_text="Power (kW)", range=[400, 2400], tickformat=",.0f", row=1, col=1)
     fig.update_yaxes(title_text="N<sub>R</sub> (%)", range=[87, 103], dtick=5, row=2, col=1)
     fig.update_yaxes(title_text="Height (m)", range=[-1, 18], dtick=5, row=3, col=1)
     fig.update_xaxes(title_text="Time after engine failure at the LDP (s)", row=3, col=1)

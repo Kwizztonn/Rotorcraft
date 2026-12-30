@@ -33,15 +33,36 @@ print(json.dumps({
 }))
 """
 
+_TAIL_PROBE = """
+import json, sys
+sys.path.insert(0, "scripts")
+import design_b, stabiliser_study
 
-@pytest.fixture(scope="module")
-def probe() -> dict[str, object]:
-    # own process: the script changes the constants before the first import of core
+def full_case(area_m2, aspect, review, make_design):
+    loaded = [name for name in sys.modules if name.startswith("rotorcraft.core.")]
+    stabiliser_study._set_stabiliser(area_m2, aspect)
+    make_design()
+    from rotorcraft.core import airframe_weights, point_performance
+    top = float(point_performance._CURVE_KT[-1])
+    return {"loaded": loaded, "area": airframe_weights.HORIZONTAL_TAIL_AREA_M2, "top": top}
+
+stabiliser_study.full_case = full_case
+print(json.dumps(design_b.run_stabiliser_full({})))
+"""
+
+
+def _run(code: str) -> dict[str, object]:
+    # own process: the scripts change the constants before the first import of core
     run = subprocess.run(
-        [sys.executable, "-c", _PROBE], cwd=ROOT, capture_output=True, text=True, check=True
+        [sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True
     )
     result: dict[str, object] = json.loads(run.stdout.splitlines()[-1])
     return result
+
+
+@pytest.fixture(scope="module")
+def probe() -> dict[str, object]:
+    return _run(_PROBE)
 
 
 def test_design_b_uses_its_own_rotor_and_fuel_law(probe: dict[str, object]) -> None:
@@ -61,16 +82,32 @@ def test_every_study_grid_is_moved(probe: dict[str, object]) -> None:
     assert all(moved.values())
 
 
+def test_complete_stabiliser_case_uses_the_larger_area() -> None:
+    # The core copies the constants at import: loaded too early, it kept 4.0 m^2 and the
+    # "larger" column of the comparison repeated the design.
+    seen = _run(_TAIL_PROBE)
+    assert seen["loaded"] == ["rotorcraft.core.mass"]  # does not use the stabiliser
+    assert seen["area"] == 5.0
+    assert seen["top"] == 200.0  # 205 kt has no trim with the added drag
+
+
+def test_stored_stabiliser_comparison_has_two_different_aircraft() -> None:
+    stored = json.loads((ROOT / "assets" / "design_b.json").read_text(encoding="utf-8"))
+    rows = {row["item"]: row for row in stored["stabiliser_full"]}
+    for item in ("Take-off mass, kg", "Empty mass, kg", "Drag area, m2", "Hover power, kW"):
+        assert rows[item]["larger"] > rows[item]["design"]
+
+
 @pytest.mark.parametrize(
     ("module", "name", "design_value"),
     [
         ("review", "_TRADE_RADII_M", 8.2),
-        ("review", "_TRADE_RPMS", 248.0),
+        ("review", "_TRADE_RPMS", 244.0),
         ("review", "_TRADE_TWISTS_DEG", -18.0),
         ("review", "_TRADE_BLADES", (6, 0.49)),
     ],
 )
-def test_rev39_grids_still_hold_the_frozen_design(
+def test_main_grids_still_hold_the_frozen_design(
     module: str, name: str, design_value: object
 ) -> None:
     assert design_value in getattr(importlib.import_module(f"rotorcraft.core.{module}"), name)

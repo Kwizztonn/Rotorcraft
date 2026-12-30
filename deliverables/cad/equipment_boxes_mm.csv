@@ -1,10 +1,10 @@
 part,x0_mm,x1_mm,y_mm,z0_mm,z1_mm
 Sponson (each side),4700,10000,±1400 to ±2150,620,1520
-Engine/MGB cowling,5300,10300,±950,3200,3850
+Engine/MGB cowling,5300,10300,±1300,3200,4000
 Cabin (inside),3300,7700,±1275,1330,3110
 Cabin door (each side),6800,7550,skin,1330,2950
 Baggage bay,7850,9100,±850,1240,1940
 Fuel cell (each side),5450,7820,±1430 to ±2120,650,1490
-"Engine (each, Ø 400)",6750,7950,axis ±620,3270,3670
+"Engine (each, Ø 650)",6750,7950,axis ±800,3225,3875
 Main gearbox,6350,7300,centred,3200,3800
 "Nose float (stowed, each side)",900,2600,nose fairing,-,-

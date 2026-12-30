@@ -10,23 +10,23 @@ Quantity & M1 & M2\\\midrule
 Distance to the vessel (km) & 193 & 362\\
 Passengers & 16 & 10\\
 Passengers with baggage (kg) & 1,849.6 & 1,156.0\\
-Fuel loaded (kg) & 1,228.7 & 1,922.3\\
-\quad trip, alternate, final reserve (kg) & 914.9, 101.4, 212.4 & 1,555.8, 99.2, 203.3\\
-\quad not planned for use (kg) & 0 & 64.1\\
-Take-off mass (kg) & 9,613.9 & 9,613.9\\
-Mass after landing on the FPSO (kg) & 9,185.4 & 8,857.0\\
-Time from airport to airport, with 15~min on deck (min) & 103.5 & 171.0\\\bottomrule
+Fuel loaded (kg) & 1,234.8 & 1,928.4\\
+\quad trip, alternate, final reserve (kg) & 920.6, 102.2, 212.0 & 1,566.7, 99.8, 202.7\\
+\quad not planned for use (kg) & 0 & 59.2\\
+Take-off mass (kg) & 9,669.5 & 9,669.5\\
+Mass after landing on the FPSO (kg) & 9,238.1 & 8,906.8\\
+Time from airport to airport, with 15~min on deck (min) & 104.2 & 172.4\\\bottomrule
 \end{tabularx}\end{table}
 
 \subsection{Mission One Mass and Loading Conditions}\label{sec:7.2}
-Mission~1 sets the cabin volume and the forward end of the CG range. The useful load is 3,260~kg, and passengers with bags take 57~\% of it. All seats are occupied, so seating cannot correct the CG. The CG moves from 6.531~m at take-off to 6.516~m after the reserve fuel.
+Mission~1 sets the cabin volume and the forward end of the CG range. The useful load is 3,266~kg, and passengers with bags take 57~\% of it. All seats are occupied, so seating cannot correct the CG. The CG moves from 6.547~m at take-off to 6.534~m after the reserve fuel.
 
-The aircraft arrives at the deck with 9,202~kg and has 9,185~kg after the landing, the highest landing mass of both missions. The static nose-gear load is then 23.6~kN, or 26~\% of the weight. The return flight carries the same passenger mass. Section~\ref{sec:5.6} covers lighter loads.
+The aircraft arrives at the deck with 9,254~kg and has 9,238~kg after the landing, the highest landing mass of both missions. The static nose-gear load is then 23.5~kN, or 26~\% of the weight. The return flight carries the same passenger mass. Section~\ref{sec:5.6} covers lighter loads.
 
 \subsection{Mission Two Mass and Loading Conditions}\label{sec:7.3}
-Mission~2 sets the tank volume and the aft end of the CG range. The gross mass is the same, so the longer distance replaces six passengers by 694~kg of extra fuel. Fuel now takes 59~\% of the useful load. The 64~kg that remain after ten passengers are less than one passenger.
+Mission~2 sets the tank volume and the aft end of the CG range. The gross mass is the same, so the longer distance replaces six passengers by 694~kg of extra fuel. Fuel now takes 59~\% of the useful load. The 59~kg that remain after ten passengers are less than one passenger.
 
-Six seats stay empty, and their position moves the take-off CG by 0.132~m. This is more than the effect of all fuel burn. The CG stays ahead of the hub for every seating, so no seating rule is necessary for longitudinal balance. A simple rule still helps: when passengers fill the front rows first, the CG range of both missions shrinks from 0.171 to about 0.03~m.
+Six seats stay empty, and their position moves the take-off CG by 0.131~m. This is more than the effect of all fuel burn. The CG stays ahead of the hub for every seating, so no seating rule is necessary for longitudinal balance. A simple rule still helps: when passengers fill the front rows first, the CG range of both missions shrinks from 0.171 to about 0.03~m.
 
 \subsection{Mission Dependent Layout Constraints}\label{sec:7.4}
 M1 is a volume problem, and M2 is a fuel problem. Table~\ref{tab:7-constraints} shows the condition that controls each part of the layout.
@@ -36,15 +36,15 @@ M1 is a volume problem, and M2 is a fuel problem. Table~\ref{tab:7-constraints} 
 \begin{tabularx}{\linewidth}{L{42mm}YL{44mm}}\toprule
 Layout feature & Controlling condition & Result\\\midrule
 Seats, aisle, baggage bay & M1, 16 passengers with bags & 0.52~m aisle, 1.488~m$^3$ bay\\
-Fuel cells & M2 fuel, 1,922~kg & 2,404~L against 2,359~L\\
-Forward and aft CG & M1 and M2 at the end of reserve & 6.516 and 6.686~m\\
-Gear loads, nose and main & M1 and M2 take-off & 24.6 and 37.0~kN\\
-Added empty mass & M1 approach, 137~\% rule & about 50~kg\\\bottomrule
+Fuel cells & M2 fuel, 1,928~kg & 2,404~L against 2,367~L\\
+Forward and aft CG & M1 and M2 at the end of reserve & 6.534 and 6.705~m\\
+Gear loads, nose and main & M1 take-off, M2 after the climb & 24.5 and 37.4~kN\\
+Added empty mass & M1 approach, 137~\% rule & about 39~kg\\\bottomrule
 \end{tabularx}\end{table}
 
 \subsection{Operational Access and Turnaround Considerations}\label{sec:7.5}
 The layout separates people, bags and fuel, so the three tasks can run at the same time on the ground. Passengers use the cabin doors, bags go into the bay behind the cabin, and the pressure-refuelling port is on the right sponson. Refuelling and boarding on the right side would conflict, so passengers should use the left door at the airport.
 
-The Brief gives 15~min on the deck and 40~min at the airport \cite{BellVFS2026RFP}. The M2 trip fuel is 1,909~L. A pump would need 48~L/min even if it ran for the complete airport stop, so the real flow must be higher. The refuelling rate and the boarding time are not calculated.
+The Brief gives 15~min on the deck and 40~min at the airport \cite{BellVFS2026RFP}. The M2 trip fuel is 1,923~L. A pump would need 48~L/min even if it ran for the complete airport stop, so the real flow must be higher. The refuelling rate and the boarding time are not calculated.
 
-The unloading order matters for balance. If the passengers leave first, the CG moves aft from 6.526 to 6.826~m. If the bags leave first, it moves forward to 6.478~m. Both are safe on the ground, because the main wheels are at 8.15~m. On the deck the rotor turns at idle, so people should walk forward of the door, away from the tail rotor.
+The unloading order matters for balance. If the passengers leave first, the CG moves aft from 6.543 to 6.845~m. If the bags leave first, it moves forward to 6.495~m. Both are safe on the ground, because the main wheels are at 8.15~m. On the deck the rotor turns at idle, so people should walk forward of the door, away from the tail rotor.

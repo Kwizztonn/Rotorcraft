@@ -74,7 +74,7 @@ def test_team_budget_and_validation():
 
 def test_surrogate_polar_reproduces_rev3_hover(rev38_download):
     # airfoils=None is the Rev3 polar (straight tip): the Rev3 golden hover power at the Rev3 MGW.
-    ac = AircraftModel(RotorDesign(airfoils=None, tip=None))
+    ac = AircraftModel(RotorDesign(airfoils=None, tip=None, rpm=248.0))
     assert level_flight(ac, 10371.299026662422, 0.0, 0.0).installed_kw == pytest.approx(
         2446.658916730928, rel=1e-12
     )

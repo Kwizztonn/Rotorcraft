@@ -1,0 +1,137 @@
+\section{Performance}\label{sec:6}
+The aircraft completes both missions with the full reserve. Mission~1 (M1) uses all of its fuel and Mission~2 (M2) keeps 90~kg. The tightest limit is
+the hover with one engine at the vessel.
+
+\subsection{Performance Analysis Inputs and Method}\label{sec:6.1}
+We follow the mission profile of the Brief segment by segment and subtract the burned fuel from the mass. The inputs are the required power
+(Section~\ref{sec:3.5}), the installed engine power (Section~\ref{sec:5.5}) and the fuel flow law (Section~\ref{sec:5.6}), all at ISA+15.
+The mass changes during a segment, so we take the power $P$ at the mean mass and repeat the step five times:
+\begin{equation}
+\Delta m_F=\dot m_f(P)\,\Delta t,\qquad V_c=\frac{\eta\,(P_{MCP}-P_{level})}{k\,m\,g},\qquad SR=\frac{V}{\dot m_f}.\label{eq:6-step}
+\end{equation}
+Here $\Delta m_F$ is the fuel burned in the time $\Delta t$, $\dot m_f$ the fuel flow, $V_c$ the rate of climb, $P_{MCP}$ the maximum continuous power (MCP), $P_{level}$ the
+power for level flight, $\eta=0.97$ the transmission efficiency, $m$ the mass, $g$ the gravity and $V$ the true airspeed. The factor $k=1.12$ for extra losses in climb is an estimate.
+
+Three speeds follow from the specific range $SR$. The best endurance speed $V_{BE}$ has the lowest fuel flow, and the best range speed $V_{BR}$ has the highest $SR$. The
+long-range cruise speed $V_{LRC}$ is the faster speed at which $SR$ is still 99~\% of this maximum \cite{UUM527E-8}.
+The climb uses MCP at $V_{BE}$, and the descent uses 120~kt and 152~m/min. Each take-off and landing counts as one minute at take-off power
+\cite[pp.~14--15]{BellVFS2026RFP}.
+
+\subsection{Hover Climb and Cruise Performance}\label{sec:6.2}
+The aircraft cruises at 160~kt; its limit at 1,830~m is blade stall at 165~kt, so only 5~kt lie between them. At the mean mass of the first M1 cruise (9,278~kg) $V_{BE}$ is 88~kt with 403~kg/h of fuel, $V_{BR}$ is 145~kt with
+503~kg/h, and $V_{LRC}$ is 160~kt with 558~kg/h. So long-range cruise is 15~kt faster than best range and costs 1~\% of the range.
+The curve of the specific range is smooth (Figure~\ref{fig:F-range}). Section~\ref{sec:3.4} gives the hover ceilings, Section~\ref{sec:3.5} the climb rates and Table~\ref{tab:F-speeds} the speeds at other masses.
+
+\textbf{Autorotation.} If both engines stop, the lowest rate of descent is 11.3~m/s at 80~kt at sea level and 11.6~m/s at 90~kt at 1,830~m. From cruise altitude
+this takes about 2.7~minutes. The flare is not calculated.
+
+\subsection{Mission One Analysis}\label{sec:6.3}
+M1 needs 1,162~kg of fuel: 869~kg for the trip and 293~kg for the reserve. It carries 16~passengers over 193~km and back in 1~h~46~min.
+Cruise burns 62~\% of the trip fuel (Table~\ref{tab:6-segments}). The fuel at take-off is exactly the required amount, because
+M1 sets the maximum gross mass (Section~\ref{sec:8.3}). The aircraft arrives at the helideck with 9,064~kg.
+
+\begin{table}[!htbp]\centering\small\caption{Segments of both missions from 9,456~kg at take-off (more data in Appendix~\ref{app:F}).}\label{tab:6-segments}
+\begin{tabularx}{\linewidth}{rYrrrrrrrr}\toprule
+ & & \multicolumn{4}{c}{M1: 16 passengers, 193~km} & \multicolumn{4}{c}{M2: 10 passengers, 362~km}\\\cmidrule(lr){3-6}\cmidrule(l){7-10}
+ & Segment & min & kt & kW & Fuel (kg) & min & kt & kW & Fuel (kg)\\\midrule
+1 & Take-off at the airport & 1.0 & -- & 3,147 & 15.1 & 1.0 & -- & 3,147 & 15.1\\
+2 & Climb to 1,830~m & 2.2 & 83 & 2,614 & 28.0 & 2.2 & 83 & 2,614 & 28.0\\
+3 & Cruise out & 29.0 & 160 & 1,805 & 270.0 & 63.6 & 159 & 1,778 & 585.4\\
+4 & Descent & 12.0 & 120 & 1,020 & 79.5 & 12.0 & 120 & 1,000 & 78.6\\
+5 & Landing on the helideck & 1.0 & -- & 3,147 & 15.1 & 1.0 & -- & 3,147 & 15.1\\
+6 & Passenger exchange & 15.0 & -- & 286 & 61.9 & 15.0 & -- & 286 & 61.9\\
+7 & Take-off from the helideck & 1.0 & -- & 3,147 & 15.1 & 1.0 & -- & 3,147 & 15.1\\
+8 & Climb to 1,830~m & 2.0 & 83 & 2,614 & 25.6 & 1.9 & 80 & 2,614 & 24.0\\
+9 & Cruise back & 29.4 & 158 & 1,729 & 265.5 & 65.0 & 156 & 1,656 & 567.9\\
+10 & Descent & 12.0 & 120 & 990 & 78.1 & 12.0 & 120 & 954 & 76.4\\
+11 & Landing at the airport & 1.0 & -- & 3,147 & 15.1 & 1.0 & -- & 3,147 & 15.1\\\midrule
+ & \textbf{Trip} & \textbf{105.8} & & & \textbf{869.0} & \textbf{175.8} & & & \textbf{1,482.7}\\
+12 & Diversion, 50~km & 11.6 & 140 & 1,483 & 97.0 & 11.6 & 140 & 1,434 & 94.8\\
+13 & Hold, 30~min & 30.0 & 80 & 1,003 & 196.2 & 30.0 & 75 & 931 & 187.8\\
+ & \textbf{Fuel left after the reserve} & & & & \textbf{0.0} & & & & \textbf{90.5}\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Mission Two Analysis}\label{sec:6.4}
+M2 burns 1,483~kg in 2~h~56~min and keeps 90~kg above the reserve. It starts at the same mass as M1, but six empty seats give 694~kg more fuel. Cruise takes
+78~\% of the trip fuel, so M2 depends more on the fuel flow law than M1 does. The arrival mass is 8,749~kg, 314~kg less than in M1.
+
+\subsection{Reserve Fuel Analysis}\label{sec:6.5}
+The reserve is 293~kg in M1 and 283~kg in M2. The Brief defines it as 50~km at $V_{BR}$ and then 30~minutes at $V_{BE}$, both at 915~m, after the return to the airport:
+\begin{equation}
+m_{res}=\dot m_f(V_{BR})\,\frac{50~\mathrm{km}}{V_{BR}}+\dot m_f(V_{BE})\cdot 0.5~\mathrm{h}=\begin{cases}
+502.8\cdot0.193+392.3\cdot0.5=293.1~\mathrm{kg}&\text{(M1)}\\
+491.6\cdot0.193+375.6\cdot0.5=282.6~\mathrm{kg}&\text{(M2)}\end{cases}\label{eq:6-reserve}
+\end{equation}
+After the last landing M1 has 293.1~kg on board and M2 has 373.1~kg. The extra 90~kg of M2 are worth 14.5~minutes of hold. The diversion is flown at $V_{BR}$, 140~kt in both missions.
+
+\subsection{Fuel Capacity and Passenger Capacity}\label{sec:6.6}
+Ten is the largest number of passengers for M2. The gross mass is fixed, so passengers and fuel share 3,012~kg. Ten passengers with baggage leave 1,856~kg for fuel.
+An eleventh would replace 116~kg of fuel, and M2 would land 25~kg below the reserve. Full tanks mean 2,278~L at 0.8148~kg/L; the two cells, the same as in the main design, hold 2,404~L, so 126~L is margin and no fuel under the floor is necessary.
+Between the two missions each passenger costs about 32~km of radius; with ten passengers the limit is 388~km (Figure~\ref{fig:F-radius}).
+
+\subsection{Category A and One Engine Inoperative Performance}\label{sec:6.7}
+With one engine inoperative (OEI) the aircraft can hover at the vessel in both missions, with the 30-second power of the Brief (137~\% of MCP, 1,960~kW) and with that of the
+type certificate \cite{EASA2024E009} (1,957~kW after the same losses). Table~\ref{tab:6-oei} gives both.
+The 2-minute power, 1,806~kW, falls short by 142~kW in M1 and 56~kW in M2, so this hover lasts at most 30~s.
+
+\begin{table}[!htbp]\centering\small\caption{Hover on one engine at sea level, ISA+15: 30-second power minus hover power.}\label{tab:6-oei}
+\begin{tabularx}{\linewidth}{L{42mm}@{\hspace{6pt}}r*{5}{>{\raggedleft\arraybackslash}X}}\toprule
+ & \multicolumn{3}{c}{M1} & \multicolumn{3}{c}{M2}\\\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & Mass & Brief & Certificate & Mass & Brief & Certificate\\
+Flight phase & (kg) & (kW) & (kW) & (kg) & (kW) & (kW)\\\midrule
+Arrival at the vessel & 9,064 & +11 & +9 & 8,749 & +97 & +95\\
+Take-off from the vessel & 8,987 & +33 & +30 & 8,672 & +118 & +115\\
+Landing at the airport & 8,602 & +137 & +134 & 7,989 & +296 & +294\\\bottomrule
+\end{tabularx}\end{table}
+
+The largest mass for this hover is 9,105~kg with the Brief rule and 9,095~kg with the certificate, about 40 and 30~kg above the arrival mass of M1. At 9,456~kg the aircraft cannot hover on one engine, so it
+leaves the airport from the runway: from 20~kt the limit is 9,536~kg, more than the gross mass (Figure~\ref{fig:F-oei}). At 10~kt it is 8,896~kg, 168~kg below the arrival mass of M1, so the
+aircraft must pass it quickly. Part of this dip comes from joining two models.
+
+\textbf{Take-off paths.} After an engine failure at the take-off decision point (TDP) the aircraft must be able to fly on or to land again. With both ratings this works under
+14~CFR Part~29 \cite{CFR14Part29} (Table~\ref{tab:F-takeoff}, Figure~\ref{fig:F-takeoff}). On the runway the TDP is at 10~m and 16.0~m/s (certificate: 16.5~m/s). In continued flight the aircraft does not sink below this height (rule: 4.6~m,
+15~ft); in a rejected take-off it stops 203~m after the start (certificate: 210~m). On the helideck the TDP is 13.0~m above the deck in M1 and 5.5~m in M2, and 0.5~m higher with the certificate rating. In M1 the aircraft then dips 1.1~m below the deck beside it, 34~m above the sea, and all parts clear the deck edge by 4.7~m, the same as in M2. The rotor keeps at least
+90~\% of its speed, our limit, in every take-off and rejected take-off with both ratings.
+
+\subsection{Landing Decision Point and Landing Profile}\label{sec:6.8}
+The landing decision point (LDP) is 16.4~m above the helideck, or 51~m above the sea, at 24~m/s (47~kt) and 132~m before the touchdown point. If an engine fails there, the
+aircraft can land or fly away. The landing has 1~s of pilot reaction at a sink rate of 1.8~m/s and then 9~s of deceleration to zero speed. A flare in the last
+3~s reduces the sink rate to 0.75~m/s; the Brief allows 0.91~m/s. We chose these values. The result is the power that the rotors need:
+\begin{equation}
+P_{req}=P(m,V,\dot h)+S\,(n-1)+m\,V\,\dot V+m\,\dot h\,\ddot h,\label{eq:6-landing}
+\end{equation}
+where $P$ is the power of steady flight at the vertical speed $\dot h$, $n$ the load factor and $S$ the extra power for one unit of load factor. The highest value is 2,086~kW in M1 and 1,987~kW in M2, 8.7~s after the
+failure. One engine gives the rotors 1,857~kW with the Brief rule and 1,854~kW with the certificate, after the accessories and the gear losses. The rotor covers the difference with its stored energy and slows to 94~\% in M1 and 98~\% in M2 with both ratings, above our limit of 90~\%.
+
+\textbf{Continued flight.} The aircraft can also fly on after a failure at the LDP. With both ratings it stays 13.5~m above the deck (rule: 4.6~m), and in M1 it reaches 305~m (1,000~ft) after 59~s. Figure~\ref{fig:F-landing} shows the landing over time.
+
+\subsection{Daily Operations and Fleet Sizing}\label{sec:6.9}
+Ten active aircraft move 200 passengers per day to each ring. The demand needs $\lceil200/16\rceil=13$ flights of M1 and $\lceil200/10\rceil=20$ flights of M2. One flight with 40~minutes at the
+airport takes 2~h~26~min in M1 and 3~h~36~min in M2. In 12~hours one aircraft can fly four M1, three M1 and one M2, one M1 and two M2, or three M2 flights, and a search over all combinations gives ten aircraft
+(Table~\ref{tab:F-fleet}). Two flights of each mission take 12~h~3~min, so this combination just fails; with 39~minutes at the airport instead of 40 it would work, and nine aircraft would be enough. The plan with ten aircraft has at least 67~minutes left for each aircraft, and a 35~kt side wind does not change the number. Spare aircraft are not included.
+
+\subsection{Mission Cost Factors}\label{sec:6.10}
+Table~\ref{tab:6-cost} gives the cost factors that the Brief requests instead of dollars \cite[p.~16]{BellVFS2026RFP}. M2 sets the cost:
+it carries half of the passengers but burns 72~\% of the daily fuel.
+
+\begin{table}[!htbp]\centering\small\caption{Mission cost factors of Design~B.}\label{tab:6-cost}
+\begin{tabularx}{\linewidth}{L{58mm}L{41mm}Y}\toprule
+Factor & Value & Basis\\\midrule
+Aircraft for the daily service & 10 & Active aircraft without spares\\
+Mission~1 time & 1~h~46~min & With 15~min at the vessel\\
+Mission~1 fuel required & 1,162~kg (2,562~lb) & Burned: 869~kg (1,916~lb)\\
+Mission~2 time & 2~h~56~min & With 15~min at the vessel\\
+Mission~2 fuel at take-off, full tanks & 1,856~kg (4,091~lb) & Burned: 1,483~kg (3,269~lb)\\
+Fuel per day, all aircraft & 40,951~kg (90,281~lb) & Burned: 13 M1, 20 M2 flights\\
+Flight hours per day, all aircraft & 73.3~h & Without the time at the vessel\\
+Maintenance hours per flight hour & 1.8, range 1.2--2.5 & 132~h per day, range 88--183~h\\
+Empty mass & 6,263~kg (13,808~lb) & Section~\ref{sec:4.9}\\
+Fuel per passenger, M1 / M2 & 56 / 148~kg (125 / 327~lb) & Daily fuel / 200 passengers\\\bottomrule
+\end{tabularx}\end{table}
+
+The maintenance value is a planning assumption, not a prediction. The lower end, 1.2, is the scheduled maintenance of the H175 \cite[p.~11]{AirbusH175Brochure};
+with 50~\% more for repairs it gives our value of 1.8. The upper end is a fleet average of the S-92 with a wider scope \cite{Sikorsky2006CSARX}.
+
+As an extra, Appendix~\ref{app:H.2} estimates dollars of 2025: about 30~million per aircraft and 2,330 per flight hour for maintenance and fuel. One type serves both rings with common crews and spare parts; the weak point for the cost is the empty mass, 66~\% of the gross mass.
+
+

@@ -4,11 +4,11 @@
 The fuselage of 17.30~m holds 16~passengers, their baggage and the offshore equipment, and the centre of
 gravity (CG) stays in a band of 0.17~m ahead of the mast. The Brief sets the cabin load, the deck length and the offshore equipment
 \cite[pp.~12--16]{BellVFS2026RFP}. The other groups set the inputs: rotors (Chapter~\ref{sec:3}), engines and gearboxes (Chapter~\ref{sec:5}) and
-a fuel mass of 1,922~kg (Chapter~\ref{sec:6}).
+a fuel mass of 1,928~kg (Chapter~\ref{sec:6}).
 
 A space check compares what each item needs with what the layout gives. All 14~checked items fit. The tightest are the
-aisle (0.52~m against 0.51~m), the baggage bay (1.49~m$^3$ against 1.47~m$^3$), the fuel cells (2,404~L against 2,359~L) and the float packs
-(154.2~L against 150.6~L). These margins are only 1 to 2.4~\%.
+aisle (0.52~m against 0.51~m), the baggage bay (1.49~m$^3$ against 1.47~m$^3$), the fuel cells (2,404~L against 2,367~L) and the float packs
+(154.2~L against 152.0~L). These margins are only 1 to 2~\%.
 
 \subsection{Reference Coordinate System}\label{sec:4.2}
 All groups use one right-angled frame: $x$ is positive aft from the nose tip, $y$ is positive to starboard from the centre plane and $z$ is positive
@@ -39,12 +39,12 @@ Component & $x$ (m) & $z$ (m) & Reason\\\midrule
 Crew; panel & 2.10; 1.30 & -- & View over the nose; crew mass balances the tail\\
 Cabin & 3.30--7.70 & 1.33--3.11 & Load centre 1.72~m ahead of the mast\\
 MGB & 6.35--7.30 & 3.20--3.80 & Under the hub; mounts on frames F3 and F4\\
-Two engines & 6.75--7.95 & 3.47 & At $y=\pm0.62$~m beside the MGB; separate fire zones\\
+Two engines & 6.75--7.95 & 3.55 & At $y=\pm0.80$~m beside the MGB; separate fire zones\\
 Fuel cells & 5.45--7.82 & 0.65--1.49 & In the sponsons at the CG, outside the cabin\\
 Baggage bay & 7.85--9.10 & 1.24--1.94 & Behind the cabin, balances the passengers\\
 Nose, main gear & 1.95; 8.15 & 0.30 & Both retract aft; wheelbase 6.20~m, track 3.70~m\\
 Float pack, bottle & 7.82--8.43 & 0.65--1.49 & Behind the fuel cell, ahead of the stowed wheel\\
-Stabiliser; fin & 14.40; 15.90 & 2.62; -- & 3.0~m$^2$ and 3.2~m$^2$, on the tail boom\\
+Stabiliser; fin & 14.27; 15.90 & 2.62; -- & 4.0~m$^2$ and 3.2~m$^2$, on the tail boom\\
 Tail rotor & 17.05 & 3.10 & At $y=-0.45$~m; the disc clears the main rotor\\\bottomrule
 \end{tabularx}\end{table}
 
@@ -54,7 +54,7 @@ fuel cell or the rising nose. In an emergency the airflow then does not help to 
 \subsection{General Arrangement Drawings}\label{sec:4.6}
 Figure~\ref{fig:4-layout} shows the general arrangement. The fuselage is 2.80~m wide and 2.58~m high, and the sponsons span 4.30~m. All corners of the body lines are blended, and cowling and sponsons have a round nose and a long tapered tail. The belly behind the
 cabin rises at 12.2$^{\circ}$. The flow should stay attached while the rise angle minus the fuselage pitch stays below
-20$^{\circ}$ \cite[Sec.~6.6]{Seddon2011}; we get 17.7$^{\circ}$ at 145~kt and 19$^{\circ}$ at 165~kt. With the most forward CG it is 20$^{\circ}$ at 165~kt, exactly the limit. Appendix~\ref{app:B} contains the drawings and the calculated flow around the body.
+20$^{\circ}$ \cite[Sec.~6.6]{Seddon2011}; we get 17.7$^{\circ}$ at 145~kt and 19$^{\circ}$ at 163~kt. With the most forward CG it is 20.2$^{\circ}$ at 163~kt, just above this value, so the flow behind the cabin may separate there. Appendix~\ref{app:B} contains the drawings and the calculated flow around the body.
 
 \fig[0.88]{layout}{4-layout}{General arrangement in side view and plan view, with the positions of Table~\ref{tab:4-placement}.}
 
@@ -65,7 +65,7 @@ the tail rotor $y_\mathrm{TR}=0.45$~m:
 \begin{equation}
 D=R+\sqrt{(l_\mathrm{TR}+R_\mathrm{TR})^2+y_\mathrm{TR}^2}=8.20+\sqrt{11.89^2+0.45^2}=20.10~\mathrm{m}.\label{eq:4-dvalue}
 \end{equation}
-The rotor disc starts 1.35~m ahead of the nose, and the tail rotor ends at $x=18.74$~m. The gross mass of 9,614~kg is 80~\% of the deck limit of 12,000~kg.
+The rotor disc starts 1.35~m ahead of the nose, and the tail rotor ends at $x=18.74$~m. The gross mass of 9,670~kg is 81~\% of the deck limit of 12,000~kg.
 
 \subsection{Geometric Clearances and Maintenance Access}\label{sec:4.8}
 No blade touches the airframe or the other rotor, even with the main blades at their flapping stop. CS~29.661 asks for this clearance
@@ -76,39 +76,39 @@ case by 0.23~m. We raised the hub by 0.50~m, which adds 27.8~kg and 0.10~m$^2$ o
 \begin{table}[!htbp]\centering\small\caption{Clearances with rigid blades and rigid landing gear.}\label{tab:4-clearance}
 \begin{tabularx}{\linewidth}{Yrr}\toprule
 Clearance & Value & Limit\\\midrule
-Main blade to cowling at 0$^{\circ}$; to cockpit roof at 6.3$^{\circ}$ (largest in trim) / 10$^{\circ}$ (stop) & 0.66; 0.57 / 0.27~m & $>0$\\
+Main blade to cowling at 0$^{\circ}$ / 6.2$^{\circ}$ (largest in trim); to cockpit roof at 10$^{\circ}$ (stop) & 0.51 / 0.48; 0.27~m & $>0$\\
 Main rotor disc to tail rotor disc & 0.31~m & 0.30~m\\
 Tail rotor disc to tail boom / to stabiliser & 0.10 / 0.16~m & $>0$\\
 Nose-up angle on the ground until the tail bumper touches & 8.3$^{\circ}$ & 8$^{\circ}$ \cite[Ch.~10]{Prouty1990}\\
 Nose-up angle until the tail rotor touches & 8.9$^{\circ}$ & 8.3$^{\circ}$\\\bottomrule
 \end{tabularx}\end{table}
 
-The engines and the MGB are under one cowling on the roof ($x=5.30$ to 10.30~m), and the tail shaft is close to the top skin of the boom.
+The engines and the MGB are under one cowling on the roof ($x=5.30$ to 10.30~m). It is 2.60~m wide and its top is 4.00~m above the ground, so the 0.65~m wide engines fit inside. Also, the tail shaft is close to the top skin of the boom.
 Mechanics can therefore reach the drive system from outside. Panels, steps and removal paths are not
 designed yet. Boom bending and gear compression will reduce these values and must be checked.
 
 \subsection{Mass Estimation and Component Mass Breakdown}\label{sec:4.9}
-The empty mass is 6,354~kg, or 66~\% of the gross mass (Table~\ref{tab:4-mass}). Statistical equations fitted to existing helicopters give the structure,
+The empty mass is 6,404~kg, or 66~\% of the gross mass (Table~\ref{tab:4-mass}). Statistical equations fitted to existing helicopters give the structure,
 drive system, controls, gear and fuel system \cite[Sec.~19]{Johnson2012NDARC}. Engine data and team allowances give the rest. The equations depend on
 the gross mass, so the mass is a result of the sizing loop (Section~\ref{sec:8.3}). If the group errors are independent, their root sum square is
-$\pm$120~kg, or 1.9~\% of the empty mass.
+$\pm$121~kg, or 1.9~\% of the empty mass.
 
 \begin{table}[!htbp]\centering\small\caption{Empty mass by group. E: equation with its standard error; A: team allowance.}\label{tab:4-mass}
 \begin{tabularx}{\linewidth}{Yrrcr}\toprule
 Group & Mass (kg) & Share (\%) & Method & Error (kg)\\\midrule
-Fuselage, sponsons, tail boom, tail surfaces & 1,259 & 19.8 & E & $\pm$74\\
-Gearboxes, shafts, rotor brake, mast & 1,024 & 16.1 & E & $\pm$72\\
-Main rotor blades and hub & 837 & 13.2 & E & $\pm$52\\
-Engines and installation & 690 & 10.9 & E, data & $\pm$15\\
-Cabin: seats, doors, furnishing & 570 & 9.0 & A & 386--748\\
-Avionics, electrical system, auxiliary power unit & 490 & 7.7 & A & 490--1,383\\
-Flight controls and hydraulics & 391 & 6.1 & E & $\pm$12\\
-Offshore equipment & 385 & 6.1 & A & --\\
-Landing gear & 308 & 4.8 & E & $\pm$21\\
+Fuselage, sponsons, tail boom, tail surfaces & 1,277 & 19.9 & E & $\pm$75\\
+Gearboxes, shafts, rotor brake, mast & 1,033 & 16.1 & E & $\pm$73\\
+Main rotor blades and hub & 827 & 12.9 & E & $\pm$51\\
+Engines and installation & 727 & 11.4 & E, data & $\pm$21\\
+Cabin: seats, doors, furnishing & 570 & 8.9 & A & 386--748\\
+Avionics, electrical system, auxiliary power unit & 490 & 7.6 & A & 490--1,383\\
+Flight controls and hydraulics & 384 & 6.0 & E & $\pm$11\\
+Offshore equipment & 385 & 6.0 & A & --\\
+Landing gear & 309 & 4.8 & E & $\pm$21\\
 Fuel system & 168 & 2.6 & E & $\pm$2\\
 Allowance for later growth & 165 & 2.6 & A & --\\
-Tail rotor & 68 & 1.1 & E & $\pm$11\\\midrule
-\textbf{Empty mass} & \textbf{6,354} & \textbf{100} & & $\pm$\textbf{120}\\\bottomrule
+Tail rotor & 69 & 1.1 & E & $\pm$12\\\midrule
+\textbf{Empty mass} & \textbf{6,404} & \textbf{100} & & $\pm$\textbf{121}\\\bottomrule
 \end{tabularx}\end{table}
 
 The H175 is near 60~\% with its typical offshore equipment (Section~\ref{sec:2.4}). Our value also contains a crash and retraction penalty
@@ -116,22 +116,22 @@ and the growth allowance. The largest risk is the avionics group, at the low end
 Appendix~\ref{app:C} gives all stations, the main items and one example of the equations.
 
 \subsection{Centre of Gravity and Loading Analysis}\label{sec:4.10}
-In all mission cases the CG stays between $x=6.516$ and 6.686~m, which is 0.16 to 0.33~m ahead of the mast. The CG is the moment sum of all masses $m_i$ at their
+In all mission cases the CG stays between $x=6.534$ and 6.705~m, which is 0.14 to 0.32~m ahead of the mast. The CG is the moment sum of all masses $m_i$ at their
 stations $x_i$:
 \begin{equation}
 x_\mathrm{CG}=\sum_i m_i x_i\Big/\sum_i m_i .\label{eq:4-cg}
 \end{equation}
 The calculation covers every fuel state of both missions and, for ten passengers, every seat combination. Figure~\ref{fig:4-cg} shows
 that Mission~1 is a line and Mission~2 is a band, because ten passengers can choose their seats. The minimum-weight case (crew and reserve fuel only)
-is at 6.787~m, still ahead of the mast. The largest lateral offset is 0.09~m; it assumes the worst seating, all bags on
-one side and a fuel difference of 100~kg. The vertical CG is at $z=2.15$ to 2.46~m (Appendix~\ref{app:C}). Section~\ref{sec:8.4} shows that the rotor can trim these cases in a 35~kt wind.
-The aircraft is statically stable in yaw; in pitch the 3.0~m$^2$ stabiliser is too small at most speeds, so the automatic flight control system must help (Appendix~\ref{app:H.1}).
+is at 6.807~m, still ahead of the mast. The largest lateral offset is 0.09~m; it assumes the worst seating, all bags on
+one side and a fuel difference of 100~kg. The vertical CG is at $z=2.15$ to 2.47~m (Appendix~\ref{app:C}). Section~\ref{sec:8.4} shows that the rotor can trim these cases in a 35~kt wind.
+The aircraft is statically stable in yaw; in pitch the 4.0~m$^2$ stabiliser makes it stable or neutral only with the most forward CG, so the automatic flight control system must help (Appendix~\ref{app:H.1}).
 
 \fig[0.72]{cg}{4-cg}{CG station from take-off to the airport landing. M1: 16~passengers; M2: 10~passengers with any choice of seats.}
 
 \subsection{Fuel Tank and Offshore Equipment Placement}\label{sec:4.11}
 The fuel is in two crash-resistant cells, one in each sponson, with the centre at $x=6.635$~m. This station is close to the CG, so the complete Mission~1 fuel moves
-the CG by only 15~mm. A tank behind the cabin, at the baggage station, would move it by 256~mm, more than the complete band. Notification~5 (Appendix~\ref{app:A.5}) compares the options.
+the CG by only 13~mm. A tank behind the cabin, at the baggage station, would move it by 254~mm, more than the complete band. Notification~5 (Appendix~\ref{app:A.5}) compares the options.
 
 The nose floats are in the nose fairing, and the main floats are folded behind the fuel cells. The two life rafts are at the
 doors, and the inversion-prevention floats are at the roof edges. Section~\ref{sec:7.9} explains how they work together.

@@ -29,7 +29,7 @@ __all__ = ["main"]
 
 _ROOT = Path(__file__).resolve().parents[3]
 LOG = logging.getLogger("rotorcraft")
-_CAD_DECK = "Team3_CAD_Dimensions_Rev3.9.pptx"
+_CAD_DECK = "Team3_CAD_Dimensions_Rev4.0.pptx"
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -73,6 +73,7 @@ def main(argv: list[str] | None = None) -> None:
             args.out / "cad",
             assets / "renders",
             assets / "engine_alternative",
+            assets / "design_b",
         ]
         docs = _ROOT / "docs"
         LOG.info(

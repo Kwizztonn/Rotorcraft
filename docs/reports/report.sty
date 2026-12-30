@@ -6,13 +6,14 @@
 \renewcommand{\familydefault}{\sfdefault}
 \RequirePackage{amsmath,amssymb,graphicx,booktabs,tabularx,array,multicol,xcolor,caption,enumitem,placeins,pdflscape}
 \RequirePackage[helvet]{sfmath}% digits and letters in formulas in the text font
-\RequirePackage{titlesec,fancyhdr}
+\RequirePackage{titlesec,fancyhdr,etoolbox}
 \RequirePackage[backend=biber,style=ieee,sorting=none,maxbibnames=4]{biblatex}
 \RequirePackage[hidelinks]{hyperref}
 \urlstyle{same}
 \graphicspath{{figures/}}
 \addbibresource{references.bib}
 \AtEveryBibitem{\clearfield{note}\clearfield{month}}% notes hold internal reading remarks
+\renewcommand*{\bibfont}{\small}\setlength{\bibitemsep}{2pt plus 1pt}
 \setcounter{biburllcpenalty}{7000}\setcounter{biburlucpenalty}{8000}\setcounter{biburlnumpenalty}{5000}
 
 \setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}
@@ -23,6 +24,8 @@
 \setlength{\floatsep}{8pt plus 2pt minus 2pt}
 \renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.8}\renewcommand{\textfraction}{.07}
 \renewcommand{\floatpagefraction}{.8}
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{12pt plus 1fil}% float pages start at the top
+\patchcmd{\l@section}{1.0em}{.55em}{}{\PackageError{report}{contents spacing not set}{}}
 \setlist{nosep,leftmargin=1.4em}
 
 % Headings as in the course templates: "1. Introduction", "1.1. Project Overview"

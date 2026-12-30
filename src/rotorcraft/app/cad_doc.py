@@ -188,7 +188,7 @@ def _csv_files(geo: dict[str, Any], out: Path) -> list[Path]:
     ]
 
 
-def build_cad_doc(data: dict[str, Any], renders: Path, out: Path, design: str = "Rev. 3.9") -> Path:
+def build_cad_doc(data: dict[str, Any], renders: Path, out: Path, design: str = "Rev. 4.0") -> Path:
     """Render the CAD figures, write the CSV tables and the DOCX into ``out``; return the DOCX.
 
     ``design`` is the name of the design in the title.

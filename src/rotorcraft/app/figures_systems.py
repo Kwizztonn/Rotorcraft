@@ -10,10 +10,8 @@ from matplotlib.patches import Circle, FancyBboxPatch
 
 from rotorcraft.app.figures_layout import body_side, fairings_side
 from rotorcraft.app.plotstyle import GREY, LIGHT, NAVY, ORANGE, RED, TEAL, save
-from rotorcraft.common.constants import (
-    NOSE_FLOAT_X_M,
-    SPONSON_FLOAT_X_M,
-)
+from rotorcraft.common.constants import COWLING_BOX_M, NOSE_FLOAT_X_M, SPONSON_FLOAT_X_M
+from rotorcraft.core.skin import SMOOTH_STATIONS_M
 
 __all__ = ["fig_ditching", "fig_hydraulics"]
 
@@ -82,10 +80,12 @@ def _side(ax: Axes, f: dict[str, Any]) -> None:
         )
     ax.axhline(0.30 + f["sponson_diameter_m"] / 2, color=TEAL, lw=1.2, ls="--")
     ax.text(17.4, 0.75, "calm-sea waterline (notional)", color=TEAL, ha="right", va="top")
-    ax.plot(f["x_cg_m"], 2.0, "o", color=RED, ms=7)
-    ax.text(f["x_cg_m"] + 0.25, 2.1, "CG (centre of buoyancy below it, same x)", color=RED)
-    ax.set_xlim(-0.3, 17.6)
-    ax.set_ylim(-0.6, 4.0)
+    ax.plot(f["x_cg_m"], f["z_cg_m"], "o", color=RED, ms=7)
+    ax.text(
+        f["x_cg_m"] + 0.25, f["z_cg_m"] + 0.1, "CG (centre of buoyancy below it, same x)", color=RED
+    )
+    ax.set_xlim(-0.3, SMOOTH_STATIONS_M[-1][0] + 0.3)
+    ax.set_ylim(-0.6, COWLING_BOX_M[4] + 0.25)
     ax.set_aspect("equal")
     ax.set_axisbelow(True)
     ax.set_xlabel("x from the nose (m)", fontsize=11)
@@ -122,7 +122,8 @@ def _front(ax: Axes, roll_deg: float, title: str) -> None:
 
 def fig_ditching(data: dict[str, Any], path: Path) -> Path:
     """Notional ditching layout: float sizing (side) and upright / side-floating attitudes."""
-    f = {**data["ditching"], "x_cg_m": data["cg"]["m1"][0]["x_min_m"]}
+    takeoff = data["cg"]["m1"][0]
+    f = {**data["ditching"], "x_cg_m": takeoff["x_min_m"], "z_cg_m": takeoff["z_m"]}
     fig = plt.figure(figsize=(7.4, 5.2), layout="constrained")
     grid = fig.add_gridspec(2, 2, height_ratios=(1.0, 1.25))
     _side(fig.add_subplot(grid[0, :]), f)

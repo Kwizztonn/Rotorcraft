@@ -19,7 +19,7 @@ from rotorcraft.app.geometry_export import geometry_dict
 
 __all__ = ["build_cad_deck"]
 
-_SOURCE = "Team 3 Rev3.9 frozen geometry (ADR 0021) · rotorcraft.app.cad_tables · all lengths in mm"
+_SOURCE = "Team 3 Rev4.0 geometry (ADR 0021) · rotorcraft.app.cad_tables · all lengths in mm"
 _NOTE = 12  # caption size, pt
 
 
@@ -31,7 +31,7 @@ def _drawing(k: DeckKit, slide: object, path: Path) -> None:
 
 def _title(k: DeckKit, figs: Path) -> None:
     s = k.title_slide()
-    k.text(s, 1.0, 2.2, 11.33, 0.7, ["CAD Dimensions · Rev3.9"], size=32, align=PP_ALIGN.CENTER)
+    k.text(s, 1.0, 2.2, 11.33, 0.7, ["CAD Dimensions · Rev4.0"], size=32, align=PP_ALIGN.CENTER)
     k.text(
         s,
         1.0,

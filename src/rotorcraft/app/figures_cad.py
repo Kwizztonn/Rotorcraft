@@ -315,7 +315,7 @@ def _body_section(ax: Axes) -> None:
         f"track {mm(MAIN_GEAR_TRACK_M)}")  # fmt: skip
     dim(ax, (-_HALF, 1.0), (_HALF, 1.0), f"body {mm(2 * _HALF)}")
     dim(ax, (-cx, cz1 + 0.2), (cx, cz1 + 0.2), "")
-    note(ax, 1.15, cz1 + 0.2, f"cowling {mm(2 * cx)}", ha="left")
+    note(ax, cx + 0.12, cz1 + 0.2, f"cowling {mm(2 * cx)}", ha="left")
 
 
 def _tail_view(ax: Axes) -> None:

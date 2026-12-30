@@ -51,8 +51,8 @@ def test_section_area_falls_with_corner_radius(a, b, k):
 
 def test_frontal_area_by_hand():
     # Station x 2.6-7.7 m: a = 1.40, b = (3.20 - 0.62) / 2 = 1.29, r = 0.35 x 1.29 = 0.4515
-    # -> 4 a b - (4 - pi) r^2 = 7.224 - 0.17500 = 7.04900; cowling pi x 0.95 x 0.65 / 2 = 0.96997.
-    assert frontal_area_m2() == pytest.approx(7.04900 + 0.96997, abs=1e-4)  # 5-digit hand sums
+    # -> 4 a b - (4 - pi) r^2 = 7.224 - 0.17500 = 7.04900; cowling pi x 1.30 x 0.80 / 2 = 1.63363.
+    assert frontal_area_m2() == pytest.approx(7.04900 + 1.63363, abs=1e-4)  # 5-digit hand sums
     assert sponson_frontal_area_m2() == pytest.approx(2 * 0.75 * 0.90, rel=1e-12)
 
 
@@ -88,8 +88,9 @@ def test_build_up_totals_and_shares():
     assert b.cooling_leakage == pytest.approx(0.15 * b.fuselage, rel=1e-12)
     # Johnson §8.6: the hub is 25-50 % of the total parasite area.
     assert 0.25 < b.main_hub / b.subtotal_m2 < 0.50
-    # Regression of the Rev3.8 build-up: 2.820 m^2 at 9 600 kg (ADR 0020); 1e-3 m^2 rounding.
-    assert b.total_m2 == pytest.approx(2.820, abs=1e-3)
+    # Regression: 2.820 m^2 at 9 600 kg up to Rev3.9 (ADR 0020); the wider cowling and the
+    # larger stabiliser of Rev4.0 make it 2.925 m^2 (ADR 0037); 1e-3 m^2 rounding.
+    assert b.total_m2 == pytest.approx(2.925, abs=1e-3)
 
 
 def test_build_up_against_johnson_weight_trend():

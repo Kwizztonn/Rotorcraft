@@ -30,7 +30,7 @@ def test_skin_grids_reach_the_overall_dimensions() -> None:
     assert np.ptp(body[..., 0]) == pytest.approx(17.3, abs=1e-4)
     assert np.ptp(body[..., 1]) == pytest.approx(2.80, abs=1e-4)
     assert sponson[..., 1].max() == pytest.approx(2.15, abs=1e-4)
-    assert cowling[..., 2].max() == pytest.approx(3.85, abs=1e-3)  # 0.1 mm + station spacing
+    assert cowling[..., 2].max() == pytest.approx(4.00, abs=1e-3)  # 0.1 mm + station spacing
     np.testing.assert_array_equal(body[:, 0], body[:, -1])  # closed sections
 
 

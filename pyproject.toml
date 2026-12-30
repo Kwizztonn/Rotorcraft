@@ -119,6 +119,7 @@ targets = [
     "src/rotorcraft/core/hover_validation.py",
     "src/rotorcraft/core/oei.py",
     "src/rotorcraft/core/cat_a_takeoff.py",
+    "src/rotorcraft/core/mass.py",
     "src/rotorcraft/core/mission.py",
     "src/rotorcraft/core/performance.py",
     "src/rotorcraft/core/forward.py::_Disc.__init__",

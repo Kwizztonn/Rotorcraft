@@ -37,19 +37,22 @@ Figure~\ref{fig:5-options} shows the gross mass and the margin with the Brief ru
 \begin{tabularx}{\linewidth}{Yrrrrrrr}\toprule
 Engine & Dry mass & MCP & MGW & Fuel M1 & M2 & \multicolumn{2}{c}{Margin (kW)}\\
  & (kg) & (kW) & (kg) & (kg) & (pax) & Brief & cert.\\\midrule
-\textbf{2 $\times$ CT7-8A6} \cite{EASA2023CT7} & 246 & 1,736 & 9,614 & 1,229 & 10 & $+17$ & $-211$\\
-2 $\times$ CT7-8F5 \cite{EASA2023CT7} & 240 & 1,604 & 9,472 & 1,186 & 10 & $-106$ & $-254$\\
-2 $\times$ RTM322-01/9A \cite{EASA2024E009} & 232 & 1,566 & 9,415 & 1,173 & 10 & $-137$ & $-85$\\
-2 $\times$ CT7-2E1 \cite{EASA2023CT7} & 223 & 1,395 & 9,225 & 1,118 & 10 & $-295$ & $-526$\\
-3 $\times$ PT6C-67E \cite{EASA2021IME022} & 217 & 900 & 9,503 & 1,121 & 10 & $+118$ & $+566$\\
-3 $\times$ CTS800-4N \cite{EASA232} & 185 & 955 & 9,438 & 1,139 & 10 & $+272$ & $+94$\\
-2 $\times$ T901 (*) \cite{GET901} & 207 & 1,933 & 9,504 & 1,133 & 11 & $+278$ & --\\
-2 $\times$ T901, fuel goal $-25$~\% (*) & 207 & 1,933 & 9,296 & 956 & 11 & $+321$ & --\\
-2 $\times$ T64-GE-416A, CH-53E class \cite{GET64} & 327 & 2,759 & 10,850 & 1,629 & 9 & $+923$ & --\\
+\textbf{2 $\times$ CT7-8A6} \cite{EASA2023CT7} & 246 & 1,736 & 9,670 & 1,235 & 10 & $+14$ & $-214$\\
+2 $\times$ CT7-8F5 \cite{EASA2023CT7} & 240 & 1,604 & 9,527 & 1,192 & 10 & $-109$ & $-257$\\
+2 $\times$ RTM322-01/9A \cite{EASA2024E009} & 232 & 1,566 & 9,469 & 1,179 & 10 & $-139$ & $-87$\\
+2 $\times$ CT7-2E1 \cite{EASA2023CT7} & 223 & 1,395 & 9,277 & 1,123 & 10 & $-297$ & $-528$\\
+3 $\times$ PT6C-67E \cite{EASA2021IME022} & 217 & 900 & 9,555 & 1,126 & 10 & $+116$ & $+564$\\
+3 $\times$ CTS800-4N \cite{EASA232} & 185 & 955 & 9,492 & 1,145 & 10 & $+270$ & $+92$\\
+2 $\times$ T901 (*) \cite{GET901} & 207 & 1,933 & 9,560 & 1,138 & 10 & $+275$ & --\\
+2 $\times$ T901, fuel goal $-25$~\% (*) & 207 & 1,933 & 9,351 & 960 & 11 & $+318$ & --\\
+2 $\times$ T64-GE-416A, CH-53E class \cite{GET64} & 327 & 2,759 & 10,915 & 1,639 & 9 & $+914$ & --\\
 2 $\times$ T408, CH-53K class (*) \cite{GET408} & 501 & 4,833 & \multicolumn{3}{c}{no solution} & -- & --\\\bottomrule
 \end{tabularx}\end{table}
 
 A third engine also needs a gearbox input, a cowling, a firewall and a fuel feed. Their mass and drag are not in the table, so the three-engine rows are optimistic.
+
+The RTM322-01/9A row is the basic version of this engine with the rotor of Rev.~4.0. The Design~B report of the team uses the same engine with modification C3098 (continuous power 1,611~kW) and a larger, slower rotor with a longer tail boom. That aircraft weighs
+9,456~kg and has a one-engine margin of 11~kW with the Brief rule and 9~kW with the certificate.
 
 \subsection{Fuel Law and Check}\label{app:E.3}
 The law describes an engine whose fuel flow grows linearly with power \cite[Ch.~18]{Johnson2012NDARC}. With the consumption at continuous power $c=0.452$~lb/(hp\,h) $=0.2749$~kg/kWh \cite{GE2004T700T6A}, the no-load share $f_0=0.20$, the rated
@@ -63,33 +66,33 @@ Here $\delta$ and $\theta$ are the relative pressure and temperature. With one e
 \caption{Check of the fuel law: effect of other fuel data on the sized aircraft.}\label{tab:E-fuel}
 \begin{tabularx}{\linewidth}{YL{38mm}rrr}\toprule
 Fuel data & Law at 1,830~m (kg/h) & MGW (kg) & Fuel M1 (kg) & M2 passengers\\\midrule
-\textbf{T700/CT7 family, adopted} & $154+0.230\,P$ & 9,614 & 1,229 & 10\\
-Adopted law plus 5~\% & $161+0.242\,P$ & 9,685 & 1,292 & 10\\
-Class value at part power \cite{Donohie1986ERF} & Adopted law $\times\,1.112$ & 9,774 & 1,372 & 9\\
-RTM322, course chart \cite{UUM527E-Propulsion} & $57+0.283\,P$ & 9,516 & 1,138 & 10\\
-Typical turboshaft \cite{Johnson2012NDARC} & $147+0.220\,P$ & 9,546 & 1,170 & 10\\\bottomrule
+\textbf{T700/CT7 family, adopted} & $154+0.230\,P$ & 9,670 & 1,235 & 10\\
+Adopted law plus 5~\% & $161+0.242\,P$ & 9,741 & 1,299 & 10\\
+Class value at part power \cite{Donohie1986ERF} & Adopted law $\times\,1.111$ & 9,830 & 1,377 & 9\\
+RTM322, course chart \cite{UUM527E-Propulsion} & $57+0.283\,P$ & 9,571 & 1,144 & 10\\
+Typical turboshaft \cite{Johnson2012NDARC} & $147+0.220\,P$ & 9,601 & 1,176 & 10\\\bottomrule
 \end{tabularx}\end{table}
 
-The operator data of the S-92A+ give an average of 576~kg/h \cite{LockheedS92A2023}. Our law gives 520, 540 and 570~kg/h for that aircraft at 10.3, 11 and 12~t, which is 1 to 10~\% lower. The class value
+The operator data of the S-92A+ give an average of 576~kg/h \cite{LockheedS92A2023}. Our law gives 522, 542 and 573~kg/h for that aircraft at 10.3, 11 and 12~t, which is 1 to 9~\% lower. The class value
 is 0.328~kg/kWh for modern engines of 1,200 to 2,000~hp in part-power cruise \cite[Fig.~3]{Donohie1986ERF}. The curve of the T700/CT7 in the same paper (Fig.~2) stays within 2~\% of the shape of our law from 60 to 90~\% of continuous power, if this power is 1,550~hp.
 With the class value the aircraft would lose one passenger on Mission~2, so a certified fuel flow for the CT7-8A6 is the most important missing engine number.
 
 \subsection{Drivetrain}\label{app:E.4}
-Table~\ref{tab:E-drive} lists the drivetrain. The masses are estimates. The course formula for its mass is $W=0.3507\,P-106.31$ (kg, kW) \cite[p.~9]{UUM527E-Propulsion}. The difference of 5~\% comes from the high mast torque of the slow rotor.
+Table~\ref{tab:E-drive} lists the drivetrain. The masses are estimates. The course formula for its mass is $W=0.3507\,P-106.31$ (kg, kW) \cite[p.~9]{UUM527E-Propulsion}. The difference of 6~\% comes from the high mast torque of the slow rotor.
 
 \begin{table}[!htbp]\centering\small
 \caption{Speeds, ratios, torques and mass of the drivetrain. The torques use $Q=P/\Omega$.}\label{tab:E-drive}
 \begin{tabularx}{\linewidth}{L{62mm}L{44mm}Y}\toprule
 Quantity & Value & Note\\\midrule
-Engine, main rotor, tail rotor speed & 21,945 / 248 / 1,200~rpm & Constant in flight\\
-Reduction to main rotor, tail rotor & 88.5:1, 18.3:1 & Stages not yet chosen\\
+Engine, main rotor, tail rotor speed & 21,945 / 244 / 1,200~rpm & Constant in flight\\
+Reduction to main rotor, tail rotor & 89.9:1, 18.3:1 & Stages not yet chosen\\
 Engine torque at continuous power & 671~N\,m & One engine, installed\\
-Mast torque in hover, at 195~kt & 73.5, 101.3~kN\,m & Sea level, 9,614~kg\\
-Mast torque for the design & 113.5~kN\,m & (3,083 $-$ 45)~kW $\times$ 0.97\\
-Mast torque at take-off power & 125.0~kN\,m & Short limit open\\
-Tail rotor torque in hover, design & 1.58, 3.15~kN\,m & Factor 2 \cite[p.~116]{Prouty1990}\\
-Gearboxes and rotor shaft & 928~kg & Three gearboxes\\
-Drive shafts, rotor brake, mast extension & 48, 20, 28~kg & Two tail shafts\\
-Drivetrain total & 1,024~kg & Course formula: 975~kg\\
-Engines with installation & 690~kg & Dry engines: 492~kg\\\bottomrule
+Mast torque in hover, at 194~kt & 74.7, 102.6~kN\,m & Sea level, 9,670~kg\\
+Mast torque for the design & 115.3~kN\,m & (3,083 $-$ 45)~kW $\times$ 0.97\\
+Mast torque at take-off power & 127.0~kN\,m & Short limit open\\
+Tail rotor torque in hover, design & 1.62, 3.23~kN\,m & Factor 2 \cite[p.~116]{Prouty1990}\\
+Gearboxes and rotor shaft & 938~kg & Three gearboxes\\
+Drive shafts, rotor brake, mast extension & 48, 19, 28~kg & Two tail shafts\\
+Drivetrain total & 1,033~kg & Course formula: 975~kg\\
+Engines with installation & 727~kg & Dry engines: 492~kg\\\bottomrule
 \end{tabularx}\end{table}

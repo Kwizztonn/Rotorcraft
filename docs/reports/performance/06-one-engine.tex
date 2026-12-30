@@ -7,23 +7,23 @@ The hover comparison below uses installed power; the landing calculation uses po
 
 The rating of the Brief is the design rule. We follow Rev.~2 of 19~November 2026 \cite{BellVFS2026RFP}; the course copy of the Brief gives the same 137~\% and only leaves out the 2-minute rating, so the result does not depend on the version. The certificate rating is an additional check. The Brief does not ask for it, but a real aircraft may use only the certified power.
 
-Rev.~2 also gives a rating for 2~min, 126.3~\% of continuous power or 1,947~kW. It is lower than the hover power at the vessel, by 148~kW in M1 and 54~kW in M2. The hover is therefore limited to 30~s: within this time the aircraft must land or gain forward speed.
+Rev.~2 also gives a rating for 2~min, 126.3~\% of continuous power or 1,947~kW. It is lower than the hover power at the vessel, by 151~kW in M1 and 55~kW in M2. The hover is therefore limited to 30~s: within this time the aircraft must land or gain forward speed.
 
 \subsection{Hover on One Engine}\label{sec:6.2}
-The hover margin at the vessel is 17~kW in M1 and 111~kW in M2 with the Brief rating (Table~\ref{tab:6-oei}). A margin of 17~kW is less than 1~\% of the power. It shows that the design meets the rule, but it is smaller than the accuracy of the method.
+The hover margin at the vessel is 14~kW in M1 and 110~kW in M2 with the Brief rating (Table~\ref{tab:6-oei}). A margin of 14~kW is less than 1~\% of the power. It shows that the design meets the rule, but it is smaller than the accuracy of the method.
 
 \begin{table}[!htbp]\centering\small\caption{Hover on one engine at sea level, ISA+15: 30-second power minus hover power.}\label{tab:6-oei}
 \begin{tabularx}{\linewidth}{L{42mm}@{\hspace{6pt}}r*{5}{>{\raggedleft\arraybackslash}X}}\toprule
  & \multicolumn{3}{c}{M1} & \multicolumn{3}{c}{M2}\\\cmidrule(lr){2-4}\cmidrule(l){5-7}
  & Mass & Brief & Certificate & Mass & Brief & Certificate\\
 Flight phase & (kg) & (kW) & (kW) & (kg) & (kW) & (kW)\\\midrule
-Arrival at the vessel & 9,202 & +17 & \textminus211 & 8,873 & +111 & \textminus116\\
-Take-off from the vessel & 9,119 & +41 & \textminus187 & 8,790 & +134 & \textminus93\\
-Landing at the airport & 8,715 & +156 & \textminus72 & 8,074 & +331 & +103\\\bottomrule
+Arrival at the vessel & 9,254 & +14 & \textminus214 & 8,923 & +110 & \textminus118\\
+Take-off from the vessel & 9,171 & +38 & \textminus190 & 8,840 & +133 & \textminus94\\
+Landing at the airport & 8,765 & +154 & \textminus73 & 8,119 & +333 & +105\\\bottomrule
 \end{tabularx}\end{table}
 
-The largest mass for this hover is 9,260~kg with the Brief and 8,456~kg with the certificate. The aircraft leaves the airport with 9,614~kg, so it cannot hover on one engine there and needs a take-off with forward speed. Figure~\ref{fig:6-oei} shows how quickly speed helps: from 20~kt the limit is 9,619~kg,
-and from the landing decision speed of 47~kt it is 12~t or more. At 10~kt the calculated limit is only 9,020~kg, 182~kg below the arrival mass of M1. Part of this dip comes from the change between two power models (Section~\ref{sec:3.5}).
+The largest mass for this hover is 9,301~kg with the Brief and 8,504~kg with the certificate. The aircraft leaves the airport with 9,670~kg, so it cannot hover on one engine there and needs a take-off with forward speed. Figure~\ref{fig:6-oei} shows how quickly speed helps: from 20~kt the limit is 9,658~kg, almost the take-off mass,
+and from the landing decision speed of 47~kt it is 12~t or more. At 10~kt the calculated limit is only 9,059~kg, 196~kg below the arrival mass of M1. Part of this dip comes from the change between two power models (Section~\ref{sec:3.5}).
 
 \fig[0.72]{oei_static}{6-oei}{Largest mass for level flight on one engine at sea level, ISA+15, with the 30-second power of the Brief. LDP: landing decision point.}
 
@@ -31,13 +31,13 @@ and from the landing decision speed of 47~kt it is 12~t or more. At 10~kt the ca
 After a failure at the take-off decision point (TDP) the aircraft must be able to fly on or to land again. With the Brief rating both work under 14~CFR Part~29 \cite{CFR14Part29}. The aircraft is a point mass in a vertical plane. The pilot holds the controls for 1~s. In continued flight the aircraft then accelerates at
 1.5~m/s$^2$ to 24~m/s and climbs or sinks as the power of one engine allows. After 30~s the calculation uses 110~\% of the continuous power, less than the 2-minute rating. In a rejected take-off it sinks at up to 2.5~m/s, flares and touches down at 0.75~m/s.
 
-\textbf{Airport runway, 9,614~kg.} The TDP is at 10~m height and 14.0~m/s. In continued flight the aircraft sinks to 9.6~m; the rule is 4.6~m (15~ft). In a rejected take-off it stops 176~m after the start.
+\textbf{Airport runway, 9,670~kg.} The TDP is at 10~m height and 17.5~m/s. In continued flight the aircraft does not sink below this height; the rule is 4.6~m (15~ft). In a rejected take-off it stops 225~m after the start.
 
-\textbf{Helideck, 9,119~kg (M1).} The TDP is 13.5~m above the deck. In continued flight the aircraft passes the deck edge with 5.0~m of clearance, dips 1.9~m below the deck beside the vessel and stays 33~m above the sea. In M2 the TDP is only 5.5~m high and the aircraft does not sink below it.
+\textbf{Helideck, 9,171~kg (M1).} The TDP is 13.5~m above the deck. In continued flight the aircraft passes the deck edge with 4.8~m of clearance, dips 2.4~m below the deck beside the vessel and stays 33~m above the sea. In M2 the TDP is only 5.5~m high, and the aircraft stays 5.0~m above the deck.
 
-\textbf{Certificate rating.} The aircraft can still fly on. In M1 it sinks 26~m below the deck, 9~m above the sea, and a rejected take-off slows the rotor to 84~\%, below our limit of 90~\%. Table~\ref{tab:F-takeoff} and Figure~\ref{fig:6-takeoff} give all values. With 9,614~kg the climb on one engine is 2.0~m/s at 60~m and 2.9~m/s at 305~m; the rules are 0.5 and 0.8~m/s.
+\textbf{Certificate rating.} The aircraft can still fly on. In M1 it sinks 26~m below the deck, 9~m above the sea, and a rejected take-off slows the rotor to 83~\%, below our limit of 90~\%. Table~\ref{tab:F-takeoff} and Figure~\ref{fig:6-takeoff} give all values. With 9,670~kg the climb on one engine is 2.0~m/s at 60~m and 2.9~m/s at 305~m; the rules are 0.5 and 0.8~m/s.
 
-\fig[0.8]{takeoff}{6-takeoff}{Category~A take-off paths after an engine failure at the TDP: runway, 9,614~kg (top), and helideck, M1 (bottom).}
+\fig[0.8]{takeoff}{6-takeoff}{Category~A take-off paths after an engine failure at the TDP: runway, 9,670~kg (top), and helideck, M1 (bottom).}
 
 \input{shared/category-a-takeoff}
 
@@ -49,13 +49,13 @@ P_{req}=P(m,V,\dot h)+S\,(n-1)+m\,V\,\dot V+m\,\dot h\,\ddot h,\label{eq:6-landi
 \end{equation}
 where $P$ is the power of steady flight at the vertical speed $\dot h$, $n$ the load factor and $S$ the extra power for one unit of load factor. The third term is negative while the aircraft slows down: its kinetic energy helps the engine.
 
-The highest value is 2,249~kW in M1 and 2,141~kW in M2, 8.7~s after the failure (Figure~\ref{fig:6-landing}). One engine gives 2,005~kW, so up to 245~kW are missing. The rotor gives this energy and slows down:
+The highest value is 2,256~kW in M1 and 2,146~kW in M2, 8.7~s after the failure (Figure~\ref{fig:6-landing}). One engine gives 2,005~kW, so up to 252~kW are missing. The rotor gives this energy and slows down:
 \begin{equation}
-E_R=\tfrac12 I\Omega^2=\tfrac12\cdot11{,}101\cdot25.97^2=3{,}744~\mathrm{kJ},\qquad \frac{N_R}{100~\%}=\sqrt{1-\frac{\Delta E}{E_R}}.\label{eq:6-energy}
+E_R=\tfrac12 I\Omega^2=\tfrac12\cdot10{,}981\cdot25.55^2=3{,}585~\mathrm{kJ},\qquad \frac{N_R}{100~\%}=\sqrt{1-\frac{\Delta E}{E_R}}.\label{eq:6-energy}
 \end{equation}
-In M1 the rotor gives 392~kJ and slows to 95~\%, and in M2 it slows to 98~\%. Both are above our limit of 90~\%. With the certificate rating it slows to 84~\% in M1 and to just under 90~\% in M2. We do not claim a safe landing at the vessel with that rating.
+In M1 the rotor gives 408~kJ and slows to 94~\%, and in M2 it slows to 98~\%. Both are above our limit of 90~\%. With the certificate rating it slows to 83~\% in M1 and to 89~\% in M2. We do not claim a safe landing at the vessel with that rating.
 
-\fig[0.72]{landing}{6-landing}{Landing on the helideck after an engine failure at the LDP, 9,202~kg: power (top), rotor speed $N_R$ (centre) and height (bottom).}
+\fig[0.72]{landing}{6-landing}{Landing on the helideck after an engine failure at the LDP, 9,254~kg: power (top), rotor speed $N_R$ (centre) and height (bottom).}
 
 \subsection{Continued Flight}\label{sec:6.5}
 The aircraft can also fly on after a failure at the LDP. With both ratings it stays 13.5~m above the deck (rule: 4.6~m). With the Brief rating it reaches 305~m (1,000~ft) after 57~s in M1. At 80~kt one engine at 30-second power gives a rate of climb of 9.0~m/s in M1 and 9.7~m/s in M2, so the dangerous part is short: it ends when the aircraft has gained speed.

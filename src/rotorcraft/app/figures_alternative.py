@@ -86,8 +86,8 @@ def design_outline() -> Outline:
     return Outline(*outline, bay)
 
 
-def fig_outline(old: Outline, new: Outline, path: Path) -> Path:
-    """Side and plan view of the old design (orange) under the new one (navy)."""
+def fig_outline(old: Outline, new: Outline, names: tuple[str, str], path: Path) -> Path:
+    """Side and plan view of the first design (orange) under the second one (navy)."""
     setup()
     fig, axes = plt.subplots(2, 1, figsize=(7.4, 8.6), gridspec_kw={"height_ratios": [6.2, 18.0]})
     for ax, view in zip(axes, ("side", "plan"), strict=True):
@@ -104,8 +104,8 @@ def fig_outline(old: Outline, new: Outline, path: Path) -> Path:
     axes[1].set_ylabel("y (m), starboard up")
     axes[1].set_xlabel("x from the nose (m)")
     keys = [
-        Line2D([], [], color=ORANGE, label="Rev. 3.9"),
-        Line2D([], [], color=NAVY, label="Design B"),
+        Line2D([], [], color=ORANGE, label=names[0]),
+        Line2D([], [], color=NAVY, label=names[1]),
     ]
     axes[1].legend(handles=keys, loc="upper right")
     fig.tight_layout()

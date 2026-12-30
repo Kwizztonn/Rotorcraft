@@ -1,0 +1,96 @@
+\section{Powerplant Data}\label{app:E}
+This appendix gives the data behind Chapter~\ref{sec:5}. All powers are installed values on the ISA$+15\,^{\circ}$C day.
+
+\subsection{Ratings with Altitude}\label{app:E.1}
+Table~\ref{tab:E-ratings} gives the power and the fuel flow of each rating at four altitudes.
+
+\begin{table}[!htbp]\centering\small
+\caption{Installed power and fuel flow. OEI = one engine inoperative; the 2~min and 30~s values are for one engine. ``Lapse'' is the result of Eq.~(\ref{eq:5-lapse}).}\label{tab:E-ratings}
+\begin{tabularx}{\linewidth}{Yrrrr}\toprule
+Altitude & Sea level & 915~m & 1,830~m & 3,000~m\\\midrule
+Lapse $P_{av}/P_r$ & 0.930 & 0.849 & 0.772 & 0.678\\\midrule
+\multicolumn{5}{l}{\emph{Power (kW)}}\\
+Continuous, both engines & 2,861 & 2,614 & 2,375 & 2,086\\
+Take-off, both engines (Brief rule) & 3,147 & 2,875 & 2,612 & 2,295\\
+2~min OEI (Brief rule) & 1,806 & 1,650 & 1,500 & 1,318\\
+30~s OEI (Brief rule) & 1,960 & 1,790 & 1,627 & 1,429\\
+30~s OEI (type certificate) & 1,957 & 1,788 & 1,625 & 1,427\\\midrule
+\multicolumn{5}{l}{\emph{Fuel flow (kg/h)}}\\
+No load, both engines & 182 & 161 & 143 & 122\\
+Continuous, both engines & 841 & 763 & 690 & 602\\
+Take-off, both engines & 906 & 823 & 744 & 650\\
+2~min OEI (Brief rule) & 507 & 461 & 417 & 364\\
+30~s OEI (Brief rule) & 542 & 493 & 446 & 390\\\bottomrule
+\end{tabularx}\end{table}
+
+Example for continuous power at 1,830~m: $2\times1{,}611\times0.955\times0.772=2{,}375$~kW. On a standard day without the extra 15~$^{\circ}$C the engines give 3,077~kW at sea level.
+
+\subsection{Engine Alternatives}\label{app:E.2}
+Table~\ref{tab:E-options} is a screening study: the rotor, drag area and cabin of Design~B stay the same, and mass, fuel and power follow from the engine. Certified engines without a published fuel consumption use the value of the CT7
+family (0.275~kg/kWh). The T901 rows use 0.243 and 0.206~kg/kWh and the T408 row uses 0.235~kg/kWh; these three values are not confirmed. The margins are for hover at the Mission~1 arrival mass, once with the Brief rule and once with the 30~s rating of the certificate.
+Figure~\ref{fig:5-options} shows the gross mass and the margin with the Brief rule.
+
+\fig[0.9]{b_engine_options}{5-options}{Gross mass and one-engine hover margin at the Mission~1 arrival mass for each engine option with the rotor of Design~B. The margin uses the Brief rule.}
+
+\begin{table}[!htbp]\centering\small
+\caption{Engine alternatives after re-sizing. Dry mass and continuous power (MCP) are for one engine. MGW = maximum gross weight; M2 = passengers on Mission~2; the last two columns are one-engine hover margins. (*) Data not confirmed by a published document.}\label{tab:E-options}
+\begin{tabularx}{\linewidth}{Yrrrrrrr}\toprule
+Engine & Dry mass & MCP & MGW & Fuel M1 & M2 & \multicolumn{2}{c}{Margin (kW)}\\
+ & (kg) & (kW) & (kg) & (kg) & (pax) & Brief & cert.\\\midrule
+\textbf{2 $\times$ RTM322-01/9A, C3098} \cite{EASA2024E009} & 232 & 1,611 & 9,456 & 1,162 & 10 & $+11$ & $+9$\\
+2 $\times$ RTM322-01/9A \cite{EASA2024E009} & 232 & 1,566 & 9,413 & 1,148 & 10 & $-32$ & $+20$\\
+2 $\times$ CT7-8A6 \cite{EASA2023CT7} & 246 & 1,736 & 9,618 & 1,204 & 10 & $+122$ & $-106$\\
+2 $\times$ CT7-8F5 \cite{EASA2023CT7} & 240 & 1,604 & 9,472 & 1,161 & 10 & $-1$ & $-149$\\
+2 $\times$ CT7-2E1 \cite{EASA2023CT7} & 223 & 1,395 & 9,218 & 1,092 & 11 & $-191$ & $-422$\\
+3 $\times$ PT6C-67E \cite{EASA2021IME022} & 217 & 900 & 9,493 & 1,094 & 11 & $+226$ & $+673$\\
+3 $\times$ CTS800-4N \cite{EASA232} & 185 & 955 & 9,432 & 1,113 & 10 & $+378$ & $+200$\\
+2 $\times$ T901 (*) \cite{GET901} & 207 & 1,933 & 9,516 & 1,112 & 11 & $+380$ & --\\
+2 $\times$ T901, fuel goal $-25$~\% (*) & 207 & 1,933 & 9,312 & 938 & 11 & $+421$ & --\\
+2 $\times$ T64-GE-416A, CH-53E class \cite{GET64} & 327 & 2,759 & \multicolumn{3}{c}{no solution} & -- & --\\
+2 $\times$ T408, CH-53K class (*) \cite{GET408} & 501 & 4,833 & \multicolumn{3}{c}{no solution} & -- & --\\\bottomrule
+\end{tabularx}\end{table}
+
+Only one twin holds the hover with both ratings: the RTM322-01/9A with C3098. The two CH-53 engines are so heavy that the mass loop finds no solution. A third engine also needs a gearbox input, a cowling, a firewall and a fuel feed. Their mass and drag are not in the table, so the three-engine rows are optimistic.
+
+\subsection{Fuel Law and Check}\label{app:E.3}
+The law describes an engine whose fuel flow grows linearly with power \cite[Ch.~18]{Johnson2012NDARC}. With the consumption at continuous power $c=0.452$~lb/(hp\,h) $=0.2749$~kg/kWh \cite{GE2004T700T6A}, the no-load share $f_0=0.20$, the rated
+power $P_{MCP}=1{,}611$~kW and the installation loss of 4.5~\%, two engines need
+\begin{equation}
+\dot m_f=2f_0\,c\,P_{MCP}\,\delta\sqrt{\theta}+\frac{(1-f_0)\,c}{1-0.045}\,P=177.2\,\delta\sqrt{\theta}+0.2303\,P.\label{eq:E-fuel}
+\end{equation}
+Here $\delta$ and $\theta$ are the relative pressure and temperature. With one engine the first term is halved. Table~\ref{tab:E-fuel} shows how other fuel data would change the aircraft.
+
+\begin{table}[!htbp]\centering\small
+\caption{Check of the fuel law: effect of other fuel data on the sized aircraft.}\label{tab:E-fuel}
+\begin{tabularx}{\linewidth}{YL{38mm}rrr}\toprule
+Fuel data & Law at 1,830~m (kg/h) & MGW (kg) & Fuel M1 (kg) & M2 passengers\\\midrule
+\textbf{T700/CT7 family, adopted} & $143+0.230\,P$ & 9,456 & 1,162 & 10\\
+Adopted law plus 5~\% & $150+0.242\,P$ & 9,524 & 1,222 & 10\\
+Class value at part power \cite{Donohie1986ERF} & Adopted law $\times\,1.110$ & 9,605 & 1,294 & 10\\
+RTM322, course chart \cite{UUM527E-Propulsion} & $57+0.283\,P$ & 9,378 & 1,089 & 10\\
+Typical turboshaft \cite{Johnson2012NDARC} & $138+0.222\,P$ & 9,405 & 1,118 & 10\\\bottomrule
+\end{tabularx}\end{table}
+
+The certificate of the RTM322-01/9A gives no fuel consumption, so the law can be checked only for the CT7 family. The operator data of the S-92A+ give an average of 576~kg/h \cite{LockheedS92A2023}. With the rating of the CT7-8A6 our law gives 522, 542 and 573~kg/h for that aircraft at 10.3, 11 and 12~t, which is 1 to 9~\% lower. The class value
+is 0.328~kg/kWh for modern engines of 1,200 to 2,000~hp in part-power cruise \cite[Fig.~3]{Donohie1986ERF}. The curve of the T700/CT7 in the same paper (Fig.~2) stays within 2~\% of the shape of our law from 60 to 90~\% of continuous power, if this power is 1,550~hp.
+With the class value Mission~2 still carries 10~passengers, but only 25~kg of its fuel margin remain. A certified fuel flow for the RTM322-01/9A is the most important missing engine number.
+
+\subsection{Drivetrain}\label{app:E.4}
+Table~\ref{tab:E-drive} lists the drivetrain. The masses are estimates. The course formula for its mass is $W=0.3507\,P-106.31$ (kg, kW) \cite[p.~9]{UUM527E-Propulsion}. The difference of 12~\% comes from the high mast torque of the slow rotor.
+
+\begin{table}[!htbp]\centering\small
+\caption{Speeds, ratios, torques and mass of the drivetrain. The torques use $Q=P/\Omega$.}\label{tab:E-drive}
+\begin{tabularx}{\linewidth}{L{62mm}L{44mm}Y}\toprule
+Quantity & Value & Note\\\midrule
+Engine, main rotor, tail rotor speed & 21,675 / 232 / 1,200~rpm & Constant in flight\\
+Reduction to main rotor, tail rotor & 93.4:1, 18.1:1 & Stages not yet chosen\\
+Engine torque at continuous power & 630~N\,m & One engine, installed\\
+Mast torque in hover, at 189~kt & 72.7, 100.2~kN\,m & Sea level, 9,456~kg\\
+Mast torque for the design & 112.4~kN\,m & (2,861 $-$ 45)~kW $\times$ 0.97\\
+Mast torque at take-off power & 123.8~kN\,m & Short limit open\\
+Tail rotor torque in hover, design & 1.48, 2.95~kN\,m & Factor 2 \cite[p.~116]{Prouty1990}\\
+Gearboxes and rotor shaft & 911~kg & Three gearboxes\\
+Drive shafts, rotor brake, mast extension & 50, 18, 28~kg & Two tail shafts\\
+Drivetrain total & 1,006~kg & Course formula: 897~kg\\
+Engines with installation & 693~kg & Dry engines: 464~kg\\\bottomrule
+\end{tabularx}\end{table}

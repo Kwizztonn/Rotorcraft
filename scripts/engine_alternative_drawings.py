@@ -17,7 +17,7 @@ from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from typing import TYPE_CHECKING
 
-from engine_alternative import ASSET, CASES, FULL, ROOT, apply
+from engine_alternative import ASSET, CASES, FULL, ROOT, apply_case
 
 if TYPE_CHECKING:
     from rotorcraft.app.figures_alternative import Outline
@@ -42,8 +42,7 @@ ENVELOPES_M = ((0.660, 0.635), (0.689, 0.648))
 
 def outline(name: str | None) -> "Outline":
     """Outline of one case, or of Rev3.9 for ``None``; call it only in a fresh process."""
-    if name is not None:
-        apply(CASES[name].constants, CASES[name].group_x_m)
+    apply_case(name)
     from rotorcraft.app.figures_alternative import design_outline  # noqa: PLC0415
 
     return design_outline()
@@ -51,7 +50,7 @@ def outline(name: str | None) -> "Outline":
 
 def geometry(name: str) -> None:
     """Geometry file of one case for the 3D model; call it only in a fresh process."""
-    apply(CASES[name].constants, CASES[name].group_x_m)
+    apply_case(name)
     from rotorcraft.app.geometry_export import write_geometry  # noqa: PLC0415
     from rotorcraft.io.results import read_json  # noqa: PLC0415
 
@@ -64,7 +63,7 @@ def geometry(name: str) -> None:
 
 def drawings(name: str) -> None:
     """CAD package and charts of one case; call it only in a fresh process."""
-    apply(CASES[name].constants, CASES[name].group_x_m)
+    apply_case(name)
     from rotorcraft.app.cad_doc import build_cad_doc  # noqa: PLC0415
     from rotorcraft.app.figures import FIGURES  # noqa: PLC0415
     from rotorcraft.io.results import read_json  # noqa: PLC0415
@@ -109,7 +108,7 @@ def main() -> None:
     from rotorcraft.io.results import read_json  # noqa: PLC0415
 
     screen = json.loads(ASSET.read_text("utf-8"))["screen"]
-    fa.fig_outline(*outlines, FULL / "figures" / "outline.png")
+    fa.fig_outline(*outlines, ("Rev. 3.9", "Design B"), FULL / "figures" / "outline.png")
     fa.fig_engine_bay(*outlines, ENVELOPES_M, FULL / "figures" / "engine_bay.png")
     reference = read_json(ROOT / "output" / "review.json")["mgw_kg"]
     fa.fig_screen(screen, reference, FULL / "figures" / "screen.png")

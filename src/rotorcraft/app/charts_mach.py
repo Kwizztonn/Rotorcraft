@@ -241,7 +241,7 @@ def fig_tip_speed_space(d: Data, path: Path) -> Path:
         trace = line(rpm, used, name, color, legend="legend2", **style)
         fig.add_trace(trace, row=1, col=2)
     ref_h(fig, 1.0, "limit", INK, pos="top right", row=1, col=2)
-    ref_v(fig, MR_RPM, "248 rpm", GREY, dash="dot", pos="bottom right", row=1, col=2)
+    ref_v(fig, MR_RPM, f"{MR_RPM:.0f} rpm", GREY, dash="dot", pos="bottom right", row=1, col=2)
     fig.update_xaxes(title_text="True airspeed at 1,830 m (kt)", range=[100, 220], row=1, col=1)
     fig.update_yaxes(title_text="Tip speed ΩR (m/s)", range=[150, 270], row=1, col=1)
     fig.update_xaxes(title_text="Rotor speed (rpm)", row=1, col=2)
@@ -251,7 +251,10 @@ def fig_tip_speed_space(d: Data, path: Path) -> Path:
 
 
 def fig_engine_options(d: Data, path: Path) -> Path:
-    """Gross mass and one-engine hover margin after re-sizing with each engine."""
+    """Gross mass and one-engine hover margin after re-sizing with each engine.
+
+    The first row of the results is the engine of the design; it has the dark colour.
+    """
     rows = d["engine_options"][::-1]
     names = [
         f"{r['count']} × {_ENGINE_LABEL.get(r['name'], r['name'])}"
@@ -260,7 +263,7 @@ def fig_engine_options(d: Data, path: Path) -> Path:
     ]
     mass = [r["mgw_kg"] if r["closes"] else MASS_SEARCH_LIMIT_KG for r in rows]
     margin = [r["oei_brief_margin_kw"] if r["closes"] else None for r in rows]
-    own = [BLUE if r["name"] == "CT7-8A6" else LIGHT if r["closes"] else "white" for r in rows]
+    own = [LIGHT if r["closes"] else "white" for r in rows[:-1]] + [BLUE]
     fig = new(1, 2, horizontal_spacing=0.05, shared_yaxes=True)
     for col, values, colors, text in (
         (1, mass, own, [f"{m:,.0f}" if r["closes"] else f"> {m / 1e3:.1f} t"
@@ -280,14 +283,15 @@ def fig_engine_options(d: Data, path: Path) -> Path:
             showlegend=False,
         )
         fig.add_trace(bar, row=1, col=col)
-    note(fig, 40.0, names[0], "does not close", INK, dx=4, dy=0, col=2)
+    for name in (n for n, r in zip(names, rows, strict=True) if not r["closes"]):
+        note(fig, 40.0, name, "does not close", INK, dx=4, dy=0, col=2)
     fig.update_xaxes(
         title_text="Gross mass after<br>re-sizing (kg)", range=[0, 15500], tickformat=",.0f",
         tickvals=[0, 5000, 10000], row=1, col=1,
     )  # fmt: skip
     fig.update_xaxes(
         title_text="One-engine hover margin,<br>30 s rating = 1.37 MCP (kW)",
-        range=[-560, 1450], dtick=500, tickformat=",.0f", row=1, col=2,
+        range=[-800, 1450], dtick=500, tickformat=",.0f", row=1, col=2,
     )  # fmt: skip
     fig.update_yaxes(showgrid=False, tickfont={"size": NOTE_PX})
     fig.add_annotation(

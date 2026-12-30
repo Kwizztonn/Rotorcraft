@@ -27,6 +27,7 @@ from rotorcraft.app.charts import (
     star,
 )
 from rotorcraft.common.constants import (
+    MR_RPM,
     TAIL_DIAMETER_M,
     TAIL_WIND_EFFECTIVENESS,
 )
@@ -125,7 +126,15 @@ def fig_hover(d: Data, path: Path) -> Path:
             row=1,
             col=col,
         )
-        star(fig, d["hover"]["ct"] * 1e3, design, "design 248 rpm", legend=col == 1, row=1, col=col)
+        star(
+            fig,
+            d["hover"]["ct"] * 1e3,
+            design,
+            f"design {MR_RPM:.0f} rpm",
+            legend=col == 1,
+            row=1,
+            col=col,
+        )
     fig.update_xaxes(title_text="C<sub>T</sub> × 10<sup>3</sup>")
     fig.update_yaxes(title_text="C<sub>P</sub> × 10<sup>3</sup>", row=1, col=1)
     fig.update_yaxes(title_text="Figure of merit FM", range=[0.6, 0.8], row=1, col=2)
@@ -259,6 +268,7 @@ def fig_stall(d: Data, path: Path) -> Path:
         showarrow=False,
         font={"size": NOTE_PX},
     )
+    fig.update_layout(margin={"b": 84})  # room for the subscript of the axis title
     return save(fig, path, 7.4, 4.0)
 
 

@@ -1,9 +1,9 @@
-# Assumption register — Rev. 3.9 (5 % hover download, drawn mass heights; values checked 29 Dec 2026)
+# Assumption register — Rev. 4.0 (cowling for the real engine, 244 rpm, stabiliser 4.0 m²; values checked 30 Dec 2026)
 
 Every value the sizing uses, where it comes from and how much it matters. The code values live in
 `src/rotorcraft/common/constants.py`; citation keys refer to `docs/references.bib`. The decision to
 freeze the sizing is ADR 0008; the Rev3.4 tip and the closed open items are ADR 0012; the sponson
-fuel cells are ADR 0019, the parasite-drag build-up ADR 0020 and the final freeze ADR 0021. Mach, advance
+fuel cells are ADR 0019, the parasite-drag build-up ADR 0020, the freeze of Rev. 3.8 ADR 0021 and Rev. 4.0 ADR 0037. Mach, advance
 ratio and engine alternatives are ADR 0023, the float pack ADR 0024, the door surround ADR 0025.
 Inputs without a source are checked one by one in `docs/input-audit.md` (ADR 0033).
 
@@ -14,14 +14,14 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 
 ## Baseline result
 
-| Item | Rev. 3.9 |
+| Item | Rev. 4.0 |
 |---|---|
-| MGW / empty / usable fuel | 9,613.9 kg / 6,354.1 kg / 1,922.3 kg (2,359 L needed; the two sponson cells hold 2 × 1,202 L = 2,404 L, filled to 2 × 1,180 L) |
-| M1 (16 pax, 193 km) | reserve margin 0.0 kg (sizing case), FPSO mass 9,185 kg |
-| M2 (10 pax, 362 km) | reserve margin +64.1 kg, FPSO mass 8,857 kg |
-| Speeds at 1,830 m ISA+15 | V_LRC 165.4 kt, V_BR 152.5 kt, V_BE 90.0 kt (f 2.82 m², ADR 0020) |
+| MGW / empty / usable fuel | 9,669.5 kg / 6,403.8 kg / 1,928.4 kg (2,367 L needed; the two sponson cells hold 2 × 1,202 L = 2,404 L, filled to 2 × 1,183 L) |
+| M1 (16 pax, 193 km) | reserve margin 0.0 kg (sizing case), FPSO mass 9,238 kg |
+| M2 (10 pax, 362 km) | reserve margin +59.2 kg, FPSO mass 8,907 kg |
+| Speeds at 1,830 m ISA+15 | V_LRC 163.5 kt, V_BR 150.0 kt, V_BE 90.0 kt (f 2.92 m², ADR 0020 and 0037) |
 | Installed ratings at SL ISA+15 | MCP 3,083 kW, TOP 3,391 kW, OEI 30 s 2,112 kW |
-| OEI hover at the M1 FPSO mass | +16.8 kW margin (0.8 %) with the RFP rating rule (static limit 9,260 kg) — the tightest constraint; −211 kW with the type-certificate rating |
+| OEI hover at the M1 FPSO mass | +13.5 kW margin (0.6 %) with the RFP rating rule (static limit 9,301 kg) — the tightest constraint; −214 kW with the type-certificate rating |
 
 ## 1. Mission and requirements
 
@@ -50,30 +50,30 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 
 | Value | Status | Note |
 |---|---|---|
-| 2 × GE CT7-8A6, MCP 1,736 kW, 245.9 kg | Source [EASA2023CT7] | only engine positive at 12 t under the RFP rating rule (+62 kW) |
+| 2 × GE CT7-8A6, MCP 1,736 kW, 245.9 kg | Source [EASA2023CT7] | only engine positive at 12 t under the RFP rating rule (+48 kW) |
 | Power lapse P/P0 = (1 − 1.07Δθ − 5.4Δθ²)(1 + 1.14Δδ + 0.2Δδ²) | Lecture [UUM527E-Systems, p. 9] | 0.930 at SL, 0.772 at 1,830 m (Rev3.2 team values 0.96 / 0.883) |
 | MCP SFC 0.452 lb/(shp h) | Source [GE2004T700T6A] | T700/T6A1 value used as CT7-family proxy; no CT7-8A6 SFC is published |
 | Part-load shape w/w0 = 0.20 + 0.80 q, referred δ√θ | Source [Johnson2012NDARC, Fig. 18-1] | |
 | Team linear law 95 kg/h + 0.29 kg/kWh | Team | sensitivity only |
-| Driveline efficiency 0.97; accessories 45 kW | Rev2 | 45 kW = starter-generators on the engines and hydraulic pumps on the gearbox accessory pads (team estimate), 2 % of the hover power; about 65 hp = 48 kW is expected for the UH-60A [Bousman2001Hover]; see sensitivities |
+| Driveline efficiency 0.97; accessories 45 kW | Rev2 | 45 kW = starter-generators on the engines and hydraulic pumps on the gearbox accessory pads (team estimate), 2 % of the hover power; about 65 hp = 48 kW is expected for the UH-60A [Bousman2001]; see sensitivities |
 
 ## 4. Main rotor and aerodynamics
 
 | Value | Status | Note |
 |---|---|---|
-| 6 blades, R 8.20 m, 248 rpm (tip 213 m/s) | Team | Rev2 sizing choice |
+| 6 blades, R 8.20 m, 244 rpm (tip 210 m/s) | Team | Rev2 sizing choice; 248 rpm until Rev. 3.9, 244 rpm gives back the hover margin that the wider cowling costs (ADR 0037) |
 | Twist −18°, c_e 0.49 m, taper 0.68 from 0.75R, root cut 0.20R | Team | Rev3 blade sweep (ADR 0003) |
 | UH-60A airfoil layout, SC1095 / SC1094 R8 Clmax | Source [Bousman2003] | NACA 0012 [Leishman2006, Fig. 7.47] and a thin 8 % tip section (Prouty Figs. 6.18, 6.28, read again on 2026-12-30) evaluated and rejected (ADR 0012) |
-| Tip: 20° sweep and 20° anhedral from 0.929R | Source [Guillet1984; Robinson2008BERPIV] | ADR 0012; M_n at V_LRC 165 kt 0.819 vs M_dd 0.814 (+0.6 %, inside Johnson §8.4 5–10 %; ADR 0020) |
+| Tip: 20° sweep and 20° anhedral from 0.929R | Source [Guillet1984; Robinson2008BERPIV] | ADR 0012; M_n at V_LRC 163 kt 0.807 vs M_dd 0.814 (0.9 % below; ADR 0020) |
 | Anhedral hover credit: induced power × (1.02)^-1.5 | Source [Sikorsky1987RD] | UH-60A flight test, +2 % GW; hover only (the NTRS record names no authors) |
-| Drag-divergence Mach 0.814 (SC1095) / 0.798 (SC1094 R8) | Bousman (2003) | replaces the Rev2 value 0.85; with the swept tip M_n 0.819 at V_LRC |
+| Drag-divergence Mach 0.814 (SC1095) / 0.798 (SC1094 R8) | Bousman (2003) | replaces the Rev2 value 0.85; with the swept tip M_n 0.807 at V_LRC |
 | CD0 0.0095, CD2 0.011 | Rev2 | +10 % leaves every requirement met (section 10) |
 | κ hover 1.055, κ forward 1.16, wake skew 0.46 | Rev2 | skew: more inflow aft [Leishman2006, Eq. 3.175]; published models give more (Drees 0.88 at V_LRC), small effect (ADR 0029) |
 | Flap/lag hinge 0.382 m (UH-60A scaled), mast tilt 4.5° fwd | Team | |
-| Hub 4.55 m above ground, flapping stop 10° | Team | ADR 0007, 0.27 m roof gap at the stop |
-| No tip masses; blade inertia uniform from the hinge | Team | ADR 0008; J = 11,101 kg m², J/(mR²) 0.0171 |
-| Flat-plate area 2.82 m² (rear × 4.1/3.4, side 9.0) | Source [Prouty1990, Ch. 4; Johnson2013, §8.6] | component build-up × 1.20, `core/drag.py` (ADR 0020); was 3.4 m² team value |
-| Hover download 5 % of weight, gone by 25 m/s | Strips of the drawn plan area give 4.7–5.0 % [Prouty1990, Ch. 4] | adopted in Rev3.9 (ADR 0034; 3 % before); about 27 kW per 1 % |
+| Hub 4.55 m above ground, flapping stop 10° | Team | ADR 0007, 0.27 m gap to the roof and cowling at the stop |
+| No tip masses; blade inertia uniform from the hinge | Team | ADR 0008; J = 10,981 kg m², J/(mR²) 0.0169 |
+| Flat-plate area 2.92 m² (rear × 4.1/3.4, side 9.0) | Source [Prouty1990, Ch. 4; Johnson2013, §8.6] | component build-up × 1.20, `core/drag.py` (ADR 0020); was 3.4 m² team value and 2.82 m² with the narrow cowling |
+| Hover download 5 % of weight, gone by 25 m/s | Strips of the drawn plan area give 4.7–5.0 % [Prouty1990, Ch. 4] | adopted in Rev3.9 (ADR 0034; 3 % before); about 26 kW per 1 % at the M1 approach mass |
 | Climb power factor 1.12 | Rev2 | climb efficiency 0.89 against 0.91 of Prouty; +10 % adds 1 kg |
 
 ## 5. Tail rotor
@@ -81,7 +81,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Value | Status | Note |
 |---|---|---|
 | Ø3.38 m, 4 blades, 1,200 rpm, c 0.26 m | Team | Ø from the yaw sweep (ADR 0003) |
-| FM 0.70 at R 1.55 m; fin effectiveness 0.75 | Team | 0.75 limits the calm hover at MGW to about 1,100 m; 0.85 gives 2,050 m (ADR 0029) |
+| FM 0.70 at R 1.55 m; fin effectiveness 0.75 | Team | 0.75 limits the calm hover at MGW to about 980 m; 0.85 gives 1,910 m (ADR 0029) |
 | Tip gap to main rotor ≥ 0.30 m; tail arm 10.20 m | Team | |
 | Hub z 3.10 m; bumper at x 17.30 m, z 1.33 m: first contact 8.3° ≥ 8°, disc 8.9° | Source | Prouty1990 Ch. 10 flare angle (ADR 0010) |
 | Rigid gear: oleo stroke and tyre deflection not modelled | Team | stated on the clearance slide (ADR 0010) |
@@ -92,25 +92,25 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 
 | Value | Status | Note |
 |---|---|---|
-| Empty mass from the AFDD group equations | Source [Johnson2012NDARC, §19] | RSS equation error 119.8 kg |
+| Empty mass from the AFDD group equations | Source [Johnson2012NDARC, §19] | RSS equation error 121.2 kg |
 | n_z 3.5, factor of safety 1.5 | Source [EASACS29] | CS 29.337, 29.303 |
 | Crash 0.06, gear retraction 0.08 / crash 0.14, air induction 0.3, hydraulics 0.4 | Source [Johnson2012NDARC] | NDARC typical values |
 | Fixed items at the middle of NDARC Table 19-20 ranges | Team | cockpit controls 112.5 lb, AFCS 117.5 lb, hydraulic equipment 175 lb |
 | Plumbing K0 150 lb (pressure refuelling) | Team | offshore |
-| Fuel tank design capacity 2,430 L | Team | weight-equation input; needs 2,359 L, the cells hold 2,404 L usable (ADR 0024) |
-| Body, cabin and seat stations | Team | loaded CG band 6.516–6.686 m; 6.787 m at minimum weight |
+| Fuel tank design capacity 2,430 L | Team | weight-equation input; needs 2,367 L, the cells hold 2,404 L usable (ADR 0024) |
+| Body, cabin and seat stations | Team | loaded CG band 6.534–6.705 m; 6.807 m at minimum weight |
 | Seat 0.44 × 0.46 m, 0.89 m pitch, aisle ≥ 0.51 m | Team; CS 29.815 [EASACS29] | aisle 0.52 m, 4 seats 2.32 m of 2.55 m (ADR 0016) |
 | Empty/MGW 0.66 vs fleet | Web (manufacturer) | H175 O&G 4,701/7,800 kg = 0.60; S-92A 0.57–0.60 (7,104 kg base empty on 12,564 kg GW-kit MTOW; 7,212 kg offshore on 12,020 kg); heavier than the fleet |
 | Materials: AFDD technology factor 1 | Source [Johnson2012NDARC, §19] | fleet-average (metal, early composite) structure, no composite credit; Systems lecture asks for proven technology [UUM527E-Systems] |
-| Blade 78.7 kg vs UH-60A ≈ 96 kg | Source [Hamade1990TM4239] | 17 % lighter per area; Lock number 9.2 and KE/P checks pass |
-| Drive train (NDARC) 1,023.8 kg = 10.6 % MGW | Source [Johnson2012NDARC, §19-7] | lecture transmission formula 974.7 kg: not underestimated |
+| Blade 77.9 kg vs UH-60A ≈ 96 kg | Source [Hamade1990TM4239] | 18 % lighter per area; Lock number 9.3 and KE/P checks pass |
+| Drive train (NDARC) 1,033.2 kg = 10.7 % MGW | Source [Johnson2012NDARC, §19-7] | lecture transmission formula 974.7 kg: not underestimated |
 
 ## 7. OEI and safety
 
 | Value | Status | Note |
 |---|---|---|
-| Static OEI hover limit | RFP §2.4 | 9,260 kg at 0 kt vs M1 approach 9,202 kg (DDN 6 rating); 8,456 kg with the type-certificate rating |
-| Pilot recognition 1.0 s; NR floor 0.90 (CAT A energy screen) | Team | values from the struck §2.5; landing NR min 0.946 (M1) and 0.978 (M2) with the DDN 6 rating, 0.844 and 0.897 with the certificate rating (ADR 0028, Rev3.9 values) |
+| Static OEI hover limit | RFP §2.4 | 9,301 kg at 0 kt vs M1 approach 9,254 kg (DDN 6 rating); 8,504 kg with the type-certificate rating |
+| Pilot recognition 1.0 s; NR floor 0.90 (CAT A energy screen) | Team | values from the struck §2.5; landing NR min 0.941 (M1) and 0.976 (M2) with the DDN 6 rating, 0.833 and 0.890 with the certificate rating (ADR 0028, Rev. 4.0 values) |
 | Category A take-off: V_TOSS 24 m/s, forward acceleration 1.5 m/s² (1.2 m/s² on the 200 ft segment), climb-rate change ≤ 1.5 m/s², runway TDP height 10 m, vertical climb 1.5 m/s, rejected sink ≤ 2.5 m/s, run-on ≤ 10 m/s | Team | `core/cat_a_takeoff.py`; the TDP is the lowest one that meets 14 CFR 29.59-29.62; on the runway its speed also allows a stop after every earlier failure (ADR 0034) |
 | Power after the 30 s: 110 % MCP of one engine | Team | below the 2-min rating of 126.3 % MCP (DDN 6, Brief Rev. 2), so conservative; the course copy of the Brief gives no 2-min rating |
 | No wind, no ground effect, no gear drag, point mass, controls held for 1.0 s | Team | H-V diagram not calculated |
@@ -127,6 +127,11 @@ The tables were first run on Rev. 3.3 (straight tip); that column is kept as the
 The Rev. 3.4 tip lowers MGW hover power by 2.4 % (κ_eff 1.107 → 1.075). Rows that carry a Rev. 3.8
 value say so, and `output/review.json` holds the current results.
 
+Rev. 4.0 changes no result in the last column. Its values: tip speed 209.5 m/s (book minimum about 207 m/s), rotor energy 3.58 MJ or
+1.61 s of hover power, figure of merit 0.745, f 2.92 m², V_LRC 163.5 kt, power-limited V_max 194 kt at sea level and 188 kt at 1,830 m
+(rotor limit 173 kt), hover ceilings 2,912 m (TOP) and 2,309 m (MCP), best climb 16.9 and 11.9 m/s, tail rotor 10.6 % of the main
+rotor power in hover. Stall-free load factor at V_LRC, 1,830 m: 1.05, a bank of 17°; 1.15 g is stall-free to 140 kt.
+
 Role-table coverage (course roles and Design Brief): concept and cost, rotor sizing and power, layout and CG, engine/transmission/fuel, point and mission performance with OEI and autorotation, GA and interfaces, and systems (landing gear in our deck; fuel, hydraulics, flotation and avionics on the team deck slides 44-47). Stability is kept at trim and CG level, not dynamic modes.
 
 | Check | Lecture | Rev. 3.3 | Result |
@@ -136,8 +141,8 @@ Role-table coverage (course roles and Design Brief): concept and cost, rotor siz
 | Fuel flow at V_LRC cruise | K_lin 0.157 kg/(h hp), idle 125 kg/h per engine | CT7 law | lecture +1.4 % fuel flow |
 | Drive train | up to 30 % MTOW, avoid underestimation | 10.6 % | above the lecture formula |
 
-Book cross-checks (ADR 0009). Values from `output/review.json`; KE = ½ I Ω²
-= ½ × 11,101 × (212.96 / 8.2)² = 3.74 MJ.
+Book cross-checks (ADR 0009). Values at 248 rpm; KE = ½ I Ω²
+= ½ × 11,101 × (212.96 / 8.2)² = 3.74 MJ (Rev. 4.0: ½ × 10,981 × (209.52 / 8.2)² = 3.58 MJ).
 
 | Check | Book | Rev. 3.3 | Result |
 |---|---|---|---|
@@ -186,46 +191,46 @@ SL ISA+15 (ρ 1.1644); power curve at the cruise mid-mass 9,455 kg, 1,830 m ISA+
 | Advancing-tip Mach limit 0.92 | upper book value [Prouty1990, Ch. 10] | V = 0.92 a − ΩR at ISA+15: 210 kt SL, 198 kt at 1,830 m, above the power-limited V_max 195 / 190 kt; −40 °C at SL: 133 kt | pass on the design day; a cold day needs a speed limit (ADR 0023) |
 | Ground resonance | lag modes [Seddon2011, §4.4.6] | regressive 3.0 Hz, progressive 5.3 Hz (ν_ζ 0.27/rev, 4.13 Hz rotor) | gear and dampers must keep body modes off 3 Hz (not analysed) |
 
-## 10. Sensitivities (Rev3.9, sized again for each change)
+## 10. Sensitivities (Rev. 4.0, sized again for each change)
 
 | Change | ΔMGW (kg) | OEI M1 hover (kW) | M2 margin (kg) |
 |---|---|---|---|
-| Base | 0 | +16.8 | +64.1 |
-| Flat-plate area +10 % | +31.1 | +11.2 | +45.0 |
-| CD0 +10 % | +24.9 | −25.9 | +51.9 |
-| Driveline efficiency 0.95 | +17.9 | −29.8 | +55.3 |
-| κ forward +5 % | +11.6 | +14.5 | +60.5 |
-| Accessories 60 kW | +8.9 | +0.1 | +59.8 |
-| Hover download 7 % | +0.2 | −34.5 | +64.1 |
-| κ hover +5 % | 0.0 | −67.7 | +64.1 |
-| Tail-rotor figure of merit 0.63 | +7.5 | −4.7 | +60.3 |
-| Empty mass +100 kg | +119.6 | −17.4 | +61.3 |
-| Fixed systems at the top of the NDARC range | +119.3 | −17.3 | +61.3 |
-| Fuel flow at GE part-power SFC (× 1.112) | +166.9 | −17.5 | −5.8, so 9 pax |
+| Base | 0 | +13.5 | +59.2 |
+| Flat-plate area +10 % | +31.9 | +7.7 | +39.5 |
+| CD0 +10 % | +24.4 | −27.4 | +47.4 |
+| Driveline efficiency 0.95 | +18.0 | −33.2 | +50.3 |
+| κ forward +5 % | +11.9 | +11.2 | +55.2 |
+| Accessories 60 kW | +9.0 | −3.3 | +54.9 |
+| Hover download 7 % | +0.2 | −38.6 | +59.1 |
+| κ hover +5 % | 0.0 | −72.0 | +59.2 |
+| Tail-rotor figure of merit 0.63 | +7.7 | −8.5 | +55.2 |
+| Empty mass +100 kg | +119.8 | −21.1 | +56.3 |
+| Fixed systems at the top of the NDARC range | +119.5 | −21.0 | +56.3 |
+| Fuel flow at GE part-power SFC (× 1.112) | +167.9 | −21.3 | −11.2, so 9 pax |
 
 `scripts/input_audit.py` gives these rows and the rest of the 20 changes (`docs/input-audit.md`). The sizing is robust: except
 for the fuel flow, the empty mass and the fixed systems, no single change moves MGW by more than 0.4 %. The OEI hover margin at the M1 FPSO mass is
-not robust: eight of the 20 changes make it negative. The GE part-power SFC is the largest
-single risk: MGW +1.7 % (9,781 kg) and M2 loses a passenger. `core/fuel_audit.py` gives 9,774 kg for the same case,
+not robust: nine of the 20 changes make it negative. The GE part-power SFC is the largest
+single risk: MGW +1.7 % (9,837 kg) and M2 loses a passenger. `core/fuel_audit.py` gives 9,830 kg for the same case,
 because there the fuel pipes keep the size of the design flow.
 
 ## 11. Open items
 
-- OEI hover margin +16.8 kW (RFP rating rule) rests on the anhedral credit (one flight test on another rotor);
-  eight single input changes make it negative (section 10). With the type-certificate 30 s rating it is −211 kW.
-- At V_LRC, 1,830 m ISA+15 the stall-free limit is 1.09 g (24° bank); 1.15 g is stall-free to
-  152 kt. Flight-manual bank limit, or more solidity in Rev4.
+- OEI hover margin +13.5 kW (RFP rating rule) rests on the anhedral credit (one flight test on another rotor);
+  nine single input changes make it negative (section 10). With the type-certificate 30 s rating it is −214 kW.
+- At V_LRC, 1,830 m ISA+15 the stall-free limit is 1.05 g (17° bank); 1.15 g is stall-free to
+  140 kt. Flight-manual bank limit, or more solidity.
 - Static stability (`core/static_stability.py`, ADR 0031): fixed controls, constant speed, 1,830 m ISA+15. Without
-  help the aircraft is unstable in pitch at most speeds; neutral stability needs up to 6.3 m² of stabiliser at a
-  fixed CG. A heavier tail moves the CG aft; the re-sized study (ADR 0032) gives +77 kN m/rad at 3.0 m² and +13 at 5.0 m².
-  3.0 m² is normal for a fixed stabiliser, so the design keeps it and the flight control system must survive a failure.
+  help the aircraft is unstable in pitch at most speeds; neutral stability needs up to 7.5 m² of stabiliser at a
+  fixed CG. A heavier tail moves the CG aft; the re-sized study (ADR 0032) gives +80 kN m/rad at 3.0 m², +44 at
+  4.0 m² and +17 at 5.0 m². The design uses 4.0 m² (ADR 0037), and the flight control system must survive a failure.
 - Dollar estimate (`core/cost.py`): 10 % optional equipment [HarrisScully1998], prices × 2.17 from 1994 to 2025
   [BLSCPIU2025], fuel 2.114 US$/gal [EIAJetFuel2025]; an extra, not the cost result of the Brief.
 - Gear drop (`core/gear_drop.py`): stroke 0.25 m (team), strut efficiency 0.80 [PolyULandingGear], rigid tyre.
 - Gear is rigid in the clearance check: the tail-bumper margins (0.3° above 8°, 0.6° to the tail-rotor disc) need
   the real oleo stroke.
-- Swept tip: M_n at V_LRC 0.819 is 0.005 above M_dd 0.814 (section 4, ADR 0020); over the whole disc the
-  largest excess is 0.013, at 0.93R (ADR 0023). The aerodynamic-centre shift and pitch-link loads need C_m
+- Swept tip: M_n at V_LRC 0.807 is 0.007 below M_dd 0.814 (section 4, ADR 0020); over the whole disc the
+  largest excess is 0.001 (ADR 0023). The aerodynamic-centre shift and pitch-link loads need C_m
   data (not modelled).
 - V_max is above the μ 0.40 guide for the maximum speed; vibratory loads there are not computed (ADR 0023).
 - CT7-8A6 SFC is a T700 proxy; GE's part-power value for the class is 11.2 % above the model's

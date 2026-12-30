@@ -1,0 +1,86 @@
+\section{Powerplant and Transmission}\label{sec:5}
+
+\subsection{Powerplant Requirements}\label{sec:5.1}
+Three conditions set the engine size; all apply to the ISA$+15\,^{\circ}$C day \cite{BellVFS2026RFP}. Hover at MGW at sea level needs 2,058~kW, long-range cruise at 1,830~m
+needs 1,821~kW at 159.5~kt (Section~\ref{sec:3.5}), and hover at the platform with one engine failed needs 1,948~kW at the Mission~1 arrival mass of 9,064~kg.
+The last case is the hardest. For Design~B the type certificate of the engine must cover it, not only the rating rule of the Brief.
+
+\subsection{Reference Engines and Comparison}\label{sec:5.2}
+We re-sized the helicopter with nine engine types of 900~kW to 4,800~kW and the rotor, drag and cabin of Design~B
+(Figure~\ref{fig:5-options}; all numbers and sources in Table~\ref{tab:E-options}).
+
+Only one twin has a positive one-engine margin with both ratings: the RTM322-01/9A with modification C3098. The CT7-8A6 of the main design has more power with the rule of the Brief ($+122$~kW), but its certificate leaves
+$-106$~kW and the aircraft becomes about 160~kg heavier. The smaller CT7 versions have a negative margin with both ratings.
+The heavy-lift engines T64 and T408 are too large: the mass grows in every sizing step and finds no solution.
+
+Two options are better than our choice in some points. Three PT6C-67E or CTS800-4N engines have at least 200~kW of margin with both ratings, but need a third
+gearbox input, cowling, firewall and fuel feed, whose mass and drag are not in the comparison. The new T901 gives 380~kW of margin and an eleventh passenger in Mission~2,
+but it has no civil certificate yet and its data are not confirmed by a published document.
+
+\subsection{Engine Selection and Number of Engines}\label{sec:5.3}
+We selected two Safran RTM322-01/9A turboshafts. The engine has a type certificate \cite{EASA2024E009} and weighs 232~kg dry. The certificate allows 2,204~kW for 30~seconds, 82~kW more than that of the CT7-8A6,
+although the continuous power is 7~\% lower. With the rotor of Section~\ref{sec:3.2} the margin on Mission~1 is 11~kW with the rule of the Brief and 9~kW with the certificate. The engine alone is not enough: with the rotor of the main design
+the margin is $-96$ and $-99$~kW.
+
+\textbf{Conditions.} (1)~The continuous power of 1,611~kW needs modification C3098 of the engine maker. Without it the certificate gives 1,566~kW; the aircraft then weighs 9,413~kg and has $+20$~kW with the certificate,
+but $-32$~kW with the Brief, because the Brief ties the short ratings to the continuous power. (2)~Safran must confirm that the engine is available for a new civil helicopter. (3)~The certificate gives no fuel consumption (Section~\ref{sec:5.6}).
+
+A wider search looked for other certified engines. The Makila~2A1 \cite{EASA2012E006} is too weak. The AL5512 \cite{FAAFSB234} has enough power, but it raises the mass so much that Mission~2 loses two passengers. Between them we found no other engine with an EASA or FAA certificate and a higher 30-second rating than the RTM322.
+
+Two engines are the minimum over the sea, because one engine must bring the helicopter home. A third engine reduces the power lost in a failure from one half to
+one third, at the price of more parts and maintenance. With Design~B the decision for two engines no longer depends on the rating rule (Section~\ref{sec:6.7}).
+
+\subsection{Power Ratings and Installation Losses}\label{sec:5.4}
+Every calculation in this report takes the engine power from Table~\ref{tab:5-ratings}. The Brief sets the short ratings as multiples of the maximum continuous
+power (MCP, Appendix~\ref{app:A.6}): 110~\% for take-off and, with one engine inoperative (OEI), 126.3~\% for 2~min and 137~\% for 30~s.
+
+\begin{table}[!htbp]\centering\small
+\caption{Engine ratings. Installed = uninstalled $\times\,0.955\times0.930$ at sea level, ISA$+15\,^{\circ}$C.}\label{tab:5-ratings}
+\begin{tabularx}{\linewidth}{L{30mm}L{29mm}rrrY}\toprule
+ & & Uninstalled & \multicolumn{2}{c}{Installed (kW)} & \\
+Rating & Rule & one engine (kW) & one engine & both & Used for\\\midrule
+Continuous (MCP) & Certificate \cite{EASA2024E009} & 1,611 & 1,430 & 2,861 & Cruise and climb\\
+Take-off & Brief: 1.10 MCP & 1,772 & 1,573 & 3,147 & Take-off, ceiling\\
+2~min OEI & Brief: 1.263 MCP & 2,035 & 1,806 & -- & Comparison only\\
+30~s OEI & Brief: 1.37 MCP & 2,207 & 1,960 & -- & One-engine hover\\
+30~s OEI, check & Certificate \cite{EASA2024E009} & 2,204 & 1,957 & -- & Check of the same\\\bottomrule
+\end{tabularx}\end{table}
+
+The factor 0.955 is the 4.5~\% installation loss of the Brief for the intake, exhaust and bleed air.  The factor 0.930 is the loss of a hot day (Section~\ref{sec:5.5}). For 30~s the certificate value is only 0.1~\% below the Brief value. For 2~min the certificate allows 1,993~kW, 2~\% less than the Brief.
+The take-off paths of Section~\ref{sec:6.7} use only the lower 110~\% after the 30~s, so they do not depend on the 2-minute rating.
+
+The \textbf{accessory power} of 45~kW drives the generators on the engines and the hydraulic pumps on the main gearbox. This team estimate is part of the power needed, so Table~\ref{tab:5-ratings} does not subtract it.
+
+\subsection{Available Power at Operating Conditions}\label{sec:5.5}
+Both engines together give 2,861~kW of continuous power at sea level and 2,375~kW at 1,830~m, so 28~\% of the power is free in hover and 23~\% in long-range cruise. The course formula gives
+the ratio of available power $P_{av}$ to rated power $P_r$ from the relative temperature $\theta$ and pressure $\delta$ \cite[p.~9]{UUM527E-Systems}:
+\begin{equation}
+P_{av}/P_r=(1-1.07\,\Delta\theta-5.4\,\Delta\theta^2)(1+1.14\,\Delta\delta+0.2\,\Delta\delta^2),\qquad \Delta\theta=\theta-1,\quad\Delta\delta=\delta-1.\label{eq:5-lapse}
+\end{equation}
+For ISA$+15\,^{\circ}$C the input is $\theta=1.052$, $\delta=1$ at sea level and $\theta=1.011$, $\delta=0.801$ at 1,830~m; the results are 0.930 and 0.772.  The real engine data are not public.
+
+\subsection{Fuel Flow Model}\label{sec:5.6}
+The fuel flow of both engines is a straight line in power:
+\begin{equation}
+\dot m_f = 177.2\,\delta\sqrt{\theta}+0.2303\,P\qquad(\dot m_f\text{ in kg/h},\ P\text{ installed power in kW}).\label{eq:5-fuel}
+\end{equation}
+The first term is the flow of the turning engines without load, 20~\% of the flow at MCP \cite[Ch.~18]{Johnson2012NDARC}. The slope follows from a specific fuel consumption of 0.275~kg/kWh
+at MCP, published for the T700/CT7 family \cite{GE2004T700T6A}. The certificate of the RTM322 gives no fuel consumption. The course chart of the RTM322 \cite{UUM527E-Propulsion} would give 6~\% less fuel for M1 (Table~\ref{tab:E-fuel}), so our law is on the safe side of it; the engine maker must supply the real value.
+
+At 1,830~m the first term is 143~kg/h. Long-range cruise at the mean cruise mass of 9,278~kg needs 1,805~kW and therefore $142.7+415.7=558$~kg/h. With the power of the CT7-8A6 the same law reproduces the average fuel use of the
+S-92A+ \cite{LockheedS92A2023} within 10~\% (Appendix~\ref{app:E}).
+
+\subsection{Main Gearbox and Transmission Architecture}\label{sec:5.7}
+One main gearbox combines both engines and drives the main rotor, the tail rotor shaft and the accessories. A freewheel at each engine input disconnects a stopped engine. The tail drive has two shafts, one
+intermediate and one tail gearbox, and a rotor brake stops the rotor on deck. The engines sit on the roof at both sides of the gearbox.
+
+The drivetrain weighs 1,006~kg, 10.6~\% of MGW. The gear stages are not yet chosen.
+
+\subsection{Rotor Speed and Torque Compatibility}\label{sec:5.8}
+The gearbox reduces 21,675~rpm of the engine to 232~rpm of the main rotor (93.4:1) and 1,200~rpm of the tail rotor (18.1:1). The rotor speed is constant in all phases.
+
+Torque sets the gearbox mass, because the rotor turns slowly: $Q=P/\Omega$. The mast carries 72.7~kN\,m in hover and 100.2~kN\,m at the maximum speed at sea level. The gearbox is sized for 112.4~kN\,m, the full continuous power at the mast. The limit at take-off power (123.8~kN\,m) is an open item.
+
+\subsection{Engine Isolation and Failure Interfaces}\label{sec:5.9}
+A failure of one engine must not stop the other one. A firewall separates the two engines, each engine has its own fuel cell, pump and shut-off valve, and the crossfeed is normally closed
+(Section~\ref{sec:7.2}). The hydraulic pumps on the main gearbox keep turning after an engine failure and in autorotation. Each engine drives its own generator. Section~\ref{sec:6.7} gives the performance with one engine. Fire protection and the containment of rotating parts are open items.

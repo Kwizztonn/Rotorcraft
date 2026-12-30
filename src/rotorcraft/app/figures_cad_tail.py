@@ -114,7 +114,8 @@ def _tail_view(ax: Axes) -> list[str]:
     ax.annotate(
         f"tail rotor hub\n{mm(_HUB_X)}, {mm(TAIL_HUB_HEIGHT_M)}\ny −{mm(TAIL_LATERAL_OFFSET_M)} "
         f"(port)\ndisc Ø{mm(TAIL_DIAMETER_M)}",
-        (_HUB_X, TAIL_HUB_HEIGHT_M), (17.7, 3.75), va="center", fontsize=LABEL_PT, color=NAVY,
+        (_HUB_X, TAIL_HUB_HEIGHT_M), (FIN_OUTLINE_M[2][0] + 0.2, 3.75), va="center",
+        fontsize=LABEL_PT, color=NAVY,
         arrowprops={"arrowstyle": "-", "color": GREY, "lw": 0.7},
     )  # fmt: skip
     shoe = (TAIL_BUMPER_X_M - 0.2, TAIL_BUMPER_Z_M)

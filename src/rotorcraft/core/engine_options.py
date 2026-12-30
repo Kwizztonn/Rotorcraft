@@ -1,4 +1,4 @@
-"""Alternative engines for the frozen Rev3.9 rotor: the design re-sized with each one (SI).
+"""Alternative engines for the rotor of the design: the design re-sized with each one (SI).
 
 Screening level, not a new design: rotor, drag, cabin and drive-train mass law stay, and
 the maximum gross weight closes again on Mission 1 with the engine's own dry mass, power

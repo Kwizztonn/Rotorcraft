@@ -32,8 +32,8 @@ from rotorcraft.core.oei import (
 )
 
 AIRCRAFT = AircraftModel()
-BRIEF = EnginePower(2004.5, 1577.0, 3743.0)  # 137 % and 110 % MCP net, I = 11,101 kg m2
-TDP = FlightState(0.0, 13.5, cat.DECK_CLIMB_M_S)  # Rev3.9 helideck TDP, M1
+BRIEF = EnginePower(2004.5, 1577.0, 3623.8)  # 137 % and 110 % MCP net, I = 11,101 kg m2
+TDP = FlightState(0.0, 13.5, cat.DECK_CLIMB_M_S)  # Rev4.0 helideck TDP, M1
 
 
 def flat_map(hover_kw: float = 1900.0, slope_kw: float = 45.0) -> PowerMap:
@@ -46,13 +46,13 @@ def flat_map(hover_kw: float = 1900.0, slope_kw: float = 45.0) -> PowerMap:
 @pytest.fixture(scope="module")
 def deck_map() -> PowerMap:
     """M1 take-off mass at the vessel."""
-    return power_map(AIRCRAFT, 9119.0)
+    return power_map(AIRCRAFT, 9170.9)
 
 
 @pytest.fixture(scope="module")
 def airport_map() -> PowerMap:
     """Maximum gross mass."""
-    return power_map(AIRCRAFT, 9613.86)
+    return power_map(AIRCRAFT, 9669.54)
 
 
 # --- power map ---------------------------------------------------------------
@@ -60,7 +60,7 @@ def airport_map() -> PowerMap:
 
 def test_power_map_keeps_the_frozen_level_flight_model(deck_map):
     for speed in (0.0, 10.0, 24.0):
-        frozen = net_shaft_kw(level_flight(AIRCRAFT, 9119.0, 0.0, speed).installed_kw)
+        frozen = net_shaft_kw(level_flight(AIRCRAFT, 9170.9, 0.0, speed).installed_kw)
         # Grid points: only float summation separates the two.
         assert deck_map.required_kw(speed, 0.0) == pytest.approx(frozen, rel=1e-12)
 
@@ -68,7 +68,7 @@ def test_power_map_keeps_the_frozen_level_flight_model(deck_map):
 def test_hover_climb_power_follows_momentum_theory(deck_map):
     # Slow climb in hover: dP/dw = m g / 2 for the ideal rotor [Leishman2006, eq. 2.106 ff];
     # the forward model adds losses and the tail rotor, so 0.45 to 0.65 of m g w is accepted.
-    weight_kw = 9119.0 * G_M_S2 / 1000.0
+    weight_kw = 9170.9 * G_M_S2 / 1000.0
     up = deck_map.required_kw(0.0, 1.0) - deck_map.required_kw(0.0, 0.0)
     down = deck_map.required_kw(0.0, 0.0) - deck_map.required_kw(0.0, -1.0)
     assert 0.4 * weight_kw < down < up < 0.65 * weight_kw
@@ -111,8 +111,8 @@ def test_power_map_refuses_climb_outside(climb):
 
 
 def test_rotor_energy_by_hand():
-    # 1/2 * 11,101 kg m2 * (248 rpm * 2 pi / 60)^2 = 3,743.6 kJ; 0.1 kJ from the rounding.
-    assert rotor_energy_kj(AIRCRAFT, 11_101.0) == pytest.approx(3743.6, abs=0.1)
+    # 1/2 * 11,101 kg m2 * (244 rpm * 2 pi / 60)^2 = 3,623.8 kJ; 0.1 kJ from the rounding.
+    assert rotor_energy_kj(AIRCRAFT, 11_101.0) == pytest.approx(3623.8, abs=0.1)
 
 
 def test_rotor_speed_history_constant_deficit():
@@ -252,11 +252,12 @@ def test_rejected_takeoff_refuses_impossible_paths():
 
 def test_runway_decision_speed_is_the_lowest_safe_one(airport_map):
     speed, all_safe = cat.runway_decision_speed_m_s(airport_map, BRIEF)
-    assert (speed, all_safe) == (14.0, True)
+    assert (speed, all_safe) == (17.0, True)
     at = cat.fly_away(airport_map, FlightState(speed, 10.0, 0.0), BRIEF)
     assert at.height_min_m >= CAT_A_CLEARANCE_M
-    # Rev3.9: continued flight works from 10.5 m/s, but the steeper climb before that TDP leaves
-    # 89.1 % rotor speed after an earlier failure (ADR 0034).
+    # Continued flight already works from 10.5 m/s, but the steeper climb before that TDP leaves
+    # 88.4 % rotor speed after an earlier failure (ADR 0034). At 244 rpm the rotor holds 3 % less
+    # energy than in Rev3.9, which moved this speed from 14.0 m/s (ADR 0037).
     assert min(_rejections(airport_map, BRIEF, 10.5)) < CAT_A_NR_FLOOR
     limit = CAT_A_NR_FLOOR + 0.003  # time-step error, see the smaller-step test
     assert min(_rejections(airport_map, BRIEF, speed - 0.5)) < limit
@@ -354,18 +355,18 @@ def _rejections(table: PowerMap, power: EnginePower, speed: float) -> list[float
 
 def test_earlier_runway_failures_start_with_the_climb_rate(airport_map):
     # Regression: the climb rate at the failure was set to zero, which gave 1 % more.
-    lowest = min(_rejections(airport_map, BRIEF, 14.0))
-    assert lowest == pytest.approx(0.903, abs=0.001)  # printed in the report with this rounding
-    _, h, v, _ = cat.normal_takeoff(14.0)
+    lowest = min(_rejections(airport_map, BRIEF, 17.0))
+    assert lowest == pytest.approx(0.904, abs=0.001)  # regression value, three decimals
+    _, h, v, _ = cat.normal_takeoff(17.0)
     level = [FlightState(float(a), float(b), 0.0) for a, b in zip(v, h, strict=True)]
     still = [cat.rejected_takeoff(airport_map, s, BRIEF, min(s.speed_m_s, 10.0)) for s in level]
     assert min(p.nr_min for p in still) > lowest + 0.005
 
 
 def test_rejection_margin_holds_with_a_smaller_time_step(airport_map, monkeypatch):
-    coarse = min(_rejections(airport_map, BRIEF, 14.0))
+    coarse = min(_rejections(airport_map, BRIEF, 17.0))
     monkeypatch.setattr(cat, "_STEP_S", 0.0125)
-    fine = min(_rejections(airport_map, BRIEF, 14.0))
+    fine = min(_rejections(airport_map, BRIEF, 17.0))
     assert fine > CAT_A_NR_FLOOR
     assert fine == pytest.approx(coarse, abs=cat._NR_STEP_ERROR)
 

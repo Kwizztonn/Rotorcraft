@@ -87,12 +87,13 @@ def test_committed_results_match_the_cases_and_the_frozen_design(audit: ModuleTy
     for row in rows:
         # the same arithmetic on another machine: round-off only
         assert row["constants"] == pytest.approx(audit.CASES[row["case"]], rel=1e-12)
-    # the frozen Rev3.9 mass of tests/test_sizing.py; the same solver gives it to 1e-3 kg
-    assert rows[0]["mgw_kg"] == pytest.approx(9613.858150084714, abs=1e-3)
+    # the frozen Rev4.0 mass of tests/test_sizing.py; the same solver gives it to 1e-3 kg
+    assert rows[0]["mgw_kg"] == pytest.approx(9669.541032587302, abs=1e-3)
 
 
 def test_inputs_that_break_a_requirement_alone() -> None:
-    # Rev3.9: 5 % download leaves 17 kW of OEI hover margin, so 8 cases fail, not 3 (ADR 0034)
+    # Rev4.0: 13.5 kW of OEI hover margin, so 9 cases fail (Rev3.9: 17 kW and 8 cases, ADR 0034);
+    # the ninth is accessories 60 kW with -3.3 kW
     rows = json.loads((ROOT / "assets/input_audit.json").read_text("utf-8"))
     broken = {
         r["case"]
@@ -103,6 +104,7 @@ def test_inputs_that_break_a_requirement_alone() -> None:
         "kappa hover +5 %",
         "hover download 7 %",
         "driveline efficiency 0.95",
+        "accessories 60 kW",
         "profile drag CD0 +10 %",
         "fuel flow x 1.112 (GE part power)",
         "empty mass +100 kg",

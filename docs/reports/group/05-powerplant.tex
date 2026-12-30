@@ -1,28 +1,28 @@
 \section{Powerplant and Transmission}\label{sec:5}
 
 \subsection{Powerplant Requirements}\label{sec:5.1}
-Three conditions set the engine size; all apply to the ISA$+15\,^{\circ}$C day \cite{BellVFS2026RFP}. Hover at MGW at sea level needs 2,216~kW, long-range cruise at 1,830~m
-needs 1,977~kW (Section~\ref{sec:3.5}), and hover at the platform with one engine failed needs 2,095~kW at the Mission~1 arrival mass of 9,202~kg.
+Three conditions set the engine size; all apply to the ISA$+15\,^{\circ}$C day \cite{BellVFS2026RFP}. Hover at MGW at sea level needs 2,222~kW, long-range cruise at 1,830~m
+needs 1,971~kW at 163.5~kt (Section~\ref{sec:3.5}), and hover at the platform with one engine failed needs 2,098~kW at the Mission~1 arrival mass of 9,254~kg.
  The last case is the hardest.
 
 \subsection{Reference Engines and Comparison}\label{sec:5.2}
 We re-sized the helicopter with nine engines of 900~kW to 4,800~kW and the same rotor, drag and cabin
 (Figure~\ref{fig:5-options}; all numbers and sources in Table~\ref{tab:E-options}).
 
-The heavy-lift engines are too large. The T64 of the CH-53E class adds 1,236~kg to MGW and carries nine passengers on Mission~2 instead of ten. With the T408 of the
-CH-53K class the mass grows in every sizing step and finds no solution. The smaller CT7 versions and the RTM322 save up to 389~kg,
-but their one-engine margin is negative.
+The heavy-lift engines are too large. The T64 of the CH-53E class adds 1,245~kg to MGW and carries nine passengers on Mission~2 instead of ten. With the T408 of the
+CH-53K class the mass grows in every sizing step and finds no solution. The smaller CT7 versions and the RTM322 save up to 392~kg,
+but their one-engine margin is negative with this rotor. The Design~B report of the team shows that the RTM322-01/9A with modification C3098 needs a larger rotor; it then has a margin of 11~kW with the Brief rule and 9~kW with the certificate.
 
 Two options are better than our choice in some points. Three PT6C-67E or CTS800-4N engines hover with one engine failed even with their certificate ratings, but need a third
-gearbox input, cowling, firewall and fuel feed, whose mass and drag are not in the comparison. The new T901 saves 110~kg of MGW and gives 278~kW of margin,
+gearbox input, cowling, firewall and fuel feed, whose mass and drag are not in the comparison. The new T901 saves 110~kg of MGW and gives 275~kW of margin,
 but it has no civil certificate yet and its data are not confirmed by a published document.
 
 \subsection{Engine Selection and Number of Engines}\label{sec:5.3}
-We selected two CT7-8A6 turboshafts. The engine has a civil type certificate \cite{EASA2023CT7}, weighs 246~kg dry and is the lightest certified twin solution that can
-hover on one engine with the 30-second rating of the Brief; the margin is only 17~kW on Mission~1.
+We selected two CT7-8A6 turboshafts. The engine has a civil type certificate \cite{EASA2023CT7}, weighs 246~kg dry and is, with the rotor of Rev.~4.0, the lightest certified twin solution that can
+hover on one engine with the 30-second rating of the Brief; the margin is only 14~kW on Mission~1.
 
 Two engines are the minimum over the sea, because one engine must bring the helicopter home. A third engine reduces the power lost in a failure from one half to
-one third, at the price of more parts and maintenance. The decision depends on the rating rule: with the certificate rating our margin is $-211$~kW (Section~\ref{sec:6.7}).
+one third, at the price of more parts and maintenance. The decision depends on the rating rule: with the certificate rating our margin is $-214$~kW (Section~\ref{sec:6.7}).
 
 
 \subsection{Power Ratings and Installation Losses}\label{sec:5.4}
@@ -36,7 +36,7 @@ power (MCP, Appendix~\ref{app:A.6}): 110~\% for take-off and, with one engine in
 Rating & Rule & one engine (kW) & one engine & both & Used for\\\midrule
 Continuous (MCP) & Certificate \cite{EASA2023CT7} & 1,736 & 1,541 & 3,083 & Cruise and climb\\
 Take-off & Brief: 1.10 MCP & 1,910 & 1,695 & 3,391 & Take-off, ceiling\\
-2~min OEI & Brief: 1.263 MCP & 2,193 & 1,947 & -- & Listed, not used\\
+2~min OEI & Brief: 1.263 MCP & 2,193 & 1,947 & -- & Comparison only\\
 30~s OEI & Brief: 1.37 MCP & 2,378 & 2,112 & -- & One-engine hover\\
 30~s OEI, check & Certificate \cite{EASA2023CT7} & 2,122 & 1,884 & -- & Check of the same\\\bottomrule
 \end{tabularx}\end{table}
@@ -62,19 +62,19 @@ The fuel flow of both engines is a straight line in power:
 The first term is the flow of the turning engines without load, 20~\% of the flow at MCP \cite[Ch.~18]{Johnson2012NDARC}. The slope follows from a specific fuel consumption of 0.275~kg/kWh
 at MCP, published for the T700/CT7 family \cite{GE2004T700T6A}. No value is published for the CT7-8A6 itself, which is an open item.
 
-At 1,830~m the first term is 154~kg/h. Long-range cruise at the mean cruise mass of 9,428~kg needs 1,959~kW and therefore $154+451=605$~kg/h. The law reproduces the average fuel use of the
+At 1,830~m the first term is 154~kg/h. Long-range cruise at the mean cruise mass of 9,482~kg needs 1,953~kW and therefore $154+450=604$~kg/h. The law reproduces the average fuel use of the
 S-92A+ \cite{LockheedS92A2023} within 10~\% (Appendix~\ref{app:E}).
 
 \subsection{Main Gearbox and Transmission Architecture}\label{sec:5.7}
 One main gearbox combines both engines and drives the main rotor, the tail rotor shaft and the accessories. A freewheel at each engine input disconnects a stopped engine. The tail drive has two shafts, one
 intermediate and one tail gearbox, and a rotor brake stops the rotor on deck. The engines sit on the roof at both sides of the gearbox.
 
-The drivetrain weighs 1,024~kg, 10.6~\% of MGW. The gear stages are not yet chosen.
+The drivetrain weighs 1,033~kg, 10.7~\% of MGW. The gear stages are not yet chosen.
 
 \subsection{Rotor Speed and Torque Compatibility}\label{sec:5.8}
-The gearbox reduces 21,945~rpm of the engine to 248~rpm of the main rotor (88.5:1) and 1,200~rpm of the tail rotor (18.3:1). The rotor speed is constant in all phases.
+The gearbox reduces 21,945~rpm of the engine to 244~rpm of the main rotor (89.9:1) and 1,200~rpm of the tail rotor (18.3:1). The rotor speed is constant in all phases.
 
-Torque sets the gearbox mass, because the rotor turns slowly: $Q=P/\Omega$. The mast carries 73.5~kN\,m in hover and 101.3~kN\,m at the maximum speed at sea level. The gearbox is sized for 113.5~kN\,m, the full continuous power at the mast. The limit at take-off power (125.0~kN\,m) is an open item.
+Torque sets the gearbox mass, because the rotor turns slowly: $Q=P/\Omega$. The mast carries 74.7~kN\,m in hover and 102.6~kN\,m at the maximum speed at sea level. The gearbox is sized for 115.3~kN\,m, the full continuous power at the mast. The limit at take-off power (127.0~kN\,m) is an open item.
 
 \subsection{Engine Isolation and Failure Interfaces}\label{sec:5.9}
 A failure of one engine must not stop the other one. A firewall separates the two engines, each engine has its own fuel cell, pump and shut-off valve, and the crossfeed is normally closed

@@ -1,47 +1,47 @@
 \section{Mission Calculations}\label{app:F}
-This appendix gives the full data behind Chapter~\ref{sec:6}. All values are for ISA+15 and for the frozen design Rev.~3.9.
+This appendix gives the full data behind Chapter~\ref{sec:6}. All values are for ISA+15 and for the frozen design Rev.~4.0.
 
-\textbf{Segments.} Tables~\ref{tab:F-m1} and~\ref{tab:F-m2} show each step of the two missions. Both start with 9,613.9~kg and use the mean altitude in climb and descent. The speed of a climb is
-$V_{BE}$. Segments 12 and 13 are the reserve. Mission~1 uses all of its 1,228.7~kg of fuel. Mission~2 has 1,922.3~kg and keeps 64.1~kg.
+\textbf{Segments.} Tables~\ref{tab:F-m1} and~\ref{tab:F-m2} show each step of the two missions. Both start with 9,669.5~kg and use the mean altitude in climb and descent. The speed of a climb is
+$V_{BE}$. Segments 12 and 13 are the reserve. Mission~1 uses all of its 1,234.8~kg of fuel. Mission~2 has 1,928.4~kg and keeps 59.2~kg.
 
 \input{shared/mission-one}
 
 \input{shared/mission-two}
 
 \textbf{Speeds.} Table~\ref{tab:F-speeds} lists the three speeds of Section~\ref{sec:6.1} with their fuel flow. A lighter aircraft flies slower at the best speeds and burns less. The search uses steps
-of 2.5~kt for $V_{BE}$ and $V_{BR}$; the chapters write 152.5~kt as 152~kt. Figure~\ref{fig:F-range} shows the flat top of the curve: between 139 and 165~kt the specific range stays within 1~\% of its maximum.
+of 2.5~kt for $V_{BE}$ and $V_{BR}$. Figure~\ref{fig:F-range} shows the flat top of the curve: between 137 and 163~kt the specific range stays within 1~\% of its maximum.
 
 \input{shared/speeds}
 
-\fig[0.85]{specific_range}{F-range}{Specific range at 1,830~m and 9,428~kg.}
+\fig[0.72]{specific_range}{F-range}{Specific range at 1,830~m and 9,482~kg.}
 
-\textbf{Limits.} Figure~\ref{fig:F-speed} compares the speed limits at the maximum gross mass. Power sets the limit near sea level, 195~kt, and blade stall sets it at cruise altitude, 184~kt.
-Figure~\ref{fig:F-radius} shows how passengers and radius trade against each other. Above ten passengers, fuel must leave the aircraft for each extra seat. Below ten the fuel stays at the 2,359~L that we define as full tanks, so the radius hardly grows.
+\textbf{Limits.} Figure~\ref{fig:F-speed} compares the speed limits at the maximum gross mass. Power sets the limit near sea level, 194~kt, and blade stall sets it at cruise altitude, 173~kt.
+Figure~\ref{fig:F-radius} shows how passengers and radius trade against each other. Above ten passengers, fuel must leave the aircraft for each extra seat. Below ten the fuel stays at the 2,367~L that we define as full tanks, so the radius hardly grows.
 
-\fig[0.85]{speed_altitude}{F-speed}{Speed limits at 9,614~kg. MCP: maximum continuous power. The power line ends at 3,500~m. Above it the rotor cannot make the thrust at the speed where the power would run out.}
+\fig[0.75]{speed_altitude}{F-speed}{Speed limits at 9,670~kg. MCP: maximum continuous power. The power line ends at 3,000~m. Above it the rotor cannot make the thrust at the speed where the power would run out.}
 
-\fig[0.85]{radius_payload}{F-radius}{Radius with the full reserve for each number of passengers.}
+\fig[0.72]{radius_payload}{F-radius}{Radius with the full reserve for each number of passengers.}
 
 \textbf{Category~A take-off.} The aircraft is a point mass that moves in a vertical plane, with the power of Equation~(\ref{eq:6-landing}). The engine fails at the TDP and the pilot holds the controls for
 1~s. In a continued take-off the aircraft then accelerates at 1.5~m/s$^2$ to the take-off safety speed of 24~m/s and climbs or sinks as the power of one engine allows. In a rejected
 take-off it sinks at up to 2.5~m/s, flares and touches down at 0.75~m/s. After the 30-second power we use 110~\% of the continuous power of one engine, less than the 126.3~\% that the Brief allows for 2~min. The TDP is the lowest one that meets the rules
-of 14~CFR 29.59 to 29.62 and 29.67 \cite{CFR14Part29}. On the runway its speed must also allow a safe stop after every earlier failure. The masses are 9,614~kg on the runway, 9,119~kg (M1) and 8,790~kg (M2) at the vessel. Table~\ref{tab:F-takeoff} and Figure~\ref{fig:F-takeoff} give the result.
-On one engine the aircraft climbs at 2.0~m/s at 60~m (200~ft) and at 2.9~m/s at 305~m (1,000~ft) with 9,614~kg; the rules are 0.5 and 0.8~m/s.
+of 14~CFR 29.59 to 29.62 and 29.67 \cite{CFR14Part29}. On the runway its speed must also allow a safe stop after every earlier failure. The masses are 9,670~kg on the runway, 9,171~kg (M1) and 8,840~kg (M2) at the vessel. Table~\ref{tab:F-takeoff} and Figure~\ref{fig:F-takeoff} give the result.
+On one engine the aircraft climbs at 2.0~m/s at 60~m (200~ft) and at 2.9~m/s at 305~m (1,000~ft) with 9,670~kg; the rules are 0.5 and 0.8~m/s.
 We chose the speeds, accelerations and the height of the runway TDP. Wind, ground effect, the height-velocity diagram and the pilot are not modelled, so flight tests must confirm the paths.
 
 \input{shared/category-a-takeoff}
 
-\fig[0.72]{oei_static}{F-oei}{Largest mass for level flight on one engine at sea level, ISA+15, with the 30-second power of the Brief. LDP: landing decision point.}
+\fig[0.66]{oei_static}{F-oei}{Largest mass for level flight on one engine at sea level, ISA+15, with the 30-second power of the Brief. LDP: landing decision point.}
 
-\fig[0.85]{takeoff}{F-takeoff}{Category~A take-off paths after an engine failure at the TDP: runway, 9,614~kg (top), and helideck, Mission~1 (bottom). The rejected take-off on the helideck goes straight down.}
+\fig[0.8]{takeoff}{F-takeoff}{Category~A take-off paths after an engine failure at the TDP: runway, 9,670~kg (top), and helideck, Mission~1 (bottom). The rejected take-off on the helideck goes straight down.}
 
-\textbf{Landing.} Figure~\ref{fig:F-landing} shows the landing of Section~\ref{sec:6.8} in Mission~1 with the 30-second power of the Brief. In the flare the required power is up to 245~kW above the power
-of one engine. The rotor gives this energy and slows to 95~\%.
+\textbf{Landing.} Figure~\ref{fig:F-landing} shows the landing of Section~\ref{sec:6.8} in Mission~1 with the 30-second power of the Brief. In the flare the required power is up to 252~kW above the power
+of one engine. The rotor gives this energy and slows to 94~\%.
 
-\fig[0.85]{landing}{F-landing}{Landing on the helideck after an engine failure at the landing decision point (LDP), 9,202~kg. $N_R$: rotor speed.}
+\fig[0.75]{landing}{F-landing}{Landing on the helideck after an engine failure at the landing decision point (LDP), 9,254~kg. $N_R$: rotor speed.}
 
-\textbf{Fleet.} One Mission~1 flight takes 2~h~23~min~29~s and one Mission~2 flight 3~h~30~min~59~s, both with 40~minutes at the airport. Table~\ref{tab:F-fleet} is the plan with the fewest aircraft. It covers 13 flights
-of Mission~1 and 20 of Mission~2. With a 35~kt side wind the aircraft must be re-sized to 9,629~kg (Section~\ref{sec:8.7}). The fuel per day is then 43,760~kg, and nine aircraft are still enough.
+\textbf{Fleet.} One Mission~1 flight takes 2~h~24~min~9~s and one Mission~2 flight 3~h~32~min~27~s, both with 40~minutes at the airport. Table~\ref{tab:F-fleet} is the plan with the fewest aircraft. It covers 13 flights
+of Mission~1 and 20 of Mission~2. With a 35~kt side wind the aircraft must be re-sized to 9,685~kg (Section~\ref{sec:8.7}). The fuel per day is then 44,077~kg, and the longer flights need a tenth aircraft.
 
 \input{shared/daily-plan}
 

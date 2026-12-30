@@ -95,7 +95,8 @@ def ceiling_m(margin: Callable[[float], float]) -> float | None:
 def tail_hover_margin(ac: AircraftModel, mass_kg: float) -> Callable[[float], float]:
     """Usable minus required tail-rotor thrust in a calm OGE hover against altitude, N.
 
-    Usable thrust is TAIL_WIND_EFFECTIVENESS (0.75, team assumption) times the C_T/sigma limit.
+    Usable thrust is TAIL_WIND_EFFECTIVENESS (0.75) times the C_T/sigma limit; both are team values
+    that the Tail Rotor Design Guide supports [WiesnerKohler1974, Figs. 8-1, 14-3, 14-4].
     """
 
     def margin(h: float) -> float:

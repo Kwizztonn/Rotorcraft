@@ -98,6 +98,17 @@ def _aft(points: tuple[tuple[float, float], ...]) -> tuple[tuple[float, float], 
     return tuple((round(x + _BOOM_M, 3), z) for x, z in points)
 
 
+# Main design at the time of this study; the package holds Rev4.0 since ADR 0037
+REV39: dict[str, Any] = {
+    "MR_RPM": 248.0,
+    "HORIZONTAL_TAIL_AREA_M2": 3.0,
+    "HORIZONTAL_TAIL_LE_X_M": 14.40,
+    "COWLING_BOX_M": (5.70, 9.40, 0.95, 3.20, 3.85),
+    "ENGINE_Y_M": 0.62,
+    "ENGINE_Z_M": 3.47,
+    "ENGINE_DIAMETER_M": 0.40,
+}
+_REV39_GROUPS = {0: 6.92}
 ROTOR: dict[str, Any] = {
     "MR_RADIUS_M": 8.58,
     "MR_RPM": 232.0,
@@ -113,7 +124,7 @@ AIRFRAME: dict[str, Any] = {
         *const.FUSELAGE_STATIONS_M[:-2],
         *((round(x + _BOOM_M, 3), *rest) for x, *rest in const.FUSELAGE_STATIONS_M[-2:]),
     ),
-    "HORIZONTAL_TAIL_LE_X_M": round(const.HORIZONTAL_TAIL_LE_X_M + _BOOM_M, 3),
+    "HORIZONTAL_TAIL_LE_X_M": 14.77,  # stabiliser of 3.0 m^2
     "FIN_OUTLINE_M": _aft(const.FIN_OUTLINE_M),
     "VENTRAL_FIN_OUTLINE_M": tuple(
         (x, 1.43 if z == 1.39 else z) for x, z in _aft(const.VENTRAL_FIN_OUTLINE_M)
@@ -188,6 +199,12 @@ def apply(constants: dict[str, Any], group_x_m: dict[int, float]) -> None:
     )
 
 
+def apply_case(name: str | None, extra: dict[str, Any] | None = None) -> None:
+    """Turn the package into Rev3.9 (``None``) or into one case built on it."""
+    case = Case(SCREEN[0]) if name is None else CASES[name]
+    apply(REV39 | case.constants | (extra or {}), _REV39_GROUPS | case.group_x_m)
+
+
 def compact(value: object) -> object:
     """Drop number series longer than ``_LONGEST_LIST`` from nested results."""
     if isinstance(value, dict):
@@ -256,7 +273,7 @@ def run_case(name: str) -> dict[str, Any]:
     A case whose rotor stalls in level cruise has no complete review; its reason is recorded.
     """
     case = CASES[name]
-    apply(case.constants | _GRID, case.group_x_m)
+    apply_case(name, _GRID)
     from rotorcraft.common.exceptions import ModelInputError  # noqa: PLC0415
     from rotorcraft.core import point_performance as point  # noqa: PLC0415
     from rotorcraft.core import review as full  # noqa: PLC0415
@@ -282,6 +299,7 @@ def run_case(name: str) -> dict[str, Any]:
 
 def run_screen(engine: Engine) -> dict[str, Any]:
     """Close the Rev3.9 aircraft with one engine; nothing else changes."""
+    apply_case(None)
     from rotorcraft.core.engine_options import EngineOption, engine_options_review  # noqa: PLC0415
     from rotorcraft.core.sizing import Design  # noqa: PLC0415
 
@@ -291,7 +309,12 @@ def run_screen(engine: Engine) -> dict[str, Any]:
 def run_rotor(rotor: dict[str, Any]) -> dict[str, Any]:
     """Close the RTM322 aircraft with one rotor and check its runway rejected take-off."""
     arm = {"TAIL_ARM_M": rotor["MR_RADIUS_M"] + AIRFRAME["TAIL_ARM_M"] - ROTOR["MR_RADIUS_M"]}
-    apply(rotor | AIRFRAME | arm, _TAIL_GROUPS)
+    apply(REV39 | rotor | AIRFRAME | arm, _TAIL_GROUPS)
+    return rotor_result(rotor)
+
+
+def rotor_result(rotor: dict[str, Any]) -> dict[str, Any]:
+    """Mass loop, stall and runway check with the constants set before."""
     from rotorcraft.core.aircraft import level_flight  # noqa: PLC0415
     from rotorcraft.core.engine_options import (  # noqa: PLC0415
         EngineOption,

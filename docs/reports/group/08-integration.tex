@@ -3,7 +3,7 @@ The five technical groups work on one aircraft with one set of numbers. The desi
 requirements of the Brief by geometry or calculation, not yet by test; ditching is only a concept.
 
 \subsection{Common Design Baseline and Revision Control}\label{sec:8.1}
-All numbers in this report come from one result file, design Rev.~3.9, frozen on 29~December 2026. It replaces Rev.~3.8 of 19~December: the hover download is now 5~\% of the weight and not 3~\%, and the heights of the mass groups come from the drawing. The hover power rose by 54~kW; the gross mass stayed at 9,614~kg. The answers to the design review and our own checks after it changed only layout details (sponson section, tail drive shaft, nose gear, float pack, door frame, smooth outer skin). Their mass comes from the growth allowance, so they did not change the gross mass, the power or the fuel. The small drag change of the smooth skin, about $+0.01$~m$^2$, is not in the results.
+All numbers in this report come from one result file, design Rev.~4.0, frozen on 30~December 2026. It replaces Rev.~3.9 of 29~December and corrects an error that our own check found: the engine cowling was too narrow. It was 1.90~m wide with its top at 3.85~m, but two engines of 0.65~m diameter beside the gearbox need 2.60~m and 4.00~m. The wider cowling adds 37~kg of cowling mass and 0.09~m$^2$ of drag area and moves the blades 0.15~m closer to the roof. The stabiliser is now 4.0~m$^2$ and not 3.0~m$^2$ (Appendix~\ref{app:H.1}), and the main rotor turns at 244 and not 248~rpm, which recovers most of the lost one-engine margin (Section~\ref{sec:3.2}). Together the changes raise the gross mass from 9,614 to 9,670~kg and reduce the margin from 17 to 14~kW. The other layout changes since the design review (sponson section, tail drive shaft, nose gear, float pack, door frame, smooth outer skin) take their mass from the growth allowance. The small drag change of the smooth skin, about $+0.01$~m$^2$, is not in the results.
 
 \subsection{Interfaces Between Technical Groups}\label{sec:8.2}
 Each group passes a few numbers to the next group, and every interface has a check (Table~\ref{tab:8-interfaces}).
@@ -11,33 +11,33 @@ Each group passes a few numbers to the next group, and every interface has a che
 \begin{table}[!htbp]\centering\small\caption{Main interfaces between the groups.}\label{tab:8-interfaces}
 \begin{tabularx}{\linewidth}{L{49mm}L{52mm}Y}\toprule
 From $\rightarrow$ to & Value & Check\\\midrule
-Aerodynamics $\rightarrow$ Powerplant & Hover 2,216~kW at 248~rpm & Below MCP of 3,083~kW\\
+Aerodynamics $\rightarrow$ Powerplant & Hover 2,222~kW at 244~rpm & Below MCP of 3,083~kW\\
 Aerodynamics $\rightarrow$ Layout & Rotor 16.40~m, tail 3.38~m & Length 20.10~m, limit 20.88~m\\
 Powerplant $\rightarrow$ Performance & Ratings and fuel flow law & Same law in every segment\\
-Performance $\rightarrow$ Layout & Fuel 2,359~L & Cells hold 2,404~L\\
-Layout $\rightarrow$ Aerodynamics & CG 0.16--0.33~m ahead of mast & Flapping 6.3$^{\circ}$, stops at 10$^{\circ}$\\
-Systems $\rightarrow$ Layout & Float pack 150.6~L & Bay has 154.2~L\\\bottomrule
+Performance $\rightarrow$ Layout & Fuel 2,367~L & Cells hold 2,404~L\\
+Layout $\rightarrow$ Aerodynamics & CG 0.14--0.32~m ahead of mast & Flapping 6.2$^{\circ}$, stops at 10$^{\circ}$\\
+Systems $\rightarrow$ Layout & Float pack 152.0~L & Bay has 154.2~L\\\bottomrule
 \end{tabularx}\end{table}
 
 \subsection{Mass Power and Fuel Iteration}\label{sec:8.3}
 Mission~1 sets the maximum gross mass $m_G$. It must equal the sum of its parts, but the empty mass $m_E$ and the fuel $m_F$ both grow with $m_G$:
 \begin{equation}
-m_G=m_E(m_G)+m_\mathrm{crew}+16\,m_\mathrm{pax}+m_F(m_G)=6{,}354+181+1{,}850+1{,}229=9{,}614~\mathrm{kg}.\label{eq:8-closure}
+m_G=m_E(m_G)+m_\mathrm{crew}+16\,m_\mathrm{pax}+m_F(m_G)=6{,}404+181+1{,}850+1{,}235=9{,}670~\mathrm{kg}.\label{eq:8-closure}
 \end{equation}
 Here $m_\mathrm{crew}$ is the mass of two pilots and $m_\mathrm{pax}=115.6$~kg one passenger with baggage.
-We start with 9,100~kg and add the missing fuel until Mission~1 lands exactly with the reserve, at 9,614~kg. Mission~2 then takes as
+We start with 9,100~kg and add the missing fuel until Mission~1 lands exactly with the reserve, at 9,670~kg. Mission~2 then takes as
 many passengers as the reserve allows.
 
-The November sizing gave 10,375~kg. Better equations for the empty mass took 777~kg away and corrections added 16~kg; the aircraft itself is not better.
+The November sizing gave 10,375~kg. Better equations for the empty mass took 777~kg away and corrections added 72~kg; the aircraft itself is not better.
 
 \subsection{Integrated Wind Control and CG Assessment}\label{sec:8.4}
 The aircraft can hold its heading and its position in a 35~kt wind from every direction, at the lightest and at the heaviest mass. The check is a hover at sea level, ISA+15, out of ground effect.
 
-\textbf{Heading.} At 9,614~kg the tail rotor must give 7.20~kN in calm air, 7.68~kN in a light side wind and 6.10~kN at 35~kt. It can give 8.31~kN, so the margin is 0.63~kN in the worst
-case and 2.21~kN at 35~kt. At 6,838~kg the smallest margin is 3.25~kN. The strongest wind is not the worst case, because it reduces the torque of the main rotor. 
+\textbf{Heading.} At 9,670~kg the tail rotor must give 7.32~kN in calm air, 7.81~kN in a light side wind and 6.18~kN at 35~kt. It can give 8.31~kN, so the margin is 0.50~kN in the worst
+case and 2.12~kN at 35~kt. At 6,888~kg the smallest margin is 3.18~kN. The strongest wind is not the worst case, because it reduces the torque of the main rotor. 
 
-\textbf{Position and CG.} The main rotor must balance the wind and the moment of the CG, also at the CG limits of Section~\ref{sec:4.10}. The largest blade flapping is 6.3$^{\circ}$ aft and 0.8$^{\circ}$ to the side, and
-the stops are at 10$^{\circ}$. The swashplate must give up to 8.1$^{\circ}$ of cyclic pitch and 9.3$^{\circ}$ of collective pitch. With the mast tilt of 4.5$^{\circ}$ the fuselage stays between 2.0$^{\circ}$ nose down and 2.7$^{\circ}$ nose up. Gusts and manoeuvres are not in this calculation.
+\textbf{Position and CG.} The main rotor must balance the wind and the moment of the CG, also at the CG limits of Section~\ref{sec:4.10}. The largest blade flapping is 6.2$^{\circ}$ aft and 0.8$^{\circ}$ to the side, and
+the stops are at 10$^{\circ}$. The swashplate must give up to 8.1$^{\circ}$ of cyclic pitch and 9.6$^{\circ}$ of collective pitch. With the mast tilt of 4.5$^{\circ}$ the fuselage stays between 2.0$^{\circ}$ nose down and 2.9$^{\circ}$ nose up. Gusts and manoeuvres are not in this calculation.
 
 \subsection{Requirement Compliance Matrix}\label{sec:8.5}
 Table~\ref{tab:8-matrix} gives the result for each design requirement of the Brief: six are met directly, thirteen by analysis and one as a concept.
@@ -46,10 +46,10 @@ Table~\ref{tab:8-matrix} gives the result for each design requirement of the Bri
 \begin{tabularx}{\linewidth}{@{}lL{80mm}Yl@{\hspace{8pt}}l@{}}\toprule
 Brief & Requirement & Result & Status & Section\\\midrule
 2.2 & Length with rotors turning up to 20.88~m & 20.10~m & Met & \ref{sec:4.7}\\
-2.2 & Mass on the helideck up to 12,000~kg & 9,202~kg & Analysis & \ref{sec:6.3}\\
+2.2 & Mass on the helideck up to 12,000~kg & 9,254~kg & Analysis & \ref{sec:6.3}\\
 2.3 & 16 passengers, 193~km and back, no refuelling & Margin 0~kg & Analysis & \ref{sec:6.3}\\
-2.3 & 362~km and back, full tanks, same gross mass & 10 passengers, +64~kg & Analysis & \ref{sec:6.4}\\
-2.3 & Reserve: 50~km and 30~minutes at 915~m & 314 and 302~kg & Analysis & \ref{sec:6.5}\\
+2.3 & 362~km and back, full tanks, same gross mass & 10 passengers, +59~kg & Analysis & \ref{sec:6.4}\\
+2.3 & Reserve: 50~km and 30~minutes at 915~m & 314 and 303~kg & Analysis & \ref{sec:6.5}\\
 2.3 & Category A take-off and landing & 4.8~m to the edge & Analysis & \ref{sec:6.7}\\
 2.4 & 200 passengers per ring and day, 12~h, 40~min & 9 aircraft & Analysis & \ref{sec:6.9}\\
 2.4 & Cost factors, not in dollars & Table~\ref{tab:6-cost} & Met & \ref{sec:6.10}\\
@@ -57,24 +57,24 @@ Brief & Requirement & Result & Status & Section\\\midrule
 2.4 & CG with all fixed and variable masses & 0.17~m travel & Analysis & \ref{sec:4.10}\\
 2.4 & Six offshore equipment items & Mass 385~kg; rafts not drawn & Analysis & \ref{sec:7.6}\\
 2.4 & Ditching, rafts and escape, upright and inverted & Floats not all sized & Concept & \ref{sec:7.9}\\
-2.4 & Cyclic control in hover, 35~kt, any direction & Flapping 6.3$^{\circ}$ & Analysis & \ref{sec:8.4}\\
-2.4 & Heading in 35~kt, lightest and heaviest mass & 4.1 and 6.1 of 8.3~kN & Analysis & \ref{sec:8.4}\\
+2.4 & Cyclic control in hover, 35~kt, any direction & Flapping 6.2$^{\circ}$ & Analysis & \ref{sec:8.4}\\
+2.4 & Heading in 35~kt, lightest and heaviest mass & 4.1 and 6.2 of 8.3~kN & Analysis & \ref{sec:8.4}\\
 2.4 & One-engine landing, sink rate up to 0.91~m/s & 0.75~m/s & Analysis & \ref{sec:6.8}\\
 2.4 & One-engine flight after a failure at the LDP & 13.5~m above deck & Analysis & \ref{sec:6.8}\\
-2.4 & Mass limit for a safe one-engine landing & 9,260~kg (Brief) & Analysis & \ref{sec:6.7}\\
+2.4 & Mass limit for a safe one-engine landing & 9,301~kg (Brief) & Analysis & \ref{sec:6.7}\\
 2.4 & Six Design Decision Notifications & Appendix~\ref{app:A} & Met & \ref{sec:8.6}\\
 2.4 & Fuel cells survive a 50~ft (15.24~m) drop & Explained & Met & \ref{app:A.5}\\
 2.4 & 110, 126.3 and 137~\% ratings, 4.5~\% loss & 3,391, 1,947, 2,112~kW & Met & \ref{sec:5.4}\\\bottomrule
 \end{tabularx}\end{table}
 
 \subsection{Design Decision Notifications}\label{sec:8.6}
-Table~\ref{tab:8-ddn} lists the six Design Decision Notifications (DDN). All are frozen in Rev.~3.9.
+Table~\ref{tab:8-ddn} lists the six Design Decision Notifications (DDN). All are frozen in Rev.~4.0.
 
 \begin{table}[!htbp]\centering\small\caption{Design Decision Notifications and their owners.}\label{tab:8-ddn}
 \begin{tabularx}{\linewidth}{rL{24mm}YL{41mm}l}\toprule
 DDN & Subject & Decision & Owner group & Full text\\\midrule
 1 & Configuration & Main and tail rotor, two engines & Technical Integration & \ref{app:A.1}\\
-2 & Main rotor & 16.40~m, 6 blades, 248~rpm & Aerodynamics & \ref{app:A.2}\\
+2 & Main rotor & 16.40~m, 6 blades, 244~rpm & Aerodynamics & \ref{app:A.2}\\
 3 & Tail rotor & 3.38~m, 4 blades, 1,200~rpm & Aerodynamics & \ref{app:A.3}\\
 4 & Cabin & 16 seats in four rows & Configuration and Layout & \ref{app:A.4}\\
 5 & Fuel tanks & Two sponson cells, 2,404~L & Configuration and Layout & \ref{app:A.5}\\
@@ -82,20 +82,20 @@ DDN & Subject & Decision & Owner group & Full text\\\midrule
 \end{tabularx}\end{table}
 
 \subsection{Sensitivity Studies and Critical Margins}\label{sec:8.7}
-The one-engine hover margin in Mission~1 is the weakest result. It is only 17~kW, and the certificate rating or any of eight of 20~input changes would use it up (Appendix~\ref{app:H.7}). Table~\ref{tab:8-sensitivity} changes one input in each row. A
-fuel flow 3.6~\% higher uses all of the Mission~2 margin.
+The one-engine hover margin in Mission~1 is the weakest result. It is only 14~kW, and the certificate rating or any of nine of 20~input changes would use it up (Appendix~\ref{app:H.7}). Table~\ref{tab:8-sensitivity} changes one input in each row. A
+fuel flow 3.3~\% higher uses all of the Mission~2 margin.
 
 \begin{table}[!htbp]\centering\small\caption{Effect of one changed input on the fuel margin after the reserve.}\label{tab:8-sensitivity}
 \begin{tabularx}{\linewidth}{L{52mm}rrY}\toprule
 Change & Mission 1 (kg) & Mission 2 (kg) & What it means\\\midrule
-Frozen design & 0 & +64 & Reference\\
-Fuel flow +1~\% & \textminus12 & +46 & One passenger is worth 116~kg\\
-Fuel flow +5~\% & \textminus60 & \textminus25 & New gross mass 9,685~kg\\
-35~kt side wind in cruise & \textminus13 & +37 & New gross mass 9,629~kg\\
-Cruise at 135~kt instead of $V_{LRC}$ & \textminus3 & +61 & Mission~2 takes 26~min longer\\\bottomrule
+Frozen design & 0 & +59 & Reference\\
+Fuel flow +1~\% & \textminus12 & +41 & One passenger is worth 116~kg\\
+Fuel flow +5~\% & \textminus60 & \textminus30 & New gross mass 9,741~kg\\
+35~kt side wind in cruise & \textminus13 & +31 & New gross mass 9,685~kg\\
+Cruise at 135~kt instead of $V_{LRC}$ & \textminus1 & +59 & Mission~2 takes 24~min longer\\\bottomrule
 \end{tabularx}\end{table}
 
-A published value for engines of this class at part load \cite{Donohie1986ERF} is 11~\% higher (Appendix~\ref{app:E.3}). With it the aircraft would weigh 9,774~kg and carry nine passengers in
+A published value for engines of this class at part load \cite{Donohie1986ERF} is 11~\% higher (Appendix~\ref{app:E.3}). With it the aircraft would weigh 9,830~kg and carry nine passengers in
 Mission~2. 
 
 \subsection{Open Issues and Remaining Verification Tasks}\label{sec:8.8}
@@ -104,7 +104,7 @@ Seven tasks remain. The first three can change the size of the aircraft.
 \item \textbf{Engine data} (Powerplant): 30-second rating and part-load fuel flow from the engine maker.
 \item \textbf{Masses} (all groups): supplier data, because the empty mass is a statistical estimate.
 \item \textbf{Category~A flight} (Performance): height-velocity diagram, wind and pilot simulation.
-\item \textbf{Rotor loads} (Aerodynamics): blade bending, fatigue, control loads, vibration, resonance.
+\item \textbf{Rotor loads} (Aerodynamics): blade bending, fatigue, control loads, vibration, resonance; test of the blade tip.
 \item \textbf{Structure and volumes} (Layout): door type, finite-element model of frame F4, tank volume in CAD, tyres.
 \item \textbf{Stability} (Layout): stability system that survives a failure; dynamic stability.
 \item \textbf{Safety equipment} (Systems): supplier data for floats, drop test, safety assessment.

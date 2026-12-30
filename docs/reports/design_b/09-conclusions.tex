@@ -1,0 +1,64 @@
+\section{Final Configuration and Conclusions}\label{sec:9}
+Design~B is a conventional twin-engine helicopter of 9,456~kg that completes both missions and hovers on one engine with the rating of its type certificate. The margins in one-engine power, blade stall and helideck length are small.
+
+\subsection{Final Aircraft Parameters}\label{sec:9.1}
+Table~\ref{tab:9-final} gives the fifteen parameters that the Brief requires, in its order and in SI and US units
+\cite[p.~21]{BellVFS2026RFP}. The unit factors come from NIST \cite{NIST2008SP811}.
+
+\begin{table}[!htbp]\centering\small\caption{Final configuration parameters of Design~B (Table~XX of the Brief).}\label{tab:9-final}
+\begin{tabularx}{\linewidth}{rYR{31mm}R{31mm}}\toprule
+No. & Parameter & SI & US\\\midrule
+1 & Maximum gross mass & 9,456~kg & 20,848~lb\\
+2 & Empty mass (gross mass minus payload and fuel) & 6,263~kg & 13,808~lb\\
+3 & Maximum usable fuel & 1,856~kg & 4,091~lb\\
+4 & Passengers with baggage, Mission~1 ($16\times115.6$~kg) & 1,850~kg & 4,078~lb\\
+5 & Passengers with baggage, Mission~2 ($10\times115.6$~kg) & 1,156~kg & 2,549~lb\\
+6 & Installed MCP, SL, ISA+15, both engines & 2,861~kW & 3,836~hp\\
+7 & Number of engines & 2 & 2\\
+8 & Installed 5-minute TOP, SL, ISA+15, both engines & 3,147~kW & 4,220~hp\\
+9 & Installed 30-second OEI power, SL, ISA+15 & 1,960~kW & 2,628~hp\\
+10 & Rotor diameter, main / tail & 17.16 / 3.38~m & 56.30 / 11.09~ft\\
+11 & Number of blades, main / tail & 6 / 4 & 6 / 4\\
+12 & Moment of inertia of one main blade, rotor axis & 1,859~kg\,m$^2$ & 1,371~slug\,ft$^2$\\
+13 & Ideal hover power, SL, ISA+15, main rotor & 1,314~kW & 1,762~hp\\
+14 & Hover figure of merit, SL, ISA+15 & 0.744 & 0.744\\
+15 & Thrust-weighted chord $c_e$, main / tail & 0.43 / 0.26~m & 16.9 / 10.2~in\\\bottomrule
+\end{tabularx}\end{table}
+
+The blade inertia about the rotor axis is $\int m\,r^2\,\mathrm{d}r$ with a constant mass per length $m$ from the flapping hinge to the tip; $r$ is the radius. The ideal
+power is the induced power alone, for a rotor thrust 5~\% above the weight because the rotor wake pushes on the fuselage.
+
+\subsection{Mission Capability Summary}\label{sec:9.2}
+In Mission~1 the aircraft carries 16~passengers over 193~km and back in 1~h~46~min
+with 1,162~kg of fuel. In Mission~2 it carries 10~passengers over 362~km and back in 2~h~56~min with full tanks. Mission~1, the sizing case, lands with exactly the reserve and Mission~2 with 90~kg more.
+
+After an engine failure at a decision point it can land or fly on in both missions, for take-off and landing, with the 30-second rating of the Brief and with that of the type certificate (Sections~\ref{sec:6.7} and~\ref{sec:6.8}). Ten aircraft do the 33 daily flights.
+
+\subsection{Main Design Findings}\label{sec:9.3}
+\begin{enumerate}
+\item \textbf{Mission~1 sets the mass and Mission~2 sets the tanks.} Six empty seats pay for the fuel.
+\item \textbf{The hover with one engine is the closest engine limit.} Mission~1 has 11~kW with the rating of the Brief and 9~kW with the certificate, or 0.6 and 0.4~\%.
+\item \textbf{Blade stall limits the speed before the power does:} 165~kt against 184~kt at 1,830~m.
+\item \textbf{The certified engine needs its own rotor.} With the rotor of the main design the margin is \textminus96~kW with the rating of the Brief and \textminus99~kW with the certificate. The narrower, slower and larger rotor saves 116~kW in hover at
+gross mass, and it fills the helideck: only 0.03~m of the length limit remain.
+\item \textbf{Fuel in the sponsons keeps the balance.} The spare volume is 5.5~\%.
+\end{enumerate}
+
+\subsection{Limitations and Future Work}\label{sec:9.4}
+No wind-tunnel test, viscous flow simulation or finite-element analysis supports this conceptual design. Table~\ref{tab:9-limits} lists the limits
+that can change a conclusion; the next steps are in Section~\ref{sec:8.8}.
+
+\begin{table}[!htbp]\centering\small\caption{Main limitations and their effect on the design.}\label{tab:9-limits}
+\begin{tabularx}{\linewidth}{L{73mm}Y}\toprule
+Limitation & Effect\\\midrule
+Engine with modification C3098, not confirmed by the engine maker & Without it the one-engine margin with the Brief rating is \textminus32~kW\\
+Fuel flow from a model of the engine family & 5~\% more: only 6~kg remain in Mission~2\\
+Empty mass from statistical equations & $\pm119$~kg; 100~kg more: one-engine margin \textminus21~kW\\
+Gain of the blade tip from one flight test \cite{Sikorsky1987RD} & Without it the one-engine margin is \textminus36~kW\\
+Main frame F4 beside the door, sized by hand & Lowest margin 0.11; joints, fatigue not covered\\
+Float pack size from one older system \cite{Boeing1981HEFS} & Needs 148.8~L of a 154.2~L bay\\
+Length with rotors turning, 0.03~m below the limit & No reserve for tolerances or a longer tail\\
+Vertical tail not yet sized for the thrust that the tail rotor lacks & 1.0 to 1.2~kN in the best climb, 0.9~kN at 184~kt: without it less climb and speed\\
+Flow behind the 2.60~m wide engine cowling and engine-bay cooling & Not calculated: tail loads, drag and engine losses can grow\\
+Motion of the aircraft after a disturbance & Only the static stability is calculated; the pitch axis needs the automatic flight control system\\\bottomrule
+\end{tabularx}\end{table}

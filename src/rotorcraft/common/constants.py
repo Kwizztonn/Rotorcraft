@@ -123,13 +123,14 @@ FUEL_FLOW_SLOPE_KG_KWH = (
 # --- Main rotor (Rev3 baseline: Rev2 with the -18 deg / 0.68 planform) ------
 MR_BLADES = 6
 MR_RADIUS_M = 8.20
-MR_RPM = 248.0
+MR_RPM = 244.0  # Rev4.0 (was 248): recovers the OEI hover margin that the cowling costs (ADR 0037)
 MR_TWIST_DEG = -18.0  # linear twist per unit radius (Rev3 sweep; Rev2 -14)
 MR_EQUIVALENT_CHORD_M = 0.49  # thrust-weighted chord
 MR_ROOT_CUT = 0.20  # aerodynamic root cut-out, r/R
 MR_TAPER_RATIO = 0.68  # tip/root chord outboard of the taper start (Rev3; Rev2 0.82)
 REV2_TAPER_RATIO = 0.82  # Rev2 planform (also the empty-mass budget reference)
 REV2_TWIST_DEG = -14.0
+REV39_RPM = 248.0  # rotor speed of Rev2 to Rev3.9
 MR_TAPER_START = 0.75
 MR_CD0 = 0.0095
 MR_CD2 = 0.011
@@ -183,7 +184,7 @@ SIDE_FORCE_HEIGHT_M = 1.8
 DOWNLOAD_FRACTION = 0.05
 DOWNLOAD_DECAY_SPEED_M_S = 25.0
 DRIVELINE_EFFICIENCY = 0.97
-# Team estimate; about 65 hp (48 kW) is expected for the UH-60A [Bousman2001Hover, p. 8]
+# Team estimate; about 65 hp (48 kW) is expected for the UH-60A [Bousman2001, p. 8]
 ACCESSORY_POWER_KW = 45.0
 CLIMB_POWER_FACTOR = 1.12  # climb/descent work with anti-torque share
 SERVICE_CEILING_CLIMB_M_S = 0.3  # climb rate that defines the service ceiling [UUM527E-8]
@@ -212,8 +213,11 @@ TAIL_CHORD_M = 0.26
 TAIL_FIGURE_OF_MERIT = 0.70  # calibrated at the reference radius
 TAIL_REFERENCE_RADIUS_M = 1.55
 TAIL_PROFILE_CD0 = 0.010
+# Team values, supported by the Tail Rotor Design Guide [WiesnerKohler1974]: stall at sigma 0.20
+# and 20 kt for a section C_l,max of 0.9 (Fig. 14-3); the fin leaves 0.78-0.82 of the thrust in
+# calm air and 0.66-0.70 in the worst wind (Fig. 8-1)
 TAIL_CT_SIGMA_LIMIT = 0.12
-TAIL_WIND_EFFECTIVENESS = 0.75  # fin blockage / interference, team assumption
+TAIL_WIND_EFFECTIVENESS = 0.75
 TAIL_THRUST_SEED_N = 7800.0
 DEFAULT_CG_X_M = 6.626
 DEFAULT_CG_Z_M = 2.2  # take-off CG height, Rev3.9 (ADR 0034)
@@ -307,7 +311,9 @@ SPONSON_SKIN_X_M = (4.70, 5.60, 8.10, 10.00)
 # Kept from the earlier sponson nose, so the frozen fuel volume does not change (ADR 0022, 0027).
 FUEL_CELL_NOSE_TAPER = (0.20, 0.70, 0.75)
 SPONSON_FLOAT_X_M = (SPONSON_BOX_M[0], SPONSON_BOX_M[1])  # each sponson float spans the sponson
-COWLING_BOX_M = (5.70, 9.40, 0.95, 3.20, 3.85)  # x0, x1, half-width, z_roof, z_top
+# x0, x1, half-width, z_roof, z_top; Rev4.0 (was 0.95 and 3.85 m): the engines have the size of
+# their type certificate and stand beside the gearbox mounts (ADR 0037)
+COWLING_BOX_M = (5.70, 9.40, 1.30, 3.20, 4.00)
 COWLING_SKIN_X_M = (5.30, 6.40, 7.95, 10.30)  # outer skin stations, as SPONSON_SKIN_X_M
 # Section |y/a|^n + |z/b|^n = 1 above the roof; the plain ellipse (n = 2) cuts the upper outer edge
 # of the engines and the gearbox corners (ADR 0027)
@@ -342,22 +348,22 @@ TAIL_SHAFT_DEPTH_M = 0.15
 TAIL_SHAFT_MIN_GAP_M = 0.08
 TAIL_SHAFT_START_M = (7.30, 3.28)  # MGB aft face (x, z)
 TAIL_GEARBOX_FORWARD_M = 0.20  # tail-gearbox input flange ahead of the tail-rotor hub
-HORIZONTAL_TAIL_AREA_M2 = 3.0  # team sizing, AR 4
+HORIZONTAL_TAIL_AREA_M2 = 4.0  # Rev4.0 (was 3.0), halves the pitch instability (ADR 0032, 0037)
 HORIZONTAL_TAIL_ASPECT = 4.0
 VERTICAL_TAIL_AREA_M2 = 3.2  # tail rotor mounted on the fin, AR 1.5
 VERTICAL_TAIL_ASPECT = 1.5
 # Tail surfaces as drawn (x, z), m. The stabiliser chord and span follow from its area and
 # aspect ratio; it sits ahead of the tail-rotor disc. The upper fin plus the ventral fin make up
 # VERTICAL_TAIL_AREA_M2 (3.21 m^2 drawn); the ventral heel carries the tail bumper.
-HORIZONTAL_TAIL_LE_X_M = 14.40
+HORIZONTAL_TAIL_LE_X_M = 14.266  # trailing edge at 15.266 m, 0.16 m ahead of the tail rotor
 HORIZONTAL_TAIL_Z_M = 2.62
 FIN_OUTLINE_M = ((15.90, 2.80), (16.40, 4.70), (17.50, 4.70), (17.50, 2.645))
 VENTRAL_FIN_OUTLINE_M = ((16.70, 2.47), (17.40, 2.58), (17.36, 1.39), (17.16, 1.39))
 # Installed equipment envelopes (team layout), m
 ENGINE_X_M = (6.75, 7.95)  # each engine, fore and aft face
-ENGINE_Y_M = 0.62  # engine axes at +-y
-ENGINE_Z_M = 3.47
-ENGINE_DIAMETER_M = 0.40
+ENGINE_Y_M = 0.80  # engine axes at +-y
+ENGINE_Z_M = 3.55
+ENGINE_DIAMETER_M = 0.65  # certificate envelope 660 x 635 mm, mean [EASA2023CT7]
 MGB_BOX_M = (6.35, 7.30, 3.20, 3.80)  # main gearbox x0, x1, z0, z1
 CABIN_DOOR_M = (6.80, 7.55, 1.62)  # door each side, aft of row 4: x0, x1, clear height
 # Airframe zones for the mass picture (name, x0, x1), m from the nose (team choice)
@@ -377,7 +383,7 @@ STRUCTURE_FRAMES_M = (
     (7.70, "cabin aft bulkhead"),
     (8.15, "main gear trunnion"),
     (9.70, "tail-boom attachment frame"),
-    (14.62, "stabiliser spar"),
+    (14.52, "stabiliser spar"),  # quarter chord of the stabiliser
     (15.90, "fin front spar"),
     (17.05, "tail gearbox frame"),
 )

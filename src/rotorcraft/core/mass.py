@@ -62,9 +62,10 @@ class MassGroup(NamedTuple):
 # Rev2 group estimates (team), before the 6th-blade, tail and gear updates. The AFDD build-up
 # (airframe_weights) keeps these CG stations and the fixed-group values. The heights of the first
 # five groups come from the drawing since Rev3.9 (ADR 0034); the fuselage height is the centre of
-# the body and sponson skin, the cabin floor and the tail surfaces.
+# the body and sponson skin, the cabin floor and the tail surfaces. The fuselage station moved from
+# 6.92 m with the stabiliser of 4.0 m^2 (Rev4.0, ADR 0037).
 TEAM_GROUPS = (
-    MassGroup("Fuselage, sponsons, tail boom and empennage", 2240.0, 6.92, 1.87),
+    MassGroup("Fuselage, sponsons, tail boom and empennage", 2240.0, 6.997, 1.87),
     MassGroup("Main rotor blades, hub and mast", 780.0, 6.85, MR_HUB_HEIGHT_M),
     MassGroup("Tail rotor and tail hub", 135.0, 17.05, TAIL_HUB_HEIGHT_M),
     MassGroup("MGB, IGB, TGB and drive shafts", 625.0, 7.67, 0.5 * (MGB_BOX_M[2] + MGB_BOX_M[3])),

@@ -87,14 +87,15 @@ def test_power_curve_refuses_an_unsolved_point(monkeypatch):
 @pytest.mark.slow
 def test_no_power_limited_speed_without_a_trim_solution(baseline: SizedDesign, monkeypatch):
     # Regression: 4,000 m gave 173.4 kt and 4,500 m gave 169.3 kt from points where the rotor
-    # misses 227 N and 1,118 N of force. Coarse grid around the crossing: 7 of 91 speeds.
+    # misses 227 N and 1,118 N of force (Rev3.9). At 244 rpm the rotor ends before the power
+    # already at 3,500 m. Coarse grid around the crossing: 7 of 91 speeds.
     monkeypatch.setattr(
-        envelope, "_ENVELOPE_KT", np.array([100.0, 150.0, 172.0, 174.0, 178.0, 180.0, 182.0])
+        envelope, "_ENVELOPE_KT", np.array([100.0, 150.0, 172.0, 178.0, 180.0, 182.0, 184.0])
     )
-    low, high, top = speed_altitude_envelope(baseline, [3500.0, 4000.0, 4500.0])
-    assert low["vmax_power_kt"] == pytest.approx(179.8, abs=0.1)  # printed with 0.1 kt
+    low, high, top = speed_altitude_envelope(baseline, [3000.0, 3500.0, 4000.0])
+    assert low["vmax_power_kt"] == pytest.approx(181.4, abs=0.1)  # printed with 0.1 kt
     assert high["vmax_power_kt"] is None and top["vmax_power_kt"] is None
-    assert [r["trim_kt"] for r in (low, high, top)] == [182.0, 150.0, 150.0]
+    assert [r["trim_kt"] for r in (low, high, top)] == [184.0, 172.0, 150.0]
 
 
 # --- radius shorter than climb and descent ----------------------------------------------

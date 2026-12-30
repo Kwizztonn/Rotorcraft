@@ -1,7 +1,7 @@
 \section{Aerodynamics}\label{sec:3}
 
 \subsection{Aerodynamic Design Inputs and Assumptions}\label{sec:3.1}
-All rotor results use the maximum gross weight (MGW) of 9,614~kg and the ISA$+15\,^{\circ}$C day of the Brief \cite{BellVFS2026RFP}.
+All rotor results use the maximum gross weight (MGW) of 9,670~kg and the ISA$+15\,^{\circ}$C day of the Brief \cite{BellVFS2026RFP}.
 Table~\ref{tab:3-inputs} lists the inputs; no test of this aircraft confirms the estimates.
 
 \begin{table}[!htbp]\centering\small
@@ -14,7 +14,7 @@ Hover download & 5~\% of weight & E & Drawn plan area gives 4.7 to 5.0~\% (metho
 Induced power factor $\kappa$ & 1.16 in forward flight & E & 1.15--1.25 \cite[Sec.~5.4]{Leishman2006}\\
 Section drag $C_d$ & $0.0095+0.011\,C_l^2$ & E & Wave drag is added above $M_{dd}$\\
 Section $C_{l,\max}$ and $M_{dd}$ & Table~\ref{tab:D-airfoil} & P & Tunnel data \cite{Bousman2003}\\
-Drag area $f$ & 2.82~m$^2$ + 0.10~m$^2$ mast & E & Component method \cite[Ch.~4]{Prouty1990}\\
+Drag area $f$ & 2.92~m$^2$ + 0.10~m$^2$ mast & E & Component method \cite[Ch.~4]{Prouty1990}\\
 Transmission efficiency $\eta$ & 0.97 & E & 3~\% gear and shaft loss\\
 Accessory power $P_{acc}$ & 45~kW & E & Section~\ref{sec:5.4}\\\bottomrule
 \end{tabularx}\end{table}
@@ -30,60 +30,61 @@ The main rotor has six blades and a diameter of 16.40~m (Table~\ref{tab:3-rotor}
 \caption{Main rotor at MGW, sea level, ISA$+15\,^{\circ}$C.}\label{tab:3-rotor}
 \begin{tabularx}{\linewidth}{L{47mm}L{29mm}Y}\toprule
 Parameter & Value & What set it\\\midrule
-Radius $R$, diameter & 8.20~m, 16.40~m & Close to the lowest hover power at 248~rpm\\
+Radius $R$, diameter & 8.20~m, 16.40~m & Close to the lowest hover power at 244~rpm\\
 Blades $N_b$, effective chord $c_e$ & 6, 0.49~m & Retreating-blade stall in cruise\\
-Rotor speed, tip speed $\Omega R$ & 248~rpm, 213~m/s & Between stall and drag divergence\\
-Disc loading & 45.5~kg/m$^2$ & 446~N/m$^2$; UH-60: 447~N/m$^2$ \cite[App.]{Leishman2006}\\
+Rotor speed, tip speed $\Omega R$ & 244~rpm, 210~m/s & Between stall and drag divergence\\
+Disc loading & 45.8~kg/m$^2$ & 449~N/m$^2$; UH-60: 447~N/m$^2$ \cite[App.]{Leishman2006}\\
 Solidity $\sigma=N_bc_e/(\pi R)$ & 0.114 & With the thrust-weighted chord; the blade area itself is 9.7~\% of the disc\\
-$C_T=T/(\rho A\Omega^2R^2)$ & 0.00890 & Hover thrust $T$ of Eq.~(\ref{eq:3-thrust}), disc area $A$\\
-Blade loading $C_T/\sigma$ & 0.0780 & Mean lift coefficient $6C_T/\sigma=0.47$\\\bottomrule
+$C_T=T/(\rho A\Omega^2R^2)$ & 0.00925 & Hover thrust $T$ of Eq.~(\ref{eq:3-thrust}), disc area $A$\\
+Blade loading $C_T/\sigma$ & 0.0810 & Mean lift coefficient $6C_T/\sigma=0.49$\\\bottomrule
 \end{tabularx}\end{table}
 
-\textbf{Diameter.} At a fixed 248~rpm the installed hover power is 2,243~kW for 15.6~m, 2,216~kW for 16.4~m and 2,226~kW for 17.2~m:
-a larger rotor saves induced power but adds profile power. At a fixed tip speed and solidity the power falls further, to 2,186~kW for 17.0~m,
+\textbf{Diameter.} At a fixed 244~rpm the installed hover power is 2,255~kW for 15.6~m, 2,222~kW for 16.4~m and 2,224~kW for 17.2~m:
+a larger rotor saves induced power but adds profile power. At a fixed tip speed and solidity the power falls further, to 2,189~kW for 17.0~m,
 and the deck limit ends this at 17.18~m. We kept 16.40~m because the gain is small: in an earlier study with the full mass loop a 17.1~m rotor
 (same chord and tip speed) added 112~kg of MGW, saved 27~kW in hover and carried no more passengers. The 16.4~m rotor keeps 0.78~m to the deck limit.
 
-\textbf{Blade number.} Stall needs blade area. At 135~kt and 1,830~m the peak ratio $C_l/C_{l,\max}$ of the retreating blade is 0.99 with
-five blades of 0.49~m chord and 0.78 with six; four blades find no trim. Five blades of 0.59~m also reach 0.79. At 165~kt the ratio is 1.22 with five blades of 0.49~m and 0.90 with six. We chose six for the lower
+\textbf{Blade number.} Stall needs blade area. At 135~kt and 1,830~m the peak ratio $C_l/C_{l,\max}$ of the retreating blade is 1.05 with
+five blades of 0.49~m chord and 0.82 with six; four blades find no trim. Five blades of 0.59~m reach 0.83. At 163~kt the ratio is 1.47 with five blades of 0.49~m and 0.95 with six. We chose six for the lower
 load per blade and the higher vibration frequency (6 per revolution); the price is a larger hub.
 
 \textbf{Rotor speed.} The usable window is narrow (Figure~\ref{fig:3-window}). At long-range cruise the retreating blade stalls below
-about 240~rpm, and the advancing blade passes $M_{dd}$ above about 242~rpm. We chose 248~rpm: it keeps a
-10~\% stall margin and accepts drag divergence on 0.4~\% of the disc. At 240~rpm cruise needs 20~kW less but has no stall margin.
+about 240~rpm, and the advancing blade passes $M_{dd}$ above about 243~rpm. We chose 244~rpm: the peak lift ratio is 0.95, a
+5~\% stall margin, and $M_{dd}$ is exceeded by only 0.001 at one point near the tip. An earlier version turned at 248~rpm. It had a 9~\% stall margin, but it needs
+11~kW more in hover and 11~kW more in cruise, and the one-engine hover of Section~\ref{sec:6.7} has no such power to spare.
 
 \subsection{Blade Geometry and Airfoil Selection}\label{sec:3.3}
 The blade is 0.550~m wide from the root cut-out (0.20$R$) to 0.75$R$ and narrows to 0.374~m at the tip (taper ratio 0.68). A linear
-twist of $-18^{\circ}$ gives the lowest hover power; $-8^{\circ}$ needs 38~kW more. The twist is above the usual $-8^{\circ}$ to $-14^{\circ}$
+twist of $-18^{\circ}$ gives the lowest hover power; $-8^{\circ}$ needs 41~kW more. The twist is above the usual $-8^{\circ}$ to $-14^{\circ}$
 \cite[Ch.~10]{Prouty1990}; its effect on vibration is not calculated.
 
 The airfoils follow the UH-60A blade: SC1095 inboard, SC1094~R8 from 0.50$R$ to 0.82$R$, and SC1095 at the tip \cite{Bousman2003}. The R8 section
 has the higher $C_{l,\max}$ (1.30 against 1.19 at Mach 0.4) for the retreating blade, SC1095 the higher
-$M_{dd}$ (0.814 against 0.798) for the advancing tip. A NACA~0012 blade would raise the stall ratio in cruise from 0.90 to 0.97.
+$M_{dd}$ (0.814 against 0.798) for the advancing tip. A NACA~0012 blade would raise the peak lift ratio at the start of cruise from 0.94 to 1.01.
 
-The tip has 20$^{\circ}$ sweep and 20$^{\circ}$ anhedral from 0.929$R$. Sweep lowers the Mach number normal to the leading edge from 0.871 to 0.819 at
+The tip has 20$^{\circ}$ sweep and 20$^{\circ}$ anhedral from 0.929$R$. Sweep lowers the Mach number normal to the leading edge from 0.858 to 0.806 at
 long-range cruise. Anhedral moves the tip vortex away from the next blade \cite{Robinson2008BERPIV}; the assumed 2~\% thrust gain comes from a
 flight test \cite{Sikorsky1987RD} and saves 55~kW in hover. Appendix~\ref{app:D} gives the blade table and the trade study.
 
 \subsection{Hover Power Analysis}\label{sec:3.4}
-Hover out of ground effect at MGW needs 2,216~kW, or 72~\% of the installed maximum continuous power. The chain starts with the thrust,
-which carries the weight $W=94{,}280$~N, the download and the side force that balances the tail rotor thrust $T_{TR}$:
+Hover out of ground effect at MGW needs 2,222~kW, or 72~\% of the installed maximum continuous power. The chain starts with the thrust,
+which carries the weight $W=94{,}826$~N, the download and the side force that balances the tail rotor thrust $T_{TR}$:
 \begin{align}
-T&=\sqrt{(1.05\,W)^2+T_{TR}^2}=\sqrt{(98{,}994)^2+(7{,}203)^2}=99{,}255~\mathrm{N}\label{eq:3-thrust}\\
-v_h&=\sqrt{T/(2\rho A)}=\sqrt{99{,}255/(2\cdot1.164\cdot211.2)}=14.20~\mathrm{m/s},\qquad P_{id}=T\,v_h=1{,}410~\mathrm{kW}\label{eq:3-ideal}\\
-P_{MR}&=P_i+P_0=1{,}516+392=1{,}908~\mathrm{kW},\qquad \mathrm{FM}=P_{id}/P_{MR}=0.739\label{eq:3-main}\\
-P&=(P_{MR}+P_{TR})/\eta+P_{acc}=(1{,}908+198)/0.97+45=2{,}216~\mathrm{kW}\label{eq:3-hover}
+T&=\sqrt{(1.05\,W)^2+T_{TR}^2}=\sqrt{(99{,}567)^2+(7{,}322)^2}=99{,}836~\mathrm{N}\label{eq:3-thrust}\\
+v_h&=\sqrt{T/(2\rho A)}=\sqrt{99{,}836/(2\cdot1.164\cdot211.2)}=14.25~\mathrm{m/s},\qquad P_{id}=T\,v_h=1{,}422~\mathrm{kW}\label{eq:3-ideal}\\
+P_{MR}&=P_i+P_0=1{,}529+379=1{,}908~\mathrm{kW},\qquad \mathrm{FM}=P_{id}/P_{MR}=0.745\label{eq:3-main}\\
+P&=(P_{MR}+P_{TR})/\eta+P_{acc}=(1{,}908+203)/0.97+45=2{,}222~\mathrm{kW}\label{eq:3-hover}
 \end{align}
 Here $v_h$ is the induced velocity, $P_{id}$ the ideal power, $P_i$ and $P_0$ the induced and profile power from BEMT, and
 $P_{TR}$ the tail rotor power. $P_i$ is 1.075 times the ideal value because of uneven inflow and tip loss. The figure of
-merit (FM) lies in the range of good rotors, 0.70 to 0.80 \cite[Ch.~2]{Leishman2006}. The hand formula with $\kappa=1.15$ and $C_{d0}=0.01$ gives 2.7~\% more rotor power.
+merit (FM) lies in the range of good rotors, 0.70 to 0.80 \cite[Ch.~2]{Leishman2006}. The hand formula with $\kappa=1.15$ and $C_{d0}=0.01$ gives 2.6~\% more rotor power.
 
-At MGW and ISA$+15\,^{\circ}$C the hover ceiling out of ground effect is 2,959~m with take-off power and 2,350~m with continuous power.
-These are power limits. With the assumed fin factor of 0.75 (Section~\ref{sec:3.6}) the tail rotor limits the hover at MGW to about 1,100~m in calm air;
-with 0.85 the limit would be about 2,050~m. The missions hover only at sea level, so no requirement is affected.
+At MGW and ISA$+15\,^{\circ}$C the hover ceiling out of ground effect is 2,912~m with take-off power and 2,309~m with continuous power.
+These are power limits. With the fin factor of 0.75 (Section~\ref{sec:3.6}) the tail rotor limits the hover at MGW to about 980~m in calm air;
+with 0.85 the limit would be about 1,910~m. The missions hover only at sea level, so no requirement is affected.
 
 \subsection{Climb and Forward Flight Power Analysis}\label{sec:3.5}
-Level flight at 1,830~m needs least power near 90~kt, 1,257~kW, and needs as much power as hover only near 176~kt. The installed power is
+Level flight at 1,830~m needs least power near 90~kt, 1,259~kW, and needs as much power as hover only near 175~kt. The installed power is
 \begin{equation}
 P=\frac{1}{\eta}\Bigl(\underbrace{\kappa\,T\,v_i}_{\text{induced}}+\underbrace{P_0(\mu)}_{\text{profile}}+
 \underbrace{\tfrac12\rho V^3 f}_{\text{parasite}}+\underbrace{W V_c}_{\text{climb}}+\underbrace{P_{TR}}_{\text{tail}}\Bigr)+P_{acc},
@@ -96,50 +97,51 @@ Table~\ref{tab:3-power} gives every term and Figure~\ref{fig:3-power} shows the 
 \caption{Power terms and blade limits at MGW, ISA$+15\,^{\circ}$C. Hover is at sea level, the other columns are at 1,830~m. Section~\ref{sec:6.2} defines the speeds.}\label{tab:3-power}
 \begin{tabularx}{\linewidth}{Yrrrrr}\toprule
  & Hover & Endurance & Best range & Long range & Power limit\\
-True airspeed & 0~kt & 90~kt & 152~kt & 165~kt & 190~kt\\\midrule
-Induced / profile power (kW) & 1,516 / 392 & 541 / 399 & 322 / 495 & 297 / 522 & 261 / 599\\
-Parasite / tail rotor power (kW) & 0 / 198 & 141 / 95 & 685 / 152 & 873 / 181 & 1,317 / 261\\
-\textbf{Installed power (kW)} & \textbf{2,216} & \textbf{1,257} & \textbf{1,749} & \textbf{1,977} & \textbf{2,559}\\
+True airspeed & 0~kt & 90~kt & 150~kt & 163.5~kt & 188~kt\\\midrule
+Induced / profile power (kW) & 1,529 / 379 & 547 / 388 & 331 / 478 & 304 / 507 & 267 / 577\\
+Parasite / tail rotor power (kW) & 0 / 203 & 146 / 97 & 675 / 153 & 873 / 184 & 1,329 / 266\\
+\textbf{Installed power (kW)} & \textbf{2,222} & \textbf{1,259} & \textbf{1,732} & \textbf{1,971} & \textbf{2,559}\\
 Part of continuous power (\%) & 72 & 49 & 68 & 77 & 100\\\midrule
 Advance ratio $\mu$ & 0 & 0.22 & 0.37 & 0.40 & 0.46\\
-Advancing-tip Mach number & 0.61 & 0.76 & 0.85 & 0.87 & 0.91\\
-Peak $C_l/C_{l,\max}$ (limit 1) & 0.48 & 0.74 & 0.84 & 0.90 & 1.04\\\bottomrule
+Advancing-tip Mach number & 0.60 & 0.75 & 0.84 & 0.86 & 0.90\\
+Peak $C_l/C_{l,\max}$ (limit 1) & 0.49 & 0.76 & 0.88 & 0.95 & 1.12\\\bottomrule
 \end{tabularx}\end{table}
 
 \fig[0.74]{power_curve}{3-power}{Power terms against airspeed at MGW, sea level, ISA$+15\,^{\circ}$C. Solid lines: rotor model; circles: hover model;
-dashed lines: closed-form lecture equations at the same thrust and drag area, an independent check. From 40~kt their main rotor power is within 4.3~\% (5.5~\% at 1,830~m).}
+dashed lines: closed-form lecture equations at the same thrust and drag area, an independent check. From 40~kt their main rotor power is within 4.5~\% (5.8~\% at 1,830~m).}
 
-\textbf{Climb.} At continuous power the best rate of climb is 17.0~m/s at sea level (85~kt) and 12.0~m/s at 1,830~m (90~kt). The climb term is
+\textbf{Climb.} At continuous power the best rate of climb is 16.9~m/s at sea level (85~kt) and 11.9~m/s at 1,830~m (90~kt). The climb term is
 raised by 12~\%, an estimate for fuselage and tail loads.
 
 \textbf{Advance ratio.} At long-range cruise $\mu$ is 0.40. This is also the guide value for the maximum speed, because vibratory loads
-rise with $\mu$ \cite[Sec.~6.8]{Seddon2011}. The maximum speed by power exceeds the guide: $\mu$ is 0.46 at 190~kt (1,830~m) and 0.47 at 195~kt (sea level), but below
-the limit of 0.5 \cite[Sec.~8.4]{Johnson2013}. At 1,830~m the rotor stalls first, at 184~kt, so 190~kt is not an operating speed.
+rise with $\mu$ \cite[Sec.~6.8]{Seddon2011}. The maximum speed by power exceeds the guide: $\mu$ is 0.46 at 188~kt (1,830~m) and 0.48 at 194~kt (sea level), but below
+the limit of 0.5 \cite[Sec.~8.4]{Johnson2013}. At 1,830~m the rotor stalls first, at 173~kt, so 188~kt is not an operating speed.
 Vibratory loads above $\mu=0.40$ are an open item.
 
-\textbf{Mach number.} No blade section reaches the speed of sound on the design day. At long-range cruise the largest excess over $M_{dd}$ is 0.013, just
-inboard of the swept tip; its wave drag is in the power. On a $-40\,^{\circ}$C day the tip Mach limit of 0.92 \cite[Ch.~10]{Prouty1990} means 133~kt at sea level.
+\textbf{Mach number.} No blade section reaches the speed of sound on the design day. At long-range cruise the largest excess over $M_{dd}$ is 0.001, just
+inboard of the swept tip; its wave drag is in the power. On a $-40\,^{\circ}$C day the tip Mach limit of 0.92 \cite[Ch.~10]{Prouty1990} means 140~kt at sea level.
 
 \subsection{Tail Rotor Aerodynamics}\label{sec:3.6}
 The tail rotor must balance the main rotor torque $Q$ and the wind moment $N_w$ over the arm $l_\mathrm{TR}=10.20$~m between the two hubs. In calm hover
 \begin{equation}
-T_{TR}=\frac{Q+N_w}{l_\mathrm{TR}}=\frac{73{,}466}{10.20}=7{,}203~\mathrm{N},\qquad
+T_{TR}=\frac{Q+N_w}{l_\mathrm{TR}}=\frac{74{,}688}{10.20}=7{,}322~\mathrm{N},\qquad
 T_{use}=0.75\,(C_T/\sigma)_{\max}\,\sigma_{TR}\,\rho A_{TR}V_T^2=8{,}307~\mathrm{N}.\label{eq:3-tail}
 \end{equation}
 The usable thrust $T_{use}$ takes $(C_T/\sigma)_{\max}=0.12$, the tail rotor solidity $\sigma_{TR}=0.196$, disc area $A_{TR}=8.97$~m$^2$, tip speed $V_T=212$~m/s and a factor
-0.75 for fin blockage; 0.12 and 0.75 are estimates. The highest demand at MGW is 7,678~N, so 629~N (8~\% of the demand) remain.
+0.75 for the thrust lost at the fin. Both are team values; the charts of the Tail Rotor Design Guide \cite{WiesnerKohler1974} support them for a blade section with $C_{l,\max}$ of about 1.05 or more
+(Appendix~\ref{app:H.7}). The highest demand at MGW is 7,810~N, so 497~N (6~\% of the demand) remain.
 
 A diameter of 3.38~m gives this reserve and still keeps a gap of 0.31~m to the main rotor disc. A 3.10~m rotor would give only 6,409~N, less than the calm
-hover demand. The tail rotor takes 8.9~\% of the hover power. At 190~kt it would need 1.3~kN more than its usable thrust;
-the vertical tail must carry this with a lift coefficient of about 0.09 (estimate). In the best climb of Section~\ref{sec:3.5} the shortfall is
-1.3 to 1.6~kN at low speed, so the fin would need a lift coefficient of 0.4 to 0.5. This is not yet designed. Section~\ref{sec:8.4} covers wind.
+hover demand. The tail rotor takes 9.1~\% of the hover power. At 188~kt it would need 1.4~kN more than its usable thrust;
+the vertical tail must carry this with a lift coefficient of about 0.10 (estimate). In the best climb of Section~\ref{sec:3.5} the shortfall is
+1.5 to 1.8~kN at low speed, so the fin would need a lift coefficient of 0.4 to 0.5. This is not yet designed. Section~\ref{sec:8.4} covers wind.
 
 \subsection{Rotor Structural and Dynamic Assessment}\label{sec:3.7}
 The rigid-blade frequencies lie in the usual range; an elastic blade analysis is still missing. The hub is articulated, with a hinge offset of
 0.382~m (4.7~\% of $R$). The rigid flap frequency is 1.036 per revolution (usual: 1.02 to 1.04 \cite[Sec.~8.1]{Johnson2013}) and the lag frequency is
-0.27 per revolution. The Lock number, the ratio of aerodynamic to inertia forces, is 9.2 for an estimated blade mass of 78.7~kg.
+0.27 per revolution. The Lock number, the ratio of aerodynamic to inertia forces, is 9.3 for an estimated blade mass of 77.9~kg.
 
-The largest trim flapping is 6.3$^{\circ}$ aft and 0.8$^{\circ}$ sideways; the stops are at $\pm10^{\circ}$. A forward mast tilt of 4.5$^{\circ}$ holds the hover attitude between
-$-2.0^{\circ}$ and $+2.7^{\circ}$ and limits the nose-down attitude at 145~kt to $5.5^{\circ}$. The rotor stores 1.7~s of hover power; a twin should have 0.75~s \cite[Ch.~10]{Prouty1990}.
+The largest trim flapping is 6.2$^{\circ}$ aft and 0.8$^{\circ}$ sideways; the stops are at $\pm10^{\circ}$. A forward mast tilt of 4.5$^{\circ}$ holds the hover attitude between
+$-2.0^{\circ}$ and $+2.9^{\circ}$ and limits the nose-down attitude at 145~kt to $5.5^{\circ}$. The rotor stores 1.6~s of hover power; a twin should have 0.75~s \cite[Ch.~10]{Prouty1990}.
 
 On the ground the backward lag motion has 3.0~Hz; the landing gear must stay away from this frequency or damp it. Ground resonance, blade bending, fatigue, control loads and vibration are not calculated. They are open items for the next design phase.

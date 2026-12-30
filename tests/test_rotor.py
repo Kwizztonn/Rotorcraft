@@ -26,7 +26,7 @@ def test_rectangular_blade_chord():
 def test_equivalent_solidity():
     d = RotorDesign()
     assert d.equivalent_solidity == pytest.approx(6 * 0.49 / (math.pi * 8.2), rel=1e-15)
-    assert d.tip_speed_m_s == pytest.approx(248.0 * 2 * math.pi / 60 * 8.2, rel=1e-15)
+    assert d.tip_speed_m_s == pytest.approx(244.0 * 2 * math.pi / 60 * 8.2, rel=1e-15)
 
 
 def test_uniform_rod_inertia_limit():

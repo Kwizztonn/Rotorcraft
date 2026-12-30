@@ -246,14 +246,14 @@ def gear_side(ax: Axes) -> None:
         )
 
 
-def _labels_side(ax: Axes, d_value: float, radius: float) -> None:
+def _labels_side(ax: Axes, d_value: float, radius: float, engine: str) -> None:
     line = {"arrowstyle": "-", "color": GREY, "lw": 0.7}
     style: dict[str, Any] = {"fontsize": _TEXT_PT, "color": NAVY, "ha": "center"}
     x0, x1, half, z0, z1 = BAGGAGE_BAY_M
     bay = 2 * half * (x1 - x0) * (z1 - z0)
     pitch = SEAT_ROW_X_M[1] - SEAT_ROW_X_M[0]
     seats = f"cabin: {len(SEAT_ROW_X_M)} rows × {len(SEAT_COLUMN_Y_M)} seats,\n{pitch:.2f} m pitch"
-    engines = "2 × CT7-8A6, one on each side,\noverlapping the aft half of the MGB"
+    engines = f"2 × {engine},\none on each side, overlapping\nthe aft half of the MGB"
     bumper = f"tail bumper: first contact\nat {tail_down_angle_deg():.1f}° nose-up"
     for text, xy, at in (
         ("cockpit:\n2 pilots", (1.9, 2.1), (0.9, 6.2)),
@@ -379,7 +379,8 @@ def fig_layout(data: dict[str, Any], path: Path) -> Path:
     _interior_side(side)
     gear_side(side)
     rotors_side(side, radius, tail_radius)
-    _labels_side(side, data["turning_d_value_m"], radius)
+    engine = data["engine_options"][0]["name"]  # the first row is the engine of the design
+    _labels_side(side, data["turning_d_value_m"], radius, engine)
     _plan(plan, tail_radius)
     for ax, limits in ((side, z_side), (plan, y_plan)):
         ax.set_xlim(

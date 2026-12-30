@@ -288,9 +288,9 @@ def _outlines(x: float) -> list[FloatArray]:
 
 def test_airframe_grid_is_the_outer_union_of_the_skins() -> None:
     grid = airframe_grid()
-    # overall size of the skins: 17.30 m long, 2.15 m half-width, belly 0.62 m, cowling top 3.85 m
+    # overall size of the skins: 17.30 m long, 2.15 m half-width, belly 0.62 m, cowling top 4.00 m
     np.testing.assert_allclose(grid.min(axis=(0, 1)), [0.0, 0.0, 0.62], atol=1e-9)  # rounding
-    np.testing.assert_allclose(grid.max(axis=(0, 1)), [17.3, 2.15, 3.85], atol=1e-9)
+    np.testing.assert_allclose(grid.max(axis=(0, 1)), [17.3, 2.15, 4.00], atol=1e-9)
     for ring in grid[1:-1]:
         outlines = _outlines(float(ring[0, 0]))
         # on the outline of one part and inside none: 1e-6 m is above the rounding of the crossing
@@ -315,8 +315,9 @@ def test_airframe_flow_is_closed_and_stagnates_at_the_nose(airframe: PanelFlow) 
     # Flat panels do not close the twisted corners exactly: 0.1 % of the total source flow
     assert abs(source.sum()) < 2e-3 * np.abs(source).sum()
     force = -(airframe.cp * airframe.areas_m2) @ airframe.normals
-    # d'Alembert: x and z force below 0.02 of the 3.6 m^2 frontal area of the half body
-    np.testing.assert_allclose(force[[0, 2]] / 3.6, 0.0, atol=0.02)
+    # d'Alembert: x and z force below 0.02 of the frontal area of the half airframe, by hand
+    # (test_drag.py): body and cowling 8.683 m^2, sponsons 1.350 m^2, half of the sum 5.02 m^2
+    np.testing.assert_allclose(force[[0, 2]] / 5.02, 0.0, atol=0.02)
     assert airframe.cp.max() == pytest.approx(1.0, abs=0.01)  # stagnation, never above 1
     assert airframe.cp.max() <= 1.0
     front = airframe.centres[np.argmax(airframe.cp)]

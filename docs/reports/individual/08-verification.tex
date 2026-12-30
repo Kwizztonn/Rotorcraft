@@ -1,7 +1,7 @@
 \section{Requirement Verification and Design Trade Studies}\label{sec:8}
 
 \subsection{Layout Alternatives and Design Iterations}\label{sec:8.1}
-Eight main corrections led to the layout of Rev.~3.9 (Table~\ref{tab:8-iterations}).
+Nine main corrections led to the layout of Rev.~4.0 (Table~\ref{tab:8-iterations}).
 
 \begin{table}[!htbp]\centering\small
 \caption{Main layout iterations. The gaps and masses are calculated values.}\label{tab:8-iterations}
@@ -9,20 +9,21 @@ Eight main corrections led to the layout of Rev.~3.9 (Table~\ref{tab:8-iteration
 Problem found & Change & Result and cost\\\midrule
 Blade cut the cockpit by 0.23~m & Hub from 4.05 to 4.55~m & 0.27~m gap; +27.8~kg\\
 Aisle of 0.50~m was below 0.51~m & Seat columns 0.01~m outward & 0.52~m aisle; less wall space\\
-Door stood beside seat rows 1 and 2 & Door behind row~4 & Frame F4 cut; +111.5~kg\\
+Door stood beside the first seat rows & Door behind row~4 & Frame F4 cut; +111.5~kg\\
 Tail rotor touched boom and stabiliser & Rotor plane 0.45~m to port & Gaps 0.095 and 0.157~m\\
 Fuel under the floor in a crash zone & Cells in the sponsons & Fuel outside cabin; more skin\\
 Main wheel swung into the fuel cell & Gear retracts aft & 0.78~m gap; no airflow help\\
-Packed float did not fit above the cell & Pack behind the cell & Fits with 2.4~\%; cell is shorter\\
-Tail shaft ran 6~mm below the skin & Shaft 0.15~m below boom top & 0.09~m gap\\\bottomrule
+Packed float did not fit above the cell & Pack behind the cell & Fits with 1.4~\%; cell is shorter\\
+Tail shaft ran 6~mm below the skin & Shaft 0.15~m below boom top & 0.09~m gap\\
+Cowling was too narrow for the engines & Cowling 2.60 instead of 1.90~m wide, top at 4.00~m & Engines at $y=\pm0.80$~m; +37~kg, +0.09~m$^2$ of drag area\\\bottomrule
 \end{tabularx}\end{table}
 
-A tail-wheel gear was studied as a full alternative and rejected. Its main wheels would stand at $x=5.89$~m, so the sponsons would move forward. The cabin floor would tilt 6.6\textdegree{} nose-up, or the tail strut would have to be 0.73~m longer.
+A tail-wheel gear was studied as a full alternative and rejected. Its main wheels would stand at $x=5.90$~m, so the sponsons would move forward. The cabin floor would tilt 6.7\textdegree{} nose-up, or the tail strut would have to be 0.73~m longer.
 
 \subsection{Cabin and Baggage Trade Studies}\label{sec:8.2}
 More cabin space would not carry more passengers. M1 is fixed at 16 passengers, and M2 stops at ten because of mass, not seats. A fifth row would add at least 0.89~m of cabin length and move the seats away from the hub. Four rows of four were therefore kept.
 
-The door position was the main cabin trade. The first door, at $x=3.42$ to 4.87~m, stood beside rows 1 and 2, so the seats blocked part of the opening. A door between F3 and F4 would remove the fourth row. The aft door keeps all seats and opens into a free zone, but it needs a surround of 111.5~kg. This is about the mass of one passenger with a bag.
+The door position was the main cabin trade. The first door stood at the front of the cabin, beside the first seat rows, so the seats blocked part of the opening. A door between F3 and F4 would remove the fourth row. The aft door keeps all seats and opens into a free zone, but it needs a surround of 111.5~kg. This is about the mass of one passenger with a bag.
 
 The baggage bay is behind the cabin because it balances the passengers there (Section~\ref{sec:5.4}). Larger bags would need a higher bay (Section~\ref{sec:4.4}).
 
@@ -34,12 +35,12 @@ The sponson cells give the smallest CG travel of the three tank positions (Table
 \begin{tabularx}{\linewidth}{Yrrrrr}\toprule
 Tank centre & \multicolumn{2}{c}{Take-off CG, $x$ (m)} & \multicolumn{2}{c}{Shift (mm)}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
  & M1 & M2 & M1 & M2\\\midrule
-Sponsons, 6.635~m (selected) & 6.531 & 6.544 to 6.676 & $-15$ & $-23$\\
-Under the floor, 6.80~m & 6.552 & 6.577 to 6.709 & $-36$ & $-56$\\
-Behind the cabin, 8.52~m & 6.772 & 6.921 to 7.053 & $-256$ & $-400$\\\bottomrule
+Sponsons, 6.635~m (selected) & 6.547 & 6.560 to 6.692 & $-13$ & $-19$\\
+Under the floor, 6.80~m & 6.568 & 6.593 to 6.725 & $-34$ & $-52$\\
+Behind the cabin, 8.52~m & 6.788 & 6.936 to 7.068 & $-254$ & $-395$\\\bottomrule
 \end{tabularx}\end{table}
 
-The under-floor tank is close in balance, so crash safety decided against it. The aft tank would move the CG by 0.26 to 0.40~m, more than the present range of 0.171~m, and replace the baggage bay.
+The under-floor tank is close in balance, so crash safety decided against it. The aft tank would move the CG by 0.25 to 0.39~m, more than the present range of 0.171~m, and replace the baggage bay.
 
 \subsection{Geometric Requirement Verification}\label{sec:8.4}
 All 14 space checks pass, but eight of them have a margin of not more than 3~\% or 0.03~m (Table~\ref{tab:8-fit}). The rotor clearances are in Table~\ref{tab:4-clear}.
@@ -51,27 +52,27 @@ Item & Need & Have & Item & Need & Have\\\midrule
 Passenger seats & 16 & 16 & Main-gear bay length (m) & 1.38 & 1.48\\
 Aisle width (m) & 0.51 & 0.52 & Main wheel to sponson top (m) & 1.35 & 1.44\\
 Baggage volume (m$^3$) & 1.472 & 1.488 & Main wheel to sponson floor (m) & 0.70 & 0.75\\
-Fuel volume, both cells (L) & 2,359 & 2,404 & Fuel cell to main wheel, $x$ (m) & 7.82 & 8.60\\
-Packed float, one side (L) & 150.6 & 154.2 & Nose wheel to belly (m) & 0.63 & 0.65\\
-Gas bottle, one side (L) & 35.4 & 37.7 & Nose wheel to cockpit floor (m) & 1.25 & 1.28\\
+Fuel volume, both cells (L) & 2,367 & 2,404 & Fuel cell to main wheel, $x$ (m) & 7.82 & 8.60\\
+Packed float, one side (L) & 152.0 & 154.2 & Nose wheel to belly (m) & 0.63 & 0.65\\
+Gas bottle, one side (L) & 35.7 & 37.7 & Nose wheel to cockpit floor (m) & 1.25 & 1.28\\
 Bottle to swinging wheel (m) & 0.05 & 0.177 & Tail shaft to boom skin (m) & 0.08 & 0.09\\\bottomrule
 \end{tabularx}\end{table}
 
 \subsection{Comparison with Control Related Centre of Gravity Limits}\label{sec:8.5}
-The calculated CG range stays inside the limits that rotor flapping allows in hover. A CG ahead of the hub tilts the aircraft, and the rotor must flap aft to balance it. The trim model covers hover in a 35~kt wind from 24 directions, with the mast tilted 4.5\textdegree{} forward and a proposed stop at 10\textdegree.
+The calculated CG range stays inside the limits that rotor flapping allows in hover (Table~\ref{tab:8-control}). A CG ahead of the hub tilts the aircraft, and the rotor must flap aft to balance it. The trim model covers hover in a 35~kt wind from 24 directions, with the mast tilted 4.5\textdegree{} forward and a proposed stop at 10\textdegree.
 
 \begin{table}[!htbp]\centering\small
 \caption{Largest hover flapping against CG position. The limit rows are at the stop.}\label{tab:8-control}
 \begin{tabularx}{\linewidth}{Yrrr}\toprule
 Condition & Mass (kg) & $x_{\mathrm{CG}}$ (m) & Aft flapping\\\midrule
-Forward end of the missions, at gross mass & 9,613.9 & 6.516 & 6.3\textdegree\\
-Aft end of the missions, at gross mass & 9,613.9 & 6.686 & 4.2\textdegree\\
-Minimum flight mass & 6,838.0 & 6.787 & 2.4\textdegree\\
-Limit, heavy aircraft & 9,613.9 & 6.20 & 10\textdegree\\
-Limit, minimum flight mass & 6,838.0 & 6.06 & 10\textdegree\\\bottomrule
+Forward end of the missions, at gross mass & 9,669.5 & 6.534 & 6.2\textdegree\\
+Aft end of the missions, at gross mass & 9,669.5 & 6.705 & 4.1\textdegree\\
+Minimum flight mass & 6,887.6 & 6.807 & 2.2\textdegree\\
+Limit, heavy aircraft & 9,669.5 & 6.23 & 10\textdegree\\
+Limit, minimum flight mass & 6,887.6 & 6.09 & 10\textdegree\\\bottomrule
 \end{tabularx}\end{table}
 
-A forward shift of 10~mm adds about 0.12\textdegree{} of flapping. The distance from the forward end of the range to the limit is 0.31~m, almost twice the width of the mission range. The aft side is less critical because of the mast tilt: the forward stop is reached only behind $x=7.86$~m.
+A forward shift of 10~mm adds about 0.12\textdegree{} of flapping. The distance from the forward end of the range to the limit is 0.30~m, almost twice the width of the mission range. The aft side is less critical because of the mast tilt: the forward stop is reached only behind $x=7.84$~m.
 
 The result covers steady trim only. Gusts, manoeuvres, slope landings and pilot margins will reduce the usable range. A certified CG range cannot be set before these cases are calculated.
 
@@ -83,10 +84,10 @@ Size, seats, fuel and balance are met by calculation; the space for rafts and ra
 \begin{tabularx}{\linewidth}{L{52mm}Yl}\toprule
 Requirement & Result & Status\\\midrule
 D-value up to 20.88~m & 20.10~m & met\\
-Helideck mass up to 12,000~kg & 9,202~kg at arrival in M1 & met\\
+Helideck mass up to 12,000~kg & 9,254~kg at arrival in M1 & met\\
 16 passengers with baggage & 16 seats, 0.52~m aisle, 1.488~m$^3$ bay & met, small margin\\
-M1 and M2 without fuel offshore & 2,404~L against 2,359~L & met, small margin\\
-Hover in 35~kt wind from any side & 8.1\textdegree{} cyclic pitch; 6.3\textdegree{} flapping, stop at 10\textdegree & met in steady trim\\
+M1 and M2 without fuel offshore & 2,404~L against 2,367~L & met, small margin\\
+Hover in 35~kt wind from any side & 8.1\textdegree{} cyclic pitch; 6.2\textdegree{} flapping, stop at 10\textdegree & met in steady trim\\
 No blade contact, CS~29.661 & 0.27~m at the flapping stop & met, rigid blades\\
 Rotor discs 0.30~m apart (team) & 0.31~m & met\\
 Nose-up angle at ground contact & 8.3\textdegree{} at the bumper & reported, rigid gear\\
