@@ -18,6 +18,7 @@ import argparse
 import json
 import logging
 import math
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from functools import reduce
 from multiprocessing import get_context
@@ -99,14 +100,27 @@ def compare(base: dict[str, Any], larger: dict[str, Any]) -> list[dict[str, Any]
     ]
 
 
-def full_case(area_m2: float, aspect: float, review: dict[str, Any]) -> list[dict[str, Any]]:
-    """Run the complete review with one stabiliser and compare it with the design."""
+def full_case(
+    area_m2: float,
+    aspect: float,
+    review: dict[str, Any],
+    make_design: Callable[[], Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Run the complete review with one stabiliser and compare it with the design.
+
+    ``make_design`` builds another base design after the constants are changed.
+    """
     base_chord, chord, trailing_x = _set_stabiliser(area_m2, aspect)
     from rotorcraft.core import airframe_weights  # noqa: PLC0415
     from rotorcraft.core.review import run_review  # noqa: PLC0415
-    from rotorcraft.core.sizing import airframe_inputs, mass_groups, size_design  # noqa: PLC0415
+    from rotorcraft.core.sizing import (  # noqa: PLC0415
+        Design,
+        airframe_inputs,
+        mass_groups,
+        size_design,
+    )
 
-    sized = size_design()
+    sized = size_design((make_design or Design)())
     items = airframe_weights.afdd_items(airframe_inputs(sized.design, sized.mgw_kg))
     group = mass_groups(sized.design, sized.mgw_kg)[0]  # fuselage group, holds the tail
     first, *others = airframe_weights.TEAM_GROUPS
@@ -119,20 +133,25 @@ def full_case(area_m2: float, aspect: float, review: dict[str, Any]) -> list[dic
         group.mass_kg,
     )
     airframe_weights.TEAM_GROUPS = (first._replace(x_m=first.x_m + shift), *others)
-    return compare(review, run_review())
+    return compare(review, run_review(sized.design))
 
 
-def study_case(area_m2: float, aspect: float, review: dict[str, Any]) -> dict[str, Any]:
+def study_case(
+    area_m2: float,
+    aspect: float,
+    review: dict[str, Any],
+    make_design: Callable[[], Any] | None = None,
+) -> dict[str, Any]:
     """Close the design with one stabiliser; call it only in a fresh process."""
     base_chord, chord, trailing_x = _set_stabiliser(area_m2, aspect)
     # The core modules copy the constants on import, so they must come after the change
     from rotorcraft.core.airframe_weights import afdd_items  # noqa: PLC0415
     from rotorcraft.core.mass import TEAM_GROUPS  # noqa: PLC0415
     from rotorcraft.core.rotor_review import oei_review  # noqa: PLC0415
-    from rotorcraft.core.sizing import airframe_inputs, size_design  # noqa: PLC0415
+    from rotorcraft.core.sizing import Design, airframe_inputs, size_design  # noqa: PLC0415
     from rotorcraft.core.static_stability import pitch_stiffness  # noqa: PLC0415
 
-    sized = size_design()
+    sized = size_design((make_design or Design)())
     tail_kg = afdd_items(airframe_inputs(sized.design, sized.mgw_kg))["horizontal_tail"]
     old_kg = review["mass"]["items"]["horizontal_tail"]
     height = {review["mgw_kg"]: review["cg"]["m1"][0]["z_m"]}

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (complete calculation of Design B, in progress)
+
+No design value changes; Rev3.9 stays frozen.
+
+### Added
+- `scripts/design_b.py`: the complete review, the input audit and the stabiliser study for Design B, stored in `assets/design_b.json`; `tests/test_design_b.py`.
+  The second report and the comparison follow after the decision on the fuel position and the rotor speed.
+
+### Changed
+- The trade grids of `core/review.py` are module constants, and the long-radius rows of `core/rotor_sweep.py` take the lowest
+  twist and taper of the grid, so both can be moved to another design. The Rev3.9 values are the same.
+- `scripts/input_audit.py` and `scripts/stabiliser_study.py` accept another design.
+
 ## 0.37.0 — 2026-12-30 (separate study: a certified engine for the 30-second requirement, ADR 0036)
 
 No design value changes; Rev3.9 stays frozen. A fresh `review.json` is identical to the one before the change.

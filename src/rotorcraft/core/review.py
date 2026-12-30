@@ -101,6 +101,12 @@ from rotorcraft.core.weights import torque_nm
 
 __all__ = ["mission_dict", "run_review"]
 
+# One-parameter trades around the design rotor; another design replaces them (scripts/design_b.py)
+_TRADE_RADII_M = (7.8, 8.0, 8.2, 8.4, 8.6)
+_TRADE_BLADES = ((4, 0.49), (5, 0.49), (6, 0.49), (7, 0.49), (5, 0.588), (4, 0.735))  # N_b, c_e (m)
+_TRADE_TWISTS_DEG = (0.0, -8.0, -14.0, -18.0, -20.0)
+_TRADE_RPMS = (230.0, 240.0, 248.0, 255.0, 262.0)
+
 
 def mission_dict(res: MissionResult) -> dict[str, Any]:
     """Flatten a mission result for JSON output."""
@@ -231,7 +237,7 @@ def _trades(sized: SizedDesign, vlrc_m_s: float) -> dict[str, Any]:
     base = sized.design.aircraft
     mass = sized.mgw_kg
     out: dict[str, Any] = {"radius": [], "count": [], "twist": [], "taper": []}
-    for radius in (7.8, 8.0, 8.2, 8.4, 8.6):
+    for radius in _TRADE_RADII_M:
         ac = replace(
             base,
             rotor=replace(
@@ -248,7 +254,7 @@ def _trades(sized: SizedDesign, vlrc_m_s: float) -> dict[str, Any]:
                 "hover_kw": level_flight(ac, mass, 0.0, 0.0).installed_kw,
             }
         )
-    for blades, chord in ((4, 0.49), (5, 0.49), (6, 0.49), (7, 0.49), (5, 0.588), (4, 0.735)):
+    for blades, chord in _TRADE_BLADES:
         ac = replace(base, rotor=replace(base.rotor, blades=blades, c_eq_m=chord))
         s = level_flight(ac, mass, CRUISE_ALTITUDE_M, 135 * KNOT_M_S)
         lrc = level_flight(ac, mass, CRUISE_ALTITUDE_M, vlrc_m_s)
@@ -263,7 +269,7 @@ def _trades(sized: SizedDesign, vlrc_m_s: float) -> dict[str, Any]:
                 "sigma_e": ac.rotor.equivalent_solidity,
             }
         )
-    for twist in (0.0, -8.0, -14.0, -18.0, -20.0):
+    for twist in _TRADE_TWISTS_DEG:
         ac = replace(base, rotor=replace(base.rotor, twist_deg=twist))
         s = level_flight(ac, mass, 0.0, 0.0)
         out["twist"].append(
@@ -277,7 +283,7 @@ def _trades(sized: SizedDesign, vlrc_m_s: float) -> dict[str, Any]:
     out["chord_m"] = blade_mesh(base.rotor).chord_m.tolist()
     rho = hot_day(0.0).density_kg_m3
     out["rpm"] = []
-    for rpm in (230.0, 240.0, 248.0, 255.0, 262.0):
+    for rpm in _TRADE_RPMS:
         ac = replace(base, rotor=replace(base.rotor, rpm=rpm))
         s = level_flight(ac, mass, 0.0, 0.0)
         a, vt = ac.rotor.disk_area_m2, ac.rotor.tip_speed_m_s

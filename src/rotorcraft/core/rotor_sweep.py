@@ -51,7 +51,7 @@ class SweepPoint:
 def sweep_grid() -> list[tuple[int, float, float, float, float]]:
     """Return the (N_b, R, rpm, twist, taper) combinations of the sweep."""
     grid = list(itertools.product(_BLADES, _RADII_M, _RPMS, _TWISTS_DEG, _TAPERS))
-    grid += [(6, r, n, -18.0, 0.68) for r in _LONG_RADII_M for n in _RPMS]
+    grid += [(6, r, n, min(_TWISTS_DEG), min(_TAPERS)) for r in _LONG_RADII_M for n in _RPMS]
     return grid
 
 

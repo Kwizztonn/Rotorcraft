@@ -11,6 +11,7 @@ import argparse
 import json
 import logging
 import math
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
@@ -58,8 +59,11 @@ CASES: dict[str, dict[str, float]] = {
 }
 
 
-def run_case(name: str) -> dict[str, Any]:
-    """Close the design with the constants of one case; call it only in a fresh process."""
+def run_case(name: str, make_design: Callable[[], Any] | None = None) -> dict[str, Any]:
+    """Close the design with the constants of one case; call it only in a fresh process.
+
+    ``make_design`` builds another base design after the constants are changed.
+    """
     values = dict(CASES[name])
     extra = values.pop("extra_empty_kg", 0.0)
     for key, value in values.items():
@@ -72,7 +76,7 @@ def run_case(name: str) -> dict[str, Any]:
     from rotorcraft.core.sizing import Design, size_design, with_extra_empty  # noqa: PLC0415
     from rotorcraft.core.yaw import yaw_sweep  # noqa: PLC0415
 
-    sized = size_design(with_extra_empty(Design(), extra))
+    sized = size_design(with_extra_empty((make_design or Design)(), extra))
     ac, rating = sized.design.aircraft, sized.design.powerplant.ratings(0.0)
     hover = level_flight(ac, sized.m1.approach_mass_kg, 0.0, 0.0).installed_kw
     winds = (0.0, 17.5 * const.KNOT_M_S, 35.0 * const.KNOT_M_S)
