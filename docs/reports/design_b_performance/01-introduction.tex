@@ -1,0 +1,42 @@
+\section{Introduction and Scope}\label{sec:1}
+This report shows what the helicopter can do, how this was calculated, and how much margin is left. It covers the technical area
+``Performance'' of Team~3 and can be read without the group report.
+
+\subsection{Project Overview}\label{sec:1.1}
+The project is a clean-sheet helicopter for crew changes between one airport and production vessels at sea. The customer document is
+the Design Brief of the 44\textsuperscript{th} Student Design Competition \cite{BellVFS2026RFP}, called ``the Brief'' below. The vessels are
+floating production, storage and offloading units (FPSO). They lie on two rings around the airport.
+
+The Brief sets two missions. Mission~1 (M1) carries 16 passengers to a vessel on the inner ring, 193~km away. Mission~2 (M2) starts at the same gross mass and
+flies to a vessel on the outer ring, 362~km away. The number of passengers in M2 is a result of the calculation; the present design carries ten. In both missions the
+passengers are exchanged on the helideck, and the aircraft returns without new fuel.
+
+Figure~\ref{fig:1-exterior} shows the result, Design~B. It is a conventional helicopter with two RTM322-01/9A engines, a six-blade main rotor of
+17.16~m diameter and a gross mass of 9,456~kg. It replaces the first design, Rev.~4.0, whose engine certificate does not allow the power for the hover on one engine.
+
+\fig[0.6]{b_team3_exterior}{1-exterior}{Exterior of Design~B, drawn from the design dimensions. The windows and the port cabin door are simplified.}
+
+\subsection{Scope of Individual Contribution}\label{sec:1.2}
+The performance work answers five questions:
+\begin{itemize}
+\item How much power does the aircraft need in each flight state, and how much do the engines give (Chapters~\ref{sec:3} and~\ref{sec:4})?
+\item How much fuel do the two missions need, and how many passengers can fly Mission~2 (Chapter~\ref{sec:5})?
+\item What happens when one engine fails (Chapter~\ref{sec:6})?
+\item How many aircraft does the daily service need, and what drives its cost (Chapter~\ref{sec:7})?
+\item Which requirements are met, and which inputs could change this answer (Chapter~\ref{sec:8})?
+\end{itemize}
+The work stays at concept level: the flight states are steady, and only the take-off and landing with one engine are followed over time. Rotor
+geometry, drag area, masses and engine ratings are inputs from the team.
+
+\subsection{Interfaces with Other Team Members}\label{sec:1.3}
+Performance closes the design loop, because the fuel of Mission~1 sets the gross mass, and the gross mass sets the power and the fuel again. Table~\ref{tab:1-interfaces} shows what crosses each interface.
+
+\begin{table}[!htbp]\centering\small\caption{Interfaces between performance and the other technical areas.}\label{tab:1-interfaces}
+\begin{tabularx}{\linewidth}{L{42mm}YY}\toprule
+Technical area & Performance receives & Performance returns\\\midrule
+Aerodynamics & Rotor geometry, airfoil data, drag area & Hover power, speeds, stall and Mach limits in flight\\
+Powerplant and Transmission & Ratings, losses, fuel flow law, efficiency & Power needed in each flight state, one-engine margin\\
+Configuration and Layout & Empty mass, tank volume & Fuel mass, mass at each mission point\\
+Systems & Accessory power, equipment mass & Flight time and power states\\
+Technical Integration & Frozen design data & Gross mass closure, fleet size, cost factors, compliance\\\bottomrule
+\end{tabularx}\end{table}

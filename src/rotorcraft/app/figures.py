@@ -25,6 +25,7 @@ from rotorcraft.app import figures_flow as ff
 from rotorcraft.app import figures_layout as fl
 from rotorcraft.app import figures_mass_cad as fm
 from rotorcraft.app import figures_packaging as fpk
+from rotorcraft.app import figures_seating as fseat
 from rotorcraft.app import figures_systems as fs
 from rotorcraft.app.plotstyle import setup
 
@@ -77,6 +78,7 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "prouty_inertia": cb.fig_prouty_inertia,
     "hydraulics": fs.fig_hydraulics,
     "ditching": fs.fig_ditching,
+    "seating_m2": fseat.fig_seating_m2,
     "mass_allocation": fm.fig_mass_allocation,
     "mass_zones": fm.fig_mass_zones,
     "structure": fm.fig_structure,

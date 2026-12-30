@@ -13,10 +13,18 @@ import plotly.graph_objects as go
 import pytest
 from matplotlib.axes import Axes
 
-from rotorcraft.app import charts, charts_mach, charts_perf, charts_rev3, figures_layout
+from rotorcraft.app import (
+    charts,
+    charts_mach,
+    charts_perf,
+    charts_rev3,
+    charts_rotor,
+    figures_layout,
+)
 from rotorcraft.app.figures import FIGURES
 from rotorcraft.app.figures_packaging import cruise_pitch_deg
-from rotorcraft.core import sizing
+from rotorcraft.common.constants import DECK_MASS_LIMIT_KG, KNOT_M_S
+from rotorcraft.common.units import m_s_to_kt
 from rotorcraft.io.results import read_json
 
 REVIEW = Path(__file__).resolve().parents[1] / "output" / "review.json"
@@ -111,10 +119,6 @@ def test_hover_line_keeps_hover_apart_from_forward_flight() -> None:
     assert (list(marker.x), list(marker.y), marker.mode) == ([0], [5.0], "markers")
 
 
-def test_mass_search_limit_is_the_one_of_the_sizing() -> None:
-    assert charts_mach.MASS_SEARCH_LIMIT_KG == sizing._MGW_UPPER_KG
-
-
 def _engine_row(name: str, *, closes: bool) -> dict[str, Any]:
     return {"name": name, "count": 2, "basis": "", "mgw_kg": 9500.0, "closes": closes,
             "oei_brief_margin_kw": 10.0}  # fmt: skip
@@ -132,13 +136,17 @@ def test_engine_chart_marks_the_first_row_and_every_engine_that_does_not_close(
         _engine_row("Heavier", closes=False),
     ]
     charts_mach.fig_engine_options({"engine_options": rows}, tmp_path / "x.png")
-    bar = drawn[0].data[0]
+    bar, margin = drawn[0].data
     color = dict(zip(bar.y, bar.marker.color, strict=True))
     assert color["2 × Selected"] == charts.BLUE
     assert color["2 × CT7-8A6"] == charts_mach.LIGHT
-    assert color["2 × Heavy"] == color["2 × Heavier"] == "white"
-    texts = [a.y for a in drawn[0].layout.annotations if "does not close" in a.text]
-    assert sorted(texts) == ["2 × Heavier", "2 × Heavy"]
+    # an engine without a solution has no bar in either column, only the note
+    for column in (bar, margin):
+        length = dict(zip(column.y, column.x, strict=True))
+        assert length["2 × Heavy"] is None and length["2 × Heavier"] is None
+        assert length["2 × Selected"] is not None and length["2 × CT7-8A6"] is not None
+    texts = [a.y for a in drawn[0].layout.annotations if a.text == "no solution"]
+    assert sorted(texts) == ["2 × Heavier"] * 2 + ["2 × Heavy"] * 2
 
 
 @needs_review
@@ -183,3 +191,59 @@ def test_speed_chart_ends_the_power_line_at_the_last_solved_altitude(monkeypatch
     charts_perf.fig_speed_altitude(data, Path("unused.png"))
     power, beyond = drawn[0].data[:2]
     assert max([*power.y, *beyond.y]) == pytest.approx(1000.0, abs=2000.0 / 199)  # one grid step
+
+
+def test_bend_of_the_stall_curve_is_the_speed_where_the_outer_panel_takes_over() -> None:
+    speeds = [40.0, 60.0, 80.0, 100.0]
+    inner, middle = [0.50, 0.60, 0.70, 0.80], [0.40, 0.50, 0.60, 0.70]
+    outer = [0.40, 0.55, 0.75, 0.95]  # equal to the inner panel halfway between 60 and 80 m/s
+    data = {"retreating_blade": {"speeds_m_s": speeds, "panels": [middle, inner, outer]}}
+    assert charts_mach._outer_panel_kt(data) == pytest.approx(m_s_to_kt(70.0))
+    data["retreating_blade"]["panels"] = [middle, inner, [v + 1.0 for v in outer]]
+    with pytest.raises(IndexError):  # no change of panel, so there is no bend to draw
+        charts_mach._outer_panel_kt(data)
+
+
+@needs_review
+@pytest.mark.parametrize("shift", [0.0, -14.0])
+def test_hover_chart_names_the_calculated_rotor_speeds(
+    review: dict[str, Any], shift: float, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # The legend printed the 230-262 rpm of the first design in the report of the other design.
+    points = [{**p, "rpm": p["rpm"] + shift} for p in review["trades"]["rpm"]]
+    drawn: list[go.Figure] = []
+    monkeypatch.setattr(charts_rotor, "save", lambda fig, path, *_: drawn.append(fig) or path)
+    data = {**review, "trades": {**review["trades"], "rpm": points}}
+    charts_rotor.fig_hover(data, tmp_path / "hover.png")
+    names = [trace.name for trace in drawn[0].data]
+    low, high = points[0]["rpm"], points[-1]["rpm"]
+    assert f"BEMT, {low:.0f}-{high:.0f} rpm" in names
+
+
+@needs_review
+def test_limit_chart_prints_its_own_bend_and_not_a_fixed_advance_ratio(
+    review: dict[str, Any], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    drawn: list[go.Figure] = []
+    monkeypatch.setattr(charts_mach, "save", lambda fig, path, *_: drawn.append(fig) or path)
+    charts_mach.fig_mu_sweep(review, tmp_path / "mu.png")
+    tip = review["advance_ratio"]["tip_speed_m_s"]
+    bend = charts_mach._outer_panel_kt(review) * KNOT_M_S / tip
+    [text] = [a.text for a in drawn[0].layout.annotations if "blade panel governs" in a.text]
+    assert f"μ = {bend:.2f}" in text
+
+
+@needs_review
+def test_one_engine_mass_chart_names_the_helideck_limit(
+    review: dict[str, Any], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    drawn: list[go.Figure] = []
+    figure = FIGURES["oei_static"]
+    monkeypatch.setattr(
+        sys.modules[figure.__module__], "save", lambda fig, path, *_: drawn.append(fig) or path
+    )
+    figure(review, tmp_path / "x.png")
+    labels = [a.text for a in drawn[0].layout.annotations]
+    assert f"helideck limit {DECK_MASS_LIMIT_KG:,.0f} kg" in labels
+    heights = [shape.y0 for shape in drawn[0].layout.shapes]
+    assert DECK_MASS_LIMIT_KG / 1000.0 in heights  # t: the line is at the limit of the label

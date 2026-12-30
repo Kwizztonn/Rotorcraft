@@ -73,7 +73,8 @@ def fig_oei_static(d: Data, path: Path) -> Path:
         RED,
         dash="solid",
     )
-    fig.add_hline(y=DECK_MASS_LIMIT_KG / 1000.0, line={"color": GREY, "width": 1})
+    text = f"helideck limit {DECK_MASS_LIMIT_KG:,.0f} kg"
+    ref_h(fig, DECK_MASS_LIMIT_KG / 1000.0, text, GREY, dash="solid", pos="bottom left")
     fig.update_xaxes(title_text="Airspeed at sea level ISA+15 (kt)", range=[-3, 83])
     title = "Mass held by one engine, 1.37 MCP (t)"
     lowest = o["landing"]["m2"]["mass_kg"] / 1000.0 - 0.35  # room for the label below the line

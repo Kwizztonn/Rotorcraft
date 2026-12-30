@@ -16,21 +16,21 @@ export const RENK = Object.freeze({
   yakit: 0xe07a1f, guc: 0x1f8a8a, aktarma: 0x23395b, inis: 0x5a6570, tup: 0x7a4fa3, bagaj: 0xc9a27e, zemin: 0x8b939c, samandira: 0xe3c02c,
 });
 
-const malzeme = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.1, ...o });
+export const malzeme = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.1, ...o });
 
-function mesh(geo, mat, name) {
+export function mesh(geo, mat, name) {
   const m = new THREE.Mesh(geo, mat);
   m.name = name; m.castShadow = true; m.receiveShadow = true;
   return m;
 }
 
-function kutu(x0, x1, y0, y1, z0, z1, mat, name) {
+export function kutu(x0, x1, y0, y1, z0, z1, mat, name) {
   const m = mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat, name);
   m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   return m;
 }
 
-function cubuk(a, b, r, mat, name, seg = 20) {
+export function cubuk(a, b, r, mat, name, seg = 20) {
   return cubukYerlestir(mesh(new THREE.CylinderGeometry(r, r, 1, seg), mat, name), new THREE.Vector3(...a), new THREE.Vector3(...b));
 }
 
@@ -43,7 +43,7 @@ function tZ(Y, x, z) {
 
 /** Skin grid (station, point, xyz) as a kit surface { P(x, theta), N(x, theta), x0, x1 }.
  *  Points run from starboard over the top to port; theta = 0 is the top, +pi/2 starboard. */
-function izgaraYuzey(grid) {
+export function izgaraYuzey(grid) {
   const nP = grid[0].length - 1, orta = grid[grid.length >> 1], a = orta[0], b = orta[nP];   // the end sections may shrink to a point
   const kapali = a.every((v, k) => v === b[k]), adim = nP / (kapali ? TAU : Math.PI);   // closed ring or half ellipse
   const u0 = kapali ? nP / 4 - 0.5 : nP / 2, xs = grid.map((s) => s[0][0]);
@@ -68,16 +68,16 @@ function izgaraYuzey(grid) {
 }
 
 /** Mesh of a skin grid on its own stations. */
-const kabuk = (Y, mat, name, o = {}) => mesh(loftDelikli(Y, { dx: 99, dt: TAU / 144, ekX: Y.xs, ...o }), mat, name);
+export const kabuk = (Y, mat, name, o = {}) => mesh(loftDelikli(Y, { dx: 99, dt: TAU / 144, ekX: Y.xs, ...o }), mat, name);
 
 /** Stowed float pack: the full cell section over the float bay, 2 cm clear all round. */
-function samandiraPaketi(G) {
+export function samandiraPaketi(G) {
   const [, , y0, y1, z0, z1] = G.fuel_tank, zc = (z0 + z1) / 2, w = (y1 - y0) / 2 - 0.02, h = (z1 - z0) / 2 - 0.02;
   return superElipsGovde([0.02, 0.135, 0.25].map((d) => ({ x: G.float_bay_x[0] + d, w, zt: zc + h, zb: zc - h, zc, nt: 8, nb: 8 })));
 }
 
 /** Fuel cell with its front taper (core/packaging.py). */
-function yakitHucresi(G) {
+export function yakitHucresi(G) {
   const [sx0, , sy0, sy1, sz0, sz1] = G.sponson, [x0, x1, y0, y1, z0, z1] = G.fuel_tank, [L, a, b] = G.fuel_cell_taper;
   const zc = (z0 + z1) / 2, n = 8;
   const ist = [x0, sx0 + L, x1].map((x) => {
@@ -115,7 +115,7 @@ function anaPala(G, mat) {
   return mesh(kanatLoft([...kok, ...ist]), mat, 'pala');
 }
 
-function anaRotor(G, M, { palasiz = false } = {}) {
+export function anaRotor(G, M, { palasiz = false } = {}) {
   const R = G.main_rotor, g = new THREE.Group(); g.name = 'ana-rotor';
   g.position.set(R.hub[0], 0, R.hub[1]);
   g.rotation.y = -R.tilt_deg * Math.PI / 180;          // forward (-x) tilt of the rotor axis
@@ -128,7 +128,7 @@ function anaRotor(G, M, { palasiz = false } = {}) {
   return g;
 }
 
-function kuyrukRotor(G, M) {
+export function kuyrukRotor(G, M) {
   const T = G.tail_rotor, g = new THREE.Group(); g.name = 'kuyruk-rotor';
   g.position.set(...T.hub); g.rotation.x = Math.PI / 2;  // local z (axis) -> -y: blade plane is x-z
   const prof = nacaProfil(0, 0.4, 0.12, 20), b = 8 * Math.PI / 180;
@@ -140,7 +140,7 @@ function kuyrukRotor(G, M) {
 
 /** Vertical surface as a NACA 00xx loft between two chords at the heights z0 < z1.
  *  hucum, firar: leading and trailing edge, each through two (x, z) points of the outline. */
-function dikey({ hucum, firar, z0, z1, t }, mat, name) {
+export function dikey({ hucum, firar, z0, z1, t }, mat, name) {
   const at = ([[xa, za], [xb, zb]], z) => xa + (xb - xa) * (z - za) / (zb - za);
   const prof = nacaProfil(0, 0.4, t, 24);
   const m = mesh(kanatLoft([z0, (z0 + z1) / 2, z1].map((z) => {
@@ -152,7 +152,7 @@ function dikey({ hucum, firar, z0, z1, t }, mat, name) {
   return m;
 }
 
-function stabilizer(G, mat) {
+export function stabilizer(G, mat) {
   const S = G.stabiliser, prof = nacaProfil(0, 0.4, 0.12, 20);
   const m = mesh(kanatLoft([-S.span / 2, 0, S.span / 2].map(r => ({ r, veter: S.chord, burulma: 0, profil: prof }))), mat, 'stabilizer');
   m.rotation.z = Math.PI / 2;                       // span -> y, leading edge -> -x
@@ -160,7 +160,7 @@ function stabilizer(G, mat) {
   return m;
 }
 
-function inisTakimi(G, mat, lastik) {
+export function inisTakimi(G, mat, lastik) {
   const T = G.gear, g = new THREE.Group(); g.name = 'inis-takimi';
   const teker = (x, y) => {
     const w = mesh(new THREE.CylinderGeometry(T.wheel_r, T.wheel_r, 0.2, 32), lastik, 'teker');
@@ -230,7 +230,7 @@ function sistemler(G, M, kesit, renkli) {
   return g;
 }
 
-function cam(G, Y, M) {
+export function cam(G, Y, M) {
   const g = new THREE.Group(); g.name = 'camlar';
   g.add(mesh(yama(Y, { x0: 0.42, x1: 1.62, t0: -1.25, t1: 1.25, kaydir: 0.006 }), M.cam, 'on-cam'));
   const yan = (x0, x1, z0, z1, ad) => {
@@ -276,7 +276,7 @@ export function team3Kur(G, { kesit = false, renkli = kesit } = {}) {
     { ad: 'Main gearbox and mast', p: [G.mgb[0], 0, G.mgb[3]], d: [-120, -110] },
     { ad: `Baggage bay ${((G.baggage[1] - G.baggage[0]) * 2 * G.baggage[2] * (G.baggage[4] - G.baggage[3])).toFixed(2)} m³`, p: [(G.baggage[0] + G.baggage[1]) / 2, -G.baggage[2], G.baggage[4]], d: [170, 60] },
     { ad: 'Tail drive shaft, inside the boom', p: [12.0, 0, 2.81], d: [0, -110] },
-    { ad: 'Tail rotor, 4 blades', p: T, d: [60, -150] },
+    { ad: 'Tail rotor, 4 blades', p: T, d: [-60, -150] },
     { ad: 'Tricycle gear, all legs retract aft', p: [G.gear.main_x, -G.gear.track / 2, G.gear.wheel_r], d: [140, 70] },
     { ad: 'Stowed float pack', p: [(G.float_bay_x[0] + G.float_bay_x[1]) / 2, -ty1, tz0 + 0.5], d: [-90, 190] },
     { ad: 'N₂ bottle, one per sponson', p: [G.float_bottle[1], -G.float_bottle[3], (G.float_bottle[4] + G.float_bottle[5]) / 2], d: [250, 40] },

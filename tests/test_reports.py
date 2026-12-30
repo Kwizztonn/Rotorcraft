@@ -55,7 +55,8 @@ Requirement Verification and Design Trade Studies|Sensitivity|Engine and Fuel Da
 Final Configuration and Conclusions|Final Performance Parameters|Summary of Individual Technical Contribution|Main Findings and Design Limitations|Future Work"""  # noqa: E501
 CASES = [("group", GROUP), ("individual", INDIVIDUAL), ("performance", PERFORMANCE)]
 KINDS = [kind for kind, _ in CASES]
-TEXTS = [*KINDS, "design_b"]  # numbers of Design B: tests/test_design_b_report.py
+# numbers of the Design B reports: tests/test_design_b_report.py
+TEXTS = [*KINDS, "design_b", "design_b_layout", "design_b_performance"]
 
 
 def _text(kind: str, pattern: str = "*.tex") -> str:
@@ -63,7 +64,7 @@ def _text(kind: str, pattern: str = "*.tex") -> str:
     assert files, f"no LaTeX sources for {kind} {pattern}"
     text = "\n".join(re.sub(r"(?<!\\)%.*", "", f.read_text(encoding="utf-8")) for f in files)
     text = re.sub(
-        r"\\input\{(shared/[^}]*)\}",
+        r"\\input\{((?:shared|design_b)/[^}]*)\}",
         lambda m: (REPORTS / f"{m[1]}.tex").read_text(encoding="utf-8"),
         text,
     )

@@ -15,7 +15,8 @@ const acik = q.get('acik') === '1';
 let obj, etiketler = [];
 if (q.get('model') === 'team3') {  // Team 3 geometry, injected by render_blocks.js as window.__geo
   const T = await import('../team3/team3_model.mjs');
-  ({ grup: obj, etiketler } = id === 'pala' ? T.palaKur(window.__geo) : T.team3Kur(window.__geo, { kesit: id === 'kesit' }));
+  if (q.get('sistem')) ({ grup: obj, etiketler } = (await import('../team3/team3_systems.mjs')).sistemKur(window.__geo, q.get('sistem')));
+  else ({ grup: obj, etiketler } = id === 'pala' ? T.palaKur(window.__geo) : T.team3Kur(window.__geo, { kesit: id === 'kesit' }));
 } else {
   const M = heliMalzemeleri();
   obj = id === 'heli' ? helikopterKur({ M, kaportaAcik: acik }) : blokKur(id, { M, kaportaAcik: acik, milKaportasi: 'kesik' });
@@ -51,9 +52,14 @@ for (const e of etiketler) {
   const a = new THREE.Vector3(...e.p).project(S.camera), ax = (a.x + 1) / 2 * W, ay = (1 - a.y) / 2 * H;
   const bx = ax + e.d[0], by = ay + e.d[1];
   svg.insertAdjacentHTML('beforeend', `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#1f3a5f" stroke-width="1.6"/><circle cx="${ax}" cy="${ay}" r="4" fill="#1f3a5f"/>`);
-  const d = document.createElement('div'); d.className = 'et'; d.textContent = e.ad; d.style.left = `${bx}px`; d.style.top = `${by}px`; kap.appendChild(d);
+  const d = document.createElement('div'); d.className = 'et'; d.textContent = e.ad; d.style.fontSize = `${q.get('yazi') || 17}px`; d.style.left = `${bx}px`; d.style.top = `${by}px`; kap.appendChild(d);
   const r = d.getBoundingClientRect(); sp.push([r.left, r.top], [r.right, r.bottom]);
 }
+const kutular = [...document.querySelectorAll('.et')].map((d) => [d.textContent, d.getBoundingClientRect()]);
+window.__sorun = kutular.flatMap(([ad, r], i) => [
+  ...(r.left < 0 || r.top < 0 || r.right > W || r.bottom > H ? [`label outside the picture: ${ad}`] : []),
+  ...kutular.slice(i + 1).filter(([, t]) => r.left < t.right && t.left < r.right && r.top < t.bottom && t.top < r.bottom).map(([b]) => `labels overlap: ${ad} / ${b}`),
+]);
 const x0 = Math.max(0, Math.min(...sp.map(a => a[0])) - 12), y0 = Math.max(0, Math.min(...sp.map(a => a[1])) - 12);
 const x1 = Math.min(W, Math.max(...sp.map(a => a[0])) + 12), y1 = Math.min(H, Math.max(...sp.map(a => a[1])) + 12);
 window.__clip = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };

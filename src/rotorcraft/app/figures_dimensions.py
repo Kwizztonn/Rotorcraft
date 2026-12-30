@@ -6,6 +6,7 @@ body sections in ``common.constants``, so the drawing and the dimension table on
 slide cannot disagree.
 """
 
+import math
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,7 @@ from rotorcraft.app.figures_layout import (
     body_side,
     fairings_side,
     sections_front,
+    tail_parts_side,
 )
 from rotorcraft.app.plotstyle import save
 from rotorcraft.common.constants import (
@@ -28,6 +30,7 @@ from rotorcraft.common.constants import (
     HORIZONTAL_TAIL_LE_X_M,
     MAIN_GEAR_X_M,
     MR_HUB_STATION_M,
+    MR_MAST_TILT_DEG,
     TAIL_ARM_M,
     TAIL_HUB_HEIGHT_M,
     TAIL_LATERAL_OFFSET_M,
@@ -48,7 +51,8 @@ def _dim(
     ax: Axes, p0: tuple[float, float], p1: tuple[float, float], text: str, **kw: object
 ) -> None:
     """Dimension line with arrows at both ends and a label 3 to 4 pt off its middle."""
-    ax.annotate("", p0, p1, arrowprops={"arrowstyle": "<->", "color": _INK, "lw": 0.9})
+    arrow = {"arrowstyle": "<->", "color": _INK, "lw": 0.9, "shrinkA": 0, "shrinkB": 0}
+    ax.annotate("", p0, p1, arrowprops=arrow)
     mid = (0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1]))
     style: dict[str, Any] = {"ha": "center", "va": "bottom", "fontsize": _TEXT_PT, "color": _INK}
     style.update(kw)
@@ -63,8 +67,13 @@ def _side(ax: Axes, dims: dict[str, float], d_value: float) -> None:
     for x in (MAIN_GEAR_X_M - dims["wheelbase_m"], MAIN_GEAR_X_M):
         ax.add_patch(Circle((x, WHEEL_RADIUS_M), WHEEL_RADIUS_M, fc=_BODY, hatch="////", ec=_INK))
     r, hub = 0.5 * dims["main_rotor_diameter_m"], dims["hub_height_m"]
-    ax.plot([MR_HUB_STATION_M - r, MR_HUB_STATION_M + r], [hub, hub], color=_INK, lw=2.2)
-    ax.plot([MR_HUB_STATION_M] * 2, [COWLING_BOX_M[4], hub], color=_INK, lw=2)
+    tilt = math.radians(MR_MAST_TILT_DEG)
+    dx, dz = r * math.cos(tilt), r * math.sin(tilt)
+    disc = [MR_HUB_STATION_M - dx, MR_HUB_STATION_M + dx], [hub - dz, hub + dz]
+    ax.plot(*disc, color=_INK, lw=2.2)
+    foot = MR_HUB_STATION_M + (hub - COWLING_BOX_M[4]) * math.tan(tilt)
+    ax.plot([foot, MR_HUB_STATION_M], [COWLING_BOX_M[4], hub], color=_INK, lw=2)
+    tail_parts_side(ax, _INK)
     for outline in (FIN_OUTLINE_M, VENTRAL_FIN_OUTLINE_M):
         ax.add_patch(Polygon(outline, closed=True, fc=_BODY, ec=_INK, lw=1.0))
     tail_x, rt = MR_HUB_STATION_M + TAIL_ARM_M, 0.5 * dims["tail_rotor_diameter_m"]
@@ -81,18 +90,18 @@ def _side(ax: Axes, dims: dict[str, float], d_value: float) -> None:
     _dim(ax, (_X[0], -0.3), (_X[-1], -0.3), f"fuselage {dims['fuselage_length_m']:.2f} m", va="top")
     gx = MAIN_GEAR_X_M
     _dim(ax, (gx - dims["wheelbase_m"], 1.85), (gx, 1.85), f"wheelbase {dims['wheelbase_m']:.2f} m")
-    _dim(ax, (-1.1, 0.0), (-1.1, hub), f"hub {hub:.2f} m", ha="right", va="center", rotation=90)
+    _dim(ax, (-2.3, 0.0), (-2.3, hub), f"hub {hub:.2f} m", ha="right", va="center", rotation=90)
     top = dims["tail_rotor_top_m"]
     _dim(
         ax,
         (tail_x + rt + 0.4, 0.0),
         (tail_x + rt + 0.4, top),
-        f"{top:.2f} m",
+        f"tail rotor top {top:.2f} m",
         ha="left",
         va="center",
         rotation=90,
     )
-    _dim(ax, (MR_HUB_STATION_M, 5.2), (tail_x, 5.2), f"tail arm {dims['tail_arm_m']:.2f} m")
+    _dim(ax, (MR_HUB_STATION_M, 5.6), (tail_x, 5.6), f"tail arm {dims['tail_arm_m']:.2f} m")
     ax.axhline(0.0, color=_INK, lw=0.8)
 
 
@@ -175,9 +184,9 @@ def fig_dimensions(data: dict[str, Any], path: Path) -> Path:
     r = 0.5 * dims["main_rotor_diameter_m"]
     span = (MR_HUB_STATION_M - r - 1.6, MR_HUB_STATION_M + TAIL_ARM_M + 2.4)
     for ax, xlim, ylim in (
-        (side, span, (-2.1, 5.8)),
+        (side, span, (-2.1, 6.3)),
         (front, (-r - 0.3, r + 0.3), (-3.9, 5.8)),
-        (plan, (_X[0] - 1.6, _X[-1] + 2.4), (-3.1, 2.9)),
+        (plan, (_X[0] - 2.0, _X[-1] + 2.4), (-3.1, 2.9)),
     ):
         ax.set_xlim(*xlim)
         ax.set_ylim(*ylim)

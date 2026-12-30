@@ -1,0 +1,84 @@
+\section{Requirement Verification and Design Trade Studies}\label{sec:8}
+All performance requirements of the Brief are met by calculation, with the 30-second rating of the Brief and with that of the type certificate. The one-engine margin is small, so a change of one input can remove it. The fuel margin of M2 is larger.
+
+\subsection{Sensitivity}\label{sec:8.1}
+Table~\ref{tab:8-fuel} changes one input of the frozen aircraft in each row. A fuel flow 5.3~\% higher uses the complete margin of M2. A side wind of 35~kt in cruise is acceptable in M2; in M1 the aircraft must be sized again to 9,472~kg.
+
+\begin{table}[!htbp]\centering\small\caption{Fuel left after the reserve when one input changes.}\label{tab:8-fuel}
+\begin{tabularx}{\linewidth}{Yrrl}\toprule
+Change & Mission 1 (kg) & Mission 2 (kg) & Remark\\\midrule
+Frozen design & 0 & +90 & One passenger is worth 116~kg\\
+Fuel flow +1~\% & \textminus11 & +74 & \\
+Fuel flow +5~\% & \textminus56 & +6 & New gross mass 9,524~kg\\
+35~kt side wind in cruise & \textminus13 & +62 & New gross mass 9,472~kg\\
+Cruise at 135~kt instead of $V_{LRC}$ & +2 & +95 & M2 takes 21~min longer\\\bottomrule
+\end{tabularx}\end{table}
+
+The one-engine margin is more critical. Table~\ref{tab:8-oei} shows changes after which the aircraft was sized again. Each of the first six rows is enough to remove the margin of 11~kW in M1. The certificate rating leaves 3~kW less in each row. The induced power is the strongest input: 5~\% more costs 79~kW.
+
+\begin{table}[!htbp]\centering\small
+\caption{Aircraft sized again with one changed input: one-engine hover margin in M1, 30-second rating of the Brief.}\label{tab:8-oei}
+\begin{tabularx}{\linewidth}{Yrr}\toprule
+Changed input & Gross mass (kg) & Margin (kW)\\\midrule
+Induced power in hover +5~\% & 9,456 & \textminus68\\
+Hover download 7~\% instead of 5~\% & 9,456 & \textminus37\\
+Transmission efficiency 0.95 instead of 0.97 & 9,473 & \textminus32\\
+Profile drag of the blades +10~\% & 9,478 & \textminus25\\
+Empty mass +100~kg & 9,575 & \textminus21\\
+Fuel flow +11.2~\%, with larger fuel pipes & 9,614 & \textminus19\\\midrule
+None (design) & 9,456 & +11\\
+Drag area +10~\% & 9,486 & +6\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Conclusion.} The design meets the rule on paper, but it has no reserve for the error of the method. More margin needs a lower arrival mass or a higher 30-second rating. The rotor can hardly grow: the aircraft is only 0.03~m shorter than the helideck limit. One passenger less in M1 lowers the hover power by about 32~kW.
+
+\textbf{Category~A take-off (Section~\ref{sec:6.3}).} We also changed the team values of the two take-off procedures (accelerations, climb rates, speeds and heights) in 14~ways, one at a time. With both 30-second ratings every take-off from the helideck still
+meets the rules. On the runway three changes leave no speed at the TDP from which every earlier failure can still be rejected: a TDP at 14 instead of 10~m, a touchdown speed of 7.5 instead of 10~m/s and
+a sink rate of 3.0 instead of 2.5~m/s. The rotor then slows to 89.9 to 90.3~\%; our limit is 90~\%, plus 0.3~\% for the time step of the calculation. The runway procedure needs a check in a simulator.
+
+\subsection{Engine and Fuel Data}\label{sec:8.2}
+The engine decides both margins, so the alternatives were calculated with the complete sizing loop and the rotor of Design~B (Figure~\ref{fig:8-engines}). The RTM322-01/9A with modification C3098 is the only twin with a positive margin for both ratings, 11~kW with the Brief and 9~kW with the certificate. Without the modification 32~kW are missing with the Brief rating. The CT7-8A6, the engine of the first design, Rev.~4.0, has 122~kW of margin with the Brief, but 106~kW are missing with its certificate, and the aircraft is about 160~kg heavier. Two T901 engines would give 380~kW of margin, but this engine has no civil certificate. With the heavy T64 the sizing loop finds no solution. The options with three engines need a third gearbox input, and its mass is not in the calculation. The smaller CT7-2E1 saves 238~kg of gross mass, but 191~kW are missing at the vessel.
+The engine alone is not enough: with the rotor of the first design the RTM322-01/9A with C3098 would lack 96~kW with the Brief rating.
+
+\fig[0.9]{b_engine_options}{8-engines}{Engine alternatives after sizing the aircraft again with the rotor of Design~B. The margin uses the rule of the Brief. The two heavy engines, T64 and T408, have no bar because the sizing finds no solution.}
+
+The fuel law was tested with four other data sets (Table~\ref{tab:8-laws}). All of them keep ten passengers. A published value for engines of 1,200 to 2,000~hp in part-power cruise \cite{Donohie1986ERF} is 11~\% higher than our law and would leave only 25~kg of the M2 margin. The T700/CT7 curve in the same paper stays within 2~\% of the shape of our law from 60 to 90~\% of continuous power, if this power is 1,550~hp. The type certificate gives no fuel consumption, so the fuel flow of the RTM322-01/9A is the most important missing number.
+
+\begin{table}[!htbp]\centering\small
+\caption{Effect of other fuel data on the sized aircraft. The law is for both engines at 1,830~m.}\label{tab:8-laws}
+\begin{tabularx}{\linewidth}{YL{40mm}rrr}\toprule
+Fuel data & Law (kg/h, $P$ in kW) & Gross mass (kg) & Fuel M1 (kg) & M2 passengers\\\midrule
+\textbf{T700/CT7 family, used} & $143+0.230\,P$ & 9,456 & 1,162 & 10\\
+Used law plus 5~\% & $150+0.242\,P$ & 9,524 & 1,222 & 10\\
+Class value, part load \cite{Donohie1986ERF} & Used law $\times\,1.110$ & 9,605 & 1,294 & 10\\
+RTM322, course chart \cite{UUM527E-Propulsion} & $57+0.283\,P$ & 9,378 & 1,089 & 10\\
+Typical turboshaft \cite{Johnson2012NDARC} & $138+0.222\,P$ & 9,405 & 1,118 & 10\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Performance Requirement Compliance Matrix}\label{sec:8.3}
+Table~\ref{tab:8-matrix} gives the result for each performance requirement. ``Calculated'' means that no test supports the value.
+
+\begin{table}[!htbp]\centering\small\caption{Compliance with the performance requirements of the Brief \cite[pp.~12--20]{BellVFS2026RFP}, with its engine ratings. The one-engine results also hold for the rating of the type certificate.}\label{tab:8-matrix}
+\begin{tabularx}{\linewidth}{L{62mm}Yll}\toprule
+Requirement & Result & Status & Section\\\midrule
+Mass on the helideck up to 12,000~kg & 9,064~kg at arrival & Calculated & \ref{sec:5.2}\\
+16 passengers, 193~km and back & Complete reserve, 0~kg left & Calculated & \ref{sec:5.2}\\
+362~km and back, same gross mass & 10 passengers, 90~kg left & Calculated & \ref{sec:5.3}\\
+Reserve of 50~km and 30~min at 915~m & 293 and 283~kg & Calculated & \ref{sec:5.4}\\
+Ratings 110, 126.3 and 137~\%, 4.5~\% loss & 3,147, 1,806, 1,960~kW & Used as input & \ref{sec:3.1}\\
+Category~A take-off & Runway and helideck & Calculated & \ref{sec:6.3}\\
+One-engine landing, sink rate up to 0.91~m/s & 0.75~m/s, rotor at 94~\% & Calculated & \ref{sec:6.4}\\
+Flight after a failure at the LDP & 13.5~m above the deck & Calculated & \ref{sec:6.5}\\
+Mass limit for one-engine landing & 9,105~kg (Brief) & Calculated & \ref{sec:6.2}\\
+200 passengers to each ring in 12~h & 10 aircraft & Calculated & \ref{sec:7.1}\\
+Cost factors & Table~\ref{tab:7-cost} & Given & \ref{sec:7.2}\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Remaining Verification Tasks}\label{sec:8.4}
+Four tasks remain, in order of their importance:
+\begin{enumerate}
+\item Get the part-load fuel flow from the engine maker, and a confirmation that the engine is available with modification C3098.
+\item Calculate the height-velocity diagram and the flare after a failure of both engines.
+\item Repeat the Category~A paths with wind, ground effect and a pilot in a simulator.
+\item Join the hover and the forward flight model below 20~kt.
+\end{enumerate}

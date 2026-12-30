@@ -1,4 +1,4 @@
-"""Design B report: headings, headline numbers and the comparison with the main design."""
+"""Design B report: headings, headline numbers and the comparison with Rev. 4.0."""
 
 import re
 from collections.abc import Callable
@@ -21,7 +21,7 @@ STORED = read_json(ROOT / "assets" / "design_b.json")
 B = STORED["review"]
 EXTRAS = read_json(ROOT / "assets" / "report_extras.json")
 COMPARISON = (
-    "Comparison with the Main Design|Differences between the Designs|Results Side by Side|"
+    "Comparison with the First Design|Differences between the Designs|Results Side by Side|"
     "One Engine Inoperative|Disadvantages of Design B|Conclusion of the Comparison"
 )
 needs_review = pytest.mark.skipif(

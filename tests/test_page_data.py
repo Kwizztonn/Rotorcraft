@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from rotorcraft.app.geometry_export import geometry_dict
+from rotorcraft.app.geometry_export import floats_dict, geometry_dict
 from rotorcraft.app.page_data import flight_rows, write_page_data
 from rotorcraft.common.constants import (
     CRUISE_ALTITUDE_M,
@@ -115,7 +115,8 @@ def test_committed_numbers_equal_the_review(page: dict[str, Any]) -> None:
 def test_committed_file_equals_a_fresh_export(page: dict[str, Any], tmp_path: Path) -> None:
     # without the body streamlines: their panel solution takes half a minute
     review = read_json(REVIEW)
-    fresh = write_page_data(review, geometry_dict(review), tmp_path / "page.json")
+    geometry = {**geometry_dict(review), "floats": floats_dict(review["ditching"])}
+    fresh = write_page_data(review, geometry, tmp_path / "page.json")
     committed = {**page, "geometry": {k: v for k, v in page["geometry"].items() if k != "flow"}}
     assert json.loads(fresh.read_text(encoding="utf-8")) == committed, "run `cli geometry` again"
 

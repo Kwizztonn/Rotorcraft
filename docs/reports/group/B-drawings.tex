@@ -1,5 +1,5 @@
 \section{General Arrangement and Detail Drawings}\label{app:B}
-The drawings use the same dimensions as the calculations. All dimensions are in millimetres. $x$ is measured aft from the nose, $y$ to starboard from the
+The drawings use the same dimensions as the calculations. Dimensions are in millimetres unless the caption or the axis gives metres. $x$ is measured aft from the nose, $y$ to starboard from the
 centre plane and $z$ up from the ground, and $r$ is the radius from the rotor axis. The drawings define the layout for sizing; they are not production drawings.
 
 Figures~\ref{fig:B-aft} and~\ref{fig:B-top} are calculated from the same constants as the drawings. The main rotor turns counter-clockwise seen from above, so the
@@ -9,22 +9,22 @@ tips are swept backwards, against the direction of rotation, and the tail rotor 
 \fig{team3_cutaway}{B-cutaway}{Cutaway without the main rotor blades: cockpit, cabin, drive system, sponson equipment and baggage bay.}
 
 Figure~\ref{fig:B-elevation} gives the main dimensions. Its span of 20.09~m is measured along the aircraft only. The length of 20.10~m in Section~\ref{sec:4.7} also contains the 0.45~m side offset of the tail rotor.
-Figures~\ref{fig:B-stations} to~\ref{fig:B-seating} show the layout without the outer skin.
-\fig[0.86]{dimensions}{B-elevation}{Three views with the main dimensions (m).}
-\fig[0.82]{concept_stations}{B-stations}{Main components without the outer skin, port side. Concept picture for an earlier shape.}
-\fig[0.72]{concept_cabin_assembly}{B-assembly}{Cockpit, cabin, engines, fuel cells, main gear and baggage without the outer skin. Concept picture for an earlier shape.}
-\fig[0.72]{concept_seating_m2}{B-seating}{Seats for the ten passengers of Mission~2 that keep the mean passenger station of 5.135~m, seen from above (stations in m).}
+Figure~\ref{fig:4-layout} shows the main components without the outer skin, and Figure~\ref{fig:B-seating} shows the seats for Mission~2.
 
-Figures~\ref{fig:B-gear} to~\ref{fig:B-raft} are concept pictures of the systems of Chapter~\ref{sec:7}: the main gear, the fuel system (Figure~\ref{fig:B-fuel}), the hydraulic system (Figure~\ref{fig:B-hydro3d}), the flight controls (Figure~\ref{fig:B-controls}), the cockpit (Figure~\ref{fig:B-cockpit}) and the ditching equipment. They show the working principle; the outer shape is simplified, and lines and boxes are not sized.
-Figures~\ref{fig:B-stations}, \ref{fig:B-assembly} and~\ref{fig:B-fuel} to~\ref{fig:B-raft} were drawn before Rev.~4.0: the cowling is narrower, the engines are closer to the gearbox and the stabiliser is smaller than in the dimensioned drawings, which are valid.
+\fig[0.86]{dimensions}{B-elevation}{Three views with the main dimensions (m).}
+\fig[0.66]{seating_m2}{B-seating}{Seats for the ten passengers of Mission~2 (filled), seen from above. They keep the mean passenger station of 5.135~m. Windows are teal and doors are orange.}
+
+Figures~\ref{fig:B-gear} to~\ref{fig:B-raft} show the systems of Chapter~\ref{sec:7} inside Design Rev.~4.0: the main gear, the fuel system (Figure~\ref{fig:B-fuel}), the hydraulic system (Figure~\ref{fig:B-hydro3d}), the flight controls (Figure~\ref{fig:B-controls}), the cockpit (Figure~\ref{fig:B-cockpit}) and the ditching equipment. They use the same geometry file as Figures~\ref{fig:B-aft} to~\ref{fig:B-cutaway}, so the skin, engines, gearbox, fuel cells, wheels, floats and displays are in their design positions.
+Lines, valves, pumps, servos, rods, sticks and rafts show the working principle and are not sized.
+
 \begin{figure}[!htbp]\centering
-  \includegraphics[width=.49\linewidth]{concept_gear_down}\hfill\includegraphics[width=.49\linewidth]{concept_gear_up}
-  \caption{Main gear in the starboard sponson: extended (left) and retracted aft (right). The fuel cell is orange. The float pack, the gas bottle and the cabin door are not drawn.}\label{fig:B-gear}\end{figure}
-\fig[0.66]{concept_fuel_system}{B-fuel}{Fuel system: each sponson cell feeds the engine on its side, and a cross-feed line with a valve connects the sides. Concept picture for an earlier shape.}
-\fig[0.72]{concept_hydraulic_system}{B-hydro3d}{Hydraulic system: both pumps are on the main gearbox. System~1 is blue and System~2, which also supplies the gear, is purple. Concept picture for an earlier shape.}
-\fig[0.6]{concept_flight_controls}{B-controls}{Flight controls: rods from the cockpit, three servos with two stages each, and the swashplate. Concept picture for an earlier shape.}
-\fig[0.6]{concept_cockpit}{B-cockpit}{Cockpit: two displays for each pilot and the standby instrument in the centre. Concept picture for an earlier shape.}
-\fig[0.64]{concept_ditching}{B-raft}{Aircraft after a ditching with the nose and sponson floats filled and one raft in the water. The aft doors, through which the rafts leave, are not drawn. Concept picture for an earlier shape.}
+  \includegraphics[width=.49\linewidth]{team3_gear_down}\hfill\includegraphics[width=.49\linewidth]{team3_gear_up}
+  \caption{Equipment in the port sponson, nose to the left, with the main gear extended (left) and retracted aft (right).}\label{fig:B-gear}\end{figure}
+\fig[0.66]{team3_fuel}{B-fuel}{Fuel system: each sponson cell feeds the engine on its side, and a cross-feed line with a valve connects the sides. The gravity fillers are not drawn.}
+\fig[0.72]{team3_hydraulic}{B-hydro3d}{Hydraulic system: both pumps are on the main gearbox. System~1 is teal. System~2 is orange and also supplies the gear. Its pump and the third servo are hidden behind the gearbox and the mast.}
+\fig[0.72]{team3_controls}{B-controls}{Flight controls: rods from the cockpit to the servos of the main rotor (blue) and of the tail rotor (orange).}
+\fig[0.72]{team3_cockpit}{B-cockpit}{Cockpit: two displays for each pilot and the standby instrument in the centre. The seats are not drawn.}
+\fig[0.8]{team3_ditching}{B-raft}{Aircraft after a ditching with the nose and sponson floats filled and one raft in the water at each aft door. The water line is notional, and the roof floats are not drawn.}
 
 Figure~\ref{fig:B-flow} shows the air flow around the smooth body in long-range cruise. The calculation is potential flow with source panels
 \cite{KatzPlotkin2001}: it has no friction, no rotor wake and no separation. The pressure coefficient $C_p$ is the local pressure rise divided by the
@@ -37,7 +37,7 @@ Figure~\ref{fig:B-bodyplan} shows half sections of the fuselage. The body is 2,8
 \fig[0.72]{cad_body_plan}{B-bodyplan}{Fuselage half sections at eleven stations (mm).}
 
 Figure~\ref{fig:B-tail} shows the tail drive shaft, the stabiliser, the fin and the bumper. The tail rotor hub is at $x=17{,}050$, $y=-450$ and $z=3{,}100$~mm.
-\fig[0.85]{cad_tail}{B-tail}{Tail boom, tail drive shaft, fin and tail rotor (mm).}
+\fig[0.85]{cad_tail}{B-tail}{Tail boom, tail drive shaft, fin and tail rotor (mm). The shaft ends at the input flange of the tail gearbox, 200~mm ahead of the tail rotor hub.}
 
 Figure~\ref{fig:B-hydraulics} shows the two hydraulic systems of Section~\ref{sec:7.4}. Each system can control the main and tail rotor alone; System~2 also supplies the gear and the brakes.
 \fig[0.8]{hydraulics}{B-hydraulics}{Hydraulic system diagram (AFCS: automatic flight control system).}
@@ -46,7 +46,7 @@ Figure~\ref{fig:B-blade} shows the blade planform, the twist and the tip droop. 
 \fig[0.84]{cad_blade}{B-blade}{Main rotor blade: planform, airfoils, twist and tip droop (mm).}
 
 Figure~\ref{fig:B-door} and Table~\ref{tab:B-door} describe the frame around the door cut-out. The gearbox mounts load frame F4 with 502~kN, or 251~kN on each side. The header moves this load to the
-frames F4A (106~kN) and F5 (145~kN). The margin in the table is the allowable stress divided by the calculated stress, minus one; it must be positive.
+frames F4A (106~kN) and F5 (145~kN). The margin in the table is the allowable stress divided by the calculated stress, minus one; it must be positive. The roof beam of frame~F4 crosses the cabin between the doors and leaves 1,640~mm above the floor, 140~mm less than the cabin height of 1,780~mm.
 \fig[0.74]{door_surround}{B-door}{Reinforced frame around the door cut-out (mm).}
 
 \begin{table}[!htbp]\centering\small\caption{Members of the door frame (first sizing by hand calculation).}\label{tab:B-door}
@@ -62,7 +62,7 @@ Total & & & 111.5 & \\\bottomrule
 
 Figure~\ref{fig:B-side} fixes the stations and heights of the main parts. The hub is at $x=6{,}850$ and $z=4{,}550$~mm.
 Figure~\ref{fig:B-plan} gives the widths. The engines lie at $y=\pm800$~mm, under a cowling that is 2,600~mm wide and ends at $z=4{,}000$~mm, and the sponsons end at $y=\pm2{,}150$~mm.
-Figure~\ref{fig:B-cabin} shows every seat, the aisle of 520~mm, the two doors and the baggage bay.
+Figure~\ref{fig:B-cabin} shows every seat, the aisle of 520~mm, the two doors and the baggage bay. The cabin is drawn as a rectangle; at the ceiling height its upper corners are 56~mm outside the rounded skin, so the real ceiling bends down by about 50~mm at its outer edges.
 Figure~\ref{fig:B-sponson} shows the equipment in one sponson from front to rear: fuel cell, float pack, gas bottle and retracted wheel. The gas bottle and the main gear trunnion have the same $x$ range, but the bottle is above the strut: its lower side is at $z=1{,}130$~mm, and the top of the strut tube is at 1,110~mm. These gaps are very small. The float pack touches the cell and the strut in the drawing, and there is no space yet for brackets, trunnion fittings or tolerances. The swing of the wheel is checked against the bottle, with 177~mm of space. A 3-D check of the complete bay is an open item.
 
 \sheet{cad_side}{B-side}{Side view with stations and heights (mm).}

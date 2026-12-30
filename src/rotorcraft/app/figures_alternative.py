@@ -89,7 +89,7 @@ def design_outline() -> Outline:
 def fig_outline(old: Outline, new: Outline, names: tuple[str, str], path: Path) -> Path:
     """Side and plan view of the first design (orange) under the second one (navy)."""
     setup()
-    fig, axes = plt.subplots(2, 1, figsize=(7.4, 8.6), gridspec_kw={"height_ratios": [6.2, 18.0]})
+    fig, axes = plt.subplots(2, 1, figsize=(5.2, 6.05), gridspec_kw={"height_ratios": [6.2, 18.0]})
     for ax, view in zip(axes, ("side", "plan"), strict=True):
         for lines, color, width in (
             (getattr(old, view), ORANGE, 1.1),

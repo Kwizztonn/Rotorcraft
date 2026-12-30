@@ -195,7 +195,10 @@ this file.
 - `python -m rotorcraft.app.cli all` rebuilds `output/review.json`, the figures and the deck;
   the deck needs `pandoc` for native OMML equations (ADR 0002). Slide prose lives in
   `app/deck_slides_*.py` (E501 exempt); slide order is `app/deck.ORDER`; template `templates/itu_template.pptx`.
-- `python -m rotorcraft.app.cli report` typesets the group report and the two individual reports (layout, performance) from `docs/reports/`
+- **Design B is the final design** (ADR 0038); Rev4.0 is the reserve and the state of `common/constants.py`. `scripts/design_b.py` sets the
+  constants of Design B and must run before `rotorcraft.core` or `rotorcraft.app` is imported; `scripts/design_b_drawings.py` draws its pictures
+  (`b_*` in `assets/design_b/`). The three Design B reports may show no other picture, except the two charts of Chapter 10.
+- `python -m rotorcraft.app.cli report` typesets the group report and the two individual reports (layout, performance) of both designs from `docs/reports/`
   (needs `latexmk` and `biber`); headings follow the course templates and `tests/test_reports.py` checks them.
   Slides were frozen in round 28 and brought up to date in round 30 (user request, 2026-12-28); three decks in
   `deliverables/` are edited in place, see README.

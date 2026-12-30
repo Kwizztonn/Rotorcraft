@@ -20,8 +20,8 @@ Accessory power $P_{acc}$ & 45~kW & E & Section~\ref{sec:5.4}\\\bottomrule
 \end{tabularx}\end{table}
 
 The airfoil limits are the maximum lift coefficient $C_{l,\max}$ and the drag-divergence Mach number $M_{dd}$. Hover uses blade element momentum theory (BEMT) and level flight uses a blade-element trim with linear inflow
-\cite[Ch.~3--4]{Leishman2006}. The blade has 42 radial and 96 azimuth stations; twice as many stations change the power by less than
-0.1~\%. Dynamic stall, blade bending and wake interaction are not modelled.
+\cite[Ch.~3--4]{Leishman2006}. The blade has 42 radial and 96 azimuth stations; twice as many stations change the hover power by less than
+0.02~\% (Appendix~\ref{app:H.6}). Dynamic stall, blade bending and wake interaction are not modelled.
 
 \subsection{Main Rotor Sizing}\label{sec:3.2}
 The main rotor has six blades and a diameter of 16.40~m (Table~\ref{tab:3-rotor}).
@@ -39,7 +39,7 @@ $C_T=T/(\rho A\Omega^2R^2)$ & 0.00925 & Hover thrust $T$ of Eq.~(\ref{eq:3-thrus
 Blade loading $C_T/\sigma$ & 0.0810 & Mean lift coefficient $6C_T/\sigma=0.49$\\\bottomrule
 \end{tabularx}\end{table}
 
-\textbf{Diameter.} At a fixed 244~rpm the installed hover power is 2,255~kW for 15.6~m, 2,222~kW for 16.4~m and 2,224~kW for 17.2~m:
+\textbf{Diameter.} At a fixed 244~rpm and solidity the installed hover power is 2,255~kW for 15.6~m, 2,222~kW for 16.4~m and 2,224~kW for 17.2~m:
 a larger rotor saves induced power but adds profile power. At a fixed tip speed and solidity the power falls further, to 2,189~kW for 17.0~m,
 and the deck limit ends this at 17.18~m. We kept 16.40~m because the gain is small: in an earlier study with the full mass loop a 17.1~m rotor
 (same chord and tip speed) added 112~kg of MGW, saved 27~kW in hover and carried no more passengers. The 16.4~m rotor keeps 0.78~m to the deck limit.
@@ -51,7 +51,7 @@ load per blade and the higher vibration frequency (6 per revolution); the price 
 \textbf{Rotor speed.} The usable window is narrow (Figure~\ref{fig:3-window}). At long-range cruise the retreating blade stalls below
 about 240~rpm, and the advancing blade passes $M_{dd}$ above about 243~rpm. We chose 244~rpm: the peak lift ratio is 0.95, a
 5~\% stall margin, and $M_{dd}$ is exceeded by only 0.001 at one point near the tip. An earlier version turned at 248~rpm. It had a 9~\% stall margin, but it needs
-11~kW more in hover and 11~kW more in cruise, and the one-engine hover of Section~\ref{sec:6.7} has no such power to spare.
+11~kW more in hover and 11~kW more in cruise. With the wider cowling of Rev.~4.0 an aircraft at 248~rpm would keep only 2~kW of margin in the one-engine hover of Section~\ref{sec:6.7}, even with the smaller stabiliser of Rev.~3.9.
 
 \subsection{Blade Geometry and Airfoil Selection}\label{sec:3.3}
 The blade is 0.550~m wide from the root cut-out (0.20$R$) to 0.75$R$ and narrows to 0.374~m at the tip (taper ratio 0.68). A linear
@@ -94,7 +94,7 @@ where $V$ is the flight speed, $V_c$ the rate of climb, $v_i$ the induced veloci
 Table~\ref{tab:3-power} gives every term and Figure~\ref{fig:3-power} shows the trend at sea level.
 
 \begin{table}[!htbp]\centering\small
-\caption{Power terms and blade limits at MGW, ISA$+15\,^{\circ}$C. Hover is at sea level, the other columns are at 1,830~m. Section~\ref{sec:6.2} defines the speeds.}\label{tab:3-power}
+\caption{Power terms and blade limits at MGW, ISA$+15\,^{\circ}$C. Hover is at sea level, the other columns are at 1,830~m. Section~\ref{sec:6.1} defines the speeds. The long-range speed is that of the mean cruise mass of 9,482~kg (Section~\ref{sec:6.2}); Table~\ref{tab:F-speeds} gives the best speeds at MGW.}\label{tab:3-power}
 \begin{tabularx}{\linewidth}{Yrrrrr}\toprule
  & Hover & Endurance & Best range & Long range & Power limit\\
 True airspeed & 0~kt & 90~kt & 150~kt & 163.5~kt & 188~kt\\\midrule

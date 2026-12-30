@@ -88,7 +88,8 @@ def fig_radius_payload(d: Data, path: Path) -> Path:
             marker={"symbol": "diamond", "size": 15, "color": PURPLE},
         )
     )
-    fig.update_xaxes(title_text="Mission radius with RFP reserves (km)", range=[0, 420])
+    title = "Mission radius with the reserves of the Brief (km)"
+    fig.update_xaxes(title_text=title, range=[0, 420])
     fig.update_yaxes(title_text=f"Passengers ({PAX_MASS_KG:.1f} kg each)", range=[0, 17.5], dtick=2)
     return save(fig, path, 7.0, 4.4)
 

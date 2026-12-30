@@ -1,18 +1,18 @@
-\section{Comparison with the Main Design}\label{sec:10}
-Design~B hovers on one engine with the rating of its type certificate; the main design does not. The price is a smaller margin in cruise speed and in length, one more aircraft in the fleet, and
-an engine whose delivery is not confirmed. Both designs use the same requirements, program, fuselage, cabin, tank cells and safety equipment, so the differences below come only from the engine, the rotor and the longer tail.
+\section{Comparison with the First Design}\label{sec:10}
+Design~B hovers on one engine with the rating of its type certificate; Rev.~4.0, the first design of the team, does not. Both designs use the same requirements, program, fuselage, cabin, tank cells and safety equipment, so the differences below come only from the engine, the rotor and the longer tail.
 
 \subsection{Differences between the Designs}\label{sec:10.1}
-Table~\ref{tab:10-input} lists all inputs that differ. The order of the decisions was: first the engine, because its certificate, unlike that of the CT7-8A6, gives enough power for 30~seconds; then the rotor, because the engine has 7~\% less continuous power and
+Table~\ref{tab:10-input} lists the main inputs that differ. The order of the decisions was: first the engine, because its certificate, unlike that of the CT7-8A6, gives enough power for 30~seconds; then the rotor, because the engine has 7~\% less continuous power and
 needs a lower hover power; then the tail arm, because the larger rotor must clear the tail rotor. Figure~\ref{fig:cmp_outline} shows both outlines.
 
 \begin{table}[!htbp]\centering\small\caption{Inputs that differ between the two designs.}\label{tab:10-input}
 \begin{tabularx}{\linewidth}{YR{38mm}R{38mm}}\toprule
-Input & Main design, Rev.~4.0 & Design~B\\\midrule
+Input & Rev.~4.0 & Design~B\\\midrule
 Engine & CT7-8A6 & RTM322-01/9A, C3098\\
 Continuous power of one engine, uninstalled (kW) & 1,736 & 1,611\\
 30-second power in the type certificate (kW) & 2,122 & 2,204\\
 Dry mass of one engine (kg) & 246 & 232\\
+Output speed of one engine (rpm) & 21,945 & 21,675\\
 Main rotor diameter (m) & 16.40 & 17.16\\
 Rotor speed (rpm) & 244 & 232\\
 Thrust-weighted chord $c_e$ (m) & 0.49 & 0.43\\
@@ -24,12 +24,12 @@ Height of the tail bumper above the ground (m) & 1.33 & 1.37\\\bottomrule
 \fig[0.6]{cmp_outline}{cmp_outline}{Side view and plan view of both designs. Fuselage, cowling and sponsons are the same; the rotor disc is larger and the tail is 0.37~m longer in Design~B.}
 
 \subsection{Results Side by Side}\label{sec:10.2}
-Design~B is 213~kg lighter and burns about 5~\% less fuel. It needs 7~\% less power in hover, because the rotor disc is 9~\% larger and the blade area is smaller. The main design is slightly faster and has more reserve before blade stall.
+Design~B is 213~kg lighter and burns about 5~\% less fuel. It needs 7~\% less power in hover, because the rotor disc is 9~\% larger and the blade area is smaller. Rev.~4.0 is slightly faster and has more reserve before blade stall.
 Table~\ref{tab:10-results} compares the results.
 
-\begin{table}[!htbp]\centering\small\caption{Results of both designs (ISA+15). The last column is Design~B minus the main design, taken before rounding.}\label{tab:10-results}
+\begin{table}[!htbp]\centering\small\caption{Results of both designs (ISA+15). The last column is Design~B minus Rev.~4.0, taken before rounding.}\label{tab:10-results}
 \begin{tabularx}{\linewidth}{YR{25mm}R{25mm}R{25mm}}\toprule
-Result & Main design & Design~B & Difference\\\midrule
+Result & Rev.~4.0 & Design~B & Difference\\\midrule
 \multicolumn{4}{l}{\textbf{Mass and size}}\\
 Maximum gross mass (kg) & 9,670 & 9,456 & \textminus213\\
 Empty mass (kg) & 6,404 & 6,263 & \textminus141\\
@@ -62,19 +62,19 @@ Price of the fleet, calm air, 2025 (million \$) & 282 & 296 & +15\\
 Fuel and maintenance per passenger, 2025 (\$) & 440 & 427 & \textminus12\\\bottomrule
 \end{tabularx}\end{table}
 
-The hover download is 5~\% of the weight in both designs. A strip calculation from the drawn plan area gives 4.7 to 5.0~\% for the main design and 4.1 to 4.6~\% for Design~B, because its disc is larger. The equal
-input is therefore slightly pessimistic for Design~B, by about 10 to 20~kW in hover. We did not use this gain.
+The hover download is 5~\% of the weight in both designs. A strip calculation from the drawn plan area gives 4.7 to 5.0~\% for Rev.~4.0 and 4.1 to 4.6~\% for Design~B, so the equal
+input costs Design~B about 10 to 20~kW in hover. We did not use this gain.
 
-The stability is the same in both designs (Appendix~\ref{app:H.1}). Both are stable in yaw. In pitch both are unstable at the rear CG limit, with at most +44~kN\,m/rad in the main design and +42~kN\,m/rad
+The stability is the same in both designs (Appendix~\ref{app:H.1}). Both are stable in yaw. In pitch both are unstable at the rear CG limit, with at most +44~kN\,m/rad in Rev.~4.0 and +42~kN\,m/rad
 in Design~B, so both need the automatic flight control system.
 
 \subsection{One Engine Inoperative}\label{sec:10.3}
 With the rule of the Brief both designs work and have almost the same margin (Table~\ref{tab:10-oei}, Figure~\ref{fig:cmp_results}). With the type certificate only Design~B works. The reason is the ratio of 30-second power to continuous power: the Brief allows 137~\%, the
 certificate of the CT7-8A6 gives 122~\% and that of the RTM322 gives 137~\%.
 
-\begin{table}[!htbp]\centering\small\caption{Results with one engine failed, for the 30-second rating of the Brief and for that of the type certificate.}\label{tab:10-oei}
+\begin{table}[!htbp]\centering\small\caption{Results with one engine failed, with the 30-second rating of the Brief and of the certificate.}\label{tab:10-oei}
 \begin{tabularx}{\linewidth}{YR{19mm}R{21mm}R{19mm}R{21mm}}\toprule
- & \multicolumn{2}{c}{Main design} & \multicolumn{2}{c}{Design~B}\\
+ & \multicolumn{2}{c}{Rev.~4.0} & \multicolumn{2}{c}{Design~B}\\
 Result & Brief & Certificate & Brief & Certificate\\\midrule
 30-second power, installed (kW) & 2,112 & 1,884 & 1,960 & 1,957\\
 Hover margin at arrival, Mission~1 (kW) & +14 & \textminus214 & +11 & +9\\
@@ -86,20 +86,21 @@ Lowest landing rotor speed, Mission~2 (\%) & 98 & 89 & 98 & 98\\
 All rejected take-offs on the runway safe & yes & no & yes & yes\\\bottomrule
 \end{tabularx}\end{table}
 
-\fig[0.8]{cmp_results}{cmp_results}{Left: power required and continuous power of both designs at their gross mass. Right: power margin of the hover at the vessel with one engine failed.}
+\fig[0.9]{cmp_results}{cmp_results}{Left: power required and continuous power of both designs at their gross mass. Right: power margin of the hover at the vessel with one engine failed.}
 
-Both margins of Design~B are small. An empty mass 100~kg higher changes $+11$ to $-21$~kW. Nine of 20~input changes make the margin with the rating of the Brief negative, the same number as in the main design; with the certificate it is ten.
+Both margins of Design~B are small. An empty mass 100~kg higher changes $+11$ to $-21$~kW. Nine of 20~input changes make the margin with the rating of the Brief negative, the same number as in Rev.~4.0; with the certificate it is ten.
 Design~B removes the question of the rating; it does not remove the uncertainty of the calculation.
 
 \subsection{Disadvantages of Design~B}\label{sec:10.4}
 \begin{itemize}
-\item \textbf{Speed.} Long-range cruise is only 5~kt below the stall limit, against 10~kt in the main design. At gross mass and 1,830~m the rotor allows a turn without stall of 12\textdegree{} bank at this speed; the main design allows 17\textdegree.
+\item \textbf{Speed.} Long-range cruise is only 5~kt below the stall limit, against 10~kt in Rev.~4.0. At this speed, gross mass and 1,830~m the rotor stalls in turns above 12\textdegree{} of bank; in Rev.~4.0 above 17\textdegree.
 \item \textbf{Length.} The aircraft is 0.03~m shorter than the helideck limit, against 0.78~m. A longer tail or a larger rotor is not possible.
-\item \textbf{Fleet.} A slower cycle needs a tenth aircraft in calm air. Two flights of each mission miss the 12-hour day by only three minutes, so one minute less at the airport would bring the fleet back to nine. In calm air the fleet costs 15~million dollars more than that of the main design. Fuel and maintenance cost 4,900~dollars less per day, so eight years of daily service pay for the difference. With a 35~kt side wind both designs need ten aircraft, and the fleet of Design~B costs 17~million dollars less.
-\item \textbf{Engine.} The continuous power of 1,611~kW, and with it the margin for the rating of the Brief, needs modification C3098, and the engine maker must confirm that the engine is available for a new civil helicopter. The certificate gives no fuel consumption, so the fuel flow rests on the same model as in the main design but has no direct check.
+\item \textbf{Fleet.} A slower cycle needs a tenth aircraft in calm air. Two flights of each mission miss the 12-hour day by only three minutes, so one minute less at the airport would bring the fleet back to nine. In calm air the fleet costs 15~million dollars more than that of Rev.~4.0; fuel and maintenance cost 4,900~dollars less per day, so eight years of daily service pay for this. With a 35~kt side wind both designs need ten aircraft, and the fleet of Design~B costs 17~million dollars less.
+\item \textbf{Engine.} The continuous power of 1,611~kW, and with it the margin for the rating of the Brief, needs modification C3098. The certificate gives no fuel consumption, so the fuel flow rests on the same model as in Rev.~4.0 but has no direct check.
 \end{itemize}
 
 \subsection{Conclusion of the Comparison}\label{sec:10.5}
-The choice depends on which 30-second rating counts. If the rule of the Brief is enough, both designs meet the requirements. The main design then has more reserve in speed and length and needs nine aircraft in calm air; Design~B is lighter, burns less fuel and has more reserve of tail thrust. If the rating must be
-certified, only Design~B meets the requirement. The Brief sets the rule of 137~\%, and the main design does not wait for an answer of an engine maker, so Rev.~4.0 stays the main design of the team. Design~B is ready as the alternative. Before a change, the engine maker must confirm the delivery
-and the fuel consumption of the engine.
+The team selects Design~B as the final design. With the rule of the Brief both designs meet the requirements; with the certified rating only Design~B does. It is also lighter, burns less fuel, costs less per aircraft and has more reserve of tail thrust.
+The price is less reserve in speed and in length and a tenth aircraft in calm air.
+
+The choice has one condition: the engine maker must confirm the fuel consumption and the delivery with modification C3098 for a new civil helicopter. Without the modification Design~B still hovers on one engine with the certified rating ($+20$~kW), but not with the rule of the Brief (\textminus32~kW). Rev.~4.0 stays available as the reserve design.

@@ -1,4 +1,4 @@
-"""Figures that compare the main design with Design B: power curve, one-engine margins.
+"""Figures that compare Rev. 4.0 with Design B: power curve, one-engine margins.
 
 The data are the two results files, ``output/review.json`` and ``output/design_b/review.json``.
 The outline of both designs is ``figures_alternative.fig_outline``.
@@ -16,7 +16,7 @@ from rotorcraft.common.units import m_s_to_kt
 
 __all__ = ["DESIGNS", "certificate_margin_kw", "fig_comparison"]
 
-DESIGNS = (("Main design, Rev. 4.0", ORANGE), ("Design B", NAVY))
+DESIGNS = (("Rev. 4.0", ORANGE), ("Design B", NAVY))
 _CASES = (("brief", "Brief"), ("certificate", "certificate"))
 
 
@@ -36,7 +36,7 @@ def _power(ax: Axes, reviews: tuple[dict[str, Any], dict[str, Any]]) -> None:
         cruise = m_s_to_kt(review["speeds"]["vlrc_m_s"])
         ax.plot(cruise, np.interp(cruise, speed, power), "o", color=color, ms=7)
     ax.annotate("continuous power (dashed)", (22, 2590), fontsize=9, color=GREY)
-    ax.annotate("long-range cruise", (163, 1810), (118, 1980), fontsize=9, color=GREY)
+    ax.annotate("long-range cruise", (163, 1810), (92, 1960), fontsize=9, color=GREY)
     ax.set(
         title="Power required at 1,830 m, ISA+15, gross mass",
         xlabel="true airspeed (kt)",
@@ -70,16 +70,17 @@ def _margins(ax: Axes, reviews: tuple[dict[str, Any], dict[str, Any]]) -> None:
     ax.set_xticks(range(len(labels)), labels, fontsize=9.5)
     ax.set(
         title="Hover at the vessel with one engine failed",
-        ylabel="30-second power margin (kW)",
-        ylim=(-250, 160),
+        ylabel="30-second margin (kW)",
+        ylim=(-275, 160),
     )
     ax.grid(visible=False, axis="x")
+    ax.set_axisbelow(True)
 
 
 def fig_comparison(main: dict[str, Any], other: dict[str, Any], path: Path) -> Path:
     """Power curve in cruise and one-engine hover margins of both designs."""
     setup()
-    fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.3))
+    fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.0))
     _power(axes[0], (main, other))
     _margins(axes[1], (main, other))
     fig.tight_layout(w_pad=2.5)

@@ -1,0 +1,124 @@
+\section{Mass Estimation and Centre of Gravity}\label{sec:5}
+
+\subsection{Mass Definitions and Estimation Methods}\label{sec:5.1}
+Four masses are used in this report. The empty mass $m_E$ is 6,263.2~kg. It holds the structure, the systems, the fixed equipment and a maturity allowance of 165~kg. The useful load is the crew (181.4~kg), the passengers with their baggage (115.6~kg each) and the fuel. The take-off mass is 9,456.3~kg in both missions. The minimum flight mass is 6,727.2~kg: empty mass, crew and 282.6~kg of fuel, which is the alternate and final reserve fuel of M2.
+
+Three methods give the numbers. Regression equations from the NDARC theory manual give the structure, rotor, drive, gear and system masses \cite[Sec.~19]{Johnson2012NDARC}. Team estimates give the cabin furnishing, the avionics and the offshore kits. The mission calculation gives the fuel. The sizing loop repeats the three steps until the take-off mass no longer changes, so the group masses below belong to the final take-off mass.
+
+\subsection{Component Mass Breakdown}\label{sec:5.2}
+Four groups carry 60~\% of the empty mass: airframe, drive system, main rotor and engines (Table~\ref{tab:5-groups}). The airframe is the shell with sponsons, tail boom, fin and stabiliser. Figure~\ref{fig:5-zones} shows where this mass sits. The upper deck alone carries 2,454~kg, or 26~\% of the take-off mass.
+
+\begin{table}[!htbp]\centering\small
+\caption{Empty-mass groups of Design~B. The error column is the standard error of the equations \cite[Table~19-21]{Johnson2012NDARC}; the ranges come from \cite[Table~19-20]{Johnson2012NDARC}.}\label{tab:5-groups}
+\begin{tabularx}{\linewidth}{Yrrll}\toprule
+Group & Mass (kg) & Share (\%) & Method & Error or range (kg)\\\midrule
+Airframe & 1,263.7 & 20.2 & equation & $\pm$74.1\\
+Drive system with mast tube & 1,006.4 & 16.1 & equation & $\pm$70.7\\
+Main rotor blades and hub & 804.6 & 12.8 & equation & $\pm$50.4\\
+Two engines and installation & 693.1 & 11.1 & engine data, equation & $\pm$20.8\\
+Cabin, seats, doors, furnishing & 570.0 & 9.1 & team estimate & 386 to 748\\
+Avionics, electrical, APU, wiring & 489.9 & 7.8 & team estimate & 490 to 1,383\\
+Offshore and emergency kits & 385.0 & 6.1 & team estimate & no range\\
+Flight controls and hydraulics & 349.1 & 5.6 & equation & $\pm$9.1\\
+Landing gear & 304.5 & 4.9 & equation & $\pm$20.8\\
+Maturity allowance & 165.0 & 2.6 & team allowance & --\\
+Fuel system & 164.2 & 2.6 & equation & $\pm$2.0\\
+Tail rotor and hub & 67.7 & 1.1 & equation & $\pm$11.3\\\midrule
+Empty mass $m_E$ & 6,263.2 & 100.0 & & $\pm$118.8\\\bottomrule
+\end{tabularx}\end{table}
+
+\fig[0.88]{b_mass_zones}{5-zones}{Mass by airframe zone at M1 take-off. ``Load'' is crew, passengers, baggage and fuel. The zone picture spreads the shell mass by skin area, so its CG differs from the weight model (Section~\ref{sec:5.8}).}
+
+The drive system is the group that needs the most care. It takes 10.6~\% of the take-off mass. An independent lecture formula gives 897~kg for the transmission \cite[p.~9]{UUM527E-Propulsion}, which is 11~\% below the value used here. The November sizing had 625~kg for this group and 2,240~kg for the airframe, so the present model moved mass from the shell to the upper deck.
+
+\subsection{Empty Mass and Fixed Mass Centre of Gravity}\label{sec:5.3}
+The empty aircraft balances at $x=6.965$~m, 0.115~m behind the mast. The axes are those of Section~\ref{sec:4.1}: $x$ runs aft from the nose, $y$ to starboard and $z$ up from the ground. The CG follows from the moment sum over all masses $m_i$ at their stations $x_i$:
+\begin{equation}
+x_{\mathrm{CG}}=\frac{\sum_i m_i\,x_i}{\sum_i m_i},\qquad y_{\mathrm{CG}}=\frac{\sum_i m_i\,y_i}{\sum_i m_i},\qquad z_{\mathrm{CG}}=\frac{\sum_i m_i\,z_i}{\sum_i m_i}.
+\label{eq:5-cg}
+\end{equation}
+
+Table~\ref{tab:B-groups} lists all stations. Their moment sum is 43,621~kg\,m, and $43{,}621/6{,}263.2=6.965$~m. The drive system (+740~kg\,m about the empty CG) and the tail rotor (+707~kg\,m) pull aft. The avionics ($-791$~kg\,m) and the cabin ($-778$~kg\,m) pull forward. The tail rotor weighs only 68~kg, but its 10.5~m arm gives it almost the effect of the 1,006~kg drive system.
+
+The two pilots sit at $x=2.10$~m. They move the CG forward by 0.137~m to 6.828~m. The aircraft with fixed masses and crew is then 0.022~m ahead of the mast, and $z_{\mathrm{CG}}$ is 2.523~m.
+
+\textbf{Worked example, M1 take-off.} The 16 passengers add 102.0~kg each at a mean seat station of 5.135~m, and their bags add 13.6~kg each at 8.52~m (45~mm behind the centre of the drawn bay, which changes the CG by 1~mm). The fuel cells are centred at 6.635~m. Eq.~(\ref{eq:5-cg}) gives
+\begin{equation}
+\begin{aligned}
+x_{\mathrm{CG}}&=\frac{43{,}621+181.4(2.10)+1{,}632(5.135)+217.6(8.52)+1{,}162.2(6.635)}{6{,}263.2+181.4+1{,}632+217.6+1{,}162.2}\\
+&=\frac{61{,}947~\mathrm{kg\,m}}{9{,}456.3~\mathrm{kg}}=6.551~\mathrm{m}.
+\end{aligned}
+\label{eq:5-example}
+\end{equation}
+
+\subsection{Passenger and Baggage Loading Cases}\label{sec:5.4}
+Seat choice matters in M2 and not in M1. In M1 all 16 seats are full, so there is one longitudinal CG. In M2 ten passengers can choose from 16 seats. The model checks all 8,008 seat combinations at every mission point. Filling the front rows first gives 6.565~m at take-off, and filling the aft rows first gives 6.699~m. One passenger one row further aft moves it by 10~mm.
+
+The baggage works against the passengers. The load centre of the passengers is 1.72~m ahead of the mast, and the load centre of the baggage is 1.67~m behind it. The 218~kg of bags in M1 recovers about 13~\% of the passenger moment about the mast.
+
+The lateral check adds three offsets on the same side: the worst seating, all bags 0.40~m off centre and a fuel difference of 100~kg between the cells. The 100~kg is a team limit for the cross-feed system. With full tanks at the M2 take-off both cells hold the same mass, so this offset is zero there. The largest lateral CG offset is 0.091~m, with 0.063~m from seating.
+
+\subsection{Fuel Burn and Tank Loading Cases}\label{sec:5.5}
+Fuel burn moves the CG by only 12~mm in M1. When a fuel mass $f$ with its centre at $x_F$ leaves an aircraft of mass $m$, Eq.~(\ref{eq:5-cg}) gives the shift
+\begin{equation}
+\Delta x_{\mathrm{CG}}=\frac{f\,(x_{\mathrm{CG}}-x_F)}{m-f}.
+\label{eq:5-burn}
+\end{equation}
+For the complete M1 fuel load, $1{,}162.2\,(6.551-6.635)/8{,}294.2=-0.012$~m. The minus sign means forward. The shift is small because the cells sit only 0.084~m from the CG.
+
+M2 burns more fuel, but the shift stays small. If all the fuel is burnt, the CG moves forward by 17~mm with the front rows filled. With the aft rows filled, it moves aft by 16~mm, because the CG is then behind the cells. Table~\ref{tab:B-burn} gives the values for each phase; it ends with 90~kg of fuel left.
+
+The vertical CG changes more than the longitudinal one. The cells are low ($z=1.07$~m), so $z_{\mathrm{CG}}$ rises from 2.204 to 2.363~m in M1 and from 2.150 to 2.398~m in M2. The hub is at 4.55~m. A higher CG shortens the arm of the rotor thrust and reduces its control moment.
+
+\subsection{Critical Loading Conditions}\label{sec:5.6}
+Passengers in the front rows with little fuel give the most forward CG, and an empty cabin gives the most aft CG. Table~\ref{tab:5-cases} lists the cases that bound the layout. The complete list is in Table~\ref{tab:B-cases}.
+
+\begin{table}[!htbp]\centering\small
+\caption{Loading cases that bound the CG. ``Ahead'' is the distance of the CG ahead of the hub station $x=6.85$~m; a minus sign means behind it. Ground cases do not fly.}\label{tab:5-cases}
+\begin{tabularx}{\linewidth}{Yrrrr}\toprule
+Case & Mass (kg) & $x_{\mathrm{CG}}$ (m) & $z_{\mathrm{CG}}$ (m) & Ahead (m)\\\midrule
+Most forward in a mission: M1, end of reserve & 8,294.2 & 6.539 & 2.363 & 0.311\\
+Heaviest: M1 take-off & 9,456.3 & 6.551 & 2.204 & 0.299\\
+Most aft in a mission: M2, end of reserve, aft rows filled & 7,691.1 & 6.714 & 2.398 & 0.136\\
+Most aft in flight: minimum flight mass, no passengers & 6,727.2 & 6.820 & 2.462 & 0.030\\
+Partial load: 12 passengers in the front rows, reserve fuel & 8,114.4 & 6.533 & 2.349 & 0.317\\
+Ground: M1 on the FPSO, only passengers out & 7,416.6 & 6.858 & 2.346 & $-0.008$\\\bottomrule
+\end{tabularx}\end{table}
+
+Three cases of Table~\ref{tab:5-cases} lie outside the mission range. The minimum flight mass gives the most aft CG in flight, 6.820~m. A flight with 12 passengers in the front three rows is 10~mm further forward than M1 with the same reserve on board, so the forward limit must cover partial loads. On the helideck the passengers leave before the bags are unloaded, and the CG moves aft to 6.858~m. This is 8~mm behind the mast but still 1.29~m ahead of the main wheels, so the aircraft does not tip on its tail. If the bags leave first, the CG moves forward to 6.498~m (Table~\ref{tab:B-cases}).
+
+\subsection{Centre of Gravity Envelope}\label{sec:5.7}
+All mission points lie between $x=6.539$ and 6.714~m, a range of 0.174~m. The CG stays 0.136 to 0.311~m ahead of the mast (Fig.~\ref{fig:5-cg}). With the minimum flight mass and the partial load of Table~\ref{tab:5-cases}, the range in flight is 6.533 to 6.820~m. This is not the outer limit: 16 passengers without baggage would move the CG to about 6.49~m at the end of the reserve.
+
+\fig[0.8]{b_cg}{5-cg}{Aircraft mass against longitudinal CG from take-off to airport landing. The M2 band covers all seat choices. The reserve points and the minimum flight mass (6,727.2~kg, 6.820~m) are not plotted.}
+
+The same envelope sets the landing-gear loads. With weight $W$, main-gear station $x_M=8.15$~m and wheelbase $b_w=6.20$~m, the static nose-gear load is
+\begin{equation}
+R_n=\frac{W\,(x_M-x_{\mathrm{CG}})}{b_w}.
+\label{eq:5-nose}
+\end{equation}
+The nose gear carries 23.2 to 26.0~\% of the weight in the missions. Its load is 17.5 to 23.9~kN, and it falls to 14.2~kN at the minimum flight mass. The largest load on one main wheel is 36.6~kN, at the M2 take-off with the seating and baggage offsets on that side.
+
+This envelope is calculated, not certified. Section~\ref{sec:8.5} compares it with the flapping limits.
+
+\subsection{Uncertainty and Mass Growth Allowance}\label{sec:5.8}
+The CG depends more on where the masses are than on how large they are. The equation errors add up to $\pm$118.8~kg, or 1.9~\% of the empty mass, when they are independent. With the group errors $\sigma_i$, their effect on the CG is
+\begin{equation}
+\sigma_x=\frac{1}{m}\sqrt{\sum_i\bigl[\sigma_i\,(x_i-x_{\mathrm{CG}})\bigr]^2}.
+\label{eq:5-sigma}
+\end{equation}
+Table~\ref{tab:5-unc} compares this effect with the errors of position. Skin-area spreading of the shell mass moves the CG aft by 99~mm, more than half the width of the mission range. The model station of the airframe group is an early team value, so a CAD mass check must confirm it first.
+
+\begin{table}[!htbp]\centering\small
+\caption{Effect of single uncertainties on the CG at M1 take-off, before any resizing.}\label{tab:5-unc}
+\begin{tabularx}{\linewidth}{YYR{26mm}}\toprule
+Source & Assumption & Change of $x_{\mathrm{CG}}$\\\midrule
+Mass equations & Table~\ref{tab:5-groups} errors, independent, Eq.~(\ref{eq:5-sigma}) & $\pm$16~mm\\
+Group stations & 0.10~m in each group (illustration) & $\pm$23~mm\\
+Shell mass distribution & skin area instead of one group station & 99~mm aft\\
+Avionics and electrical mass & upper end of the range, +894~kg & 104~mm forward\\\bottomrule
+\end{tabularx}\end{table}
+
+Mass growth costs more than its own weight. A sizing run with 100~kg of extra fixed mass raises the take-off mass by 119~kg, a growth factor of 1.19. The one-engine hover limit on the FPSO is 9,105~kg with the 137~\% rule of the Brief and 9,095~kg with the rating of the type certificate. M1 starts its approach at 9,064~kg. The remaining 41 or 31~kg allows only about 35 or 26~kg of added empty mass.
+
+The 165~kg maturity allowance is almost used. Roof-edge floats against inversion take 40~kg, the door surround 111.5~kg and the smooth outer skins 8.2~kg, which leaves 5~kg. All three are preliminary values. A new allowance is therefore the first mass task of the next phase.

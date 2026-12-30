@@ -46,9 +46,15 @@ def _section(fig: go.Figure, c: dict[str, Any]) -> None:
             c["flap_stop_deg"],
             RED,
             "dash",
-            f"earlier hub 4.05 m, stop {c['flap_stop_deg']:.0f}°",
+            f"earlier hub {c['rev31']['hub_m']:.2f} m, stop {c['flap_stop_deg']:.0f}°",
         ),
-        (c["hub_height_m"], 0.0, BLUE, "solid", "adopted hub 4.55 m, no flapping"),
+        (
+            c["hub_height_m"],
+            0.0,
+            BLUE,
+            "solid",
+            f"adopted hub {c['hub_height_m']:.2f} m, no flapping",
+        ),
         (
             c["hub_height_m"],
             c["flap_demand_deg"],

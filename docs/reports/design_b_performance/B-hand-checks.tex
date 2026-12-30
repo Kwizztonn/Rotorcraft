@@ -1,0 +1,35 @@
+\section{Hand Calculations}\label{app:B}
+This appendix repeats the main results with a pocket calculator. The inputs are in Tables~\ref{tab:2-inputs} and~\ref{tab:4-power}. Small differences come from rounding.
+
+\textbf{Fuel flow law.} The consumption at continuous power is $c=0.27494$~kg/kWh, and the engines without load need the share $f_0=0.20$ of the flow at continuous power. With the installation loss of 4.5~\% two engines need
+\begin{equation}
+\begin{aligned}
+\dot m_f&=2f_0\,c\,P_{MCP}\,\delta\sqrt{\theta}+\frac{(1-f_0)\,c}{1-0.045}\,P\\
+&=2\cdot0.20\cdot0.27494\cdot1{,}611\,\delta\sqrt\theta+\frac{0.80\cdot0.27494}{0.955}\,P=177.2\,\delta\sqrt{\theta}+0.2303\,P.
+\end{aligned}
+\end{equation}
+
+\textbf{Hover.} The disc area is $\pi\cdot8.58^2=231.3$~m$^2$ and the density 1.164~kg/m$^3$:
+\begin{equation}
+v_h=\sqrt{\frac{97{,}615}{2\cdot1.164\cdot231.3}}=13.46~\mathrm{m/s},\qquad T\,v_h=1{,}314~\mathrm{kW}.
+\end{equation}
+With $\mathrm{FM}=0.7436$ the main rotor needs 1,767~kW, and Equation~(\ref{eq:3-hover}) gives 2,058~kW.
+
+\textbf{Cruise at 159.5~kt (82.1~m/s), 1,830~m, 9,456~kg.} The parasite power is
+\begin{equation}
+\tfrac12\rho V^3f=\tfrac12\cdot0.971\cdot82.1^3\cdot3.02=811~\mathrm{kW}.
+\end{equation}
+With the other terms of Table~\ref{tab:4-power} the sum is $272+472+811+167=1{,}722$~kW, and the installed power is $1{,}722/0.97+45=1{,}820$~kW; the table gives 1,821~kW.
+
+\textbf{Cruise fuel of Mission~1, outbound.} At the mean mass of 9,278~kg the power is 1,805~kW. With $\delta=0.801$ and $\theta=1.011$ the fuel flow is $142.7+415.7=558.4$~kg/h. The segment lasts 1,741~s:
+\begin{equation}
+\Delta m_F=558.4\cdot\frac{1{,}741}{3{,}600}=270.0~\mathrm{kg}.
+\end{equation}
+
+\textbf{Autorotation at 1,830~m.} With 1,157~kW at 90~kt, $V_d=0.97\,(1{,}157-45)\cdot10^3/92{,}735=11.6$~m/s. At sea level the rate is 11.3~m/s, so the mean is 11.45~m/s and the descent takes $1{,}830/11.45=160$~s, or 2.7~minutes.
+
+\textbf{One-engine hover, arrival of Mission~1.} One engine gives $1.37\cdot1{,}611\cdot0.955\cdot0.92967=1{,}959.5$~kW. The hover at 9,064~kg needs 1,948.1~kW, so 11~kW are left. With the certificate rating, $2{,}204\cdot0.955\cdot0.92967=1{,}956.8$~kW, and 9~kW are left.
+
+\textbf{Rotor speed in the landing.} The rotor gives 359~kJ of its 3,291~kJ: $\sqrt{1-359/3{,}291}=0.944$, so $N_R$ falls to 94~\%.
+
+\textbf{Fleet.} With 40~minutes at the airport one M1 flight takes 145.8~minutes and one M2 flight 215.8~minutes. Two flights of each take $2\cdot145.8+2\cdot215.8=723.2$~minutes, 3~minutes more than the 720~available. Three M1 flights and one M2 flight take $3\cdot145.8+215.8=653.2$~minutes, so 67~minutes are left.

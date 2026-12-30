@@ -9,7 +9,12 @@ import numpy as np
 import pytest
 
 from rotorcraft.app import geometry_export
-from rotorcraft.app.geometry_export import blade_stations, geometry_dict, write_geometry
+from rotorcraft.app.geometry_export import (
+    blade_stations,
+    floats_dict,
+    geometry_dict,
+    write_geometry,
+)
 from rotorcraft.common.constants import (
     BAGGAGE_BAY_M,
     MR_RADIUS_M,
@@ -19,6 +24,7 @@ from rotorcraft.common.constants import (
     SECTION_CORNER_RATIO,
     TAIL_LATERAL_OFFSET_M,
 )
+from rotorcraft.core.ditching import size_floats
 from rotorcraft.core.skin import body_lines
 from rotorcraft.io.results import read_json
 
@@ -77,8 +83,13 @@ def test_geometry_file_holds_the_streamlines_of_both_sides(
     line = np.c_[2 * (1 - np.cos(turn)), 3 + 2 * np.sin(turn), np.ones(900), np.cos(turn)]
     solved = (85.0, -7.0, None, np.stack([line, line + np.array([0.0, 0.0, 1.0, 0.0])]))
     monkeypatch.setattr(geometry_export, "cruise_flow", lambda _: solved)
-    data = {"hover": {"root_chord_m": 0.55, "collective_deg": 9.0}}
-    flow = read_json(write_geometry(data, tmp_path / "geometry.json"))["flow"]
+    data = {
+        "hover": {"root_chord_m": 0.55, "collective_deg": 9.0},
+        "ditching": {"nose_diameter_m": 0.8, "sponson_diameter_m": 1.3},
+    }
+    written = read_json(write_geometry(data, tmp_path / "geometry.json"))
+    assert written["floats"]["sponson"]["d"] == 1.3
+    flow = written["flow"]
     assert set(flow) == {"speed_m_s", "pitch_deg", "streamlines"}
     assert (flow["speed_m_s"], flow["pitch_deg"]) == (85.0, -7.0)
     lines = np.array(flow["streamlines"])
@@ -88,6 +99,28 @@ def test_geometry_file_holds_the_streamlines_of_both_sides(
     steps = np.linalg.norm(np.diff(lines[..., :3], axis=1), axis=2)
     np.testing.assert_allclose(steps, 2 * math.pi / 59, atol=2e-4)
     np.testing.assert_allclose(lines[0, :, 3], np.cos(np.linspace(0, math.pi, 60)), atol=2e-4)
+
+
+def test_drawn_floats_hold_the_volumes_of_the_ditching_model() -> None:
+    needed = size_floats(9500.0, 6.6)
+    floats = floats_dict(needed._asdict())
+    for name, volume in (("nose", needed.nose_m3), ("sponson", needed.sponson_m3)):
+        x0, x1 = floats[name]["x"]
+        pair = 2 * math.pi / 4 * floats[name]["d"] ** 2 * (x1 - x0)  # two cylinders
+        assert pair == pytest.approx(volume, rel=1e-9)  # same formula, floating point only
+        assert floats[name]["y"] > 0.0  # starboard float; the render mirrors it
+    assert floats["nose"]["x"][1] < floats["sponson"]["x"][0]
+    # the sponson floats are just covered in the drawing
+    centre, d = floats["sponson"]["z"], floats["sponson"]["d"]
+    assert floats["waterline_z"] == pytest.approx(centre + d / 2)
+
+
+def test_larger_floats_raise_the_drawn_water_line() -> None:
+    small, large = (
+        floats_dict({"nose_diameter_m": 0.8, "sponson_diameter_m": d})["waterline_z"]
+        for d in (1.0, 1.4)
+    )
+    assert large - small == pytest.approx(0.2)
 
 
 def test_baggage_bay_fits_inside_the_tail_cone() -> None:

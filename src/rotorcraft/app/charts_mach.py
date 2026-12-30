@@ -41,8 +41,6 @@ Data = dict[str, Any]
 _MU_GUIDE = 0.40  # conventional-rotor guideline [Seddon2011, ch. 6]
 _CH53E_VNE_KT = 170.0  # red-line airspeed, sea level [NAVAIR1979CH53E, performance summary note E]
 _TIP_MACH_LINES = (0.85, 0.88)  # drawn below the 0.92 limit to read the margin
-# Upper mass of the sizing search (core.sizing): an engine that needs more does not close.
-MASS_SEARCH_LIMIT_KG = 11_800.0
 _ENGINE_LABEL = {
     "T901, SFC 0.40 lb/(hp h)": "T901, 0.243 kg/kWh",
     "T901, SFC goal -25 %": "T901, SFC goal −25 %",
@@ -59,6 +57,16 @@ def stall_limit_kt(d: Data) -> float:
     """Airspeed (kt) at which the outer blade panel reaches its static C_l,max at 1,830 m."""
     rb = d["retreating_blade"]
     return m_s_to_kt(float(np.interp(1.0, rb["panels"][-1], rb["speeds_m_s"])))
+
+
+def _outer_panel_kt(d: Data) -> float:
+    """Airspeed (KTAS) above which the outer blade panel has the largest stall ratio."""
+    rb = d["retreating_blade"]
+    *others, outer = np.asarray(rb["panels"], dtype=np.float64)
+    lead = outer - np.max(others, axis=0)
+    last = int(np.flatnonzero(lead <= 0.0)[-1])  # an outer panel that always leads is an error
+    pair = slice(last, last + 2)
+    return m_s_to_kt(float(np.interp(0.0, lead[pair], np.asarray(rb["speeds_m_s"])[pair])))
 
 
 def _divergence_use(rows: list[dict[str, float]]) -> list[float]:
@@ -95,7 +103,7 @@ def _mach_against_speed(fig: go.Figure, a: Data) -> None:
     ref_h(fig, 1.0, "speed of sound", RED, dash="solid", row=1, col=1)
 
 
-def _limit_use(fig: go.Figure, a: Data, stall_kt: float) -> None:
+def _limit_use(fig: go.Figure, a: Data, stall_kt: float, bend_mu: float) -> None:
     """Draw the used part of the stall, tip Mach and drag-divergence limits."""
     rows = a["sweep"]
     vmax_kt = a["days"]["Cruise 1830 m, ISA+15"]["vmax"]["speed_kt"]
@@ -112,8 +120,8 @@ def _limit_use(fig: go.Figure, a: Data, stall_kt: float) -> None:
     text = "μ = 0.40, guide for V<sub>max</sub> (Seddon)"
     ref_v(fig, _MU_GUIDE, text, GREY, dash="dot", pos="top left", row=2, col=1)
     # The stall ratio is the largest of three airfoil panels, so it bends where another one governs.
-    text = "bend at μ = 0.30: the outer<br>blade panel governs above it"
-    note(fig, 0.30, 0.75, text, ORANGE, dx=0, dy=28, anchor="center", row=2)
+    text = f"bend at μ = {bend_mu:.2f}: the outer<br>blade panel governs above it"
+    note(fig, bend_mu, 0.75, text, ORANGE, dx=0, dy=28, anchor="center", row=2)
     text = f"V<sub>max</sub>: stall {stall_kt:.0f} kt,<br>power {vmax_kt:.0f} kt"
     note(fig, 0.45, 0.75, text, ORANGE, dx=0, dy=0, anchor="center", row=2)
 
@@ -123,7 +131,8 @@ def fig_mu_sweep(d: Data, path: Path) -> Path:
     a = d["advance_ratio"]
     fig = new(2, 1, vertical_spacing=0.17)
     _mach_against_speed(fig, a)
-    _limit_use(fig, a, stall_limit_kt(d))
+    bend_mu = _outer_panel_kt(d) * KNOT_M_S / a["tip_speed_m_s"]
+    _limit_use(fig, a, stall_limit_kt(d), bend_mu)
     fig.update_xaxes(title_text="True airspeed (kt)", range=[80, 220], row=1, col=1)
     fig.update_yaxes(title_text="Tip Mach number", range=[0.72, 1.16], row=1, col=1)
     fig.update_xaxes(
@@ -216,9 +225,15 @@ def _speed_borders(fig: go.Figure, a: Data) -> None:
     text = "μ = 0.40: guide for<br>V<sub>max</sub> (Seddon)"
     note(fig, 218, 160, text, BLUE, dx=0, dy=0, anchor="right")
     ch53 = next(c for c in PROUTY_CARDS if c.name == "CH-53E")
-    star(fig, a["v_lrc_kt"], a["tip_speed_m_s"], "Team 3 at V<sub>LRC</sub>")
+    star(fig, a["v_lrc_kt"], a["tip_speed_m_s"], "this design at V<sub>LRC</sub>")
     for x, y, name, symbol, color in (
-        (day["vmax"]["speed_kt"], a["tip_speed_m_s"], "Team 3 at V<sub>max</sub>", "star", GREY),
+        (
+            day["vmax"]["speed_kt"],
+            a["tip_speed_m_s"],
+            "this design at V<sub>max</sub>",
+            "star",
+            GREY,
+        ),
         (_CH53E_VNE_KT, ch53.tip_speed * M_PER_FT, "CH-53E, 170 kt limit", "diamond", PURPLE),
     ):
         marks = {"symbol": symbol, "size": 14, "color": color}
@@ -261,13 +276,12 @@ def fig_engine_options(d: Data, path: Path) -> Path:
         + ("*" if "UNVERIFIED" in r["basis"] else "")
         for r in rows
     ]
-    mass = [r["mgw_kg"] if r["closes"] else MASS_SEARCH_LIMIT_KG for r in rows]
+    mass = [r["mgw_kg"] if r["closes"] else None for r in rows]
     margin = [r["oei_brief_margin_kw"] if r["closes"] else None for r in rows]
-    own = [LIGHT if r["closes"] else "white" for r in rows[:-1]] + [BLUE]
+    own = [LIGHT] * (len(rows) - 1) + [BLUE]
     fig = new(1, 2, horizontal_spacing=0.05, shared_yaxes=True)
     for col, values, colors, text in (
-        (1, mass, own, [f"{m:,.0f}" if r["closes"] else f"> {m / 1e3:.1f} t"
-                        for m, r in zip(mass, rows, strict=True)]),
+        (1, mass, own, ["" if m is None else f"{m:,.0f}" for m in mass]),
         (2, margin, [RED if (m or 0.0) < 0.0 else c for m, c in zip(margin, own, strict=True)],
          ["" if m is None else f"{m:+,.0f}".replace("-", "−") for m in margin]),
     ):  # fmt: skip
@@ -284,7 +298,8 @@ def fig_engine_options(d: Data, path: Path) -> Path:
         )
         fig.add_trace(bar, row=1, col=col)
     for name in (n for n, r in zip(names, rows, strict=True) if not r["closes"]):
-        note(fig, 40.0, name, "does not close", INK, dx=4, dy=0, col=2)
+        for col in (1, 2):
+            note(fig, 40.0, name, "no solution", INK, dx=4, dy=0, col=col)
     fig.update_xaxes(
         title_text="Gross mass after<br>re-sizing (kg)", range=[0, 15500], tickformat=",.0f",
         tickvals=[0, 5000, 10000], row=1, col=1,

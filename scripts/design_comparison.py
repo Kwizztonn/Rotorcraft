@@ -1,9 +1,9 @@
-"""Comparison figures of the main design and Design B for the Design B report (ADR 0036, 0037).
+"""Comparison figures of Rev. 4.0 and Design B for the Design B report (ADR 0036, 0037).
 
 Run after ``rotorcraft.app.cli review`` and ``scripts/design_b.py``:
 ``python scripts/design_comparison.py`` (about ten seconds). It writes ``cmp_outline.pdf`` and
 ``cmp_results.pdf`` to ``assets/design_b``. Each outline is drawn in its own process, because the
-constants of Design B replace those of the main design.
+constants of Design B replace those of Rev. 4.0.
 """
 
 import logging
@@ -21,7 +21,7 @@ PICTURES = ROOT / "assets" / "design_b"
 
 
 def outline(design_b: bool) -> "Outline":
-    """Outline of Design B or of the main design; call it only in a fresh process."""
+    """Outline of Design B or of Rev. 4.0; call it only in a fresh process."""
     if design_b:
         set_constants()
     from rotorcraft.app.figures_alternative import design_outline  # noqa: PLC0415

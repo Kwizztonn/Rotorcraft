@@ -229,7 +229,7 @@ def fig_cad_side(data: dict[str, Any], path: Path) -> Path:
             (FIN_OUTLINE_M[2][0], FIN_OUTLINE_M[2][1], "fin tip"),
             (_TR_X, TAIL_HUB_HEIGHT_M + _TR_R, "tail-disc top"),
         ],
-        base=18.95,
+        base=max(18.95, _TR_X + _TR_R + 0.19),  # clear of the tail rotor disc
         left=False,
     )
     scale_bar(ax, 11.0, 0.35, 2.0)

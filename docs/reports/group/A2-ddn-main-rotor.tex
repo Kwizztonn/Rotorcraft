@@ -32,22 +32,22 @@ Mast torque for the gearbox design & 115.3~kN\,m\\\bottomrule
 \textbf{Criteria and requirements.} (1)~Fit the deck limit of 20.88~m \cite{BellVFS2026RFP}. (2)~Hover at full mass on a hot day with low power. (3)~No stall of the retreating blade
 in cruise at 1,830~m. (4)~No strong drag rise at the advancing blade tip. (5)~Low mass and moderate vibration.
 
-\textbf{Options considered.} Table~\ref{tab:A2-options} and Figure~\ref{fig:A2-stall} show the main trade studies. We changed one value at a time and kept the other values. Appendix~\ref{app:D} gives the blade study.
+\textbf{Options considered.} Table~\ref{tab:A2-options} and Figure~\ref{fig:A2-stall} show the main trade studies. We changed one value at a time and kept the other values; with the diameter the chord grows, so the solidity is constant. Appendix~\ref{app:D} gives the blade study.
 
 \begin{table}[!htbp]\centering\small
 \caption{Options for the main rotor. The stall number is the used part of the maximum lift on the retreating blade; 1 means stall.}\label{tab:A2-options}
 \begin{tabularx}{\linewidth}{L{27mm}L{41mm}Y}\toprule
 Choice & Options & Result\\\midrule
 Diameter & 15.6 / 16.4 / 17.2~m at 244~rpm & Hover power 2,255 / 2,222 / 2,224~kW; the last one is 18~mm over the deck limit\\
-Blades, chord 0.49~m & 4 / 5 / 6 / 7 & Stall number at 135~kt: no balance / 1.05 / 0.82 / 0.68; at 163.5~kt: 1.47 for five and 0.95 for six blades\\
+Blades, chord 0.49~m & 4 / 5 / 6 / 7 & Stall number at 135~kt: no trim / 1.05 / 0.82 / 0.68; at 163.5~kt: 1.47 for five and 0.95 for six blades\\
 Rotor speed & 230 / 238 / 244 / 260~rpm & Stall number at 163.5~kt: 1.17 / 1.02 / 0.95 / 0.79; drag rise grows with rpm\\
 Twist & $-8^{\circ}$ / $-14^{\circ}$ / $-18^{\circ}$ / $-20^{\circ}$ & Hover power 2,262 / 2,227 / 2,222 / 2,224~kW\\
 Tip & Straight / swept and drooped & Hover power 2,277 / 2,222~kW\\\bottomrule
 \end{tabularx}\end{table}
 
-\fig[0.95]{stall}{A2-stall}{Left: stall number for the blade options at 135~kt, 1,830~m, 9,670~kg. Right: stall number over the disc for the selected six blades. The ring beside the reverse-flow region has almost no air speed and carries no lift, so it does not count for the peak value.}
+\fig[0.95]{stall}{A2-stall}{Left: stall number for the blade options at 135~kt, 1,830~m, 9,670~kg. Right: stall number over the disc for the selected six blades in the same condition. The ring beside the reverse-flow region has almost no air speed and carries no lift, so it does not count for the peak value.}
 
-\textbf{Reasons.} \emph{What sized the diameter?} At 244~rpm the hover power is lowest near 16.8~m, only 4~kW below the 16.4~m rotor: a smaller rotor needs more power to push the air down, and in a larger one the friction of
+\textbf{Reasons.} \emph{What sized the diameter?} At 244~rpm and constant solidity the hover power is lowest near 16.8~m, only 4~kW below the 16.4~m rotor: a smaller rotor needs more power to push the air down, and in a larger one the friction of
 the faster, longer blades costs more. If the rotor turns slower as it grows (210~m/s at the tip, same solidity), the hover power keeps falling, to 2,189~kW for 17.0~m, and the deck limit ends this at
 17.18~m. This gain is small. In a study with the full mass loop, made before the final mass was fixed, a 17.1~m rotor with the same chord added 112~kg of maximum mass, saved 27~kW in hover and
 carried no more passengers. So the diameter stayed at 16.40~m. \emph{Why six blades?} At cruise speed the blade that moves backward sees slow air and needs area to carry its share. Five blades would need a chord of 0.59~m

@@ -1,17 +1,99 @@
 # Changelog
 
-## Unreleased (complete calculation of Design B, in progress)
+## 0.38.0 — 2026-12-30 (Design B is the final design, ADR 0038; Rev4.0 as the reserve, ADR 0037)
 
-No design value changes; Rev3.9 stays frozen.
+Design values change: MGW 9,613.9 → 9,669.5 kg, empty mass 6,354.1 → 6,403.8 kg, V_LRC 165.4 → 163.5 kt, OEI hover margin of
+Mission 1 +16.8 → +13.5 kW (Brief rating) and −211 → −214 kW (certificate rating), Mission 2 fuel margin +64.1 → +59.2 kg.
+
+### Design B, the final design
+- `scripts/design_b.py` runs the complete review, the input audit and the stabiliser study for Design B (2 x RTM322-01/9A with
+  modification C3098, rotor 17.16 m, 232 rpm, MGW 9,456.3 kg) and stores the short form in `assets/design_b.json`.
+- `Team3_Design_B_Report` (group), `Team3_Design_B_Layout_Report` and `Team3_Design_B_Performance_Report` (individual). Chapter 10 of
+  the group report compares both designs; `scripts/design_comparison.py` and `app/figures_comparison.py` calculate and draw it.
+- `scripts/design_b_drawings.py`: all figures, the CAD package and the 3D pictures of Design B, stored in `assets/design_b/`.
+  Every picture of the three reports is one of these; only the outline and the result chart of Chapter 10 show both designs.
+- New 3D pictures from the geometry file, for both designs: fuel system, hydraulics, flight controls, cockpit, landing gear (extended and
+  retracted) and ditching (`viz/team3/team3_systems.mjs`). They replace the concept pictures of an earlier shape in all reports.
+- `app/figures_seating.py`: seats of the ten passengers of Mission 2, drawn from the seats that the CG calculation uses.
+- `geometry_export.floats_dict`: the emergency floats are part of `team3_geometry.json`.
+- The trade grids of `core/review.py` are module constants, and the long-radius rows of `core/rotor_sweep.py` take the lowest twist and
+  taper of the grid, so both can be moved to another design. `scripts/input_audit.py` and `scripts/stabiliser_study.py` accept another design.
+- Tests: `test_design_b.py`, `test_design_b_report.py`, `test_design_b_individual_reports.py` (headings, numbers and pictures of the final
+  design), `test_figures_seating.py`; `test_reports.py` checks the text rules and captions of all six reports.
+- The deliverables of Rev4.0 are in `deliverables/reserve_rev4.0/`.
+
+### Fixed in all reports (second audit)
+- `stabiliser_full` of Design B compared the design with itself.
+- The fuel consumption of 0.258 kg/kWh for the RTM322 had a wrong source and is removed; no result used it.
+- The tail-rotor limits (C_T/sigma 0.12, fin factor 0.75) now have a source: Wiesner and Kohler, USAAMRDL TR 73-99 (1974). The factor 0.75 is
+  optimistic for the worst wind direction; the product is safe if the blade section reaches C_l,max of about 1.05.
+- The CG shift for a skin spread over its area is 87 mm (Rev4.0) and 99 mm (Design B).
+- Charts had texts of the first design: rotor speed range, bend of the blade stall limit, hub heights, hover legend. They come from the data now.
+- `seat_position_m` returned the last row for an unknown seat name; it now raises `KeyError`.
+- Labels of the 3D pictures were too small in print; the render step now checks that no label is cut.
+- Coordinates of a front door without a source are removed.
+- Every picture of the six reports was compared with the design data and the text (41 findings). The front views of the ditching figure
+  were a sketch with wrong proportions; they and the cabin section now come from `figures_layout.section_shapes`. The rotor disc, the fin,
+  the tail bumper and the tail-rotor servo link are drawn from the data in all views, and the F4 roof beam (headroom 1,640 mm) is shown.
+- Engine-option chart: an engine without a sizing solution has no bar. The constant `MASS_SEARCH_LIMIT_KG` is gone; the one-engine mass
+  chart names the helideck limit of 12,000 kg instead of the end of the search.
+
+### Changed in Rev4.0
+- Engine cowling 1.90 → 2.60 m wide, top 3.85 → 4.00 m: it now holds two CT7-8A6 with the envelope of the type certificate
+  (1,181 x 660 x 635 mm). Engines at y ±0.62 → ±0.80 m and z 3.47 → 3.55 m, diameter 0.40 → 0.65 m.
+- Main rotor 248 → 244 rpm: with the cowling alone the OEI hover margin falls to +2 kW.
+- Stabiliser 3.0 → 4.0 m²: the largest unstable pitch moment falls from 80 to 44 kN m/rad.
+- Drag area 2.82 → 2.92 m², loaded CG 6.516–6.686 → 6.534–6.705 m, fuselage mass group 6.92 → 6.997 m, frame F8 14.62 → 14.52 m.
+- `review.json`, figures, renders, CAD drawings and tables, group report and both individual reports follow Rev4.0.
+  `deliverables/cad` holds the Rev4.0 package; `Team3_CAD_Dimensions_Rev3.9.pptx` is replaced by `Team3_CAD_Dimensions_Rev4.0.pptx`.
+- `docs/assumptions.md`, `docs/input-audit.md` and the README baseline hold the Rev4.0 values. `docs/chapter_audit.md` stays the record of Rev3.9.
+- `scripts/engine_alternative.py` sets the Rev3.9 constants itself, so the study of ADR 0036 stays reproducible.
+- `Team3_Engine_Alternative_Report` is marked as a Rev3.9 screening study replaced by the Design B report, `Team3_Aero_Check` as based on Rev3.8.
+- The design-step chart has one more step (248 → 244 rpm). All its steps use the airframe drag of the present design.
+- `pyproject.toml`: `core/mass.py` is a 100 % critical target (its table of group stations changed).
+- The reference `Bousman2001Hover` was a second entry of `Bousman2001`; one key is left.
+- The decks, except the CAD deck, still show Rev3.9.
 
 ### Added
-- `scripts/design_b.py`: the complete review, the input audit and the stabiliser study for Design B, stored in `assets/design_b.json`; `tests/test_design_b.py`.
-  The second report and the comparison follow after the decision on the fuel position and the rotor speed.
+- `scripts/report_extras.py`, `assets/report_extras.json`, `tests/test_report_extras.py`: report numbers that the review does not hold.
 
-### Changed
-- The trade grids of `core/review.py` are module constants, and the long-radius rows of `core/rotor_sweep.py` take the lowest
-  twist and taper of the grid, so both can be moved to another design. The Rev3.9 values are the same.
-- `scripts/input_audit.py` and `scripts/stabiliser_study.py` accept another design.
+### Found
+- 35 kt side wind: the slower cruise needs 10 aircraft instead of 9 (calm air: 9).
+- The slower rotor stores 3,585 instead of 3,744 kJ, so the runway decision speed rises from 14.0 to 17.5 m/s.
+- Stall ratio in long-range cruise 0.90 → 0.95; bank without stall at that speed 24° → 17°.
+- Tail-rotor hover ceiling at MGW 1,119 → 979 m. The advancing tip is now at drag divergence (excess Mach 0.013 → 0.001).
+- Input audit: 9 instead of 8 of the 20 changes remove the OEI hover margin (new: accessories 60 kW, −3 kW).
+- The runway take-off is more sensitive to the team values than the audit said: 4 of the 14 changes (acceleration 1.2 m/s², decision height 14 m,
+  run-on speed 7.5 m/s, sink rate 3.0 m/s) leave no decision speed from which every earlier failure can be rejected above 90 % rotor
+  speed. The lowest values are 89.5 to 90.3 %. The helideck take-off passes all 14 with the Brief rating.
+
+### Fixed
+- Engine-option chart: the label "−297" lost its minus sign at the axis edge.
+- Performance report, fuel law table: the 9,830 kg belong to a factor of 1.111, not 1.112.
+- Input audit: tail rotor share of the hover power, rotor speeds after the landing, yaw stability range and wheel load were still Rev3.9 values.
+
+### Tests with a new reference
+One test was removed with its constant (`test_mass_search_limit_is_the_one_of_the_sizing`); two chart tests replace it, and
+`test_layout_figures.py` is new. One absolute limit is wider: see `test_body_flow`.
+- Closure and review: MGW, empty mass, margins and masses of the missions (`test_sizing`, `test_review`, `test_input_audit`, `test_stabiliser_study`);
+  +1 % fuel flow 46.27 → 41.24 kg; kit +8 kg 56.10 → 51.16 kg; third design step 10,349.26 → 10,372.69 kg; collective 9.34 → 9.63°; blade stall
+  0.902 → 0.948 (6 blades) and 1.223 → 1.467 (5 blades); X-hub drive 996.03 → 1,005.36 kg; best reserve speed 147.5 → 145.0 kt; fleet in side wind 9 → 10.
+- Geometry: cowling top 3.85 → 4.00 m, frontal area 8.019 → 8.683 m², drag area 2.820 → 2.925 m², stabiliser 3.0 → 4.0 m².
+- `test_advance_ratio`: drag-divergence excess 0.0133 → 0.0011 (hand value 0.0005 plus 0.0006 for the flow through the disc);
+  V_max 195.0/189.7 → 193.7/188.0 kt; the adopted row is read with `MR_RPM`.
+- `test_envelope`: tail-rotor ceiling 1,119 → 978.5 m (main rotor torque +1.7 %); largest gap to the lecture equation 4.3/5.5 → 4.5/5.8 %.
+- `test_envelope`, induced power: the old check allowed 1 %, and at 155 kt at sea level the flow through the tilted disc now makes 1.0 %.
+  The test calculates this flow from the momentum equation and compares with a tolerance of 1e-6, so it is stricter than before.
+- `test_model_limits`: power-limited speed 179.8 kt at 3,500 m → 181.4 kt at 3,000 m, because at 244 rpm the rotor ends before the power already at 3,500 m.
+- `test_engine_options`: the T408 now stops at the end of the speed grid. A CT7-8A6 of 1,200 kg covers "does not close"
+  and one of 3,000 kg covers "payload exceeds MGW". All three messages are checked.
+- `test_cat_a_takeoff`: runway decision speed 14.0 → 17.0 m/s on the coarse map of the test, rotor energy 3,743.6 → 3,623.8 kJ, lowest rotor speed 0.903 → 0.904.
+- `test_aerodynamics`: stall ratio 0.90 → 0.95, lateral cyclic 0.31 → 0.32°; the peak now changes its place between 115 and 120 kt (was 120 to 130 kt).
+- `test_body_flow`: the zero-force check divides by the frontal area of the complete half airframe (5.02 m²) and no longer by that of the bare body (3.6 m²).
+  The limit stays 0.02, so the absolute limit grows from 0.072 to 0.100 m². The panel model of the wider cowling gives 0.080 m², 1.6 % of the frontal area; the old limit would fail.
+- `test_clearance`: the lowest gap may lie beside the centre line, because the crown of the cowling is flat; the test now limits the height difference to 0.01 mm.
+- `test_reports`: one deck-edge clearance for both missions, no sink below the decision height, and the pitch stability of the rotor at both CG limits.
+- Tests of the Rev2 and Rev3.1 rotors set 248 rpm themselves.
 
 ## 0.37.0 — 2026-12-30 (separate study: a certified engine for the 30-second requirement, ADR 0036)
 

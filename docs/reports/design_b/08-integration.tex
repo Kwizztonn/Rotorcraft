@@ -3,7 +3,7 @@ The five technical groups work on one aircraft with one set of numbers. The desi
 requirements of the Brief by geometry or calculation, not yet by test; ditching is only a concept.
 
 \subsection{Common Design Baseline and Revision Control}\label{sec:8.1}
-All numbers in this report come from one result file, Design~B, frozen on 30~December 2026. Design~B is built on the main design Rev.~4.0 and uses the same program, the same requirements and the same corrections: an engine cowling of 2.60~m width with its top at 4.00~m, a stabiliser of 4.0~m$^2$ (Appendix~\ref{app:H.1}) and a hover download of 5~\% of the weight. Four things are different: the engine, the main rotor (radius, speed, chord and twist), the tail arm of 10.57 instead of 10.20~m, and the tail bumper, which is 0.04~m higher. All masses, powers, fuel amounts and margins were calculated again with these inputs; nothing was scaled from the main design. An earlier report of the team, the Engine Alternative Report, introduced Design~B with a stabiliser of 3.0~m$^2$, so its numbers differ slightly from the ones here. The layout changes since the design review (sponson section, tail drive shaft, nose gear, float pack, door frame, smooth outer skin) take their mass from the growth allowance. The small drag change of the smooth skin, about $+0.01$~m$^2$, is not in the results.
+All numbers in this report come from one result file, Design~B, frozen on 30~December 2026. Design~B is built on the first design of the team, Rev.~4.0, and uses the same program, the same requirements and the same corrections: an engine cowling of 2.60~m width with its top at 4.00~m, a stabiliser of 4.0~m$^2$ (Appendix~\ref{app:H.1}) and a hover download of 5~\% of the weight. Four things are different: the engine, the main rotor (radius, speed, chord and twist), the tail arm of 10.57 instead of 10.20~m, and the tail bumper, which is 0.04~m higher. All masses, powers, fuel amounts and margins were calculated again with these inputs; nothing was scaled from Rev.~4.0. An earlier report of the team, the Engine Alternative Report, introduced Design~B with a stabiliser of 3.0~m$^2$, so its numbers differ slightly from the ones here. The layout changes since the design review (sponson section, tail drive shaft, nose gear, float pack, door frame, smooth outer skin) take their mass from the growth allowance. The small drag change of the smooth skin, about $+0.01$~m$^2$, is not in the results.
 
 \subsection{Interfaces Between Technical Groups}\label{sec:8.2}
 Each group passes a few numbers to the next group, and every interface has a check (Table~\ref{tab:8-interfaces}).
@@ -55,7 +55,7 @@ Brief & Requirement & Result & Status & Section\\\midrule
 2.4 & Cost factors, not in dollars & Table~\ref{tab:6-cost} & Met & \ref{sec:6.10}\\
 2.4 & 16 passengers, reason for the baggage volume & 1.49~m$^3$, need 1.47~m$^3$ & Met & \ref{sec:4.4}\\
 2.4 & CG with all fixed and variable masses & 0.17~m travel & Analysis & \ref{sec:4.10}\\
-2.4 & Six offshore equipment items & Mass 385~kg; rafts not drawn & Analysis & \ref{sec:7.6}\\
+2.4 & Six offshore equipment items & Mass 385~kg; raft stowage not drawn & Analysis & \ref{sec:7.6}\\
 2.4 & Ditching, rafts and escape, upright and inverted & Floats not all sized & Concept & \ref{sec:7.9}\\
 2.4 & Cyclic control in hover, 35~kt, any direction & Flapping 6.4$^{\circ}$ & Analysis & \ref{sec:8.4}\\
 2.4 & Heading in 35~kt, lightest and heaviest mass & 3.8 and 5.7 of 8.3~kN & Analysis & \ref{sec:8.4}\\
@@ -68,7 +68,7 @@ Brief & Requirement & Result & Status & Section\\\midrule
 \end{tabularx}\end{table}
 
 \subsection{Design Decision Notifications}\label{sec:8.6}
-Table~\ref{tab:8-ddn} lists the six Design Decision Notifications (DDN). Numbers 2 and 6 differ from the main design. All are frozen in Design~B.
+Table~\ref{tab:8-ddn} lists the six Design Decision Notifications (DDN). Numbers 2 and 6 differ from Rev.~4.0. All are frozen in Design~B.
 
 \begin{table}[!htbp]\centering\small\caption{Design Decision Notifications and their owners.}\label{tab:8-ddn}
 \begin{tabularx}{\linewidth}{rL{24mm}YL{41mm}l}\toprule
@@ -98,6 +98,7 @@ Cruise at 135~kt instead of $V_{LRC}$ & +2 & +95 & Mission~2 takes 21~min longer
 A published value for engines of this class at part load \cite{Donohie1986ERF} is 11~\% higher (Appendix~\ref{app:E.3}). With it the aircraft would weigh 9,605~kg and still carry ten passengers in
 Mission~2, with 25~kg above the reserve.
 
+\FloatBarrier
 \subsection{Open Issues and Remaining Verification Tasks}\label{sec:8.8}
 Seven tasks remain. The first three can change the size of the aircraft.
 \begin{enumerate}

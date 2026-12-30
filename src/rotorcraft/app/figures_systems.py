@@ -7,10 +7,18 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.patches import Circle, FancyBboxPatch
+from numpy.typing import ArrayLike
 
-from rotorcraft.app.figures_layout import body_side, fairings_side
+from rotorcraft.app.figures_layout import body_side, fairings_side, section_shapes
 from rotorcraft.app.plotstyle import GREY, LIGHT, NAVY, ORANGE, RED, TEAL, save
-from rotorcraft.common.constants import COWLING_BOX_M, NOSE_FLOAT_X_M, SPONSON_FLOAT_X_M
+from rotorcraft.common.constants import (
+    COWLING_BOX_M,
+    NOSE_FLOAT_X_M,
+    NOSE_FLOAT_Z_M,
+    SPONSON_FLOAT_X_M,
+    SPONSON_FLOAT_Y_M,
+    SPONSON_FLOAT_Z_M,
+)
 from rotorcraft.core.skin import SMOOTH_STATIONS_M
 
 __all__ = ["fig_ditching", "fig_hydraulics"]
@@ -33,8 +41,11 @@ _LINKS = (
     ("Pump 2", "TR servo\n(dual)", ORANGE),
     ("Pump 2", "Priority valve\n→ gear, brakes,\nrotor brake", ORANGE),
     ("AFCS actuators\n(pilot-servo path)", "MR servos ×3\n(dual tandem)", GREY),
+    ("AFCS actuators\n(pilot-servo path)", "TR servo\n(dual)", GREY),
 )
 _W, _H = 1.9, 0.95
+# Notional roof floats, for the drawing only: they keep the aircraft on its side after a roll.
+ROOF_FLOAT_Y_M, ROOF_FLOAT_DIAMETER_M = 1.15, 0.90
 
 
 def fig_hydraulics(data: dict[str, Any], path: Path) -> Path:
@@ -64,8 +75,8 @@ def _side(ax: Axes, f: dict[str, Any]) -> None:
     body_side(ax, color="#EEF2F6", ec=NAVY, lw=1.2)
     fairings_side(ax, fc="#E3E9EF", ec=NAVY, lw=1.0)
     for bay, dia, z_c in (
-        (NOSE_FLOAT_X_M, f["nose_diameter_m"], 0.55),
-        (SPONSON_FLOAT_X_M, f["sponson_diameter_m"], 0.30),
+        (NOSE_FLOAT_X_M, f["nose_diameter_m"], NOSE_FLOAT_Z_M),
+        (SPONSON_FLOAT_X_M, f["sponson_diameter_m"], SPONSON_FLOAT_Z_M),
     ):
         ax.add_patch(
             FancyBboxPatch(
@@ -78,7 +89,7 @@ def _side(ax: Axes, f: dict[str, Any]) -> None:
                 lw=1.4,
             )
         )
-    ax.axhline(0.30 + f["sponson_diameter_m"] / 2, color=TEAL, lw=1.2, ls="--")
+    ax.axhline(SPONSON_FLOAT_Z_M + f["sponson_diameter_m"] / 2, color=TEAL, lw=1.2, ls="--")
     ax.text(17.4, 0.75, "calm-sea waterline (notional)", color=TEAL, ha="right", va="top")
     ax.plot(f["x_cg_m"], f["z_cg_m"], "o", color=RED, ms=7)
     ax.text(
@@ -93,28 +104,40 @@ def _side(ax: Axes, f: dict[str, Any]) -> None:
     ax.set_title("Side view: nose and sponson floats deployed", fontsize=11, color=NAVY)
 
 
-def _front(ax: Axes, roll_deg: float, title: str) -> None:
-    """Front view rolled by ``roll_deg`` (port side down); lowest float on the waterline."""
+def _front(ax: Axes, diameter: float, roll_deg: float, title: str) -> None:
+    """Front view rolled by ``roll_deg`` (port side down) with sponson floats of ``diameter`` (m).
+
+    Upright the aircraft stands at its height of the side view; rolled, the lower roof float is on
+    the waterline.
+    """
+    water = SPONSON_FLOAT_Z_M + diameter / 2
+    shapes = section_shapes()
+    shell_z = shapes["body"][1]
+    roof = float(shell_z.max())
+    upright = roll_deg == 0.0
+    pivot = 0.0 if upright else 0.5 * (float(shell_z.min()) + roof)
+    lift = 0.0 if upright else water + ROOF_FLOAT_Y_M
     rot = np.radians(roll_deg)
-    lift = 0.0 if roll_deg == 0.0 else 0.7
 
-    def turn(y: float, z: float) -> tuple[float, float]:
-        return y * np.cos(rot) - z * np.sin(rot), y * np.sin(rot) + z * np.cos(rot) + lift
+    def turn(y: ArrayLike, z: ArrayLike) -> tuple[Any, Any]:
+        side, up = np.asarray(y), np.asarray(z) - pivot
+        return side * np.cos(rot) - up * np.sin(rot), side * np.sin(rot) + up * np.cos(rot) + lift
 
-    body = [turn(y, z) for y, z in ((-1.4, -1.2), (1.4, -1.2), (1.4, 1.3), (-1.4, 1.3))]
-    ax.add_patch(plt.Polygon(body, closed=True, fc="#EEF2F6", ec=NAVY, lw=1.2))
-    for y in (-2.1, 2.1):
-        ax.add_patch(Circle(turn(y, -1.0), 0.62, fc="#FBE3CC", ec=ORANGE, lw=1.3))
-    for y in (-1.15, 1.15):  # inversion-prevention floats on both roof edges
-        ax.add_patch(Circle(turn(y, 1.75), 0.45, fc="#D6E8EA", ec=TEAL, lw=1.3))
-    exit_y = -1.45 if roll_deg == 0.0 else 1.45  # an exit above the water
-    tip, tail = turn(exit_y, 0.4), turn(exit_y * 1.8, 0.9)
+    for name, (y, z) in shapes.items():
+        ax.fill(*turn(y, z), fc="#EEF2F6" if name == "body" else "#E3E9EF", ec=NAVY, lw=1.1)
+    for s in (-1, 1):
+        sponson = turn(s * SPONSON_FLOAT_Y_M, SPONSON_FLOAT_Z_M)
+        ax.add_patch(Circle(sponson, diameter / 2, fc="#FBE3CC", ec=ORANGE, lw=1.3))
+        top = turn(s * ROOF_FLOAT_Y_M, roof + ROOF_FLOAT_DIAMETER_M / 2)
+        ax.add_patch(Circle(top, ROOF_FLOAT_DIAMETER_M / 2, fc="#D6E8EA", ec=TEAL, lw=1.3))
+    exit_y = -1.45 if upright else 1.45  # an exit above the water
+    tip, tail = turn(exit_y, 2.2), turn(exit_y * 1.8, 2.7)
     ax.annotate("exit", tip, tail, color=GREY, ha="center", va="center",
                 arrowprops={"arrowstyle": "<-", "color": GREY})  # fmt: skip
-    ax.axhline(-0.4, color=TEAL, lw=1.2, ls="--")
-    ax.fill_between([-3.2, 3.2], -3.2, -0.4, color=LIGHT, alpha=0.25, lw=0)
+    ax.axhline(water, color=TEAL, lw=1.2, ls="--")
+    ax.fill_between([-3.2, 3.2], -1.8, water, color=LIGHT, alpha=0.25, lw=0)
     ax.set_xlim(-3.2, 3.2)
-    ax.set_ylim(-2.4, 3.6)
+    ax.set_ylim(-1.1, 5.2)
     ax.set_aspect("equal")
     ax.set_axis_off()
     ax.set_title(title, color=NAVY, fontsize=11)
@@ -127,6 +150,16 @@ def fig_ditching(data: dict[str, Any], path: Path) -> Path:
     fig = plt.figure(figsize=(7.4, 5.2), layout="constrained")
     grid = fig.add_gridspec(2, 2, height_ratios=(1.0, 1.25))
     _side(fig.add_subplot(grid[0, :]), f)
-    _front(fig.add_subplot(grid[1, 0]), 0.0, "Front view, upright on the floats")
-    _front(fig.add_subplot(grid[1, 1]), 90.0, "Rolled: roof float keeps it on its side")
+    _front(
+        fig.add_subplot(grid[1, 0]),
+        f["sponson_diameter_m"],
+        0.0,
+        "Front view, upright on the floats",
+    )
+    _front(
+        fig.add_subplot(grid[1, 1]),
+        f["sponson_diameter_m"],
+        90.0,
+        "Rolled: roof float keeps it on its side",
+    )
     return save(fig, path)

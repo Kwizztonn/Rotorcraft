@@ -311,6 +311,10 @@ SPONSON_SKIN_X_M = (4.70, 5.60, 8.10, 10.00)
 # Kept from the earlier sponson nose, so the frozen fuel volume does not change (ADR 0022, 0027).
 FUEL_CELL_NOSE_TAPER = (0.20, 0.70, 0.75)
 SPONSON_FLOAT_X_M = (SPONSON_BOX_M[0], SPONSON_BOX_M[1])  # each sponson float spans the sponson
+NOSE_FLOAT_Y_M = 1.00  # lateral station of the inflated nose float (drawing, notional)
+NOSE_FLOAT_Z_M = 0.55  # centre of the inflated nose float (drawing, notional)
+SPONSON_FLOAT_Z_M = 0.30  # centre of the inflated sponson float (drawing, notional)
+SPONSON_FLOAT_Y_M = 2.10  # lateral station of the inflated sponson float (drawing, notional)
 # x0, x1, half-width, z_roof, z_top; Rev4.0 (was 0.95 and 3.85 m): the engines have the size of
 # their type certificate and stand beside the gearbox mounts (ADR 0037)
 COWLING_BOX_M = (5.70, 9.40, 1.30, 3.20, 4.00)

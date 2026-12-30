@@ -1,0 +1,105 @@
+\section{Concept Evaluation and Configuration Selection}\label{sec:3}
+The conventional helicopter with one main rotor and a tail rotor is the best match. It fits the helideck, keeps one main gearbox close
+to the loads and uses proven parts. The tandem is a close second.
+
+\subsection{Reference Aircraft}\label{sec:3.1}
+Seven helicopters that serve offshore or similar passenger roles give the scale of the design (Table~\ref{tab:3-reference}). All seven use one main rotor and a
+tail rotor. The data come from a team note based on manufacturer data and type certificates; they were not checked again for this report.
+
+\begin{table}[!htbp]\centering\small\caption{Reference helicopters in order of rotor diameter. Data: \cite{Team3EngineReview2026}; S-92A also \cite{LockheedS92A2023}.
+Seats are typical offshore values.}\label{tab:3-reference}
+\begin{tabularx}{\linewidth}{Yrrrrrr}\toprule
+Aircraft & Passenger & Rotor & D-value & D-value / & Gross mass & Disc loading\\
+ & seats & diameter (m) & (m) & diameter & (kg) & (kg/m$^2$)\\\midrule
+H160 & 12 & 13.40 & 15.67 & 1.17 & 6,050 & 42.9\\
+AW139 & 12 & 13.80 & 16.66 & 1.21 & 6,400 & 42.8\\
+AW189 & 16 & 14.60 & 17.57 & 1.20 & 8,600 & 51.4\\
+H175 & 16 & 14.80 & 18.06 & 1.22 & 7,800 & 45.3\\
+H225 & 19 & 16.20 & 19.50 & 1.20 & 11,160 & 54.1\\
+Bell 525 & 16 & 16.61 & 19.75 & 1.19 & 9,300 & 42.9\\
+\textbf{Team 3} & \textbf{16} & \textbf{17.16} & \textbf{20.85} & \textbf{1.21} & \textbf{9,456} & \textbf{40.9}\\
+S-92A & 19 & 17.17 & 20.88 & 1.22 & 12,020 & 51.9\\\bottomrule
+\end{tabularx}\end{table}
+
+The table gives two layout rules. First, the D-value is on average 1.20 times the rotor diameter, so a helideck of 20.88~m accepts a conventional rotor of about 17~m.
+Team~3 uses this space almost completely and has the lowest disc loading of the table. Second, 16 seats need 7.8 to 9.3~t in this class. Team~3 is a little above this range. One reason is the
+empty mass: the estimate takes no credit for composite parts and includes the complete offshore equipment and a growth allowance (Section~\ref{sec:5.2}).
+
+The references also show where the fuel can go. The S-92A carries it in the sponsons \cite{LockheedS92A2023}, and the AW139 carries it
+behind the cabin \cite{AIN2007AW139}. Both solutions keep fuel out of the space under the passenger floor. Team~3 uses sponsons (Section~\ref{sec:6.4}).
+
+\subsection{Alternative Configurations}\label{sec:3.2}
+Four concepts were compared for the same cabin and the same gross mass of 9,456~kg. The sizes below are estimates from geometry alone. They keep the
+total disc area of 231~m$^2$ where the helideck allows it.
+
+\textbf{Conventional.} One rotor of 17.16~m lifts the aircraft, and a tail rotor balances the torque. The D-value is 20.85~m.
+
+\textbf{Tandem.} Two rotors turn in opposite directions above the front and the rear of the cabin, so no tail rotor is needed. For the same total disc
+area each rotor needs a diameter of 12.13~m. The two hubs may then be at most $20.88-12.13=8.75$~m apart. The discs must overlap by 3.4~m, which is 28~\% of
+the diameter, and a shaft along the roof must keep the blades synchronised.
+
+\textbf{Tiltrotor.} Two rotors at the wing tips tilt forward for cruise. They stand side by side across the 2.80~m fuselage. With 0.30~m to the body on
+each side, the helideck limits each rotor to
+\begin{equation}
+D_{\mathrm{tilt}}=\tfrac{1}{2}\,(20.88-2.80-2\times0.30)=8.74~\mathrm{m}.\label{eq:3-tilt}
+\end{equation}
+The disc area falls to 120~m$^2$ and the disc loading rises from 40.9 to 79~kg/m$^2$. In simple momentum theory the downwash speed grows with the square root of the disc
+loading \cite{Leishman2006}, so it is 39~\% higher on the deck.
+
+\textbf{Compound.} A conventional helicopter receives a wing, a propulsor or both for higher speed. Its rotor and D-value stay close to the conventional ones, but the
+propulsor needs space, power and a drive.
+
+\subsection{Layout Based Configuration Comparison}\label{sec:3.3}
+No concept is best in every row of Table~\ref{tab:3-layout}. The tiltrotor loses on the envelope, the compound adds parts where the
+doors and sponsons are, and the tandem has the best deck safety and balance. The entries are judgements of the team; only the numbers are calculated.
+
+\begin{table}[!htbp]\centering\small\caption{Comparison of the four concepts from the layout view (numbers: geometry estimates; words: team judgement).}\label{tab:3-layout}
+\begin{tabularx}{\linewidth}{L{22mm}YYYY}\toprule
+Aspect & Conventional & Tandem & Tiltrotor & Compound\\\midrule
+Envelope & 20.85~m of 20.88~m & Fits with 28~\% disc overlap & Fits only with 8.74~m rotors & Like conventional\\
+Cabin access & Side doors behind the seats & Side doors; rear door possible & Side doors lie between the rotors & Wing and propulsor near the doors\\
+Mast and gearbox & One gearbox above the aft cabin & Two gearboxes and a roof shaft & Gearboxes at the wing tips, shaft in the wing & One gearbox plus a drive to the propulsor\\
+Danger on deck & Tail rotor, lowest tip 1.41~m above deck & No tail rotor & Low rotors on both sides, strong downwash & Tail rotor or propulsor\\
+Engines & Beside the gearbox & At the rear rotor & In the tilting nacelles & Beside the gearbox, more power\\
+Balance & Loads must stay near one hub & Widest CG range & Loads must stay near the wing & Loads must stay near one hub\\\bottomrule
+\end{tabularx}\end{table}
+
+The tandem keeps people away from a tail rotor and accepts more CG travel. Its price is a second rotor group, a synchronising shaft above the passengers and a
+front rotor directly above the cockpit, where the blade clearance is already the critical point of the present design (Section~\ref{sec:4.8}).
+
+The conventional layout has two weak points: a dangerous tail rotor and a narrow CG range. Both can be managed: the doors are 8.2~m
+ahead of the tail-rotor disc, and the fuel is beside the mast.
+
+\subsection{Decision Matrix}\label{sec:3.4}
+The conventional helicopter scores +4, one point more than the tandem. Table~\ref{tab:3-matrix} uses +1 for an advantage, 0 for neutral and $-$1 for a
+disadvantage. All seven criteria have the same weight, and the scores are a judgement of the team.
+
+\begin{table}[!htbp]\centering\small\caption{Decision matrix of the team for the four configurations.}\label{tab:3-matrix}
+\begin{tabularx}{\linewidth}{Yrrrr}\toprule
+Criterion & Conventional & Tandem & Tiltrotor & Compound\\\midrule
+Envelope of 20.88~m with rotors turning & 0 & 0 & $-$1 & 0\\
+Long-range cruise potential & 0 & 0 & +1 & +1\\
+Experience with Category~A and engine failure & +1 & +1 & 0 & 0\\
+16 seats within the mass target & +1 & +1 & 0 & 0\\
+Technology maturity & +1 & +1 & $-$1 & $-$1\\
+Cost and maintenance & +1 & 0 & $-$1 & $-$1\\
+Speed of the daily cycle & 0 & 0 & +1 & +1\\\midrule
+\textbf{Total} & \textbf{+4} & \textbf{+3} & \textbf{$-$1} & \textbf{0}\\\bottomrule
+\end{tabularx}\end{table}
+
+The first two places depend on one row. Without cost and maintenance, the conventional helicopter and the tandem both have 3 points. If the two speed criteria count
+three times, the compound also reaches 4 points. Speed has a limited value here, because the stops on deck and at the airport take 55~min of
+the 216~min of an M2 cycle. A flight that is 10~\% shorter saves only 7~\% of the cycle.
+
+\subsection{Rationale for the Selected Configuration}\label{sec:3.5}
+The conventional configuration was selected because it meets all hard requirements with one rotor group and one main gearbox. Three layout reasons
+support the score.
+\begin{itemize}
+\item One large rotor fits inside the helideck limit, although with only 0.03~m to spare. The disc loading stays low, which helps the hover beside the vessel.
+\item The heavy variable loads lie on both sides of the hub at $x=6.85$~m: the passengers ahead of it (mean 5.14~m), the fuel close to it
+(6.64~m) and the baggage behind it (8.52~m).
+\item The gearbox stands on two main frames above the cabin, and the engines sit directly beside it.
+\end{itemize}
+The team accepts three disadvantages. The tail rotor takes 186~kW, which is 9.0~\% of the installed hover power of 2,058~kW. The tail adds length, so the D-value is
+1.21 times the rotor diameter. The narrow CG range needs the careful loading study of Chapter~\ref{sec:5}. If deck safety or a wide CG range became the main goal, the
+tandem would need a new and deeper comparison.

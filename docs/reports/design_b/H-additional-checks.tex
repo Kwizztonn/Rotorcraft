@@ -44,7 +44,7 @@ This behaviour is common: the example helicopter of Prouty is also unstable in t
 solution \cite[Ch.~8]{Prouty1990}. Our automatic flight control system must therefore supply the pitch stability. CS~29 and 14~CFR~Part~29 have rules for static
 stability \cite{EASACS29,CFR14Part29}, so the system must stay available after a failure.
 
-\textbf{Size of the stabiliser.} Design~B uses 4.0~m$^2$ like the main design. We sized the whole aircraft with five areas and the same aspect ratio of 4. The trailing edge does not move, so the
+\textbf{Size of the stabiliser.} Design~B uses 4.0~m$^2$, like Rev.~4.0. We sized the whole aircraft with five areas and the same aspect ratio of 4. The trailing edge does not move, so the
 gap to the tail rotor stays 0.16~m. Table~\ref{tab:H-size} shows the result. The step from 3.0 to 4.0~m$^2$ adds 13~kg to the tail and 17~kg to the take-off mass, and
 the largest instability falls from +81 to +42~kN\,m/rad. The step from 4.0 to 5.0~m$^2$ costs 18~kg more and lowers it to +13~kN\,m/rad. Mission~2 carries 10~passengers with every area.
 With 8.0~m$^2$ the aircraft could no longer hover on one engine at the arrival mass of Mission~1.
@@ -78,7 +78,7 @@ Power in hover / in cruise on Mission~1 (kW) & 2,058 / 1,805 & 2,063 / 1,808\\
 Long-range cruise speed / maximum speed at 1,830~m (kt) & 159.5 / 183.9 & 159.3 / 183.5\\
 OEI hover margin, Mission~1 (kW) & 11 & 7\\
 OEI climb at the take-off safety speed (m/s) & 2.29 & 2.25\\
-Hover ceiling from engine power / from the tail rotor (m) & 2,930 / 1,447 & 2,912 / 1,430\\
+Hover ceiling with take-off power / from the tail rotor (m) & 2,930 / 1,447 & 2,912 / 1,430\\
 CG range in the missions (m) & 6.539--6.714 & 6.553--6.728\\
 Largest aft flapping & 6.4$^{\circ}$ & 6.3$^{\circ}$\\
 Fuel of the fleet per day (kg) & 40,951 & 41,044\\\bottomrule
@@ -112,7 +112,7 @@ The calculation does not cover the stability with speed, the damping, the motion
 \subsection{Cost Estimate in Dollars}\label{app:H.2}
 The Brief asks for cost factors and not for dollars \cite[p.~16]{BellVFS2026RFP}, so Table~\ref{tab:6-cost} is our cost result.
 Table~\ref{tab:H-cost} is an extra estimate that shows the order of magnitude. The price comes from the equation of Harris and Scully for the prices of
-helicopters in 1994 \cite[Eqs.~(7)--(8)]{HarrisScully1998}. Its inputs are the empty mass (13,808~lb), the take-off power of both engines at sea level
+helicopters in 1994 \cite[Eqs.~(7)--(8)]{HarrisScully1998}. Its inputs are the empty mass (13,808~lb), the uninstalled take-off power of both engines at sea level on a standard day
 (3,544~kW), the number of blades, two turbine engines and a retractable gear. We add 10~\% for optional equipment, the average of the same paper. Consumer prices rose by a
 factor of 2.17 from 1994 to 2025 \cite{BLSCPIU2025}. The fuel price is the average of 2025 for the U.S.\ Gulf Coast, 2.114~US\$ per US~gallon \cite{EIAJetFuel2025}.
 The maintenance cost, 898~US\$ per flight hour in 1994, comes from the cost model in NDARC \cite{Johnson2012NDARC}.
@@ -135,7 +135,7 @@ the real error can be larger. Crew, insurance, loss of value, finance, spare air
 \subsection{Landing Gear}\label{app:H.3}
 The gear has a nose wheel at $x=1.95$~m and two main wheels at $x=8.15$~m. The wheelbase is 6.20~m and the track is 3.70~m. All three legs swing 90$^{\circ}$ aft:
 the main wheels go into the sponsons behind the float packs, and the nose wheel goes under the cockpit floor. The estimated mass is 304~kg from the NDARC
-equation \cite[Sec.~19]{Johnson2012NDARC}, including the retraction. The largest static load on one main wheel is 36.6~kN.
+equation \cite[Sec.~19]{Johnson2012NDARC}, including the retraction. The largest static load on one main wheel is 36.6~kN, at the take-off of Mission~2 (Table~\ref{tab:C-cg}).
 
 \textbf{Layout.} Table~\ref{tab:H-gear} compares the tricycle gear with a tail-wheel gear. The tail wheel would tilt the cabin, load the main
 wheels more and move the sponsons with the fuel 2.24~m forward, away from the CG. The S-92, AW189 and H175 also have a nose wheel.
@@ -167,7 +167,7 @@ emergency transmitter; the other items are our choice. No supplier is selected.
 \begin{table}[!htbp]\centering\small\caption{Cockpit and avionics equipment.}\label{tab:H-avionics}
 \begin{tabularx}{\linewidth}{L{34mm}Y}\toprule
 Function & Equipment\\\midrule
-Displays & Four displays, two for each pilot (flight and navigation data); separate standby instruments for attitude, speed and altitude\\
+Displays & Four displays, two for each pilot (flight and navigation data); one separate standby instrument for attitude, speed and altitude\\
 Navigation & Two satellite navigation receivers with flight management systems; weather radar\\
 Flight control & Automatic flight control in four axes, with coupled approach and hover hold\\
 Warning & Terrain warning (HTAWS) and traffic warning (TCAS)\\
@@ -181,7 +181,7 @@ rest is 72.7~kg for the boosted controls, 52.7~kg for the other controls, 53.3~k
 system of the landing gear, 19.8~kg, is part of the gear mass.
 
 \subsection{Main Frames of the Fuselage}\label{app:H.5}
-Ten frames carry the concentrated loads into the shell (Table~\ref{tab:H-frames}). Only the frame around the door at F4 has a first size (Table~\ref{tab:B-door}).
+Ten main frames (Table~\ref{tab:H-frames}) and the door-edge frame F4A at $x=6.75$~m carry the concentrated loads into the shell. Only the frame around the door at F4 has a first size (Table~\ref{tab:B-door}).
 
 \begin{table}[!htbp]\centering\small\caption{Main frames of the fuselage.}\label{tab:H-frames}
 \begin{tabularx}{\linewidth}{lrY@{\hspace{8mm}}lrY}\toprule
@@ -234,7 +234,7 @@ remove it, each on its own. The rating of the certificate leaves 3~kW less; with
  & Take-off & Mission~2 margin & OEI hover\\
 Changed input & mass (kg) & with 10 pax (kg) & margin (kW)\\\midrule
 None (design) & 9,456 & +90 & +11\\
-\textbf{Fuel flow of the class at part power ($\times$ 1.11)} & +157 & +23 & \textbf{\textminus19}\\
+\textbf{Fuel flow of the class at part power (+11.2~\%), with larger fuel pipes} & +157 & +23 & \textbf{\textminus19}\\
 \textbf{Induced power factor in hover +5~\%} & 0 & +90 & \textbf{\textminus68}\\
 \textbf{Hover download 7~\% instead of 5~\%} & 0 & +90 & \textbf{\textminus37}\\
 \textbf{Profile drag of the blades $C_{D0}$ +10~\%} & +22 & +80 & \textbf{\textminus25}\\
@@ -246,6 +246,7 @@ None (design) & 9,456 & +90 & +11\\
 Drag area +10~\% & +30 & +72 & +6\\\bottomrule
 \end{tabularx}\end{table}
 
+The first change uses 11.2~\%, slightly more than the 11.0~\% of Table~\ref{tab:E-fuel}, and it also makes the fuel pipes larger. Its take-off mass is therefore slightly higher than in that table.
 Errors can also come together. More margin needs a lower approach mass or a higher 30-second rating; the rotor already has the largest diameter that fits the deck.
 
 \textbf{Category~A take-off.} We also changed the team values of the two take-off procedures (accelerations, climb rates, speeds and heights) in 14~ways, one at a time. Every take-off from the helideck still meets the rules,
@@ -256,7 +257,7 @@ The check found seven points. Design~B contains the first three, and the tail ro
 \begin{itemize}
 \item \textbf{Hover download.} The drawn plan area under the rotor wake gives 4.1 to 4.6~\% of the weight (method: \cite[Ch.~4]{Prouty1990}). We use 5~\%, not the earlier 3~\%.
 \item \textbf{Height of the masses.} The heights of the mass groups come from the drawing. The CG at take-off is at 2.20~m, the overturn angle is 59$^{\circ}$ (limit 63$^{\circ}$ \cite[Sec.~13.3.1]{Gudmundsson2014}) and the largest flapping is 6.4$^{\circ}$.
-\item \textbf{Engine cowling.} The cowling is 2.60~m wide with its top at 4.00~m, so two engines of the certified size fit beside the main gearbox (Section~\ref{sec:4.5}).
+\item \textbf{Engine cowling.} The cowling is 2.60~m wide with its top at 4.00~m, so two engines of the certified size fit beside the main gearbox (Section~\ref{sec:4.8}).
 \item \textbf{Fore-and-aft CG.} The mass of the skin is not distributed in detail. If the shell mass is spread over the skin area, the CG lies 99~mm further aft.
 \item \textbf{Side area.} The values for side force and yaw moment are low, but twice the area and three times the yaw volume lower the yaw margin only from 21 to 20~\% (calm air, 17.5 and 35~kt). The worst case, a light side wind, stays at 13~\% (Section~\ref{sec:8.4}).
 \item \textbf{Tail rotor.} The stall limit $C_T/\sigma=0.12$ and the fin factor 0.75 were team values without a source. The charts of the Tail Rotor Design Guide \cite[Figs.~8-1, 14-2, 14-3]{WiesnerKohler1974} now support them. At a solidity of 0.20 and in a wind of 20~kt an isolated tail rotor stalls at $C_T/\sigma=0.12$ if its section has a $C_{l,\max}$ of 0.9, and at 0.16 with 1.2. Our fin and ventral fin cover 30 to 36~\% of the disc, 0.27~radii from the rotor. For this geometry the charts leave 78 to 82~\% of the thrust in calm air and 66 to 70~\% in wind from the worst direction. The highest demand of 7,337~N then needs $C_T/\sigma=0.114$ to $0.120$, or 0.125 to 0.132 with the 10~\% thrust margin of the guide, so the section must reach a $C_{l,\max}$ of about 1.0. SC1095, the section of the main rotor tip, has about 1.14 at Mach~0.46, the speed at 75~\% of the tail rotor radius \cite{Bousman2003}. With the factor 0.75, a limit of 0.106 would use up the yaw margin in a light side wind, and 0.099 also the margin in calm air.

@@ -4,6 +4,7 @@
 //   python -m rotorcraft.app.cli geometry       -> output/team3_geometry.json (Team 3 renders)
 //   node viz/render/render_blocks.js            -> writes assets/renders/{kit,team3}_*.png
 //   node viz/render/render_blocks.js kit_mgb    -> only the named renders
+// In a query, yazi is the label size in pixels; it must stay readable at the printed width.
 // TEAM3_GEOMETRY and TEAM3_RENDERS replace the input file and the output folder (design studies).
 //
 // Files are served to the page through page.route (no HTTP server). kit_* renders are a
@@ -26,8 +27,15 @@ const JOBS = {
   team3_exterior: 'model=team3&blok=dis&yon=-0.9,-1,0.42&pay=0.78',
   team3_aft: 'model=team3&blok=dis&yon=0.9,1,0.5&pay=0.78',
   team3_top: 'model=team3&blok=dis&yon=0,-0.0001,1&pay=0.95&fov=6',
-  team3_cutaway: 'model=team3&blok=kesit&yon=0.15,-1,0.55&pay=0.82',
+  team3_cutaway: 'model=team3&blok=kesit&yon=0.15,-1,0.55&pay=0.82&yazi=21',
   team3_blade: 'model=team3&blok=pala&yon=0,-0.25,1&pay=1.05&fov=20',
+  team3_fuel: 'model=team3&sistem=yakit&yon=-0.75,-1,0.75&hedef=6.9,0,2.0&mesafe=11.5&yazi=26',
+  team3_hydraulic: 'model=team3&sistem=hidrolik&yon=-0.55,-1,0.7&hedef=8.8,0,2.6&mesafe=22&yazi=26',
+  team3_controls: 'model=team3&sistem=kumanda&yon=-0.55,-1,0.6&hedef=8.8,0,2.6&mesafe=22&yazi=26',
+  team3_cockpit: 'model=team3&sistem=kokpit&yon=1,0.25,0.62&hedef=1.55,0,1.75&mesafe=3.4&fov=38&yazi=26',
+  team3_gear_down: 'model=team3&sistem=inis-acik&yon=-0.12,-1,0.16&pay=0.85&yazi=34',
+  team3_gear_up: 'model=team3&sistem=inis-kapali&yon=-0.12,-1,0.16&pay=0.85&yazi=34',
+  team3_ditching: 'model=team3&sistem=deniz&yon=-0.85,-1,0.5&pay=0.62&yazi=24',
 };
 const GEO = path.resolve(process.env.TEAM3_GEOMETRY || path.join(VIZ, '..', 'output', 'team3_geometry.json'));
 
@@ -47,7 +55,8 @@ const GEO = path.resolve(process.env.TEAM3_GEOMETRY || path.join(VIZ, '..', 'out
     await page.goto(`http://kit.local/render/render.html?${query}`);
     await page.waitForFunction(() => window.__ok, null, { timeout: 90000 });
     await page.waitForTimeout(500);
-    const clip = await page.evaluate(() => window.__clip);
+    const { clip, problems } = await page.evaluate(() => ({ clip: window.__clip, problems: window.__sorun }));
+    if (problems.length) { console.error(`${name}: ${problems.join('; ')}`); process.exitCode = 1; }
     await page.screenshot({ path: path.join(OUT, `${name}.png`), omitBackground: true, clip });
     console.log(name);
   }

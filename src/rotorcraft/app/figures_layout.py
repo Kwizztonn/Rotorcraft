@@ -89,7 +89,9 @@ __all__ = [
     "gear_side",
     "outline_side",
     "rotors_side",
+    "section_shapes",
     "sections_front",
+    "tail_parts_side",
 ]
 
 WHEEL_WIDTH_M = 0.20  # tyre width, for the drawings only (same as the render model)
@@ -130,15 +132,31 @@ def body_plan(ax: Axes, body: dict[str, Any], sponsons: dict[str, Any]) -> None:
     ax.fill(np.r_[x, x[::-1]], np.r_[half, -half[::-1]], **body)
 
 
-def sections_front(ax: Axes, body: dict[str, Any], fairings: dict[str, Any]) -> None:
-    """Front view: full sections of the cowling, the sponsons and the body over them."""
+def section_shapes() -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """Return y and z of the full sections in drawing order: cowling, both sponsons, body."""
     cowling, sponson, shell = (
         skin(_FULL_SECTION_X_M)[0][:, 1:].T for skin in (cowling_skin, sponson_skin, body_skin)
     )
-    ax.fill(*cowling, **fairings)
-    for s in (1, -1):
-        ax.fill(s * sponson[0], sponson[1], **fairings)
-    ax.fill(*shell, **body)
+    return {
+        "cowling": (cowling[0], cowling[1]),
+        "starboard sponson": (sponson[0], sponson[1]),
+        "port sponson": (-sponson[0], sponson[1]),
+        "body": (shell[0], shell[1]),
+    }
+
+
+def sections_front(ax: Axes, body: dict[str, Any], fairings: dict[str, Any]) -> None:
+    """Front view: full sections of the cowling, the sponsons and the body over them."""
+    for name, (y, z) in section_shapes().items():
+        ax.fill(y, z, **(body if name == "body" else fairings))
+
+
+def tail_parts_side(ax: Axes, color: str) -> None:
+    """Side view of the stabiliser edge and of the shoe of the tail bumper."""
+    corner, chord = (HORIZONTAL_TAIL_LE_X_M, HORIZONTAL_TAIL_Z_M), stabiliser_planform_m()[0]
+    ax.add_patch(Rectangle(corner, chord, 0.10, fc=color, ec=color))
+    shoe = (TAIL_BUMPER_X_M - 0.20, TAIL_BUMPER_Z_M)
+    ax.add_patch(Rectangle(shoe, 0.30, 0.06, fc=color, ec=color))
 
 
 def outline_side(ax: Axes) -> None:
@@ -147,12 +165,7 @@ def outline_side(ax: Axes) -> None:
     fairings_side(ax, fc="#E3E9EF", ec=NAVY, lw=1.0)
     for outline in (FIN_OUTLINE_M, VENTRAL_FIN_OUTLINE_M):
         ax.add_patch(Polygon(outline, closed=True, fc="#E3E9EF", ec=NAVY, lw=1.0))
-    chord = stabiliser_planform_m()[0]
-    ax.add_patch(
-        Rectangle((HORIZONTAL_TAIL_LE_X_M, HORIZONTAL_TAIL_Z_M), chord, 0.10, fc=NAVY, ec=NAVY)
-    )  # stabiliser (edge)
-    hx, hz = TAIL_BUMPER_X_M, TAIL_BUMPER_Z_M
-    ax.add_patch(Rectangle((hx - 0.20, hz), 0.30, 0.06, fc=NAVY, ec=NAVY))  # bumper shoe
+    tail_parts_side(ax, NAVY)
 
 
 def rotors_side(ax: Axes, radius: float, tail_radius: float) -> None:
@@ -302,9 +315,9 @@ def _plan(ax: Axes, tail_radius: float) -> None:
                 )
             )
         for s in (1, -1):  # push-out window per row
-            ax.plot([xr - 0.2, xr + 0.2], [s * 1.36, s * 1.36], color=ORANGE, lw=2)
+            ax.plot([xr - 0.2, xr + 0.2], [s * 1.36] * 2, color=TEAL, lw=2, solid_capstyle="butt")
     for s in (1, -1):
-        ax.plot(CABIN_DOOR_M[:2], [s * 1.36, s * 1.36], color=ORANGE, lw=4)
+        ax.plot(CABIN_DOOR_M[:2], [s * 1.36] * 2, color=ORANGE, lw=4, solid_capstyle="butt")
     for yc in (-PILOT_SEAT_Y_M, PILOT_SEAT_Y_M):
         ax.add_patch(
             Rectangle((CREW_STATION_X_M - 0.25, yc - 0.24), 0.50, 0.48, fc=TEAL, ec="white")
@@ -348,7 +361,7 @@ def _plan(ax: Axes, tail_radius: float) -> None:
     )  # stabiliser
     for y, entries in (
         (2.6, {"fuel cell": (ORANGE, 1.0, "--"), "engine (on roof)": (NAVY, 1.0, ":")}),
-        (-0.85, {"door (each side)": (ORANGE, 4, "-"), "push-out window": (ORANGE, 2, "-")}),
+        (-0.85, {"door (each side)": (ORANGE, 4, "-"), "push-out window": (TEAL, 2, "-")}),
     ):
         keys = [
             Line2D([], [], color=c, lw=lw, ls=ls, label=name)
@@ -421,10 +434,10 @@ def fig_cabin_section(data: dict[str, Any], path: Path) -> Path:
             )
         )
         ax.add_patch(Rectangle((yc - 0.09, floor + 1.02), 0.18, 0.24, fc="white", ec=TEAL, lw=0.8))
-    arrow = {"arrowstyle": "<->", "color": GREY}
+    arrow = {"arrowstyle": "<->", "color": GREY, "shrinkA": 0, "shrinkB": 0}  # ends on the edges
     half = min(abs(y) for y in SEAT_COLUMN_Y_M) - SEAT_WIDTH_M / 2  # aisle half-width
     ax.annotate("", (-half, floor + 0.25), (half, floor + 0.25), arrowprops=arrow)
-    label = f"aisle\n{2 * half:.2f}\nm"  # one word per line: the text stays between the seats
+    label = f"aisle\n{2 * half:.2f} m"
     ax.text(0, floor + 0.32, label, ha="center", va="bottom", fontsize=8, color=GREY)
     _, _, ty0, ty1, tz0, tz1 = FUEL_TANK_BOX_M
     for s in (1, -1):
@@ -448,7 +461,7 @@ def fig_cabin_section(data: dict[str, Any], path: Path) -> Path:
         "",
         (-MAIN_GEAR_TRACK_M / 2, -0.15),
         (MAIN_GEAR_TRACK_M / 2, -0.15),
-        arrowprops={"arrowstyle": "<->", "color": GREY},
+        arrowprops=arrow,
     )
     ax.text(
         0, -0.25, f"track {MAIN_GEAR_TRACK_M:.2f} m", ha="center", va="top", fontsize=8, color=GREY
@@ -480,4 +493,5 @@ def fig_cabin_section(data: dict[str, Any], path: Path) -> Path:
         sp.set_visible(False)
     ax.tick_params(colors=GREY, labelsize=8)
     ax.set_xlabel("y (m)", fontsize=9)
+    ax.set_ylabel("z (m)", fontsize=9)
     return save(fig, path)

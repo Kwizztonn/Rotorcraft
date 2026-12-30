@@ -36,6 +36,8 @@ from rotorcraft.common.constants import (
     CABIN_WIDTH_M,
     CABIN_X_M,
     CREW_STATION_X_M,
+    DOOR_MEMBERS_MM,
+    F4_ROOF_BEAM_Z_M,
     INSTRUMENT_PANEL_HALF_WIDTH_M,
     INSTRUMENT_PANEL_X_M,
     INSTRUMENT_PANEL_Z_M,
@@ -46,6 +48,7 @@ from rotorcraft.common.constants import (
     SEAT_DEPTH_M,
     SEAT_ROW_X_M,
     SEAT_WIDTH_M,
+    STRUCTURE_FRAMES_M,
 )
 from rotorcraft.core.skin import body_lines
 
@@ -140,7 +143,12 @@ def _side(ax: Axes) -> None:
             fontsize=LABEL_PT, color=ORANGE)  # fmt: skip
     ax.plot([INSTRUMENT_PANEL_X_M] * 2, INSTRUMENT_PANEL_Z_M, color=NAVY, lw=3)
     dim(ax, (cx0, 2.88), (cx1, 2.88), f"cabin {mm(cx1 - cx0)}", at=0.4)
-    dim(ax, (dx0, 1.6), (dx1, 1.6), f"door {mm(dx1 - dx0)}")
+    dim(ax, (dx0, 1.6), (dx1, 1.6), "")
+    ax.text(0.5 * (dx0 + dx1), 1.65, f"door {mm(dx1 - dx0)}", ha="center", va="bottom",
+            fontsize=LABEL_PT, color=NAVY)  # fmt: skip
+    (lo, hi), width = F4_ROOF_BEAM_Z_M, DOOR_MEMBERS_MM["f4_roof"][1] / 1000.0
+    frame_f4 = STRUCTURE_FRAMES_M[3][0]
+    ax.add_patch(Rectangle((frame_f4 - width / 2, lo), width, hi - lo, fc=ORANGE, ec=NAVY, lw=0.8))
     z_ordinates(
         ax,
         [

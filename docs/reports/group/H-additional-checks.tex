@@ -78,7 +78,7 @@ Power in hover / in cruise on Mission~1 (kW) & 2,222 / 1,953 & 2,227 / 1,957\\
 Long-range cruise speed / maximum speed at 1,830~m (kt) & 163.5 / 188.0 & 163.3 / 187.6\\
 OEI hover margin, Mission~1 (kW) & 14 & 9\\
 OEI climb at the take-off safety speed (m/s) & 2.02 & 1.97\\
-Hover ceiling from engine power / from the tail rotor (m) & 2,912 / 979 & 2,895 / 961\\
+Hover ceiling with take-off power / from the tail rotor (m) & 2,912 / 979 & 2,895 / 961\\
 CG range in the missions (m) & 6.534--6.705 & 6.547--6.719\\
 Largest aft flapping & 6.2$^{\circ}$ & 6.0$^{\circ}$\\
 Fuel of the fleet per day (kg) & 43,302 & 43,399\\\bottomrule
@@ -112,7 +112,7 @@ The calculation does not cover the stability with speed, the damping, the motion
 \subsection{Cost Estimate in Dollars}\label{app:H.2}
 The Brief asks for cost factors and not for dollars \cite[p.~16]{BellVFS2026RFP}, so Table~\ref{tab:6-cost} is our cost result.
 Table~\ref{tab:H-cost} is an extra estimate that shows the order of magnitude. The price comes from the equation of Harris and Scully for the prices of
-helicopters in 1994 \cite[Eqs.~(7)--(8)]{HarrisScully1998}. Its inputs are the empty mass (14,118~lb), the take-off power of both engines at sea level
+helicopters in 1994 \cite[Eqs.~(7)--(8)]{HarrisScully1998}. Its inputs are the empty mass (14,118~lb), the uninstalled take-off power of both engines at sea level on a standard day
 (3,820~kW), the number of blades, two turbine engines and a retractable gear. We add 10~\% for optional equipment, the average of the same paper. Consumer prices rose by a
 factor of 2.17 from 1994 to 2025 \cite{BLSCPIU2025}. The fuel price is the average of 2025 for the U.S.\ Gulf Coast, 2.114~US\$ per US~gallon \cite{EIAJetFuel2025}.
 The maintenance cost, 937~US\$ per flight hour in 1994, comes from the cost model in NDARC \cite{Johnson2012NDARC}.
@@ -135,7 +135,7 @@ the real error can be larger. Crew, insurance, loss of value, finance, spare air
 \subsection{Landing Gear}\label{app:H.3}
 The gear has a nose wheel at $x=1.95$~m and two main wheels at $x=8.15$~m. The wheelbase is 6.20~m and the track is 3.70~m. All three legs swing 90$^{\circ}$ aft:
 the main wheels go into the sponsons behind the float packs, and the nose wheel goes under the cockpit floor. The estimated mass is 309~kg from the NDARC
-equation \cite[Sec.~19]{Johnson2012NDARC}, including the retraction. The largest static load on one main wheel is 37.4~kN.
+equation \cite[Sec.~19]{Johnson2012NDARC}, including the retraction. The largest static load on one main wheel is 37.3~kN, at the take-off of Mission~2 (Table~\ref{tab:C-cg}).
 
 \textbf{Layout.} Table~\ref{tab:H-gear} compares the tricycle gear with a tail-wheel gear. The tail wheel would tilt the cabin, load the main
 wheels more and move the sponsons with the fuel 2.25~m forward, away from the CG. The S-92, AW189 and H175 also have a nose wheel.
@@ -157,7 +157,7 @@ Change for a nearly level floor (3$^{\circ}$) & None & Tail leg 0.73~m longer\\\
 n_g=\frac{1}{\eta}\left[\frac{h}{d}+1-L\right]=\frac{1}{0.80}\left[\frac{0.203}{0.25}+1-\frac{2}{3}\right]=1.43 ,\label{eq:H-drop}
 \end{equation}
 where $h$ is the drop height and $L$ the rotor lift divided by the weight. The efficiency is the low end of 80 to 90~\% for such struts \cite{PolyULandingGear}. The load on one main wheel is then about
-54~kN. The drop hits the ground at 2.0~m/s, more than twice the 0.91~m/s that the Brief allows for a landing with one engine. The stroke of 0.25~m is therefore reasonable. In the higher drop the rotor carries the full weight and the
+53~kN. The drop hits the ground at 2.0~m/s, more than twice the 0.91~m/s that the Brief allows for a landing with one engine. The stroke of 0.25~m is therefore reasonable. In the higher drop the rotor carries the full weight and the
 load factor is 1.52. Tyres, side loads, the lowering of the gear in an emergency and the lag motion of the blades on the ground (ground resonance) are open.
 
 \subsection{Cockpit, Avionics and Hydraulic Masses}\label{app:H.4}
@@ -167,7 +167,7 @@ emergency transmitter; the other items are our choice. No supplier is selected.
 \begin{table}[!htbp]\centering\small\caption{Cockpit and avionics equipment.}\label{tab:H-avionics}
 \begin{tabularx}{\linewidth}{L{34mm}Y}\toprule
 Function & Equipment\\\midrule
-Displays & Four displays, two for each pilot (flight and navigation data); separate standby instruments for attitude, speed and altitude\\
+Displays & Four displays, two for each pilot (flight and navigation data); one separate standby instrument for attitude, speed and altitude\\
 Navigation & Two satellite navigation receivers with flight management systems; weather radar\\
 Flight control & Automatic flight control in four axes, with coupled approach and hover hold\\
 Warning & Terrain warning (HTAWS) and traffic warning (TCAS)\\
@@ -181,7 +181,7 @@ rest is 98.9~kg for the boosted controls, 53.2~kg for the other controls, 53.3~k
 system of the landing gear, 20.1~kg, is part of the gear mass.
 
 \subsection{Main Frames of the Fuselage}\label{app:H.5}
-Ten frames carry the concentrated loads into the shell (Table~\ref{tab:H-frames}). Only the frame around the door at F4 has a first size (Table~\ref{tab:B-door}).
+Ten main frames (Table~\ref{tab:H-frames}) and the door-edge frame F4A at $x=6.75$~m carry the concentrated loads into the shell. Only the frame around the door at F4 has a first size (Table~\ref{tab:B-door}).
 
 \begin{table}[!htbp]\centering\small\caption{Main frames of the fuselage.}\label{tab:H-frames}
 \begin{tabularx}{\linewidth}{lrY@{\hspace{8mm}}lrY}\toprule
@@ -203,7 +203,7 @@ Mast tilt & Largest aft flapping & Highest pitch in hover & Pitch at 135~kt\\\mi
 0$^{\circ}$ & 3.9$^{\circ}$ & +0.1$^{\circ}$ & \textminus7.2$^{\circ}$\\
 2$^{\circ}$ & 4.9$^{\circ}$ & +1.3$^{\circ}$ & \textminus6.2$^{\circ}$\\
 4.5$^{\circ}$, \textbf{adopted} & 6.2$^{\circ}$ & +2.9$^{\circ}$ & \textminus4.9$^{\circ}$\\
-6$^{\circ}$ & 7.0$^{\circ}$ & +3.8$^{\circ}$ & \textminus4.1$^{\circ}$\\\bottomrule
+6$^{\circ}$ & 6.9$^{\circ}$ & +3.8$^{\circ}$ & \textminus4.1$^{\circ}$\\\bottomrule
 \end{tabularx}\end{table}
 
 \textbf{Calculation grid.} The rotor model divides the blade into 42 radial and 96 angular steps. Half or twice as many steps change the power in hover and at 145~kt by less than 0.02~\%, so the
@@ -235,7 +235,7 @@ remove it, each on its own. The fuel flow is the only one that also costs a pass
  & Take-off & Mission~2 margin & OEI hover\\
 Changed input & mass (kg) & with 10 pax (kg) & margin (kW)\\\midrule
 None (design) & 9,670 & +59 & +14\\
-\textbf{Fuel flow of the class at part power ($\times$ 1.11)} & +168 & \textbf{\textminus11} & \textbf{\textminus21}\\
+\textbf{Fuel flow of the class at part power (+11.2~\%), with larger fuel pipes} & +168 & \textbf{\textminus11} & \textbf{\textminus21}\\
 \textbf{Induced power factor in hover +5~\%} & 0 & +59 & \textbf{\textminus72}\\
 \textbf{Hover download 7~\% instead of 5~\%} & 0 & +59 & \textbf{\textminus39}\\
 \textbf{Profile drag of the blades $C_{D0}$ +10~\%} & +24 & +47 & \textbf{\textminus27}\\
@@ -247,6 +247,7 @@ None (design) & 9,670 & +59 & +14\\
 Drag area +10~\% & +32 & +39 & +8\\\bottomrule
 \end{tabularx}\end{table}
 
+The first change uses 11.2~\%, slightly more than the 11.1~\% of Table~\ref{tab:E-fuel}, and it also makes the fuel pipes larger. Its take-off mass is therefore slightly higher than in that table.
 Errors can also come together. More margin needs a lower approach mass, a larger rotor or a higher 30-second rating.
 
 \textbf{Category~A take-off.} We also changed the team values of the two take-off procedures (accelerations, climb rates, speeds and heights) in 14~ways, one at a time. With the 30-second rating of the Brief every take-off from the helideck still

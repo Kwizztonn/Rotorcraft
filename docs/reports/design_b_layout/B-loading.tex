@@ -1,0 +1,88 @@
+\FloatBarrier
+\section{Loading and Balance Tables}\label{app:B}
+
+This appendix gives the input stations and the detailed results behind Chapters~\ref{sec:5} and~\ref{sec:6}. The masses and stations are in Table~\ref{tab:B-groups}, the loading cases in Table~\ref{tab:B-cases}, the fuel burn in Table~\ref{tab:B-burn} and the sponson contents in Table~\ref{tab:B-boxes}. Table~\ref{tab:B-door} sizes the door surround of Fig.~\ref{fig:door_surround}. The mass groups have $y=0$, because the model treats the empty aircraft as symmetric.
+
+\begin{table}[!htbp]\centering\small
+\caption{Mass groups and loads with stations and longitudinal moment about the nose. The heights of the first five groups and of the fuel come from the drawing; the other heights are team estimates.}\label{tab:B-groups}
+\begin{tabularx}{\linewidth}{Yrrrrr}\toprule
+Item & Mass (kg) & $x$ (m) & $y$ (m) & $z$ (m) & Moment (kg\,m)\\\midrule
+Fuselage, sponsons, boom, empennage & 1,263.7 & 7.055 & 0 & 1.87 & 8,916\\
+Main rotor blades and hub & 804.6 & 6.85 & 0 & 4.55 & 5,511\\
+Tail rotor and hub & 67.7 & 17.42 & 0 & 3.10 & 1,179\\
+Gearboxes, shafts, brake, mast tube & 1,006.4 & 7.70 & 0 & 3.50 & 7,749\\
+Two engines and installation & 693.1 & 7.35 & 0 & 3.55 & 5,094\\
+Landing gear & 304.5 & 7.02 & 0 & 0.53 & 2,137\\
+Fuel system & 164.2 & 6.80 & 0 & 1.02 & 1,117\\
+Flight controls and hydraulics & 349.1 & 6.42 & 0 & 2.10 & 2,241\\
+Avionics, electrical, APU, wiring & 489.9 & 5.35 & 0 & 1.70 & 2,621\\
+Cabin, seats, doors, furnishing & 570.0 & 5.60 & 0 & 1.65 & 3,192\\
+Offshore kits, emergency equipment & 385.0 & 7.10 & 0 & 1.50 & 2,734\\
+Maturity allowance & 165.0 & 6.85 & 0 & 1.80 & 1,130\\\midrule
+Empty aircraft & 6,263.2 & 6.965 & 0 & 2.543 & 43,621\\\midrule
+Two pilots & 181.4 & 2.10 & $\pm$0.55 & 1.82 & 381\\
+Passenger, mean of the 16 seats & 102.0 & 5.135 & $\pm$0.48, $\pm$0.94 & 1.84 & 524\\
+Baggage of one passenger & 13.6 & 8.52 & up to 0.40 & 1.55 & 116\\
+Fuel for M1, both cells & 1,162.2 & 6.635 & $\pm$1.775 & 1.07 & 7,711\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Loading cases. ``Front'' and ``aft'' name the rows that ten passengers fill first. $R_n$ is the static nose-gear load of Eq.~(\ref{eq:5-nose}).}\label{tab:B-cases}
+\begin{tabularx}{\linewidth}{Yrrrrr}\toprule
+Case & Mass (kg) & Fuel (kg) & $x_{\mathrm{CG}}$ (m) & $z_{\mathrm{CG}}$ (m) & $R_n$ (kN)\\\midrule
+Empty aircraft & 6,263.2 & 0 & 6.965 & 2.543 & 11.7\\
+Empty aircraft and crew & 6,444.6 & 0 & 6.828 & 2.523 & 13.5\\
+Minimum flight mass & 6,727.2 & 282.6 & 6.820 & 2.462 & 14.2\\
+Crew and full M2 fuel, no passengers & 8,300.3 & 1,855.8 & 6.785 & 2.198 & 17.9\\
+M1 take-off, 16 passengers & 9,456.3 & 1,162.2 & 6.551 & 2.204 & 23.9\\
+M1 landing on the FPSO & 9,048.6 & 754.4 & 6.547 & 2.255 & 22.9\\
+M1 on deck, passengers out, bags in & 7,416.6 & 754.4 & 6.858 & 2.346 & 15.2\\
+M1 on deck, bags out, passengers in & 8,831.0 & 754.4 & 6.498 & 2.272 & 23.1\\
+M1 end of reserve & 8,294.2 & 0 & 6.539 & 2.363 & 21.1\\
+M2 take-off, front & 9,456.3 & 1,855.8 & 6.565 & 2.150 & 23.7\\
+M2 take-off, aft & 9,456.3 & 1,855.8 & 6.699 & 2.150 & 21.7\\
+M2 landing on the FPSO, front & 8,734.2 & 1,133.6 & 6.559 & 2.239 & 22.0\\
+M2 landing on the FPSO, aft & 8,734.2 & 1,133.6 & 6.704 & 2.239 & 20.0\\
+M2 end of reserve, front & 7,691.1 & 90.5 & 6.548 & 2.398 & 19.5\\
+M2 end of reserve, aft & 7,691.1 & 90.5 & 6.714 & 2.398 & 17.5\\
+12 passengers in rows 1 to 3, reserve fuel & 8,114.4 & 282.6 & 6.533 & 2.349 & 20.8\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{CG during fuel burn. The value is at the end of each phase; $y_{\mathrm{CG}}$ is the largest offset with seats, baggage and fuel difference on one side.}\label{tab:B-burn}
+\begin{tabularx}{\linewidth}{Yrrrrrrr}\toprule
+ & \multicolumn{3}{c}{M1, 16 passengers} & \multicolumn{4}{c}{M2, 10 passengers}\\\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+Phase & Fuel (kg) & $x_{\mathrm{CG}}$ (m) & $z_{\mathrm{CG}}$ (m) & Fuel (kg) & $x_{\mathrm{CG}}$ (m) & $y_{\mathrm{CG}}$ (m) & $z_{\mathrm{CG}}$ (m)\\\midrule
+Before take-off & 1,162.2 & 6.551 & 2.204 & 1,855.8 & 6.565 to 6.699 & 0.057 & 2.150\\
+Climb outbound & 1,119.1 & 6.551 & 2.209 & 1,812.7 & 6.564 to 6.699 & 0.065 & 2.155\\
+Cruise outbound & 849.0 & 6.548 & 2.243 & 1,227.3 & 6.559 to 6.703 & 0.081 & 2.227\\
+FPSO landing & 754.4 & 6.547 & 2.255 & 1,133.6 & 6.559 to 6.704 & 0.082 & 2.239\\
+FPSO take-off & 677.4 & 6.546 & 2.265 & 1,056.6 & 6.558 to 6.705 & 0.082 & 2.250\\
+Cruise return & 386.4 & 6.543 & 2.305 & 464.6 & 6.552 to 6.710 & 0.088 & 2.336\\
+Airport landing & 293.1 & 6.542 & 2.319 & 373.1 & 6.551 to 6.711 & 0.089 & 2.351\\
+Alternate, 50 km & 196.2 & 6.541 & 2.333 & 278.3 & 6.550 to 6.712 & 0.091 & 2.366\\
+Final reserve, 30 min & 0.0 & 6.539 & 2.363 & 90.5 & 6.548 to 6.714 & 0.091 & 2.398\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Boxes inside each sponson, in order from front to rear. Both sides are alike.}\label{tab:B-boxes}
+\begin{tabularx}{\linewidth}{Yllll}\toprule
+Item & $x$ (m) & $\pm y$ (m) & $z$ (m) & Capacity against need\\\midrule
+Sponson shell & 4.70 to 10.00 & 1.40 to 2.15 & 0.62 to 1.52 & --\\
+Fuel cell & 5.45 to 7.82 & 1.43 to 2.12 & 0.65 to 1.49 & 1,202 L against 1,139 L\\
+Packed sponson float & 7.82 to 8.09 & 1.43 to 2.12 & 0.65 to 1.49 & 154 L against 149 L\\
+Gas bottle, 207 bar & 8.10 to 8.43 & 1.46 to 2.09 & 1.13 to 1.46 & 37.7 L against 35.0 L\\
+Main wheel, retracted & 8.60 to 9.20 & centre 1.85 & 0.75 to 1.35 & bay 1.48 m against 1.38 m\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Door-surround members in 7050-T7451 aluminium (yield strength 434~MPa \cite{Alro7050}) at ultimate load. The section is depth $\times$ cap width $\times$ cap thickness $\times$ web thickness. The beams are roof beams. The last column is the lowest margin of safety.}\label{tab:B-door}
+\begin{tabularx}{\linewidth}{Ylrrrrrr}\toprule
+Member & Section (mm) & No. & Moment (kN\,m) & Axial (kN) & Shear (kN) & Mass (kg) & Margin\\\midrule
+Door header & 180$\times$60$\times$18$\times$5 & 2 & 63.0 & 56.5 & 154.8 & 15.5 & 0.12\\
+Door sill & 150$\times$40$\times$6$\times$3 & 2 & 6.9 & 56.5 & 14.5 & 4.8 & 0.37\\
+F4 roof beam & 200$\times$90$\times$26$\times$7 & 1 & 157.6 & 0 & 242.4 & 35.6 & 0.12\\
+F4A, F5 beam & 120$\times$60$\times$14$\times$6 & 2 & 32.3 & 0 & 140.3 & 33.6 & 0.14\\
+F4A, F5 legs & 80$\times$60$\times$7$\times$3 & 4 & 6.9 & 140.3 & 8.5 & 22.0 & 0.11\\\midrule
+Total & & & & & & 111.5 & \\\bottomrule
+\end{tabularx}\end{table}

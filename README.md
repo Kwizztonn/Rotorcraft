@@ -1,15 +1,22 @@
 # Rotorcraft — Team 3 offshore rotorcraft sizing (UUM 527E)
 
 Preliminary-design calculations for the Bell/VFS 44th Student Design Competition
-offshore crew-transfer rotorcraft, and the generator of the two course reports.
+offshore crew-transfer rotorcraft, and the generator of the course reports.
 The numbers and figures of the reports and the slide decks come from this package.
+
+**The final design is Design B** (2 × RTM322-01/9A, rotor Ø17.16 m, MGW 9,456 kg; ADR 0038). It hovers on one engine with the
+30-second rating of the Brief and with that of the type certificate. The first design, Rev4.0 (2 × CT7-8A6, rotor Ø16.40 m,
+MGW 9,670 kg), stays as the reserve. The constants in `common/constants.py` are those of Rev4.0; `scripts/design_b.py` replaces
+them for Design B in its own process.
 
 ## Quick start
 
 ```bash
 pip install -e ".[dev]"
 python -m rotorcraft.app.cli all      # calculations (~4 min) + figures + geometry + CAD doc + reports + decks
-python -m rotorcraft.app.cli report   # group and two individual reports (PDF) + LaTeX ZIP -> output/reports
+python scripts/design_b.py            # review, input audit and stabiliser study of Design B -> output/design_b, assets/design_b.json
+python scripts/design_b_drawings.py   # figures, CAD package and 3D pictures of Design B -> assets/design_b, output/design_b
+python -m rotorcraft.app.cli report   # all reports (PDF) + LaTeX ZIP -> output/reports
 python -m rotorcraft.app.cli cad      # CAD drawings DOCX + dimension PPTX (mm, geometry only) + CSV -> output/cad (copy: deliverables/cad; export the PDF from the DOCX by hand)
 node viz/render/render_blocks.js      # optional: re-render assets/renders (team3_* read the geometry)
 pytest                                # all tests (pytest -m "not slow": fast subset)
@@ -23,13 +30,24 @@ Outputs go to `output/` (git-ignored): `review.json`, `figures/` (each figure as
 
 **Reports.** The LaTeX sources are in `docs/reports/`; names, student numbers and dates of the cover are
 in `docs/reports/details.tex`. The `report` step needs `latexmk` and `biber` (TeX Live) on the PATH. It uses
-the figures of the `figures` and `cad` steps, so run these first. It writes the PDFs
-(three course reports and `Team3_Aero_Check.pdf`, the internal check of ADR 0029, and
-`Team3_Engine_Alternative_Report.pdf`, the study of ADR 0036) and
+the figures of the `figures` and `cad` steps, so run these first. It writes the PDFs and
 `Team3_Reports_LaTeX.zip` (opens in Overleaf) to `output/reports/` and stops on a missing figure or an
 undefined reference.
 
-**Decks.** The CAD deck `deliverables/cad/Team3_CAD_Dimensions_Rev4.0.pptx` (`cad` step) shows the present design, Rev4.0. The other decks in
+| Report | Folder in `docs/reports/` | Copy in `deliverables/` |
+|---|---|---|
+| Group report of the final design | `design_b/` | `Team3_Design_B_Report.pdf` |
+| Individual report, Configuration and Layout | `design_b_layout/` | `Team3_Design_B_Layout_Report.pdf` |
+| Individual report, Performance | `design_b_performance/` | `Team3_Design_B_Performance_Report.pdf` |
+| Group report and both individual reports of the reserve, Rev4.0 | `group/`, `individual/`, `performance/` | `reserve_rev4.0/` |
+| Internal check of the aerodynamics (ADR 0029) and engine study (ADR 0036) | `Team3_Aero_Check.tex`, `alternative/` | `Team3_Aero_Check.pdf`, `Team3_Engine_Alternative_Report.pdf` |
+
+**Design B.** `scripts/design_b.py` holds its inputs. `scripts/design_b_drawings.py` needs the results of that script and draws every
+picture of the three Design B reports; its CAD package goes to `output/design_b/cad` (copy: `deliverables/cad_design_b`).
+`scripts/design_comparison.py` writes the numbers of Chapter 10 of the group report, `scripts/report_extras.py` the numbers that
+the review does not hold (`assets/report_extras.json`, both designs).
+
+**Decks.** No deck shows Design B. The CAD deck `deliverables/cad/Team3_CAD_Dimensions_Rev4.0.pptx` (`cad` step) shows Rev4.0. The other decks in
 `deliverables/` still show Rev3.9 (ADR 0037). `Team3_Design_Review_Rev3.pptx` is a build output (`deck` step, needs `pandoc` for the native
 Office Math equations). `Team3_Ara_Sunum_Rev3.10.pptx`, `Team3_Final_Sunum_Rev2.2.pptx` and
 `Team3_Aero_Performance_5min.pptx` are the team's own files, edited in place: a changed number must be corrected
@@ -50,21 +68,21 @@ CAD package (copy: `deliverables/cad_engine_alternative`). The `report` step bui
 **Notebook.** `deliverables/PDF_Markdown.ipynb` is a Colab notebook that turns textbook PDFs into Markdown with
 LaTeX equations.
 
-## Baseline (Rev4.0, ADR 0021, 0034 and 0037)
+## Baseline (ADR 0021, 0034, 0037 and 0038)
 
-| Item | Value |
-|---|---|
-| MGW / empty mass / usable fuel | 9,669.5 kg / 6,403.8 kg / 1,928.4 kg (2,367 L needed, 2 × 1,202 L sponson cells) |
-| Empty mass | AFDD group equations (NDARC §19), team budget as scenario |
-| Main rotor | Ø16.40 m, 6 blades, 244 rpm, c_e 0.49 m, −18° twist, taper 0.68, 20° swept 20° anhedral tip, UH-60A airfoil layout, mast 4.5° fwd, hub 4.55 m above ground |
-| Tail rotor | Ø3.38 m, 4 blades, 1,200 rpm |
-| Engines | 2 × CT7-8A6, −4.5 % installation, lecture power lapse (0.930 at SL ISA+15); installed MCP 3,083 kW, TOP 3,391 kW, OEI 30 s 2,112 kW |
-| Fuel law | CT7 family MCP fuel flow (GE, 0.452 lb/shp-h) with the NDARC RPTEM part-load shape, referred form |
-| Engine cowling / stabiliser | 2.60 m wide, top at 4.00 m / 4.0 m² (ADR 0037) |
-| Flat-plate area | 2.92 m² (Prouty Ch. 4 build-up, ADR 0020) |
-| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +59.2 kg; cruise at V_LRC 163.5 kt |
-| Hover at MGW | 2,222 kW installed with 5 % download; OEI hover margin at the M1 approach mass +13.5 kW (0.6 %) |
-| D-value / approach mass / FPSO deck touchdown | 20.10 m / 9,254 and 8,923 kg / 9,238 and 8,907 kg (M1 / M2) |
+| Item | Design B (final) | Rev4.0 (reserve, constants of the package) |
+|---|---|---|
+| MGW / empty mass / usable fuel | 9,456.3 kg / 6,263.2 kg / 1,855.8 kg (2,278 L in the same cells) | 9,669.5 kg / 6,403.8 kg / 1,928.4 kg (2,367 L needed, 2 × 1,202 L sponson cells) |
+| Empty mass | same equations | AFDD group equations (NDARC §19), team budget as scenario |
+| Main rotor | Ø17.16 m, 6 blades, 232 rpm, c_e 0.43 m, −20° twist, same taper, tip, airfoils and mast | Ø16.40 m, 6 blades, 244 rpm, c_e 0.49 m, −18° twist, taper 0.68, 20° swept 20° anhedral tip, UH-60A airfoil layout, mast 4.5° fwd, hub 4.55 m above ground |
+| Tail rotor | same, tail arm 10.57 m | Ø3.38 m, 4 blades, 1,200 rpm |
+| Engines | 2 × RTM322-01/9A with C3098, same losses; installed MCP 2,861 kW, TOP 3,147 kW, OEI 30 s 1,960 kW (Brief) and 1,957 kW (certificate) | 2 × CT7-8A6, −4.5 % installation, lecture power lapse (0.930 at SL ISA+15); installed MCP 3,083 kW, TOP 3,391 kW, OEI 30 s 2,112 kW |
+| Fuel law | same family law with the MCP of the RTM322 | CT7 family MCP fuel flow (GE, 0.452 lb/shp-h) with the NDARC RPTEM part-load shape, referred form |
+| Engine cowling / stabiliser | same | 2.60 m wide, top at 4.00 m / 4.0 m² (ADR 0037) |
+| Flat-plate area | 2.92 m² | 2.92 m² (Prouty Ch. 4 build-up, ADR 0020) |
+| M1 / M2 | 16 pax, reserve 0.0 kg / 10 pax, reserve +90.5 kg; cruise at V_LRC 159.5 kt | 16 pax, reserve 0.0 kg / 10 pax, reserve +59.2 kg; cruise at V_LRC 163.5 kt |
+| Hover at MGW | 2,058 kW installed; OEI hover margin at the M1 approach mass +11 kW (Brief) and +9 kW (certificate) | 2,222 kW installed with 5 % download; OEI hover margin at the M1 approach mass +13.5 kW (0.6 %) |
+| D-value / approach mass / FPSO deck touchdown | 20.85 m / 9,064 and 8,749 kg / 9,049 and 8,734 kg (M1 / M2) | 20.10 m / 9,254 and 8,923 kg / 9,238 and 8,907 kg (M1 / M2) |
 
 Every value and assumption, with its source and status, is listed in `docs/assumptions.md`;
 the inputs without a source and their checks are in `docs/input-audit.md`.
@@ -88,8 +106,9 @@ src/rotorcraft/
            layout drawings), equations (LaTeX -> OMML), deck on the ITU template (7 sections + backup),
            team deck re-framed in the review format (team_deck), CAD dimension DOCX + PPTX (cad_doc, cad_deck),
            LaTeX reports (report)
-tests/     physics benchmarks, invariants, Rev4.0 golden values (Rev2 aero goldens kept)
-assets/    renders, team-deck layout images and book figures (cited on the slides)
+scripts/   Design B, its drawings, the comparison, report numbers, input audit, stabiliser and engine studies, check scripts
+tests/     physics benchmarks, invariants, golden values of Rev4.0 (Rev2 aero goldens kept) and Design B
+assets/    results and pictures of Design B (design_b/), renders, team-deck layout images and book figures (cited on the slides)
 viz/       Sunumatik three.js rotorcraft kit (Drive copy) and the headless block renders (viz/README.md)
 templates/ ITU course template (13.333 x 7.5 in, theme font Calibri)
 docs/      references.bib, reports/ (LaTeX), adr/, specs/, assumptions.md, input-audit.md, chapter_audit.md
@@ -124,4 +143,4 @@ lecture power lapse, drops the tip masses and leaves the §2.5 rotor-dynamics ta
 fan plot) out of scope (ADR 0008). A cross-check against Johnson Ch. 8, Leishman Ch. 5 and
 Prouty Ch. 10 passes; the tail-rotor hub moved up to 3.10 m and a tail bumper gives an 8.3°
 tail-down angle with rigid gear (ADR 0009, 0010). The performance chapters (Seddon Ch. 7,
-Johnson Ch. 7, Prouty Ch. 2-3, Leishman Ch. 5-6) agree with the model (`docs/assumptions.md` §9); point performance and a fleet empty-mass check follow Lecture 8 and the Systems lecture (ADR 0011). Rev3.4 adopts a 20° swept, 20° anhedral tip, adds the hydraulics and ditching slides, and closes the round-9 open items as far as sources allow (ADR 0012). Rev3.8 moves the fuel into sponson cells after the 17 Dec review (ADR 0019) and replaces the team flat-plate area with a Prouty Ch. 4 component build-up, f = 2.82 m² (ADR 0020). Rev3.9 uses 5 % hover download instead of 3 % and takes the mass heights from the drawing (ADR 0034). Rev4.0 draws the cowling around the real engine envelope, slows the rotor to 244 rpm and enlarges the stabiliser to 4.0 m² (ADR 0037). The Rev2 aerodynamics are still checked by golden tests.
+Johnson Ch. 7, Prouty Ch. 2-3, Leishman Ch. 5-6) agree with the model (`docs/assumptions.md` §9); point performance and a fleet empty-mass check follow Lecture 8 and the Systems lecture (ADR 0011). Rev3.4 adopts a 20° swept, 20° anhedral tip, adds the hydraulics and ditching slides, and closes the round-9 open items as far as sources allow (ADR 0012). Rev3.8 moves the fuel into sponson cells after the 17 Dec review (ADR 0019) and replaces the team flat-plate area with a Prouty Ch. 4 component build-up, f = 2.82 m² (ADR 0020). Rev3.9 uses 5 % hover download instead of 3 % and takes the mass heights from the drawing (ADR 0034). Rev4.0 draws the cowling around the real engine envelope, slows the rotor to 244 rpm and enlarges the stabiliser to 4.0 m² (ADR 0037). Design B keeps these changes and takes an engine whose certificate allows the hover on one engine, with a larger and slower rotor (ADR 0036, 0038). The Rev2 aerodynamics are still checked by golden tests.

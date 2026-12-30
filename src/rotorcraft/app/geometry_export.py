@@ -5,8 +5,9 @@ chords and hover collective), so the renders in ``assets/renders/team3_*.png``
 show the same aircraft as the drawings and the weight model. Coordinates:
 x aft from the nose, y to starboard, z up from the ground line.
 
-The file also holds "flow": speed, fuselage pitch and streamlines [[x, y, z, Cp], ...] of the
-potential flow in cruise (``app.figures_flow``), on both sides of the body.
+The file also holds "floats", the inflated floats of ``core.ditching``, and "flow": speed,
+fuselage pitch and streamlines [[x, y, z, Cp], ...] of the potential flow in cruise
+(``app.figures_flow``), on both sides of the body.
 """
 
 import math
@@ -60,6 +61,8 @@ from rotorcraft.common.constants import (
     MR_TIP_SWEEP_DEG,
     MR_TWIST_DEG,
     NOSE_FLOAT_X_M,
+    NOSE_FLOAT_Y_M,
+    NOSE_FLOAT_Z_M,
     NOSE_GEAR_TRUNNION_Z_M,
     PILOT_SEAT_Y_M,
     SEAT_COLUMN_Y_M,
@@ -67,6 +70,9 @@ from rotorcraft.common.constants import (
     SEAT_ROW_X_M,
     SEAT_WIDTH_M,
     SPONSON_BOX_M,
+    SPONSON_FLOAT_X_M,
+    SPONSON_FLOAT_Y_M,
+    SPONSON_FLOAT_Z_M,
     SPONSON_SKIN_X_M,
     TAIL_ARM_M,
     TAIL_BLADES,
@@ -94,7 +100,7 @@ from rotorcraft.core.skin import body_skin, cowling_skin, sponson_skin
 from rotorcraft.io.airfoils import airfoil_loop
 from rotorcraft.io.results import write_json
 
-__all__ = ["blade_stations", "geometry_dict", "write_geometry"]
+__all__ = ["blade_stations", "floats_dict", "geometry_dict", "write_geometry"]
 
 _TWIST_REFERENCE = 0.75  # r/R where the blade pitch equals the hover collective
 _STATIONS = (0.30, 0.60, 0.70, MR_TAPER_START, 0.95, 0.975, 1.0)
@@ -233,7 +239,27 @@ def _flow(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def floats_dict(ditching: dict[str, Any]) -> dict[str, Any]:
+    """Inflated floats (m): x range, lateral station, centre height and diameter."""
+    return {
+        "nose": {
+            "x": NOSE_FLOAT_X_M,
+            "y": NOSE_FLOAT_Y_M,
+            "z": NOSE_FLOAT_Z_M,
+            "d": ditching["nose_diameter_m"],
+        },
+        "sponson": {
+            "x": SPONSON_FLOAT_X_M,
+            "y": SPONSON_FLOAT_Y_M,
+            "z": SPONSON_FLOAT_Z_M,
+            "d": ditching["sponson_diameter_m"],
+        },
+        "waterline_z": SPONSON_FLOAT_Z_M + 0.5 * ditching["sponson_diameter_m"],
+    }
+
+
 def write_geometry(data: dict[str, Any], path: Path) -> Path:
-    """Write :func:`geometry_dict` with the cruise streamlines to ``path`` and return it."""
-    write_json({**geometry_dict(data), "flow": _flow(data)}, path)
+    """Write :func:`geometry_dict` with the floats and the cruise streamlines to ``path``."""
+    extra = {"floats": floats_dict(data["ditching"]), "flow": _flow(data)}
+    write_json({**geometry_dict(data), **extra}, path)
     return path

@@ -118,7 +118,7 @@ def _front(ax: Axes) -> None:
     note(ax, 0, lo - 0.1, "F4 roof beam", RED, bbox=None)
     note(ax, 0, 2.1, "no F4\nside legs:\nopen door", GREY, bbox=None)
     note(ax, 0, _FLOOR - 0.22, "F4 lower part", RED, bbox=None)
-    dim(ax, (0.6, _FLOOR), (0.6, lo), mm(lo - _FLOOR))
+    dim(ax, (0.6, _FLOOR), (0.6, lo), f"headroom {mm(lo - _FLOOR)}")
     parts = ((MGB_MOUNT_Y_M, hi), (DOOR_HEADER_Y_M, _HEAD), (DOOR_FRAME_LEG_Y_M, low))
     x_ordinates(ax, [(s * y, z, "y") for s in (-1, 1) for y, z in parts], base=0.85)
 

@@ -19,7 +19,20 @@ from typing import Any
 from design_b import FULL, ROOT, set_constants
 
 PICTURES = ROOT / "assets" / "design_b"
-RENDERS = ("team3_exterior", "team3_aft", "team3_top", "team3_cutaway", "team3_blade")
+RENDERS = (
+    "team3_exterior",
+    "team3_aft",
+    "team3_top",
+    "team3_cutaway",
+    "team3_blade",
+    "team3_fuel",
+    "team3_hydraulic",
+    "team3_controls",
+    "team3_cockpit",
+    "team3_gear_down",
+    "team3_gear_up",
+    "team3_ditching",
+)
 FIGURES_USED = (
     "body_flow",
     "cabin_section",
@@ -41,6 +54,7 @@ FIGURES_USED = (
     "point",
     "power_curve",
     "radius_payload",
+    "seating_m2",
     "specific_range",
     "speed_altitude",
     "stall",

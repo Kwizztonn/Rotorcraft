@@ -28,7 +28,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Value | Status | Note |
 |---|---|---|
 | ISA+15 °C for every segment | RFP §2.3 | |
-| Passenger 115.6 kg with baggage; crew 2 × 90.7 kg | RFP §2.3 | the Table XX footnote adds to 115.9 kg (102.3 + 13.6); we keep 115.6 and split it 102.0 + 13.6 |
+| Passenger 115.6 kg with baggage; crew 2 × 90.7 kg | RFP §2.3 | the Table XX footnote adds to 115.7 kg (102.1 + 13.6); we keep 115.6 and split it 102.0 + 13.6 |
 | M1 16 pax, 193 km; M2 362 km, most pax that fit | RFP §2.3 | M2 flies 10 pax |
 | Cruise 1,830 m, reserve 915 m; descent 120 KTAS at 152 m/min | RFP §2.3 | |
 | 1 min TOP per take-off/landing; 15 min at 10 % MCP on the FPSO | RFP §2.3 | |

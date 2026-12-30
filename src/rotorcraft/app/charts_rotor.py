@@ -95,6 +95,8 @@ def fig_hover(d: Data, path: Path) -> Path:
     cp = hover_cp(ct, d["hover"]["sigma_e"])
     pts = d["trades"]["rpm"]
     pct, pcp = np.array([p["ct"] for p in pts]), np.array([p["cp"] for p in pts])
+    rpm = [p["rpm"] for p in pts]
+    bemt = f"BEMT, {min(rpm):.0f}-{max(rpm):.0f} rpm"
     fig = new(1, 2, horizontal_spacing=0.14)
     curves = (
         (cp * 1e3, pcp * 1e3, d["hover"]["cp"] * 1e3),
@@ -119,7 +121,7 @@ def fig_hover(d: Data, path: Path) -> Path:
                 x=pct * 1e3,
                 y=points,
                 mode="markers",
-                name="BEMT, 230-262 rpm",
+                name=bemt,
                 marker={"size": 10, "color": BLUE},
                 showlegend=col == 1,
             ),

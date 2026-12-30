@@ -10,7 +10,7 @@ Table~\ref{tab:3-inputs} lists the inputs; no test of this aircraft confirms the
 Input & Value & Type & Source or reason\\\midrule
 Deck limit with rotors turning & 20.88~m & R & \cite{BellVFS2026RFP}\\
 Air density $\rho$ & 1.164 / 0.971~kg/m$^3$ & R & Sea level / 1,830~m (cruise)\\
-Hover download & 5~\% of weight & E & Drawn plan area gives 4.1 to 4.6~\%; same input as the main design (method: \cite[Ch.~4]{Prouty1990})\\
+Hover download & 5~\% of weight & E & Drawn plan area gives 4.1 to 4.6~\%; same input as Rev.~4.0 (method: \cite[Ch.~4]{Prouty1990})\\
 Induced power factor $\kappa$ & 1.16 in forward flight & E & 1.15--1.25 \cite[Sec.~5.4]{Leishman2006}\\
 Section drag $C_d$ & $0.0095+0.011\,C_l^2$ & E & Wave drag is added above $M_{dd}$\\
 Section $C_{l,\max}$ and $M_{dd}$ & Table~\ref{tab:D-airfoil} & P & Tunnel data \cite{Bousman2003}\\
@@ -20,11 +20,11 @@ Accessory power $P_{acc}$ & 45~kW & E & Section~\ref{sec:5.4}\\\bottomrule
 \end{tabularx}\end{table}
 
 The airfoil limits are the maximum lift coefficient $C_{l,\max}$ and the drag-divergence Mach number $M_{dd}$. Hover uses blade element momentum theory (BEMT) and level flight uses a blade-element trim with linear inflow
-\cite[Ch.~3--4]{Leishman2006}. The blade has 42 radial and 96 azimuth stations; twice as many stations change the power by less than
-0.1~\%. Dynamic stall, blade bending and wake interaction are not modelled.
+\cite[Ch.~3--4]{Leishman2006}. The blade has 42 radial and 96 azimuth stations; twice as many stations change the hover power by less than
+0.02~\% (Appendix~\ref{app:H.6}). Dynamic stall, blade bending and wake interaction are not modelled.
 
 \subsection{Main Rotor Sizing}\label{sec:3.2}
-The main rotor has six blades and a diameter of 17.16~m (Table~\ref{tab:3-rotor}). It is larger, slower and has narrower blades than the rotor of the main design.
+The main rotor has six blades and a diameter of 17.16~m (Table~\ref{tab:3-rotor}). It is larger, slower and has narrower blades than the rotor of Rev.~4.0.
 
 \begin{table}[!htbp]\centering\small
 \caption{Main rotor at MGW, sea level, ISA$+15\,^{\circ}$C.}\label{tab:3-rotor}
@@ -54,12 +54,12 @@ Rotor (radius, speed, chord, twist) & MGW & \multicolumn{2}{c}{Margin (kW)} & St
 240~rpm & 9,484 & \textminus20 & \textminus23 & 0.885 & yes & two\\
 Chord 0.40~m & 9,372 & +51 & +49 & 1.072 & yes & two\\
 Twist \textminus18$^{\circ}$ & 9,452 & +16 & +13 & 1.022 & yes & two\\
-Radius 8.40~m & 9,392 & +14 & +12 & 1.071 & no & margin only\\\bottomrule
+Radius 8.40~m & 9,393 & +14 & +12 & 1.071 & no & margin only\\\bottomrule
 \end{tabularx}\end{table}
 
-\textbf{Diameter.} At a fixed 232~rpm the installed hover power is 2,109~kW for 16.0~m, 2,067~kW for 16.8~m, 2,058~kW for 17.16~m and 2,056~kW for 17.6~m:
+\textbf{Diameter.} At a fixed 232~rpm and solidity the installed hover power is 2,109~kW for 16.0~m, 2,067~kW for 16.8~m, 2,058~kW for 17.16~m and 2,056~kW for 17.6~m:
 a larger rotor saves induced power but adds profile power. At a fixed tip speed and solidity 17.0~m needs 2,067~kW. The last step to 17.16~m therefore brings little hover power. It brings blade area and tip speed,
-which the retreating blade needs: with 16.8~m it stalls in cruise. The deck limit ends the growth at 17.19~m, so only 0.03~m remain. The price is a tail that is 0.37~m longer.
+which the retreating blade needs: with 16.8~m it stalls in cruise. The deck limit ends the growth at 17.19~m, so only 0.03~m remain. The price is a tail that is 0.37~m longer than in Rev.~4.0 with its rotor of 16.40~m.
 
 \textbf{Blade number.} Stall needs blade area. At 135~kt and 1,830~m the peak ratio $C_l/C_{l,\max}$ of the retreating blade is 1.12 with
 five blades of 0.43~m chord and 0.87 with six; four blades find no trim. Five blades of 0.52~m also reach 0.87. At long-range cruise five blades of 0.43~m find no trim and six reach 0.97. We chose six for the lower
@@ -111,7 +111,7 @@ where $V$ is the flight speed, $V_c$ the rate of climb, $v_i$ the induced veloci
 Table~\ref{tab:3-power} gives every term and Figure~\ref{fig:3-power} shows the trend at sea level.
 
 \begin{table}[!htbp]\centering\small
-\caption{Power terms and blade limits at MGW, ISA$+15\,^{\circ}$C. Hover is at sea level, the other columns are at 1,830~m. Section~\ref{sec:6.2} defines the speeds.}\label{tab:3-power}
+\caption{Power terms and blade limits at MGW, ISA$+15\,^{\circ}$C. Hover is at sea level, the other columns are at 1,830~m. Section~\ref{sec:6.1} defines the speeds. Best range and long range are flown at the speeds of the mean cruise mass of 9,278~kg (Section~\ref{sec:6.2}); Table~\ref{tab:F-speeds} gives the best speeds at MGW. The endurance speed is rounded: between 85 and 90~kt the power is the same within 1~kW.}\label{tab:3-power}
 \begin{tabularx}{\linewidth}{Yrrrrr}\toprule
  & Hover & Endurance & Best range & Long range & Power limit\\
 True airspeed & 0~kt & 90~kt & 145~kt & 159.5~kt & 184~kt\\\midrule

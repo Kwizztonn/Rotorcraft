@@ -14,6 +14,7 @@ three.js kit: no build step, no network.
 | `sunumatik/scripts/validate-rotorcraft.mjs` | Kit validator (`node scripts/validate-rotorcraft.mjs` from `viz/sunumatik`); `scripts/three-resolver.mjs` maps `three` to the vendored build |
 | `team3/index.html`, `app.mjs`, `team3_data.json` | Interactive page of our own aircraft: exterior, cutaway, exploded and rotor flow |
 | `team3/team3_model.mjs` | Team 3 model built from `output/team3_geometry.json` (layout constants, blade stations from the review): exterior, labelled cutaway (`kesit`) and one blade (`pala`) |
+| `team3/team3_systems.mjs` | Systems of the same model for the reports: fuel, hydraulics, flight controls, cockpit, landing gear in the sponson (extended, retracted) and ditching with floats and rafts |
 | `render/` | `render.html` + `render_blocks.js`: Team 3 tool that renders kit blocks and the Team 3 model on a transparent background into `assets/renders/{kit,team3}_*.png` for the deck |
 
 ## Use
@@ -31,6 +32,8 @@ python -m rotorcraft.app.cli geometry
 ```bash
 node viz/render/render_blocks.js
 ```
+
+Design B: `python scripts/design_b_drawings.py` exports its geometry, renders the same views and copies them to `assets/design_b/b_team3_*.png`.
 
 Check the model against `output/review.json` (dimensions, rotor radii, D-value, gear, tail-rotor
 gaps, systems inside the skin; exits 1 on a miss, also run by the slow pytest suite):
@@ -59,4 +62,4 @@ no camber). They show layout and proportions, not surface detail; `check_model.m
 the meshes against the design values. The kit is a **light-twin class** model (main rotor Ø 11.0 m, skids, 3,000 kg teaching
 point; sources and assumptions in `rotorcraft_blocks/README.md`). The deck uses its renders
 only to illustrate system architecture (cockpit, engines, MGB, swashplate). They are not
-Team 3 geometry: our aircraft has a 16.40 m rotor, retractable tricycle gear and 9,614 kg MGW.
+Team 3 geometry: our aircraft has a 17.16 m rotor (Design B) or a 16.40 m rotor (Rev4.0) and a retractable tricycle gear.

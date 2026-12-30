@@ -1,0 +1,61 @@
+\section{Mission Performance}\label{sec:5}
+Both missions end with the complete reserve. Mission~1 uses all of its fuel, because it sets the gross mass, and Mission~2 keeps 90~kg.
+
+\subsection{Mission Profile and Fuel Calculation}\label{sec:5.1}
+Each mission has eleven segments and two reserve segments. In each segment the fuel is the flow of Equation~(\ref{eq:3-fuel}) times the duration:
+\begin{equation}
+\Delta m_F=\dot m_f(P)\,\Delta t.\label{eq:5-step}
+\end{equation}
+The mass falls during the segment, so we take the power at the mean mass and repeat the step five times. Figure~\ref{fig:5-mission} shows altitude and mass over time.
+
+\fig[0.72]{b_mission}{5-mission}{Altitude (top) and aircraft mass (bottom) in both missions. The triangles mark the mass after the landing on the vessel, 9,049~kg and 8,734~kg.}
+
+\textbf{Closure.} The gross mass must be the sum of its parts, but the empty mass and the fuel both grow with it. We start with 9,100~kg, calculate the empty mass and the Mission~1 fuel, and correct the gross mass until the aircraft lands exactly with the reserve:
+\begin{equation}
+6{,}263~(\text{empty})+181~(\text{crew})+1{,}850~(16\text{ passengers})+1{,}162~(\text{fuel})=9{,}456~\mathrm{kg}.\label{eq:5-closure}
+\end{equation}
+The fuel margin of Mission~1 is therefore zero by definition. It is not a failed requirement: if Mission~1 had fuel left, the aircraft would be heavier than necessary.
+
+\subsection{Mission One}\label{sec:5.2}
+M1 needs 1,162~kg of fuel: 869~kg for the trip and 293~kg for the reserve. It takes 1~h~46~min with 15~minutes at the vessel. Cruise burns 62~\% of the trip fuel (Table~\ref{tab:5-segments}). The aircraft arrives at the vessel with 9,064~kg, and this is the mass that decides the one-engine hover in Chapter~\ref{sec:6}.
+
+\begin{table}[!htbp]\centering\small\caption{Segments of both missions from 9,456~kg at take-off. Appendix~\ref{app:A} gives altitude, distance, fuel flow and mass.}\label{tab:5-segments}
+\begin{tabularx}{\linewidth}{rYrrrrrrrr}\toprule
+ & & \multicolumn{4}{c}{M1: 16 passengers, 193~km} & \multicolumn{4}{c}{M2: 10 passengers, 362~km}\\\cmidrule(lr){3-6}\cmidrule(l){7-10}
+ & Segment & min & kt & kW & Fuel (kg) & min & kt & kW & Fuel (kg)\\\midrule
+1 & Take-off, airport & 1.0 & -- & 3,147 & 15.1 & 1.0 & -- & 3,147 & 15.1\\
+2 & Climb & 2.2 & 83 & 2,614 & 28.0 & 2.2 & 83 & 2,614 & 28.0\\
+3 & Cruise out & 29.0 & 160 & 1,805 & 270.0 & 63.6 & 159 & 1,778 & 585.4\\
+4 & Descent & 12.0 & 120 & 1,020 & 79.5 & 12.0 & 120 & 1,000 & 78.6\\
+5 & Landing, vessel & 1.0 & -- & 3,147 & 15.1 & 1.0 & -- & 3,147 & 15.1\\
+6 & Passenger exchange & 15.0 & -- & 286 & 61.9 & 15.0 & -- & 286 & 61.9\\
+7 & Take-off, vessel & 1.0 & -- & 3,147 & 15.1 & 1.0 & -- & 3,147 & 15.1\\
+8 & Climb & 2.0 & 83 & 2,614 & 25.6 & 1.9 & 80 & 2,614 & 24.0\\
+9 & Cruise back & 29.4 & 158 & 1,729 & 265.5 & 65.0 & 156 & 1,656 & 567.9\\
+10 & Descent & 12.0 & 120 & 990 & 78.1 & 12.0 & 120 & 954 & 76.4\\
+11 & Landing, airport & 1.0 & -- & 3,147 & 15.1 & 1.0 & -- & 3,147 & 15.1\\\midrule
+ & \textbf{Trip} & \textbf{105.8} & & & \textbf{869.0} & \textbf{175.8} & & & \textbf{1,482.7}\\
+12 & Diversion, 50~km & 11.6 & 140 & 1,483 & 97.0 & 11.6 & 140 & 1,434 & 94.8\\
+13 & Hold, 30~min & 30.0 & 80 & 1,003 & 196.2 & 30.0 & 75 & 931 & 187.8\\
+ & \textbf{Fuel left} & & & & \textbf{0.0} & & & & \textbf{90.5}\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Mission Two}\label{sec:5.3}
+M2 burns 1,483~kg in 2~h~56~min and keeps 90~kg above the reserve. It starts at the same mass as M1, but six empty seats leave 694~kg more for fuel. Cruise takes 78~\% of the trip fuel, so M2 depends more on the fuel flow law than M1. The arrival mass is 8,749~kg, 314~kg less than in M1, so
+the one-engine hover is easier.
+
+\subsection{Reserve Fuel}\label{sec:5.4}
+The reserve is 293~kg in M1 and 283~kg in M2, about a quarter of the M1 fuel. After the return to the airport the aircraft must fly 50~km at $V_{BR}$ and then hold for 30~minutes at $V_{BE}$, both at 915~m:
+\begin{equation}
+m_{res}=\dot m_f(V_{BR})\,\frac{50~\mathrm{km}}{V_{BR}}+\dot m_f(V_{BE})\cdot 0.5~\mathrm{h}=\begin{cases}
+502.8\cdot0.1928+392.3\cdot0.5=293.1~\mathrm{kg}&\text{(M1)}\\
+491.6\cdot0.1928+375.6\cdot0.5=282.6~\mathrm{kg}&\text{(M2)}\end{cases}\label{eq:5-reserve}
+\end{equation}
+The 90~kg that remain in M2 are worth another 14.5~minutes of hold. The diversion is flown at $V_{BR}$, 140~kt in both missions.
+
+\subsection{Fuel and Passenger Capacity}\label{sec:5.5}
+Ten is the largest number of passengers for M2. With the gross mass fixed, passengers and fuel share 3,012~kg. Ten passengers with baggage leave 1,856~kg for fuel. An eleventh passenger would replace 116~kg of fuel, and M2 would land 25~kg below the reserve.
+
+The 1,856~kg fill 2,278~L at 0.8148~kg/L, and we define this as full tanks. The two cells hold 2,404~L; the other 126~L, 5.5~\% of the full tanks, are a volume margin and not usable fuel. Figure~\ref{fig:5-radius} shows the exchange between passengers and radius. Above ten passengers each seat costs about 32~km of radius. Below ten the fuel stays at 2,278~L, so an empty seat adds only about 2.5~km. With ten passengers the limit is 388~km, 26~km more than M2 needs.
+
+\fig[0.72]{b_radius_payload}{5-radius}{Radius with the full reserve against the number of passengers.}

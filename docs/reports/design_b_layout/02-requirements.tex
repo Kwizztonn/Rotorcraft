@@ -1,0 +1,62 @@
+\section{Design Requirements and Inputs}\label{sec:2}
+The helideck limits the outer size, Mission~1 sets the cabin, and Mission~2 sets the fuel volume. These three facts explain most of the layout.
+
+\subsection{Mission Requirements Affecting the Layout}\label{sec:2.1}
+Table~\ref{tab:2-mission} translates the Brief into layout tasks. The strongest limit is the D-value: the largest overall length of the helicopter
+with its rotors turning. The helideck accepts 20.88~m, and this one number couples the main rotor, the tail rotor and the tail boom.
+
+\begin{table}[!htbp]\centering\small\caption{Requirements of the Brief \cite{BellVFS2026RFP} that shape the layout.}\label{tab:2-mission}
+\begin{tabularx}{\linewidth}{L{29mm}L{58mm}Y}\toprule
+Subject & Requirement & Effect on the layout\\\midrule
+Helideck size & D-value up to 20.88~m & Limits rotor diameter plus tail length\\
+Helideck mass & Up to 12,000~kg & Not critical: 9,064~kg at arrival in M1\\
+Mission~1 & 16 passengers of 115.6~kg with baggage, 193~km each way & Sets the cabin, the baggage bay and the gross mass\\
+Mission~2 & 362~km each way, same gross mass & Sets the fuel volume, 2,278~L\\
+No fuel offshore & Fuel for both legs and the reserve & CG must hold from full to nearly empty tanks\\
+Daily service & 200 passengers per mission; 40~min at the airport, 15~min on deck & Doors, aisle and bay must allow a quick exchange\\
+Wind & Hover with 35~kt wind from any side, lightest and heaviest case & Limits the CG range around the mast\\
+Offshore kits & Floats, two rafts for 18 persons, emergency lights, automatic locator beacon, weather radar, air conditioning & Space in the sponsons, at the doors and in the nose\\
+Flare & Report the nose-up angle at ground contact & Shapes the aft body and the tail bumper\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Hard Requirements and Soft Objectives}\label{sec:2.2}
+A layout that fails one hard requirement is rejected; soft objectives rank the layouts that remain.
+
+\textbf{Hard requirements.} These are the ``shall'' items of Table~\ref{tab:2-mission} and three geometric rules. The first two come from the
+certification rules for large rotorcraft \cite{EASACS29}. The main aisle must be at least 0.51~m wide from 0.64~m above the floor upward (CS~29.815, 11 to 19 seats), and
+no blade may strike the airframe in any operating condition (CS~29.661). The third is a rule of the team: at least 0.30~m between the main and the
+tail-rotor disc.
+
+\textbf{Soft objectives.} The Brief asks for a simple design with low empty mass, mature technology and easy maintenance. For the layout this
+means a short load path from the gearbox to the frames, fuel close to the mast, no baggage in the passenger flow, and access to
+machinery from outside the cabin.
+
+\subsection{Technical Inputs Received from the Team}\label{sec:2.3}
+Table~\ref{tab:2-inputs} lists the inputs that the layout uses but does not calculate. They are the frozen results of Design~B. All are
+valid for ISA+15, an atmosphere 15~$^\circ$C warmer than the standard.
+
+\begin{table}[!htbp]\centering\small\caption{Inputs from the other technical areas.}\label{tab:2-inputs}
+\begin{tabularx}{\linewidth}{L{30mm}Y}\toprule
+Source & Input\\\midrule
+Aerodynamics & Main rotor 17.16~m, six blades, hinge offset 0.382~m, flapping stops at $\pm$10$^\circ$; largest flapping in trim 6.4$^\circ$;
+tail rotor 3.38~m, four blades; stabiliser 4.0~m$^2$; fin 3.19~m$^2$\\
+Powerplant and Transmission & Two RTM322-01/9A engines of 232~kg dry mass each \cite{EASA2024E009}, installation space 1.18~m long, 0.69~m wide and
+0.65~m high each; main gearbox space 0.95~$\times$~0.60~m in side view\\
+Performance & Usable fuel 1,162~kg in M1 and 1,856~kg in M2 (0.8148~kg/L)\\
+Systems & Four floats of 11.8~m$^3$ in total, packed volume about 149~L per sponson; offshore equipment 385~kg; wheel radius 0.30~m\\
+Technical Integration & Maximum gross mass 9,456~kg, empty mass 6,263~kg, mass and position of each group (Chapter~\ref{sec:5})\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Assumptions and Open Issues}\label{sec:2.4}
+The layout rests on five assumptions:
+\begin{itemize}
+\item A passenger weighs 102.0~kg and the bag 13.6~kg, together the 115.6~kg of the mission rules. A footnote of the Brief gives 102.1~kg, which
+does not match this total.
+\item One bag takes 80~L, and 15~\% is added to the bag volume for the space between bags. Both values are allowances of the team.
+\item The landing gear is rigid and fully extended, as the Brief asks for the flare angle. Tyre and strut compression are not modelled.
+\item Blades are rigid between the hinge and the tip. Bending and gusts are not included in the clearances.
+\item 90~\% of a fuel-cell volume can hold fuel; the rest is structure, gas space and fuel that cannot be pumped.
+\end{itemize}
+These issues are open and are repeated where they matter: the type of the aft door and the step over the sponson (Section~\ref{sec:4.3}), the
+size and place of the push-out windows (Section~\ref{sec:6.8}), the pilot's field of view (Section~\ref{sec:4.2}), the stowage of the rafts at the doors,
+and crash and fatigue checks of the frames (Section~\ref{sec:6.7}).

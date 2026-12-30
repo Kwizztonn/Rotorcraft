@@ -1,0 +1,45 @@
+\section{Introduction and Scope}\label{sec:1}
+This report explains where every large part of the helicopter is, and why it is there. It covers the technical area
+``Configuration and Layout'' of Team~3 and can be read without the group report.
+
+\subsection{Project Overview}\label{sec:1.1}
+The project is a clean-sheet helicopter for crew changes between one airport and production vessels at sea. The customer document is
+the Design Brief of the 44\textsuperscript{th} Student Design Competition \cite{BellVFS2026RFP}, called ``the Brief'' below. The vessels are
+floating production, storage and offloading units (FPSO).
+
+The Brief sets two missions. Mission~1 (M1) carries 16 passengers to a vessel 193~km away. Mission~2 (M2) starts at the same gross mass and
+flies to a vessel 362~km away; the number of passengers is a result, and the present design carries ten. In both missions the
+passengers are exchanged on the helideck, and the aircraft returns without new fuel.
+
+Figure~\ref{fig:1-exterior} shows the result, Design~B. It is a conventional helicopter with two RTM322-01/9A engines, a six-blade main rotor of
+17.16~m diameter, a tail rotor, two sponsons (side bodies that hold fuel, floats and main wheels) and a maximum gross mass of
+9,456~kg. The first design of the team, Rev.~4.0, stays in reserve, because the type certificate of its engine does not give enough power
+for the hover on one engine in the missions.
+
+\fig[0.68]{b_team3_exterior}{1-exterior}{Exterior of Design~B, drawn from the design dimensions. The windows and the port cabin door are simplified.}
+
+\subsection{Scope of Individual Contribution}\label{sec:1.2}
+The layout work answers four questions:
+\begin{itemize}
+\item Which configuration suits the helideck, the cabin and the deck operation (Chapter~\ref{sec:3})?
+\item Where are the crew, the passengers, the baggage and the large components, and do they fit without contact (Chapter~\ref{sec:4})?
+\item Where is the centre of gravity (CG) for every loading and fuel state (Chapter~\ref{sec:5})?
+\item How do the subsystems and the missions limit the layout (Chapters~\ref{sec:6} and~\ref{sec:7}), and which requirements are met (Chapter~\ref{sec:8})?
+\end{itemize}
+The work stays at concept level. Positions and gaps come from calculations with rigid parts. No finite-element model, crash analysis or
+cabin mock-up exists. Rotor aerodynamics, engine data and mission fuel are inputs from the team; Section~\ref{sec:2.3} lists them.
+
+\subsection{Interfaces with Other Team Members}\label{sec:1.3}
+The layout connects all technical areas, because each part needs space, a support and a place in the balance. Table~\ref{tab:1-interfaces} shows
+what crosses each interface. A change on one side starts a new check on the other: a longer mast, for example, gives more blade
+clearance, but adds mass and drag.
+
+\begin{table}[!htbp]\centering\small\caption{Interfaces between the layout and the other technical areas.}\label{tab:1-interfaces}
+\begin{tabularx}{\linewidth}{L{40mm}YY}\toprule
+Technical area & The layout receives & The layout returns\\\midrule
+Aerodynamics & Rotor sizes, flapping angles, tail areas & Hub height, mast tilt, body shape for the drag estimate\\
+Powerplant and Transmission & Engine and gearbox sizes and masses & Space beside the gearbox, tail-shaft path\\
+Performance & Mission fuel, mass at each mission point & Tank volume, balance limits\\
+Systems & Landing-gear, float and fuel-system needs & Bays, frames and retraction space\\
+Technical Integration & Mass groups, frozen design data & Dimensions for the general arrangement and the CAD model\\\bottomrule
+\end{tabularx}\end{table}

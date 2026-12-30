@@ -13,7 +13,7 @@ End of the inner SC1095 & 0.466 & 4.00 & 0.483 & $+5.7$ / 15.3 & SC1095\\
 Start of SC1094 R8 & 0.497 & 4.26 & 0.483 & $+5.1$ / 14.7 & SC1094 R8\\
 Start of the taper & 0.750 & 6.44 & 0.483 & 0.0 / 9.6 & SC1094 R8\\
 End of SC1094 R8 & 0.823 & 7.06 & 0.438 & $-1.5$ / 8.2 & SC1094 R8\\
-Start of the outer SC1095 & 0.854 & 7.33 & 0.419 & $-2.1$ / 7.6 & SC1095\\
+Start of the outer SC1095 & 0.854 & 7.33 & 0.418 & $-2.1$ / 7.6 & SC1095\\
 Start of the swept and drooped tip & 0.929 & 7.97 & 0.372 & $-3.6$ / 6.1 & SC1095\\
 Tip & 1.000 & 8.58 & 0.328 & $-5.0$ / 4.6 & SC1095\\\bottomrule
 \end{tabularx}\end{table}
@@ -57,7 +57,7 @@ Straight & 2,109 & 1,821 & 0.97 & $-0.035$\\
 20$^{\circ}$ sweep and anhedral, \textbf{adopted} & 2,058 & 1,817 & 0.97 & $+0.016$\\\bottomrule
 \end{tabularx}\end{table}
 
-The hover model uses one drag law for all airfoils, so the airfoil choice shows only in cruise. More sweep would allow a higher speed before the drag rise at the tip, but it also
+The hover model uses one drag law for all airfoils, so the airfoil choice shows only in cruise. At 159.5~kt the outer SC1095 panel sets the peak lift ratio, so the SC1094~R8 section does not change it; at 135~kt it lowers the peak by 1~\%. More sweep would allow a higher speed before the drag rise at the tip, but it also
 twists the blade; without a pitching moment model we kept the 20$^{\circ}$ of the UH-60A.
 
 \subsection{Hover Breakdown}\label{app:D.3}
@@ -100,7 +100,7 @@ Sea level, $-40\,^{\circ}$C & 160 & 0.39 & 0.949 & $+0.088$ & 7.5 & 0.61\\\botto
 The tip Mach limit of 0.92 \cite[Ch.~10]{Prouty1990} is reached at 207~kt at 1,830~m, at 219~kt at sea level and at 142~kt at sea level and $-40\,^{\circ}$C. The last value
 is a cold-weather speed limit.
 
-\fig[0.9]{b_mu_sweep}{D-sweep}{Top: Mach number of the advancing tip against speed on four days. Bottom: used part of the rotor limits against advance ratio at 1,830~m.}
+\fig[0.9]{b_mu_sweep}{D-sweep}{Top: Mach number of the advancing tip against speed on four days. Bottom: used part of the rotor limits against advance ratio at 1,830~m. The markers show the power-limited speed of the ISA$+15\,^{\circ}$C day at the same altitude, also on the curves of the other days.}
 
 \fig[0.95]{b_tip_speed_space}{3-window}{Choice of rotor speed at MGW, 1,830~m, ISA$+15\,^{\circ}$C. Left: lines of constant
 advance ratio $\mu$ and tip Mach number, with the red-line speed of the CH-53E \cite{NAVAIR1979CH53E}. Right: used part of the stall and drag-divergence limits at 160~kt.}
