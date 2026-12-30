@@ -208,7 +208,7 @@ def build_cad_doc(data: dict[str, Any], renders: Path, out: Path, design: str = 
     cad_doc_rotors.main_rotor(doc, geo, out)
     cad_doc_rotors.tail(doc, geo, out)
     cad_doc_rotors.checks(doc, data)
-    cad_doc_rotors.missing(doc)
+    cad_doc_rotors.missing(doc, geo)
     _renders(doc, renders)
     path = out / "Team3_CAD_Dimensions.docx"
     doc.save(str(path))

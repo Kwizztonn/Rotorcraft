@@ -6,9 +6,13 @@ Same rules as ``cad_tables``: SI metres in, whole-millimetre strings out.
 import math
 from typing import Any
 
+import numpy as np
+from numpy.typing import NDArray
+
 from rotorcraft.app.figures_cad_sheet import mm as _mm
 from rotorcraft.common.constants import (
     CABIN_DOOR_M,
+    COWLING_BOX_M,
     DOOR_EDGE_FRAME_X_M,
     FLAPPING_STOP_DEG,
     MAIN_GEAR_STRUT_RADIUS_M,
@@ -17,59 +21,112 @@ from rotorcraft.common.constants import (
     MGB_MOUNT_Y_M,
     STRUCTURE_FRAMES_M,
 )
+from rotorcraft.common.exceptions import ModelInputError
+from rotorcraft.core.skin import body_lines
 
-__all__ = ["MISSING", "frame_rows", "gear_rows", "mast_rows", "tail_rows"]
+__all__ = [
+    "frame_rows",
+    "gear_rows",
+    "mast_rows",
+    "missing_rows",
+    "shaft_roof_mm",
+    "tail_rows",
+]
 
-# Item, what is open, starting value. The values are the drawing choices of the 3-D render model
-# (viz/team3/team3_model.mjs); no calculation uses them.
-MISSING = (
-    ("Windscreen", "outline", "x 420 to 1620, across the top of the nose"),
-    ("Cockpit side windows", "outline", "x 1050 to 2400, z 2050 to 2750"),
-    (
-        "Cabin windows",
-        "number, size, position",
-        "one per seat row and side, centred on the row (x 3800, 4690, 5580, 6470), 540 wide, "
-        "z 1950 to 2480; the row 4 window crosses main frame F3 (x 6350), which must not be cut: "
-        "narrow it, for example to x 6400 to 6700; one in each aft door, x 6975 to 7375, "
-        "z 2080 to 2580",
-    ),
-    ("Crew doors", "position, size, type", "ask"),
-    ("Aft cabin door", "door type; the opening is fixed", "ask"),
-    (
-        "Rotor hub",
-        "outline",
-        "disc Ø 840 from 160 below to 140 above the hub centre, cap Ø 320 up to 320 above it",
-    ),
-    (
-        "Blade cuff (r 382 to 1640)",
-        "chord and shape",
-        "chord 160 at r 382, 240 at r 900, 420 at r 1230",
-    ),
-    ("Main gearbox", "width", "y ±450 as the mounts"),
-    (
-        "Engine exhaust",
-        "size and direction",
-        "Ø 280, from the rear face of the engine 450 aft, 350 outboard and 120 up",
-    ),
-    (
-        "Tail-rotor hub and gearbox",
-        "outline",
-        "hub Ø 260, 240 long; gearbox x 16850 to 17170, y −350 to +60, z 2960 to 3240",
-    ),
-    ("Fin, ventral fin", "section", "NACA 0015, NACA 0012"),
-    ("Stabiliser, tail-rotor blade", "section", "NACA 0012"),
-    ("Tyres and nose leg", "tyre width, leg diameter", "tyre 200, nose leg Ø 100"),
-    ("Tail bumper", "shoe size", "x 17120 to 17380, y ±50, z 1330 to 1390"),
-    (
-        "Cockpit floor and panel",
-        "outline",
-        "floor x 1500 to 3300, y ±1000, z 1280 to 1330 as the cabin floor; "
-        "panel y ±950, z 1780 to 2150, 120 thick",
-    ),
-    ("Frames outside the door surround, skin", "section, thickness", "ask"),
-    ("Landing-gear doors, stowed nose floats", "outline", "ask"),
-    ("Deployed floats", "y and z position", "ask"),
-)
+_ROUND_MM = 10.0  # openings in the skin are printed to 10 mm, rounded outwards
+
+
+def missing_rows(geo: dict[str, Any]) -> list[tuple[str, str, str]]:
+    """Open items: item, what is open, starting value.
+
+    The values are the drawing choices of the 3-D render model (viz/team3/team3_model.mjs); no
+    calculation uses them. Positions that hang on the rotor or the tail follow ``geo``.
+    """
+    hinge, root = geo["main_rotor"]["hinge_offset"], geo["main_rotor"]["stations"][0]["r"]
+    hub_x, _, hub_z = geo["tail_rotor"]["hub"]
+    shoe_x, shoe_z = geo["bumper"]
+    return [
+        ("Windscreen", "outline", "x 420 to 1620, across the top of the nose"),
+        ("Cockpit side windows", "outline", "x 1050 to 2400, z 2050 to 2750"),
+        (
+            "Cabin windows",
+            "number, size, position",
+            "one per seat row and side, centred on the row (x 3800, 4690, 5580, 6470), 540 wide, "
+            "z 1950 to 2480; the row 4 window crosses main frame F3 (x 6350), which must not be "
+            "cut: narrow it, for example to x 6400 to 6700; one in each aft door, x 6975 to 7375, "
+            "z 2080 to 2580",
+        ),
+        ("Crew doors", "position, size, type", "ask"),
+        ("Aft cabin door", "door type; the opening is fixed", "ask"),
+        (
+            "Rotor hub",
+            "outline",
+            "disc Ø 840 from 160 below to 140 above the hub centre, cap Ø 320 up to 320 above it",
+        ),
+        (
+            f"Blade cuff (r {_mm(hinge)} to {_mm(root)})",
+            "chord and shape",
+            f"chord 160 at r {_mm(hinge)}, 240 at r 900, 420 at r {_mm(0.75 * root)}",
+        ),
+        ("Main gearbox", "width", "y ±450 as the mounts"),
+        (
+            "Engine exhaust",
+            "size and direction",
+            "Ø 280, from the rear face of the engine 450 aft, 350 outboard and 120 up",
+        ),
+        (
+            "Tail-rotor hub and gearbox",
+            "outline",
+            f"hub Ø 260, 240 long; gearbox x {_mm(hub_x - 0.20)} to {_mm(hub_x + 0.12)}, "
+            f"y −350 to +60, z {_mm(hub_z - 0.14)} to {_mm(hub_z + 0.14)}",
+        ),
+        ("Fin, ventral fin", "section", "NACA 0015, NACA 0012"),
+        ("Stabiliser, tail-rotor blade", "section", "NACA 0012"),
+        ("Tyres and nose leg", "tyre width, leg diameter", "tyre 200, nose leg Ø 100"),
+        (
+            "Tail bumper",
+            "shoe size",
+            f"x {_mm(shoe_x - 0.18)} to {_mm(shoe_x + 0.08)}, y ±50, "
+            f"z {_mm(shoe_z)} to {_mm(shoe_z + 0.06)}",
+        ),
+        (
+            "Cockpit floor and panel",
+            "outline",
+            "floor x 1500 to 3300, y ±1000, z 1280 to 1330 as the cabin floor; "
+            "panel y ±950, z 1780 to 2150, 120 thick",
+        ),
+        ("Frames outside the door surround, skin", "section, thickness", "ask"),
+        ("Landing-gear doors, stowed nose floats", "outline", "ask"),
+        ("Deployed floats", "y and z position", "ask"),
+    ]
+
+
+def shaft_roof_mm(geo: dict[str, Any]) -> dict[str, tuple[float, float]]:
+    """Tail drive shaft against the body roof (mm).
+
+    ``depth``: least and most depth of the axis under the boom, cowling to fin; ``cowling`` and
+    ``fin``: x of the opening where the tube passes through the roof there.
+    """
+    path = np.array(geo["tail_shaft"]["path"])
+    x = np.linspace(path[0, 0], path[-1, 0], 20001)  # steps below 1 mm
+    depth = 1000.0 * (body_lines(x)[2] - np.interp(x, path[:, 0], path[:, 1]))
+    boom = depth[(x >= COWLING_BOX_M[1]) & (x <= geo["fin"][0][0])]
+    cut = 1000.0 * x[np.abs(depth) <= 1000.0 * geo["tail_shaft"]["radius"]]
+    ahead = cut < 1000.0 * COWLING_BOX_M[1]
+    if not (ahead.any() and (~ahead).any()):
+        raise ModelInputError(f"shaft must cut the roof under the cowling and at the fin: {path}")
+
+    def opening(part: NDArray[np.float64]) -> tuple[float, float]:
+        return (
+            _ROUND_MM * math.floor(part.min() / _ROUND_MM),
+            _ROUND_MM * math.ceil(part.max() / _ROUND_MM),
+        )
+
+    return {
+        "depth": (float(boom.min()), float(boom.max())),
+        "cowling": opening(cut[ahead]),
+        "fin": opening(cut[~ahead]),
+    }
 
 
 def frame_rows() -> list[list[str]]:

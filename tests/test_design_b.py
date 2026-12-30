@@ -26,6 +26,10 @@ moved = {
 }
 print(json.dumps({
     "radius": const.MR_RADIUS_M,
+    "frames": {name: x for x, name in const.STRUCTURE_FRAMES_M},
+    "stabiliser": [
+        const.HORIZONTAL_TAIL_LE_X_M, const.HORIZONTAL_TAIL_AREA_M2, const.HORIZONTAL_TAIL_ASPECT
+    ],
     "flow": [ours.flow_intercept_kg_h, ours.flow_slope_kg_kwh],
     "reference": [reference.flow_intercept_kg_h, reference.flow_slope_kg_kwh],
     "ratings": [list(p.ratings(0.0)) for p in (ours, reference)],
@@ -68,6 +72,18 @@ def probe() -> dict[str, object]:
 def test_design_b_uses_its_own_rotor_and_fuel_law(probe: dict[str, object]) -> None:
     assert probe["radius"] == 8.58
     assert probe["flow"] == pytest.approx(probe["reference"], rel=1e-12)  # same formula, rounding
+
+
+def test_stabiliser_frame_is_at_the_quarter_chord(probe: dict[str, object]) -> None:
+    # Design B shares the airframe of the engine study, whose stabiliser is smaller.
+    leading_edge, area, aspect = probe["stabiliser"]  # type: ignore[misc]
+    quarter_chord = leading_edge + 0.25 * (area / aspect) ** 0.5
+    frames = probe["frames"]
+    assert isinstance(frames, dict)
+    # the frame stations are whole centimetres
+    assert frames["stabiliser spar"] == pytest.approx(quarter_chord, abs=0.0051)
+    assert frames["fin front spar"] == 16.27
+    assert frames["tail gearbox frame"] == 17.42
 
 
 def test_design_b_ratings_match_the_engine_option(probe: dict[str, object]) -> None:

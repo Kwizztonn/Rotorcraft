@@ -51,6 +51,29 @@ def test_loading_the_script_leaves_the_frozen_constants(script: ModuleType) -> N
     assert script.CASES["matched"].constants["MR_RADIUS_M"] == 8.58
 
 
+def test_study_keeps_the_stabiliser_frame_of_its_base_design(script: ModuleType) -> None:
+    """Regression: Rev4.0 moved frame F8, and the study took the new station."""
+
+    def frames(constants: dict[str, Any]) -> dict[str, float]:
+        return {name: x for x, name in constants["STRUCTURE_FRAMES_M"]}
+
+    old = frames(script.REV39)
+    new = frames(script.REV39 | script.CASES["matched"].constants)
+    assert old["stabiliser spar"] == 14.62
+    assert [new[n] for n in ("stabiliser spar", "fin front spar", "tail gearbox frame")] == [
+        14.99,
+        16.27,
+        17.42,
+    ]
+    assert {n for n in old if old[n] != new[n]} == {
+        "stabiliser spar",
+        "fin front spar",
+        "tail gearbox frame",
+    }
+    # Design B is built on Rev4.0 and takes the frame of the 4.0 m^2 stabiliser
+    assert frames(script.AIRFRAME)["stabiliser spar"] == 14.89
+
+
 def test_unknown_constant_is_refused(script: ModuleType) -> None:
     with pytest.raises(AttributeError, match="NOT_A_CONSTANT"):
         script.apply({"NOT_A_CONSTANT": 1.0}, {})

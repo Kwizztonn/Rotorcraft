@@ -49,8 +49,11 @@ _FUEL = {
     / const.CT7_8A6_MCP_KW
 }
 # Stabiliser of 4.0 m^2 as on the main design, on the tail that sits 0.37 m further aft; its mass
-# moves the fuselage group from 6.975 m
-_STABILISER = {"HORIZONTAL_TAIL_LE_X_M": 14.636}
+# moves the fuselage group from 6.975 m. Its spar frame is that of the main design, moved aft too.
+_STABILISER = {
+    "HORIZONTAL_TAIL_LE_X_M": 14.636,
+    "STRUCTURE_FRAMES_M": AIRFRAME["STRUCTURE_FRAMES_M"],
+}
 _GROUP_X_M = {0: 7.055}
 # Studies around the design point, moved to the rotor of Design B
 _TRADES: dict[str, dict[str, Any]] = {

@@ -4,7 +4,11 @@ Every expected length is calculated here from the constants or the skin lines (m
 with the whole-millimetre strings of the rows.
 """
 
+import copy
 import math
+import os
+import subprocess
+import sys
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
@@ -15,12 +19,13 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 import rotorcraft.common.constants as con
-from rotorcraft.app import cad_tables_parts, cad_tables_skin
+from rotorcraft.app import cad_tables_parts, cad_tables_skin, figures_cad_tail
 from rotorcraft.app.geometry_export import geometry_dict
 from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.skin import body_lines, cowling_lines, cowling_skin, sponson_lines
 
-RENDER_MODEL = Path(__file__).resolve().parents[1] / "viz" / "team3" / "team3_model.mjs"
+ROOT = Path(__file__).resolve().parents[1]
+RENDER_MODEL = ROOT / "viz" / "team3" / "team3_model.mjs"
 HALF_MM = 0.5 + 1e-6  # the rows are whole millimetres
 _END_X = con.FUSELAGE_STATIONS_M[-1][0]
 
@@ -184,7 +189,7 @@ _RENDER_SOURCE = {
         "cubuk([0, 0, -0.16], [0, 0, 0.14], 0.42",
         "cubuk([0, 0, 0.14], [0, 0, 0.32], 0.16",
     ),
-    "Blade cuff (r 382 to 1640)": (
+    "Blade cuff": (
         "r: R.hinge_offset, veter: 0.16",
         "r: 0.9, veter: 0.24",
         "r: 0.75 * R.stations[0].r, veter: 0.42",
@@ -209,18 +214,23 @@ _RENDER_SOURCE = {
 }
 
 
-def test_open_items_follow_the_render_model() -> None:
+def _open_items(geo: dict[str, Any]) -> dict[str, str]:
+    """Item without the numbers behind its name -> starting value."""
+    return {item.split(" (")[0]: text for item, _, text in cad_tables_parts.missing_rows(geo)}
+
+
+def test_open_items_follow_the_render_model(geo: dict[str, Any]) -> None:
     """A starting value is a value of the render model; an item without one says 'ask'."""
     source = RENDER_MODEL.read_text(encoding="utf-8")
-    for item, _, value in cad_tables_parts.MISSING:
+    for item, value in _open_items(geo).items():
         assert (value == "ask") == (item not in _RENDER_SOURCE), item
         for snippet in _RENDER_SOURCE.get(item, ()):
             assert snippet in source, item
 
 
-def test_open_item_positions_follow_the_layout() -> None:
+def test_open_item_positions_follow_the_layout(geo: dict[str, Any]) -> None:
     """Positions of the open items that depend on a constant (mm)."""
-    value = {item: text for item, _, text in cad_tables_parts.MISSING}
+    value = _open_items(geo)
     floor = 1000 * con.CABIN_FLOOR_Z_M
     windows = value["Cabin windows"]
     assert ", ".join(f"{1000 * x:.0f}" for x in con.SEAT_ROW_X_M) in windows
@@ -228,11 +238,11 @@ def test_open_item_positions_follow_the_layout() -> None:
     door_x = 500 * (con.CABIN_DOOR_M[0] + con.CABIN_DOOR_M[1])  # middle of the opening
     assert f"x {door_x - 200:.0f} to {door_x + 200:.0f}" in windows
     assert f"z {floor + 750:.0f} to {floor + 1250:.0f}" in windows
-    assert f"r {1000 * con.MR_HINGE_OFFSET_M:.0f}," in value["Blade cuff (r 382 to 1640)"]
-    assert (
-        f"420 at r {750 * con.MR_ROOT_CUT * con.MR_RADIUS_M:.0f}"
-        in value["Blade cuff (r 382 to 1640)"]
-    )
+    hinge, root = 1000 * con.MR_HINGE_OFFSET_M, 1000 * con.MR_ROOT_CUT * con.MR_RADIUS_M
+    names = [item for item, _, _ in cad_tables_parts.missing_rows(geo)]
+    assert f"Blade cuff (r {hinge:.0f} to {root:.0f})" in names
+    assert f"r {hinge:.0f}," in value["Blade cuff"]
+    assert f"420 at r {0.75 * root:.0f}" in value["Blade cuff"]
     hub_x = 1000 * (con.MR_HUB_STATION_M + con.TAIL_ARM_M)
     hub_z = 1000 * con.TAIL_HUB_HEIGHT_M
     gearbox = value["Tail-rotor hub and gearbox"]
@@ -250,3 +260,121 @@ def test_open_item_positions_follow_the_layout() -> None:
     half_width = con.INSTRUMENT_PANEL_HALF_WIDTH_M
     assert f"panel y ±{1000 * half_width:.0f}, z {1000 * z0:.0f} to {1000 * z1:.0f}" in panel
     assert (1000 * z0, 1000 * z1) == pytest.approx((floor + 450, floor + 820))  # rounding only
+
+
+def _longer_tail(geo: dict[str, Any], dx: float) -> dict[str, Any]:
+    """Same aircraft with the tail rotor, the fin, the bumper and the shaft end ``dx`` m aft."""
+    moved = copy.deepcopy(geo)
+    moved["tail_rotor"]["hub"][0] += dx
+    moved["bumper"][0] += dx
+    moved["fin"] = [(x + dx, z) for x, z in moved["fin"]]
+    path = moved["tail_shaft"]["path"]
+    moved["tail_shaft"]["path"] = [*path[:-2], *((x + dx, z) for x, z in path[-2:])]
+    return moved
+
+
+def test_open_items_move_with_the_tail_and_the_rotor(geo: dict[str, Any]) -> None:
+    """Regression: the open items gave the tail of the first design for every design."""
+    moved = _longer_tail(geo, 0.37)
+    moved["main_rotor"]["stations"][0]["r"] = 2.0
+    old, new = _open_items(geo), _open_items(moved)
+    assert {k for k in old if old[k] != new[k]} == {
+        "Blade cuff",
+        "Tail-rotor hub and gearbox",
+        "Tail bumper",
+    }
+    hub_x = 1000 * (con.MR_HUB_STATION_M + con.TAIL_ARM_M + 0.37)
+    assert f"gearbox x {hub_x - 200:.0f} to {hub_x + 120:.0f}" in new["Tail-rotor hub and gearbox"]
+    bumper_x = 1000 * con.TAIL_BUMPER_X_M + 370
+    assert f"x {bumper_x - 180:.0f} to {bumper_x + 80:.0f}" in new["Tail bumper"]
+    assert "420 at r 1500" in new["Blade cuff"]
+    assert "Blade cuff (r 382 to 2000)" in [r[0] for r in cad_tables_parts.missing_rows(moved)]
+
+
+# ---------------------------------------------------------------- tail shaft against the roof
+
+
+@pytest.mark.parametrize("dx", [0.0, 0.1, 0.2])  # the shaft end stays on the body
+def test_shaft_openings_are_where_the_tube_cuts_the_roof(geo: dict[str, Any], dx: float) -> None:
+    """The tube is clear of the roof at both edges of an opening and cuts it inside."""
+    geo = _longer_tail(geo, dx)
+    run = cad_tables_parts.shaft_roof_mm(geo)
+    path = np.array(geo["tail_shaft"]["path"])
+    radius = 1000.0 * con.TAIL_SHAFT_RADIUS_M
+
+    def depth(x_mm: float) -> float:
+        axis = np.interp(0.001 * x_mm, path[:, 0], path[:, 1])
+        return float(1000.0 * (body_lines([0.001 * x_mm])[2][0] - axis))
+
+    for x0, x1 in (run["cowling"], run["fin"]):
+        assert x0 % 10 == x1 % 10 == 0  # printed to 10 mm, rounded outwards
+        assert abs(depth(x0)) > radius
+        assert abs(depth(x1)) > radius
+        assert abs(depth(0.5 * (x0 + x1))) < radius
+        assert abs(depth(x0 + 10)) <= radius  # not more than 10 mm too long at either edge
+        assert abs(depth(x1 - 10)) <= radius
+    low, high = run["depth"]
+    for x in np.linspace(1000.0 * con.COWLING_BOX_M[1], 1000.0 * geo["fin"][0][0], 40):
+        assert low - HALF_MM <= depth(x) <= high + HALF_MM
+
+
+def test_shaft_opening_moves_with_the_fin(geo: dict[str, Any]) -> None:
+    """Regression: the opening in the fin root was a fixed text."""
+    old = cad_tables_parts.shaft_roof_mm(geo)
+    new = cad_tables_parts.shaft_roof_mm(_longer_tail(geo, 0.2))
+    assert new["cowling"] == old["cowling"]
+    assert new["fin"][0] > old["fin"][0]
+    assert new["fin"][1] > old["fin"][1]
+
+
+def test_shaft_that_misses_the_roof_is_an_error(geo: dict[str, Any]) -> None:
+    low = copy.deepcopy(geo)
+    low["tail_shaft"]["path"] = [(x, z - 1.0) for x, z in low["tail_shaft"]["path"]]
+    with pytest.raises(ModelInputError, match="roof"):
+        cad_tables_parts.shaft_roof_mm(low)
+
+
+# ---------------------------------------------------------------- blade drawing and Design B
+
+_PAGE_ROOM_MM = 210.0 - 2 * 20.0  # portrait page less its margins
+
+
+@pytest.mark.parametrize(("radius", "scale"), [(8.20, 50), (8.58, 55), (8.0, 50), (6.5, 40)])
+def test_blade_scale_of_known_rotors(radius: float, scale: int) -> None:
+    assert figures_cad_tail.blade_scale(radius) == scale
+
+
+@given(st.floats(1.0, 20.0))
+def test_blade_drawing_fits_the_page_at_the_largest_round_scale(radius: float) -> None:
+    """Regression: the blade of Design B at 1:50 was 7 mm wider than the text."""
+    scale = figures_cad_tail.blade_scale(radius)
+    edges = 5.6  # 4 mm on the sheet and 1.6 mm of picture border
+    assert scale % 5 == 0
+    assert 1000.0 * radius / scale + edges <= _PAGE_ROOM_MM + 1e-9
+    assert scale == 5 or 1000.0 * radius / (scale - 5) + edges > _PAGE_ROOM_MM
+
+
+@pytest.mark.parametrize("radius", [0.0, -1.0, math.nan, math.inf])
+def test_blade_scale_rejects_a_wrong_radius(radius: float) -> None:
+    with pytest.raises(ModelInputError):
+        figures_cad_tail.blade_scale(radius)
+
+
+@pytest.mark.skipif("DESIGN_B_RUN" in os.environ, reason="this is the run for Design B")
+def test_these_tests_hold_for_design_b() -> None:
+    """The final design has other constants: run this file with them in its own process."""
+    code = (
+        "import sys, pytest; sys.path.insert(0, 'scripts'); import design_b; "
+        "design_b.set_constants(); "
+        "sys.exit(pytest.main(['tests/test_cad_tables.py', '-q', '--no-cov', '-p', 'no:xdist',"
+        " '-p', 'no:cacheprovider']))"
+    )
+    run = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**os.environ, "DESIGN_B_RUN": "1"},
+    )
+    assert run.returncode == 0, run.stdout[-3000:]

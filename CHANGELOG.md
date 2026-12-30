@@ -38,6 +38,12 @@ Mission 1 +16.8 → +13.5 kW (Brief rating) and −211 → −214 kW (certificat
 - Engine-option chart: an engine without a sizing solution has no bar. The constant `MASS_SEARCH_LIMIT_KG` is gone; the one-engine mass
   chart names the helideck limit of 12,000 kg instead of the end of the search.
 
+- The CAD document wrote the tail gearbox, the tail bumper, the blade cuff and the openings for the tail shaft as fixed Rev4.0 values in
+  every design; they follow the geometry now (`cad_tables_parts.missing_rows`, `shaft_roof_mm`).
+- The blade drawing of Design B was 7 mm wider than the text; its scale is now 1:55 (`figures_cad_tail.blade_scale`), Rev4.0 keeps 1:50.
+- The engine study of ADR 0036 took frame F8 of Rev4.0 (14.89 m) in place of its own 14.99 m. No result used it; the CAD package is rebuilt.
+- The fuel-system figure says that the gravity fillers are not drawn.
+
 ### Changed in Rev4.0
 - Engine cowling 1.90 → 2.60 m wide, top 3.85 → 4.00 m: it now holds two CT7-8A6 with the envelope of the type certificate
   (1,181 x 660 x 635 mm). Engines at y ±0.62 → ±0.80 m and z 3.47 → 3.55 m, diameter 0.40 → 0.65 m.

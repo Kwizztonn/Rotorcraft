@@ -98,7 +98,16 @@ def _aft(points: tuple[tuple[float, float], ...]) -> tuple[tuple[float, float], 
     return tuple((round(x + _BOOM_M, 3), z) for x, z in points)
 
 
+def _frames_aft(frames: tuple[tuple[float, str], ...]) -> tuple[tuple[float, str], ...]:
+    """Frames of the tail boom moved with the longer boom; the others stay."""
+    boom_x = const.MASS_ZONES_M[3][1]
+    return tuple((round(x + _BOOM_M, 3) if x > boom_x else x, name) for x, name in frames)
+
+
 # Main design at the time of this study; the package holds Rev4.0 since ADR 0037
+_FRAMES_REV39 = tuple(  # Rev4.0 moved this frame with its larger stabiliser
+    (14.62 if name == "stabiliser spar" else x, name) for x, name in const.STRUCTURE_FRAMES_M
+)
 REV39: dict[str, Any] = {
     "MR_RPM": 248.0,
     "HORIZONTAL_TAIL_AREA_M2": 3.0,
@@ -107,6 +116,7 @@ REV39: dict[str, Any] = {
     "ENGINE_Y_M": 0.62,
     "ENGINE_Z_M": 3.47,
     "ENGINE_DIAMETER_M": 0.40,
+    "STRUCTURE_FRAMES_M": _FRAMES_REV39,
 }
 _REV39_GROUPS = {0: 6.92}
 ROTOR: dict[str, Any] = {
@@ -136,10 +146,7 @@ AIRFRAME: dict[str, Any] = {
         ("Tail boom", 9.70, 16.27),
         ("Fin and tail rotor", 16.27, 19.17),
     ),
-    "STRUCTURE_FRAMES_M": tuple(
-        (round(x + _BOOM_M, 3) if x > const.MASS_ZONES_M[3][1] else x, name)
-        for x, name in const.STRUCTURE_FRAMES_M
-    ),
+    "STRUCTURE_FRAMES_M": _frames_aft(const.STRUCTURE_FRAMES_M),
     "COWLING_BOX_M": (5.70, 9.40, 1.30, 3.20, 4.00),
     "ENGINE_X_M": (6.75, 7.93),
     "ENGINE_Y_M": 0.80,
@@ -164,7 +171,11 @@ _TAIL_GROUPS = {0: 6.975, 2: 17.42, 3: 7.70}
 _THIRD_ENGINE = {4: 7.77}
 CASES: dict[str, Case] = {
     "swap": Case(RTM322),
-    "matched": Case(RTM322, ROTOR | AIRFRAME, _TAIL_GROUPS),
+    "matched": Case(
+        RTM322,
+        ROTOR | AIRFRAME | {"STRUCTURE_FRAMES_M": _frames_aft(_FRAMES_REV39)},
+        _TAIL_GROUPS,
+    ),
     "al5512": Case(AL5512),
     "cts800_three": Case(CTS800, group_x_m=_THIRD_ENGINE),
     "ct7_three": Case(CT7_THREE, group_x_m=_THIRD_ENGINE),

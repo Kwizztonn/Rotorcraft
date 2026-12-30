@@ -4,6 +4,7 @@ Geometry in m, labels in mm. Values are the ``common.constants`` layout, the bla
 ``geometry_export`` and the tail-shaft path of ``core.packaging``.
 """
 
+import math
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -49,14 +50,34 @@ from rotorcraft.common.constants import (
     TAIL_LATERAL_OFFSET_M,
     VENTRAL_FIN_OUTLINE_M,
 )
+from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.blade_design import UH60A_LAYOUT
 from rotorcraft.core.layout import stabiliser_planform_m
 from rotorcraft.core.packaging import tail_shaft_path_m
 from rotorcraft.core.skin import body_lines
 
-__all__ = ["BLADE_SCALE", "SHAFT_SCALE", "TAIL_SCALE", "TIP_SCALE", "fig_cad_blade", "fig_cad_tail"]
+__all__ = [
+    "BLADE_SCALE",
+    "SHAFT_SCALE",
+    "TAIL_SCALE",
+    "TIP_SCALE",
+    "blade_scale",
+    "fig_cad_blade",
+    "fig_cad_tail",
+]
 
-SHAFT_SCALE, TAIL_SCALE, BLADE_SCALE, TIP_SCALE = 75, 40, 50, 15  # drawing scales 1:n on paper
+_BLADE_ROOM_MM = 170.0 - 5.6  # portrait text width less the edge of the sheet and of the picture
+
+
+def blade_scale(radius_m: float) -> int:
+    """Largest drawing scale 1:n, n in steps of 5, at which the blade fits the text width."""
+    if not 0.0 < radius_m < math.inf:
+        raise ModelInputError(f"rotor radius must be positive and finite, got {radius_m} m")
+    return 5 * math.ceil(1000.0 * radius_m / _BLADE_ROOM_MM / 5.0)
+
+
+# drawing scales 1:n on paper
+SHAFT_SCALE, TAIL_SCALE, BLADE_SCALE, TIP_SCALE = 75, 40, blade_scale(MR_RADIUS_M), 15
 _HUB_X = MR_HUB_STATION_M + TAIL_ARM_M
 _NODES = ("MGB aft face", "bearing 1", "bearing 2", "bearing 3", "intermediate gearbox",
           "tail gearbox")  # fmt: skip
@@ -205,7 +226,7 @@ def _droop_view(ax: Axes) -> None:
 
 
 def fig_cad_blade(data: dict[str, Any], path: Path) -> Path:
-    """Blade planform 1:50, swept and drooped tip 1:15, twist along the span."""
+    """Blade planform 1:50 or smaller, swept and drooped tip 1:15, twist along the span."""
     rows = blade_stations(data["hover"]["root_chord_m"], data["hover"]["collective_deg"])
     span_mm = 1000.0 * MR_RADIUS_M / BLADE_SCALE
     fig = sheet(span_mm + 4.0, 157.0)

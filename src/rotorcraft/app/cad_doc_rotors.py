@@ -90,16 +90,18 @@ def tail(doc: DocumentType, geo: dict[str, Any], out: Path) -> None:
             f"1:{figures_cad_tail.SHAFT_SCALE}.",
         ),
     )
+    roof = cad_tables_parts.shaft_roof_mm(geo)
+    (least, most), front, aft = roof["depth"], roof["cowling"], roof["fin"]
     lead(
         doc,
         f"Tail drive shaft: a tube of Ø {u(2 * geo['tail_shaft']['radius'])}, straight between "
         f"the points of {tab('shaft')}, in the plane y = 0. Between the cowling and the fin its "
-        "axis stays 141 to 152 mm under the top line of the boom. Along the boom the gap between "
-        f"the tube and the skin must be at least {u(TAIL_SHAFT_MIN_GAP_M)}. Under the cowling "
-        "(x 7480 to 8490) and in the fin root (x 16100 to 16330) the tube passes through the body "
-        "roof; leave an opening there. The shaft ends at "
-        f"the input flange of the tail gearbox, {u(TAIL_GEARBOX_FORWARD_M)} ahead of the "
-        "tail-rotor hub.",
+        f"axis stays {least:.0f} to {most:.0f} mm under the top line of the boom. Along the boom "
+        f"the gap between the tube and the skin must be at least {u(TAIL_SHAFT_MIN_GAP_M)}. Under "
+        f"the cowling (x {front[0]:.0f} to {front[1]:.0f}) and in the fin root (x {aft[0]:.0f} to "
+        f"{aft[1]:.0f}) the tube passes through the body roof; leave an opening there. The "
+        f"shaft ends at the input flange of the tail gearbox, {u(TAIL_GEARBOX_FORWARD_M)} ahead "
+        "of the tail-rotor hub.",
     )
     add_table(
         doc,
@@ -133,7 +135,7 @@ def checks(doc: DocumentType, data: dict[str, Any]) -> None:
     )
 
 
-def missing(doc: DocumentType) -> None:
+def missing(doc: DocumentType, geo: dict[str, Any]) -> None:
     """Section 9: open items with a starting value where one exists."""
     doc.add_heading("9  Not defined yet: choose freely or ask", 1)
     lead(
@@ -146,5 +148,5 @@ def missing(doc: DocumentType) -> None:
         doc,
         f"{tab('missing')}. Open items",
         (("Item", 42, "l"), ("Open", 42, "l"), ("Starting value (mm)", 86, "l")),
-        cad_tables_parts.MISSING,
+        cad_tables_parts.missing_rows(geo),
     )

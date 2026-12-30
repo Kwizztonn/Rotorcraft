@@ -49,9 +49,13 @@ __all__ = [
 ]
 
 
+_LENGTH_M = FUSELAGE_STATIONS_M[-1][0]  # fuselage length, the example of a long number
 READING = (
     ("6850", "6850 mm = 685 cm = 6.85 m (six thousand eight hundred fifty millimetres)"),
-    ("17300", "17300 mm = 17.3 m: no thousands separator is ever used"),
+    (
+        _mm(_LENGTH_M),
+        f"{_mm(_LENGTH_M)} mm = {_LENGTH_M:g} m: no thousands separator is ever used",
+    ),
     ("520", "520 mm = 52 cm = 0.52 m"),
     ("±480", "480 mm to each side of the centreline: y = +480 (starboard) and y = −480 (port)"),
     ("4.5°", "angles are in degrees; a point is the decimal mark (4.5 = four and a half)"),
