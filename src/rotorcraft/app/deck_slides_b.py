@@ -18,10 +18,13 @@ from rotorcraft.common.constants import (
     MR_TAPER_RATIO,
     MR_TIP_SWEEP_DEG,
     MR_TWIST_DEG,
+    OEI2_TO_MCP,
+    OEI30_TO_MCP,
     REV2_CRUISE_CAP_KT,
     TAIL_ARM_M,
     TAIL_LATERAL_OFFSET_M,
     TAIL_RPM,
+    TOP_TO_MCP,
 )
 from rotorcraft.common.units import M_PER_FT, kg_to_lb, kgh_to_lbh, kw_to_hp, rpm_to_rad_s
 from rotorcraft.core.aircraft import AircraftModel
@@ -491,7 +494,7 @@ def s20_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "DDN 3 · Tail Rotor Candidates",
         f"Four diameters against the 35 kt wind and the 0.30 m gap rule; {short_en}",
-        "Johnson, NDARC Theory release 1.6, §11-2, Fig. 11-1 · Leishman (2006) Ch. 6 · rotorcraft.core.trade_studies",
+        "Johnson, NDARC Theory release 1.6, §11-1, Fig. 11-1 · Leishman (2006) Ch. 6 · rotorcraft.core.trade_studies",
     )
     rows = [["Tail Ø (m)", "Gap (m)", "D-value (m)", "0.75 T_max (kN)", "Worst margin (kN)"]]
     for t in y["tails"]:
@@ -606,6 +609,7 @@ def s22_powerplant(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         return [name, f0(kw), f0(kw_to_hp(kw)), f0(flow), f0(kgh_to_lbh(flow))]
 
     pp = Powerplant()
+    oei2_kw = OEI2_TO_MCP * pp.installed_mcp_one_kw(0.0)
 
     def pp_flow(kw: float) -> float:
         return pp.fuel_flow_kg_h(kw, 0.0)
@@ -617,8 +621,8 @@ def s22_powerplant(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         row("5-min TOP, AEO = 1.10 MCP", r["top_aeo_kw"], pp_flow(r["top_aeo_kw"])),
         row(
             "2-min OEI, one engine = 1.263 MCP",
-            r["oei30_kw"] * 1.263 / 1.37,
-            pp.fuel_flow_one_engine_kg_h(r["oei30_kw"] * 1.263 / 1.37, 0.0),
+            oei2_kw,
+            pp.fuel_flow_one_engine_kg_h(oei2_kw, 0.0),
         ),
         row(
             "30-s OEI, one engine = 1.37 MCP",
@@ -696,15 +700,22 @@ def s22_rating_basis(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         ["MCP", f0(mcp), f0(mcp * lapse), "", "", "", "cruise, climb, hover (two engines)"],
         [
             "5-min TOP = 1.10 MCP",
-            f0(1.10 * mcp),
-            f0(1.10 * mcp * lapse),
+            f0(TOP_TO_MCP * mcp),
+            f0(TOP_TO_MCP * mcp * lapse),
             "",
             "",
             "",
             "take-off, landing",
         ],
-        oei("2-min OEI = 1.263 MCP", f0(1.263 * mcp), 1.263 * mcp * lapse, "listed only"),
-        oei("30-s OEI = 1.37 MCP (Brief)", f0(1.37 * mcp), brief, "DESIGN BASIS, one engine out"),
+        oei(
+            "2-min OEI = 1.263 MCP", f0(OEI2_TO_MCP * mcp), OEI2_TO_MCP * mcp * lapse, "listed only"
+        ),
+        oei(
+            "30-s OEI = 1.37 MCP (Brief)",
+            f0(OEI30_TO_MCP * mcp),
+            brief,
+            "DESIGN BASIS, one engine out",
+        ),
         oei("30-s OEI, type certificate", f0(tcds), tcds * lapse, "sensitivity check only"),
     ]
     k.table(

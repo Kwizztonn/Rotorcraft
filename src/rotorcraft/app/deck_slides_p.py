@@ -106,7 +106,7 @@ def p03_lift_drag(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
             "Aerodynamics · L/D",
             f"Effective L/D peaks at {best['lift_drag_e']:.1f} near {best['kt']} kt; parasite power is "
             f"{100 * cruise['parasite'] / cruise['installed']:.0f} % of installed at 155 kt",
-            "L/D_e = m g V / (P_i + P_0 + P_p) · Leishman (2006) §5.6 · rotorcraft.core.envelope.power_curve · 1,830 m",
+            "L/D_e = m g V / (P_i + P_0 + P_p) · Leishman (2006) §5.5.3 · rotorcraft.core.envelope.power_curve · 1,830 m",
         ),
         (figs["lift_drag"], 7.4),
         [

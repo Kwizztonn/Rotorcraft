@@ -577,7 +577,7 @@ def s32_references(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "J. G. Leishman, Principles of Helicopter Aerodynamics, 2nd ed., Cambridge University Press, 2006",
         "W. Johnson, NDARC Theory 1.6 (NASA Ames, 2012): Ch. 18 RPTEM, §19 AFDD weights; NASA/TP-20220000355 App. A",
         "W. Johnson, Rotorcraft Aeromechanics, Cambridge University Press, 2013 (Fig. 3.17, §6.21, Fig. 6.28)",
-        "R. W. Prouty, Helicopter Performance, Stability, and Control (Fig. 1.27, Ch. 4 drag build-up, App. A); J. Seddon, S. Newman, Basic Helicopter "
+        "R. W. Prouty, Helicopter Performance, Stability, and Control (Fig. 1.27, Ch. 4 drag build-up, App. B); J. Seddon, S. Newman, Basic Helicopter "
         "Aerodynamics, 3rd ed. (Fig. 3.6); Bramwell, Done, Balmford, Bramwell's Helicopter Dynamics (Figs. 6.31-6.32)",
         "W. G. Bousman, Aerodynamic Characteristics of SC1095 and SC1094 R8 Airfoils, NASA/TP-2003-212265",
         "EASA TCDS IM.E.010 (CT7), E.009 (RTM322, Aneto), E.006 (Makila 2), IM.E.022 (PT6C); IM.R.001 (S-92A)",

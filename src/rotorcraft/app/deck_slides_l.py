@@ -213,7 +213,7 @@ def l06_tail(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         (
             "DDN 3 · Tail Rotor",
             "Ø3.38 m is kept: positive margin in every wind up to 35 kt, tip gap above the 0.30 m rule",
-            f"Johnson, NDARC Theory 1.6 §11-2 · Leishman (2006) Ch. 6 · {_detail(d, 's20_tail')}",
+            f"Johnson, NDARC Theory 1.6 §11-1 · Leishman (2006) Ch. 6 · {_detail(d, 's20_tail')}",
         ),
         (figs["yaw_candidates"], 7.2),
         [

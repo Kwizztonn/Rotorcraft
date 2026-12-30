@@ -106,7 +106,8 @@ class EnginePower:
     """Net power of the remaining engine and rotor energy.
 
     ``limited_kw`` holds for ``limited_s`` after the failure (30-s rating), then
-    ``sustained_kw`` (5-min rating, 110 % MCP: the Brief gives no 2-min rating).
+    ``sustained_kw`` (5-min rating, 110 % MCP: below the 2-min rating of 126.3 % MCP in DDN 6 of
+    Brief Rev. 2, so the paths are conservative).
     """
 
     limited_kw: float

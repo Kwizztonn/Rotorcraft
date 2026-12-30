@@ -63,7 +63,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 |---|---|---|
 | 6 blades, R 8.20 m, 248 rpm (tip 213 m/s) | Team | Rev2 sizing choice |
 | Twist −18°, c_e 0.49 m, taper 0.68 from 0.75R, root cut 0.20R | Team | Rev3 blade sweep (ADR 0003) |
-| UH-60A airfoil layout, SC1095 / SC1094 R8 Clmax | Source [Bousman2003] | NACA 0012 [Leishman2006, Fig. 7.47] and a thin 8 % tip section (Prouty Figs. 6.18, 6.28, UNVERIFIED reading) evaluated and rejected (ADR 0012) |
+| UH-60A airfoil layout, SC1095 / SC1094 R8 Clmax | Source [Bousman2003] | NACA 0012 [Leishman2006, Fig. 7.47] and a thin 8 % tip section (Prouty Figs. 6.18, 6.28, read again on 2026-12-30) evaluated and rejected (ADR 0012) |
 | Tip: 20° sweep and 20° anhedral from 0.929R | Source [Guillet1984; Robinson2008BERPIV] | ADR 0012; M_n at V_LRC 165 kt 0.819 vs M_dd 0.814 (+0.6 %, inside Johnson §8.4 5–10 %; ADR 0020) |
 | Anhedral hover credit: induced power × (1.02)^-1.5 | Source [Sikorsky1987RD] | UH-60A flight test, +2 % GW; hover only (bib authors/year UNVERIFIED) |
 | Drag-divergence Mach 0.814 (SC1095) / 0.798 (SC1094 R8) | Bousman (2003) | replaces the Rev2 value 0.85; with the swept tip M_n 0.819 at V_LRC |
@@ -109,10 +109,10 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 
 | Value | Status | Note |
 |---|---|---|
-| Static OEI hover limit | RFP §2.4 | 9,439 kg at 0 kt vs M1 approach 9,202 kg (DDN 6 rating); 8,620 kg with the type-certificate rating |
-| Pilot recognition 1.0 s; NR floor 0.90 (CAT A energy screen) | Team | values from the struck §2.5; landing NR min 0.966 (M1) and 0.990 (M2) with the DDN 6 rating, 0.875 and 0.921 with the certificate rating (ADR 0028) |
+| Static OEI hover limit | RFP §2.4 | 9,260 kg at 0 kt vs M1 approach 9,202 kg (DDN 6 rating); 8,456 kg with the type-certificate rating |
+| Pilot recognition 1.0 s; NR floor 0.90 (CAT A energy screen) | Team | values from the struck §2.5; landing NR min 0.946 (M1) and 0.978 (M2) with the DDN 6 rating, 0.844 and 0.897 with the certificate rating (ADR 0028, Rev3.9 values) |
 | Category A take-off: V_TOSS 24 m/s, forward acceleration 1.5 m/s² (1.2 m/s² on the 200 ft segment), climb-rate change ≤ 1.5 m/s², runway TDP height 10 m, vertical climb 1.5 m/s, rejected sink ≤ 2.5 m/s, run-on ≤ 10 m/s | Team | `core/cat_a_takeoff.py`; the TDP is the lowest one that meets 14 CFR 29.59-29.62; on the runway its speed also allows a stop after every earlier failure (ADR 0034) |
-| Power after the 30 s: 110 % MCP of one engine | Team | the Brief gives no 2-min rating |
+| Power after the 30 s: 110 % MCP of one engine | Team | below the 2-min rating of 126.3 % MCP (DDN 6, Brief Rev. 2), so conservative; the course copy of the Brief gives no 2-min rating |
 | No wind, no ground effect, no gear drag, point mass, controls held for 1.0 s | Team | H-V diagram not calculated |
 
 ## 8. Out of scope (ADR 0008)
@@ -153,7 +153,7 @@ Book cross-checks (ADR 0009). Values from `output/review.json`; KE = ½ I Ω²
 | Tail arm | slightly more than R [Johnson2013, §8.1] | 10.2 m vs R 8.2 m | pass |
 | Blade aspect ratio outboard of hinge | ≥ 12 [Prouty1990, Ch. 10] | (8.2 − 0.38) / 0.52 = 15.0 | pass |
 | Twist | −8° to −14° typical in 1990 [Prouty1990, Ch. 10] | −18° | outside; kept: modern UH-60A-type layout, Rev3 twist sweep |
-| Tail-rotor diameter trend | D_TR/D_MR = 1/(7.15 − 0.27 DL) [Prouty1990, Fig. 10.8, UNVERIFIED] | 0.206 vs 0.217 | 5 % small; yaw sweep sizes it |
+| Tail-rotor diameter trend | D_TR/D_MR = 1/(7.15 − 0.27 DL) [Prouty1990, Fig. 10.8] | 0.206 vs 0.217 | 5 % small; yaw sweep sizes it |
 | Tail-down (flare) angle | ≥ 8° [Prouty1990, Ch. 10] | bumper 8.3°, tail-rotor disc 8.9° (was 6.4°), rigid gear | fixed, ADR 0009/0010 |
 | Tail-rotor power share | 3–5 % cruise, up to 20 % at the envelope edge [Leishman2006, §5.4.7] | 10.4 % in hover | pass |
 

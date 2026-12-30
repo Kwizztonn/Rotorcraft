@@ -10,7 +10,7 @@ power needed is
 
 with P the steady power at climb rate w from the level-flight model
 (``PowerMap``: the momentum inflow falls in a climb and grows in a descent,
-[Leishman2006, §2.13, 5.2]) and S the extra power per unit load factor
+[Leishman2006, §2.13, 5.5.4]) and S the extra power per unit load factor
 n = sqrt((1 + w'/g)^2 + (V'/g)^2). The deficit P_req - P_avail is drawn from
 the rotor energy E_R = 1/2 I Omega^2, and NR must stay above 90 %; the
 profile ends with the touchdown sink w_td <= 0.9144 m/s. Ground effect is

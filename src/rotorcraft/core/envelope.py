@@ -11,7 +11,7 @@
   V = 0.92 a - Omega R [Prouty1990, Ch. 10] and the fastest 1 g speed with no stalled disc
   area [Leishman2006, §6.4.3].
 - Power curve: induced, profile, parasite and tail-rotor power of the trimmed rotor and the
-  effective lift-to-drag ratio L/D_e = m g V / (P_i + P_0 + P_p) [Leishman2006, §5.6].
+  effective lift-to-drag ratio L/D_e = m g V / (P_i + P_0 + P_p) [Leishman2006, §5.5.3].
 - Hover span loading: thrust per unit span, induced velocity and C_l / C_l,max of the BEMT
   hover solution [Leishman2006, §3.2].
 """
@@ -174,7 +174,7 @@ def power_curve(sized: SizedDesign) -> dict[str, Any]:
     """Power components, stall ratio, pitch and L/D_e at MGW, 0-155 kt, sea level and cruise.
 
     Each row also holds the closed-form lecture terms (``notes``, kW) for the same trim thrust,
-    drag area, density and solidity as the rotor model at that speed [Leishman2006, §5.6].
+    drag area, density and solidity as the rotor model at that speed [Leishman2006, §5.5.3].
     """
     ac = sized.design.aircraft
     drag_area = forward_drag_area_m2() + mast_extension_drag_m2(ac.mast_extension_m)
@@ -205,7 +205,7 @@ def power_curve(sized: SizedDesign) -> dict[str, Any]:
                     "notes": {key: float(value) for key, value in notes.items()},
                     "stall": s.rotor.stall_ratio_max,
                     "pitch_deg": s.pitch_deg,
-                    # L/D_e = m g V / (P_i + P_0 + P_p) [Leishman2006, §5.6]
+                    # L/D_e = m g V / (P_i + P_0 + P_p) [Leishman2006, §5.5.3]
                     "lift_drag_e": sized.mgw_kg
                     * G_M_S2
                     * speed

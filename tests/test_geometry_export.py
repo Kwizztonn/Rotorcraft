@@ -108,8 +108,10 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.mark.slow
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js for the three.js model")
 def test_three_js_model_matches_the_design_values() -> None:
-    # check_model.mjs builds the render model and compares it with output/review.json
-    if not (ROOT / "output" / "review.json").exists():
+    # check_model.mjs builds the render model from output/team3_geometry.json and compares it
+    # with output/review.json; both are generated, so a clean copy has neither
+    needed = (ROOT / "output" / name for name in ("review.json", "team3_geometry.json"))
+    if not all(path.exists() for path in needed):
         pytest.skip("run `python -m rotorcraft.app.cli review geometry` first")
     run = subprocess.run(
         ["node", "viz/team3/check_model.mjs"], cwd=ROOT, capture_output=True, text=True, check=False

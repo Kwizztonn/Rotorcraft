@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.35.0 — 2026-12-30 (audit against the Brief, the task table and the cited sources)
+
+No design value changes; Rev3.9 stays frozen.
+
+### Added
+- 2-minute OEI rating of Brief Rev. 2 (126.3 % of MCP), listed beside the 110 % and 30-second ratings in the group and
+  performance reports: 1,947 kW installed at sea level, 148 kW short of the Mission 1 hover and 54 kW short in Mission 2,
+  so no landing result uses it. `OEI2_TO_MCP` in `common/constants.py`; slide 2-minute value now comes from it.
+- `tests/test_reports.py`: pounds of the cost table, one-engine sensitivity table, 2-minute rating.
+
+### Fixed
+- Group report: Mission 1 fuel is 2,709 lb (was 2,708, converted from the rounded mass). Performance report: gross mass
+  with +100 kg empty mass is 9,733 kg (was 9,734).
+- `docs/assumptions.md`: OEI mass limits and rotor speeds of Rev3.9 instead of Rev3.8.
+- Citations compared with the books: Prouty's data cards are in App. B (not A), the lift-to-drag ratio is Leishman
+  §5.5.3 (not §5.6), power in climb §5.5.4 (not §5.2), tail radius NDARC §11-1 (not §11-2), rotor weights §19-2.
+- Decks edited in place: only those source lines (12 lines in four decks); no other slide content changed.
+- Two tests failed on a clean copy because the files they read are generated (`output/review.json`,
+  `output/team3_geometry.json`). They now skip until `review` and `geometry` have run, like the other tests of that kind.
+
 ## 0.34.0 — 2026-12-29 (final review: corrections, pictures and one set of numbers)
 
 No design value changes; Rev3.9 stays frozen. Only new keys were added to `review.json`.

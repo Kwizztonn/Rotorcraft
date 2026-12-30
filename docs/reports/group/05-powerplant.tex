@@ -27,7 +27,7 @@ one third, at the price of more parts and maintenance. The decision depends on t
 
 \subsection{Power Ratings and Installation Losses}\label{sec:5.4}
 Every calculation in this report takes the engine power from Table~\ref{tab:5-ratings}. The Brief defines the short ratings as multiples of the maximum continuous
-power (MCP): 110~\% for take-off and 137~\% for 30~s with one engine inoperative (OEI).
+power (MCP): 110~\% for take-off and, with one engine inoperative (OEI), 126.3~\% for 2~min and 137~\% for 30~s.
 
 \begin{table}[!htbp]\centering\small
 \caption{Engine ratings. Installed = uninstalled $\times\,0.955\times0.930$ at sea level, ISA$+15\,^{\circ}$C.}\label{tab:5-ratings}
@@ -36,11 +36,13 @@ power (MCP): 110~\% for take-off and 137~\% for 30~s with one engine inoperative
 Rating & Rule & one engine (kW) & one engine & both & Used for\\\midrule
 Continuous (MCP) & Certificate \cite{EASA2023CT7} & 1,736 & 1,541 & 3,083 & Cruise and climb\\
 Take-off & Brief: 1.10 MCP & 1,910 & 1,695 & 3,391 & Take-off, ceiling\\
+2~min OEI & Brief: 1.263 MCP & 2,193 & 1,947 & -- & Listed, not used\\
 30~s OEI & Brief: 1.37 MCP & 2,378 & 2,112 & -- & One-engine hover\\
 30~s OEI, check & Certificate \cite{EASA2023CT7} & 2,122 & 1,884 & -- & Check of the same\\\bottomrule
 \end{tabularx}\end{table}
 
 The factor 0.955 is the 4.5~\% installation loss of the Brief for the intake, exhaust and bleed air.  The factor 0.930 is the loss of a hot day (Section~\ref{sec:5.5}). For 30~s the certificate value is 11~\% below the Brief value.
+The take-off paths of Section~\ref{sec:6.7} use only the lower 110~\% after the 30~s, so they do not depend on the 2-minute rating.
 
 The \textbf{accessory power} of 45~kW drives the generators on the engines and the hydraulic pumps on the main gearbox. This team estimate is part of the power needed, so Table~\ref{tab:5-ratings} does not subtract it.
 

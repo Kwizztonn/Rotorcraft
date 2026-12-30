@@ -11,10 +11,13 @@ from rotorcraft.common.constants import (
     FUEL_DENSITY_KG_L,
     FUEL_LATERAL_ARM_M,
     G_M_S2,
+    INSTALLATION_LOSS,
     MAIN_GEAR_TRACK_M,
+    OEI2_TO_MCP,
     SEAT_ROW_X_M,
 )
-from rotorcraft.common.units import kg_to_lb
+from rotorcraft.common.units import kg_to_lb, kw_to_hp
+from rotorcraft.core.engine import Powerplant
 from rotorcraft.io.results import read_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -127,6 +130,57 @@ def test_corrected_statements_of_the_final_review_follow_the_results_file() -> N
 
 
 @pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+def test_pounds_of_the_cost_table_are_converted_from_the_unrounded_mass() -> None:
+    # 1,228.7 kg are 2,709 lb; the table once converted the rounded 1,229 kg with a short factor.
+    d, text = read_json(REVIEW), _text("group", "06-*.tex")
+    masses = {
+        "M1 fuel required": d["m1"]["fuel_kg"],
+        "M1 fuel burned": d["m1"]["trip_kg"],
+        "M2 fuel required": d["tank_kg"],
+        "M2 fuel burned": d["m2"]["trip_kg"],
+        "empty mass": d["empty_kg"],
+    }
+    expected = {k: f"{kg:,.0f} kg ({kg_to_lb(kg):,.0f} lb)" for k, kg in masses.items()}
+    assert {name: value for name, value in expected.items() if value not in text} == {}
+
+
+def test_one_engine_sensitivity_table_follows_the_input_audit() -> None:
+    rows = {r["case"]: r for r in read_json(ROOT / "assets" / "input_audit.json")}
+    text = _text("performance", "08-*.tex")
+    labels = {
+        "None (design)": "base",
+        "Empty mass +100 kg": "empty mass +100 kg",
+        "Profile drag of the blades +10 \\%": "profile drag CD0 +10 %",
+        "Induced power in hover +5 \\%": "kappa hover +5 %",
+    }
+    for label, case in labels.items():
+        margin = rows[case]["oei_hover_margin_kw"]
+        sign = "+" if margin > 0 else "\\textminus"
+        row = f"{label} & {rows[case]['mgw_kg']:,.0f} & {sign}{abs(margin):.0f}\\\\"
+        assert row in text, row
+
+
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+def test_two_minute_rating_of_the_brief_is_reported() -> None:
+    # Brief Rev. 2, DDN 6: 126.3 % of MCP for 2 min, with the fuel flow at each rating.
+    pp, landing = Powerplant(), read_json(REVIEW)["oei"]["landing"]
+    rated = OEI2_TO_MCP * pp.engine.mcp_kw
+    kw = {h: OEI2_TO_MCP * pp.installed_mcp_one_kw(h) for h in (0.0, 915.0, 1830.0, 3000.0)}
+    flow = {h: pp.fuel_flow_one_engine_kg_h(p, h) for h, p in kw.items()}
+    assert kw[0.0] == pytest.approx(rated * (1.0 - INSTALLATION_LOSS) * 0.930, rel=1e-3)  # rounded
+    group, performance = _text("group"), _text("performance")
+    ddn = f"2 min (126.3 \\% MCP) & {rated:,.0f} & {kw_to_hp(rated):,.0f} & {kw[0.0]:,.0f}"
+    assert f"{ddn} & {kw_to_hp(kw[0.0]):,.0f} & {flow[0.0]:.0f}\\\\" in group
+    for values in (kw, flow):
+        row = " & ".join(f"{v:,.0f}" for v in values.values())
+        assert f"2 min OEI (Brief rule) & {row}" in group
+    short = [kw[0.0] - landing[m]["hover_kw"] for m in ("m1", "m2")]
+    for text in (group, performance):
+        assert f"{kw[0.0]:,.0f} kW" in text
+        assert f"{-short[0]:.0f} kW in M1 and {-short[1]:.0f} kW in M2" in text
+
+
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
 def test_full_tanks_and_the_spare_cell_volume_stay_apart() -> None:
     # 2,404 L is what the cells hold; full tanks are the Mission 2 fuel, so 45 L stay empty.
     d = read_json(REVIEW)
@@ -233,6 +287,7 @@ def test_no_internal_or_superseded_wording(kind: str) -> None:
     assert re.findall(banned, _text(kind)) == []
 
 
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
 def test_dimensions_printed_inside_the_concept_pictures_are_current() -> None:
     # The labels are pixels in assets/renders/concept_*.jpg: redraw the picture when this fails.
     dims = read_json(REVIEW)["dimensions"]

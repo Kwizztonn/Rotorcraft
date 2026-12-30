@@ -17,7 +17,7 @@ These areas feed the AFDD body and cowling weight equations
 Blade clearance: a rigid blade flapped down by beta about the hinge offset e,
 on a disc tilted forward by the mast tilt, must stay above the body and
 cowling upper surface at every azimuth; outboard of the tip start the
-anhedral tip droops by (r - r_tip) sin(Gamma) (CS 29.661 rotor blade clearance
+anhedral tip droops by (r - r_tip) tan(Gamma) (CS 29.661 rotor blade clearance
 [EASACS29]); the clearance is the minimum vertical gap on a 0.5 deg x 200
 station grid. The mast extension that buys it is a steel tube (mass
 rho pi (D^2 - d^2) L / 4) whose exposed length adds drag area C_d D L

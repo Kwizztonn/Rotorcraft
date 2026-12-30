@@ -67,6 +67,7 @@ JET_FUEL_USD_2025_PER_GAL = 2.114  # US Gulf Coast spot, annual average [EIAJetF
 H175_SCHEDULED_MH_PER_FH = 1.2  # comparable type, scheduled tasks only [AirbusH175Brochure, p. 11]
 PLANNED_MH_PER_FH = 1.5 * H175_SCHEDULED_MH_PER_FH  # team value: 50 % more for repairs
 TOP_TO_MCP = 1.10  # 5-min take-off power = 110 % MCP (DDN 6)
+OEI2_TO_MCP = 1.263  # 2-min OEI power = 126.3 % MCP (DDN 6, Brief Rev. 2 only)
 OEI30_TO_MCP = 1.37  # 30-s OEI power = 137 % MCP (DDN 6)
 INSTALLATION_LOSS = 0.045  # 4.5 % of rated power (DDN 6)
 D_VALUE_LIMIT_M = 20.88  # rotors-turning overall length (§2.2)
@@ -315,7 +316,7 @@ BAG_PACKING_FACTOR = 1.15  # +15 % for packing losses (team allowance)
 # Crash-resistant fuel cell in each sponson, x0, x1, y_in, y_out, z0, z1 (ADR 0019), m
 FUEL_TANK_BOX_M = (5.45, 7.82, 1.43, 2.12, 0.65, 1.49)
 FUEL_CELL_CORNER_RADIUS_M = 0.10  # rounded section edges of the bladder cell (team layout)
-# Usable share of the cell envelope: 2 % expansion space (14 CFR 29.969, UNVERIFIED wording) plus
+# Usable share of the cell envelope: 2 % expansion space (14 CFR 29.969) plus
 # bladder, baffles and unusable fuel (team allowance)
 FUEL_CELL_USABLE_FRACTION = 0.90
 FUEL_X_M = 0.5 * (FUEL_TANK_BOX_M[0] + FUEL_TANK_BOX_M[1])

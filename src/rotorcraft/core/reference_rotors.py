@@ -1,4 +1,4 @@
-"""Rotor data cards of production helicopters, as printed in [Prouty1990, App. A] (SI out).
+"""Rotor data cards of production helicopters, as printed in [Prouty1990, App. B] (SI out).
 
 Values are transcribed from the data cards (printed pp. 684-701; PDF pages
 of the team's 25-page extract in ``page_pdf``), in the units of each card

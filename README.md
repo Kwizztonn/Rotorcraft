@@ -101,7 +101,7 @@ Imports point downward only (`app -> io -> core -> common`, checked by `lint-imp
 | Mission ledger, V_BE / V_BR / V_LRC | RFP §2.3 and glossary; course notes 8 |
 | AFDD drive, blade and hub weights | Johnson, NDARC §19-7 and Appendix A §29-7.4 |
 | Propulsion fraction, transmission regression, SFC | Course notes "Rotorcraft Propulsion - Engines" |
-| Tail-rotor radius regression | Johnson, NDARC §11-2, Fig. 11-1 |
+| Tail-rotor radius regression | Johnson, NDARC §11-1, Fig. 11-1 |
 | Section polar anchors | Bousman, NASA/TP-2003-212265 |
 | CAT A energy screen | RFP §2.4 (energy balance) |
 | Power lapse without OEM data | Course notes "Systems" p. 9 |

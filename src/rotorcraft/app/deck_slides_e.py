@@ -368,7 +368,7 @@ def e06_prouty_cards(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
     s = k.slide(
         "Appendix · Reference Rotors",
         "Production rotors: twist -6° to -20°, J/(m R²) 0.012-0.018; Team 3 blades near the top",
-        "Prouty, Helicopter Performance, Stability, and Control, App. A data cards, printed pp. 684-701 (PDF pp. 1-18) · "
+        "Prouty, Helicopter Performance, Stability, and Control, App. B data cards, printed pp. 684-701 (PDF pp. 1-18) · "
         "tip geometry is not printed on any card",
     )
     rows = [["Type", "b", "R (m)", "σ", "ΩR m/s", "Twist", "Airfoil"]]

@@ -5,7 +5,7 @@ Requirement [BellVFS2026RFP, §2.4]: hold heading in OGE hover in 35 kt
 Required tail thrust T_TR = (Q_MR + N_wind) / l_TR from the trimmed
 level-flight model; margin = eta T_max - T_TR with the team effectiveness
 eta = 0.75 for fin blockage and interference. Tail-radius scaling from NDARC:
-R_TR = R_MR (0.1348 + 0.0071 W/A), W/A in lb/ft^2 [Johnson2012NDARC, §11-2,
+R_TR = R_MR (0.1348 + 0.0071 W/A), W/A in lb/ft^2 [Johnson2012NDARC, §11-1,
 Fig. 11-1].
 """
 

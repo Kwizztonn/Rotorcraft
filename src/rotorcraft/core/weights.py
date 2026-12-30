@@ -2,7 +2,8 @@
 
 The AFDD statistical weight equations are evaluated in their native US units
 (lb, ft, hp, rpm) [Johnson2022NDARC, Appendix A §29-7; Johnson2012NDARC,
-§19-7]; inputs are converted at this boundary only and outputs returned in kg.
+§19-2 (rotor), §19-7 (drive system)]; inputs are converted at this boundary only
+and outputs returned in kg.
 
 * Gearbox + rotor shaft (AFDD83):
   W = 57.72 P^0.8195 f_Q^0.0680 N_gb^0.0663 (N_eng/1000)^0.0369 / N_rotor^0.6379
@@ -121,7 +122,7 @@ class RotorWeights:
 def rotor_weights(
     blades: int, radius_m: float, chord_m: float, tip_speed_m_s: float
 ) -> RotorWeights:
-    """AFDD blade and hub weight equations [Johnson2012NDARC, §19-7.1]."""
+    """AFDD blade and hub weight equations [Johnson2012NDARC, §19-2]."""
     r_ft, c_ft, v_ft = radius_m / M_PER_FT, chord_m / M_PER_FT, tip_speed_m_s / M_PER_FT
     nu = _FLAP_FREQUENCY_NDARC
     blade_lb = 0.02606 * blades**0.6592 * r_ft**1.3371 * c_ft**0.9959 * v_ft**0.6682 * nu**2.5279

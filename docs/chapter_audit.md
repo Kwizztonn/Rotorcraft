@@ -27,7 +27,7 @@ Read in earlier rounds:
 
 - Leishman Ch. 2, 3, 5
 - Johnson Ch. 1, 3-8
-- Prouty Ch. 3-6, 10 and App. A
+- Prouty Ch. 3-6, 10 and App. B
 - Seddon Ch. 6
 
 Read in round 20:

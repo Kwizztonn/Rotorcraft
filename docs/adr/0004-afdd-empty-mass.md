@@ -26,7 +26,7 @@ Lock number: uniform from 0.2R).
 * One blade model (`dynamics.blade_mass_moments`): AFDD blade mass uniform from
   the hinge plus a tip mass at 0.96R, for hub stiffness, polar inertia and Lock
   number. Its inertia ratio J/(m R²) = 0.014 matches the UH-60A card in
-  Prouty App. A; the RFP 1-s droop with P ∝ Ω³ needs 11,363 kg m², so each
+  Prouty App. B; the RFP 1-s droop with P ∝ Ω³ needs 11,363 kg m², so each
   blade carries a 7 kg tip mass (MR_TIP_MASS_KG), counted in the rotor group.
 
 ## Consequences
