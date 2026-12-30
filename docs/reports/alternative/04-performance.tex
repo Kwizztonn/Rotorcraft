@@ -1,0 +1,110 @@
+\section{Missions and Performance}\label{sec:performance}
+\subsection{Fuel and missions}\label{sec:missions}
+Both missions close with less fuel (Table~\ref{tab:missions}). Mission~1 sizes the gross mass and lands with exactly the reserve, as in Rev.~3.9. Mission~2 fills the tanks, carries 10~passengers and lands with 92~kg above the reserve.
+The calculation keeps the fuel consumption of Rev.~3.9 in kg per kWh, because the manufacturer does not publish that of the RTM322.
+
+\begin{table}[!htbp]\centering\small\caption{Missions at 1,830~m, ISA$+15\,^{\circ}$C. Times include 15~min at the vessel.}\label{tab:missions}
+\begin{tabularx}{\linewidth}{Yrrrr}\toprule
+ & \multicolumn{2}{c}{Mission~1} & \multicolumn{2}{c}{Mission~2}\\\cmidrule(lr){2-3}\cmidrule(l){4-5}
+ & Rev.~3.9 & Design~B & Rev.~3.9 & Design~B\\\midrule
+Passengers & 16 & 16 & 10 & 10\\
+Take-off mass (kg) & 9,614 & 9,439 & 9,614 & 9,439\\
+Fuel on board (kg) & 1,229 & 1,160 & 1,922 & 1,853\\
+Two climbs (kg) & 54.8 & 53.4 & 53.2 & 51.9\\
+Two cruise legs (kg) & 559.6 & 534.1 & 1,205.2 & 1,150.4\\
+Two descents (kg) & 168.6 & 157.4 & 165.6 & 154.7\\
+Take-offs, landings, passenger exchange (kg) & 131.9 & 122.3 & 131.9 & 122.3\\
+\textbf{Fuel burned} (kg) & \textbf{914.9} & \textbf{867.2} & \textbf{1,555.8} & \textbf{1,479.3}\\
+Diversion, 50~km (kg) & 101.4 & 96.7 & 99.2 & 94.6\\
+Hold, 30~min (kg) & 212.4 & 195.9 & 203.3 & 187.5\\
+\textbf{Fuel left after the reserve} (kg) & \textbf{0.0} & \textbf{0.0} & \textbf{64.1} & \textbf{92.0}\\
+Time & 1~h~43~min & 1~h~46~min & 2~h~51~min & 2~h~56~min\\
+Landing mass at the vessel (kg) & 9,202 & 9,048 & 8,873 & 8,734\\\bottomrule
+\end{tabularx}\end{table}
+
+Design~B is less sensitive to the fuel flow: with 5~\% more flow Mission~2 of Rev.~3.9 lands 25~kg below the reserve, and Design~B still has 8~kg above it. With 35~kt of side wind the margin is 64~kg, before 37~kg.
+
+\subsection{Hover, speed and climb}\label{sec:flight}
+\begin{table}[!htbp]\centering\small\caption{Performance at maximum gross mass, ISA$+15\,^{\circ}$C.}\label{tab:performance}
+\begin{tabularx}{\linewidth}{YR{32mm}R{32mm}}\toprule
+ & Rev.~3.9 & Design~B\\\midrule
+Speeds at 1,830~m: endurance / range / long-range cruise & 90 / 152 / 165~kt & 87 / 147 / 160~kt\\
+Power and fuel flow at these speeds: endurance & 1,229~kW, 437~kg/h & 1,128~kW, 403~kg/h\\
+\hspace{3mm}best range & 1,730~kW, 552~kg/h & 1,594~kW, 510~kg/h\\
+\hspace{3mm}long-range cruise & 1,959~kW, 605~kg/h & 1,801~kW, 558~kg/h\\
+Maximum speed, power limit: sea level / 1,830~m & 195 / 190~kt & 190 / 184~kt\\
+Stall limit at 1,830~m & 184~kt & 165~kt\\
+Used part of the maximum lift, long-range cruise & 0.90 & 0.97\\
+Bank angle without stall, long-range cruise & 24$^{\circ}$ & 13$^{\circ}$\\
+Fastest turn with 1.15 times the weight, no stall & 152~kt & 128~kt\\
+Best climb rate at sea level & 17.0~m/s at 85~kt & 16.2~m/s at 80~kt\\
+Hover ceiling: take-off / continuous power & 2,959 / 2,350~m & 2,947 / 2,344~m\\
+Hover ceiling from the tail rotor, calm air & 1,119~m & 1,465~m\\
+Autorotation, lowest descent rate & 12.2~m/s & 11.3~m/s\\
+Drag area & 2.82~m$^2$ & 2.91~m$^2$\\
+Radius with 10 passengers and full tanks & 379~km & 388~km\\\bottomrule
+\end{tabularx}\end{table}
+
+Table~\ref{tab:performance} shows the exchange. The larger disc makes hover, autorotation and slow flight cheaper. The smaller blade area makes fast flight harder: at 1,830~m the
+speed is limited by stall at 165~kt, only 6~kt above the long-range cruise (Figure~\ref{fig:altitude}). In Rev.~3.9 this distance is 19~kt. Figure~\ref{fig:power} gives the power curve.
+As fuel burns off the distance grows again.
+
+\fig[0.72]{alt_speed_altitude}{altitude}{Speed limits of Design~B against altitude at maximum gross mass.}
+\fig[0.72]{alt_power_curve}{power}{Power of Design~B in level flight against true airspeed.}
+
+\subsection{One engine failed and Category A}\label{sec:oei}
+This is the reason for the study. Table~\ref{tab:oei} compares both ratings. With the certificate rating Rev.~3.9 has no hover over the vessel, and its rotor speed falls to 84~\% in the landing.
+Design~B passes every line with both ratings.
+
+\begin{table}[!htbp]\centering\small\caption{Flight with one engine failed, sea level, ISA$+15\,^{\circ}$C. ``Brief'': 137~\% of continuous power. ``Certificate'': 30-second rating of the type certificate.}\label{tab:oei}
+\begin{tabularx}{\linewidth}{Yrrrr}\toprule
+ & \multicolumn{2}{c}{Rev.~3.9} & \multicolumn{2}{c}{Design~B}\\\cmidrule(lr){2-3}\cmidrule(l){4-5}
+ & Brief & Certificate & Brief & Certificate\\\midrule
+Installed 30-second power (kW) & 2,112 & 1,884 & 1,960 & 1,957\\\midrule
+Hover margin (kW): Mission~1, arrival at the vessel & +17 & \textminus211 & \textbf{+16} & \textbf{+13}\\
+\hspace{3mm}Mission~1, take-off from the vessel & +41 & \textminus187 & +37 & +34\\
+\hspace{3mm}Mission~1, landing at the airport & +156 & \textminus72 & +141 & +138\\
+\hspace{3mm}Mission~2, arrival at the vessel & +111 & \textminus116 & +101 & +99\\
+\hspace{3mm}Mission~2, take-off from the vessel & +134 & \textminus93 & +122 & +119\\
+\hspace{3mm}Mission~2, landing at the airport & +331 & +103 & +300 & +297\\\midrule
+Landing: lowest rotor speed, M1 (\%, limit 90) & 94.6 & 84.4 & 94.6 & 94.5\\
+Landing: lowest rotor speed, M2 (\%, limit 90) & 97.8 & 89.7 & 97.8 & 97.7\\
+Runway: all rejected take-offs safe & yes & no & yes & yes\\
+Runway: take-off distance (m) & 225.5 & 288 & 227.0 & 227.1\\
+Helideck, M1: decision height above the deck (m) & 13.5 & 17.5 & 13.0 & 13.0\\
+Helideck, M1: all rejected take-offs safe & yes & no & yes & yes\\
+Helideck, M1: distance to the deck edge (m) & 5.0 & 4.7 & 4.9 & 4.8\\
+Helideck, M1: lowest height above the water (m) & 33.1 & 9.0 & 34.6 & 34.2\\
+Helideck, M2: decision height above the deck (m) & 5.5 & 17.5 & 5.5 & 5.5\\\bottomrule
+\end{tabularx}\end{table}
+
+The landing profile does not change: the landing decision point is 16.4~m above the deck and 132~m before it, and the touchdown sink rate is 0.75~m/s (limit 0.91~m/s). Figure~\ref{fig:landing} shows the landing after a failure. The largest mass with a hover
+on one engine is 9,105~kg with the rating of the Brief; the aircraft arrives with 9,048~kg. The climb on one engine is 2.3~m/s at 200~ft and 2.9~m/s at 1,000~ft.
+
+\fig[0.8]{alt_landing}{landing}{Landing of Design~B after an engine failure at the decision point, Mission~1.}
+
+\textbf{These margins are thin.} The 13~kW are 0.7~\% of the available power, or about 57~kg of mass. An error of one percent in the hover power uses them up. This was already true for the 17~kW of Rev.~3.9.
+
+\subsection{Control and stability}\label{sec:control}
+Heading control in 35~kt of wind from every direction improves: the tail rotor needs at most 5.7~kN at 9,439~kg and 3.8~kN at the lowest mass of 6,712~kg, of 8.3~kN usable. The highest demand, in a light side wind, is 7.3~kN.
+The result for pitch stability stays the same as in Rev.~3.9. The fixed stabiliser of 3.0~m$^2$ does not make the aircraft stable without the automatic flight control system. Neutral stability in all cases would need 6.3~m$^2$, before 6.5~m$^2$.
+At the front CG limit the aircraft is stable only up to about 70~kt, before about 95~kt. The yaw axis is stable in all cases.
+
+\subsection{Fleet and cost factors}\label{sec:fleet}
+\begin{table}[!htbp]\centering\small\caption{Daily service for 200 passengers on each ring, and cost factors.}\label{tab:fleet}
+\begin{tabularx}{\linewidth}{YR{27mm}R{30mm}R{30mm}}\toprule
+ & Rev.~3.9 & Design~B at $V_{LRC}$ & Design~B, faster in Mission~2\\\midrule
+Aircraft without spares & 9 & 10 & 9\\
+Two M1 and two M2 in one 12-hour day & 664~s left & 155~s too long & fits\\
+Mean speed in the Mission~2 cruise & 164~kt & 157.5~kt & 159.1~kt\\
+Fuel per day, all aircraft & 43,010~kg & 40,859~kg & about 40,910~kg\\
+Flight hours per day & 71.2 & 73.2 & 72.7\\
+Empty mass & 6,354~kg & 6,248~kg & 6,248~kg\\
+Fuel for one passenger, M1 / M2 & 59 / 156~kg & 56 / 148~kg & 56 / 148~kg\\
+Maintenance hours per flight hour & 1.8 & 1.8 & 1.8\\\bottomrule
+\end{tabularx}\end{table}
+
+The Brief asks for cruise at $V_{LRC}$. Read strictly, Design~B needs \textbf{ten} aircraft, because one aircraft can no longer fly two Mission~1 and two Mission~2 flights in 12~hours (Table~\ref{tab:fleet}). A cruise 1.6~kt faster in Mission~2 removes the problem.
+It costs 2.5~kg of fuel per flight, and the margin of Mission~2 is 92~kg. The team must decide which reading the instructor accepts.
+
+The internal cost model, which the Brief does not ask for in dollars, gives a price of 29.6~million US\$ per aircraft (before 31.2) and 426~US\$ of fuel and maintenance per passenger (before 435). A fleet of ten costs 296~million US\$, one of nine 266~million US\$, and nine Rev.~3.9 cost 281~million US\$.

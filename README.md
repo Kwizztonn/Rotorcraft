@@ -24,7 +24,8 @@ Outputs go to `output/` (git-ignored): `review.json`, `figures/` (each figure as
 **Reports.** The LaTeX sources are in `docs/reports/`; names, student numbers and dates of the cover are
 in `docs/reports/details.tex`. The `report` step needs `latexmk` and `biber` (TeX Live) on the PATH. It uses
 the figures of the `figures` and `cad` steps, so run these first. It writes the PDFs
-(three course reports and `Team3_Aero_Check.pdf`, the internal check of ADR 0029) and
+(three course reports and `Team3_Aero_Check.pdf`, the internal check of ADR 0029, and
+`Team3_Engine_Alternative_Report.pdf`, the study of ADR 0036) and
 `Team3_Reports_LaTeX.zip` (opens in Overleaf) to `output/reports/` and stops on a missing figure or an
 undefined reference.
 
@@ -41,6 +42,10 @@ whole review with 5.0 m² and writes `assets/stabiliser_full.json`.
 
 **Input audit.** `python scripts/input_audit.py` sizes the aircraft again with one input at a time at an adverse value and
 writes `assets/input_audit.json`. `docs/input-audit.md` lists every input without a source and its check (ADR 0033).
+
+**Engine alternative.** `python scripts/engine_alternative.py` (about 6 min) repeats the review with other engines (ADR 0036)
+and writes `assets/engine_alternative.json`; then `python scripts/engine_alternative_drawings.py` (about 2 min) writes its drawings and
+CAD package (copy: `deliverables/cad_engine_alternative`). The `report` step builds `Team3_Engine_Alternative_Report.pdf`.
 
 **Notebook.** `deliverables/PDF_Markdown.ipynb` is a Colab notebook that turns textbook PDFs into Markdown with
 LaTeX equations.

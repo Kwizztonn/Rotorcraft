@@ -17,6 +17,7 @@ factor n and the bank angle acos(1/n) of a level turn. The advancing-tip Mach
 limit 0.92 [Prouty1990, Ch. 10] caps the speed at V = 0.92 a - Omega R.
 """
 
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -99,7 +100,11 @@ def tail_hover_margin(ac: AircraftModel, mass_kg: float) -> Callable[[float], fl
 
     def margin(h: float) -> float:
         usable = TAIL_WIND_EFFECTIVENESS * ac.tail.capacity_n(hot_day(h).density_kg_m3)
-        return usable - level_flight(ac, mass_kg, h, 0.0).tail_thrust_n
+        try:
+            required = level_flight(ac, mass_kg, h, 0.0).tail_thrust_n
+        except ConvergenceError:
+            return -math.inf  # the main rotor cannot produce this thrust here: no hover
+        return usable - required
 
     return margin
 

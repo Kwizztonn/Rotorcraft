@@ -243,7 +243,7 @@ def oei_review(sized: SizedDesign) -> dict[str, Any]:
     limits = [static_oei_mass_limit(ac, rate.oei30_kw, v * KNOT_M_S) for v in _OEI_SPEEDS_KT]
     r = ac.rotor
     inertia = r.blades * blade_model(r).axis_inertia_kg_m2
-    tcds_kw = certificate_oei30_kw(pp.engine.name)
+    tcds_kw = (pp.count - 1) * certificate_oei30_kw(pp.engine.name)
     landing = {}
     for name, res in (("m1", sized.m1), ("m2", sized.m2)):
         lr = rejected_landing(ac, res.approach_mass_kg, rate.oei30_kw, inertia, LandingProfile())
@@ -328,18 +328,20 @@ def _deck_case(table: PowerMap, power: EnginePower) -> dict[str, Any]:
 def cat_a_review(sized: SizedDesign) -> dict[str, Any]:
     """Category A take-offs and the balked landing for the Brief and the certificate rating."""
     ac, pp = sized.design.aircraft, sized.design.powerplant
-    rate, mcp_one = pp.ratings(0.0), pp.installed_mcp_one_kw(0.0)
+    rate = pp.ratings(0.0)
+    left = pp.count - 1  # engines after the failure
+    mcp_left = left * pp.installed_mcp_one_kw(0.0)
     inertia = ac.rotor.blades * blade_model(ac.rotor).axis_inertia_kg_m2
     energy = rotor_energy_kj(ac, inertia)
-    sustained = net_shaft_kw(mcp_one * TOP_TO_MCP)
-    ratings = {"brief": rate.oei30_kw, "certificate": certificate_oei30_kw(pp.engine.name)}
+    sustained = net_shaft_kw(mcp_left * TOP_TO_MCP)
+    ratings = {"brief": rate.oei30_kw, "certificate": left * certificate_oei30_kw(pp.engine.name)}
     power = {k: EnginePower(net_shaft_kw(kw), sustained, energy) for k, kw in ratings.items()}
     airport = power_map(ac, sized.mgw_kg)
     out: dict[str, Any] = {
         "v_toss_m_s": V_TOSS_M_S,
         "airport_mass_kg": sized.mgw_kg,
         "climb_200ft_m_s": airport.climb_m_s(V_TOSS_M_S, sustained),
-        "climb_1000ft_m_s": airport.climb_m_s(V_CLIMB_M_S, net_shaft_kw(mcp_one)),
+        "climb_1000ft_m_s": airport.climb_m_s(V_CLIMB_M_S, net_shaft_kw(mcp_left)),
         "runway": {k: _runway_case(airport, p) for k, p in power.items()},
         "deck": {},
         "balked": {},

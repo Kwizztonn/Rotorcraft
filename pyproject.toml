@@ -112,7 +112,9 @@ targets = [
     "src/rotorcraft/core/ditching.py",
     "src/rotorcraft/core/door_surround.py",
     "src/rotorcraft/core/advance_ratio.py",
+    "src/rotorcraft/core/engine.py",
     "src/rotorcraft/core/engine_options.py",
+    "src/rotorcraft/core/selection.py::certificate_oei30_kw",
     "src/rotorcraft/core/sizing.py",
     "src/rotorcraft/core/hover_validation.py",
     "src/rotorcraft/core/oei.py",
@@ -136,7 +138,6 @@ legacy_targets = [
     "src/rotorcraft/core/forward.py::panel_stall_ratios",
     "src/rotorcraft/core/forward.py::forward_bet",
     "src/rotorcraft/core/rotor.py",
-    "src/rotorcraft/core/engine.py",
     "src/rotorcraft/core/airframe_weights.py",
 ]
 

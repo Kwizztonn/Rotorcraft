@@ -24,6 +24,7 @@ from rotorcraft.core.engine import power_lapse
 from rotorcraft.core.oei import static_oei_mass_limit
 
 __all__ = [
+    "ALTERNATIVE_ENGINES",
     "ENGINES",
     "HELICOPTERS",
     "EngineEntry",
@@ -59,11 +60,18 @@ ENGINES = (
     EngineEntry("PT6C-67E", 217.0, 900.0, 1485.0),
     EngineEntry("Aneto-1K (E.009)", 260.0, 914.0, 1572.0),
 )
+# Further engines of the engine-alternative study (ADR 0036); kept apart from ENGINES, whose rows
+# are the frozen engine screen of the reports. CTS800-4N: [EASA232]. AL5512: MCP from [FAAFSB234];
+# mass and 30-minute OEI rating (no 30-s rating found) second-hand from [WikipediaT55], UNVERIFIED.
+ALTERNATIVE_ENGINES = (
+    EngineEntry("CTS800-4N", 185.1, 955.0, 1208.0),
+    EngineEntry("AL5512", 354.0, 2218.0, 3248.0),
+)
 
 
 def certificate_oei30_kw(name: str) -> float:
-    """Installed 30-s OEI power of the type certificate at sea level, ISA+15, kW."""
-    for entry in ENGINES:
+    """Installed 30-s OEI power of one engine from the type certificate at sea level, ISA+15, kW."""
+    for entry in (*ENGINES, *ALTERNATIVE_ENGINES):
         if entry.name == name:
             return entry.oei30_tcds_kw * K_LOSS
     raise ModelInputError(f"no engine {name!r} in the catalogue")

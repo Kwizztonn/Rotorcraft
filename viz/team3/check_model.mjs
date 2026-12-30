@@ -3,7 +3,8 @@
 // Usage (from the repository root, after `python -m rotorcraft.app.cli review geometry`):
 //   node viz/team3/check_model.mjs
 // Builds the exterior model in Node (no browser), measures it from the mesh vertices and
-// exits 1 when a measured value leaves its tolerance. Lengths in m.
+// exits 1 when a measured value leaves its tolerance. Lengths in m. TEAM3_GEOMETRY and TEAM3_REVIEW
+// replace the two input files (design studies).
 import { register } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
@@ -17,8 +18,8 @@ register(`data:text/javascript,${encodeURIComponent(
 const THREE = await import('three');
 const { team3Kur } = await import('./team3_model.mjs');
 
-const G = JSON.parse(fs.readFileSync(path.join(ROOT, 'output/team3_geometry.json'), 'utf8'));
-const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'output/review.json'), 'utf8'));
+const G = JSON.parse(fs.readFileSync(process.env.TEAM3_GEOMETRY || path.join(ROOT, 'output/team3_geometry.json'), 'utf8'));
+const R = JSON.parse(fs.readFileSync(process.env.TEAM3_REVIEW || path.join(ROOT, 'output/review.json'), 'utf8'));
 const D = R.dimensions;
 const { grup } = team3Kur(G, { kesit: false });
 grup.updateMatrixWorld(true);

@@ -272,7 +272,7 @@ export function team3Kur(G, { kesit = false, renkli = kesit } = {}) {
     { ad: 'Fuel cells, 2 × in the sponsons', p: [(tx0 + tx1) / 2, -ty1, tz0], d: [-190, 90] },
     { ad: '16 passenger seats', p: [K.x[0] + 0.5, -0.94, K.floor_z + 0.9], d: [-170, 40] },
     { ad: 'Cockpit, 2 crew', p: [G.crew.x, -G.crew.y, K.floor_z + 1.0], d: [-120, -70] },
-    { ad: '2 × CT7-8A6 turboshaft', p: [(E.x[0] + E.x[1]) / 2, -E.y, E.z], d: [60, -120] },
+    { ad: G.engine_label ?? '2 × CT7-8A6 turboshaft', p: [(E.x[0] + E.x[1]) / 2, -E.y, E.z], d: [60, -120] },
     { ad: 'Main gearbox and mast', p: [G.mgb[0], 0, G.mgb[3]], d: [-120, -110] },
     { ad: `Baggage bay ${((G.baggage[1] - G.baggage[0]) * 2 * G.baggage[2] * (G.baggage[4] - G.baggage[3])).toFixed(2)} m³`, p: [(G.baggage[0] + G.baggage[1]) / 2, -G.baggage[2], G.baggage[4]], d: [170, 60] },
     { ad: 'Tail drive shaft, inside the boom', p: [12.0, 0, 2.81], d: [0, -110] },

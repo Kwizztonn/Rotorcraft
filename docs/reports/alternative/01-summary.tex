@@ -1,0 +1,35 @@
+\section{Summary}\label{sec:summary}
+\textbf{Question.} Rev.~3.9 can hover over the vessel after an engine failure only with the 30-second rating of the Brief (137~\% of the continuous power). With the rating in the type
+certificate of its CT7-8A6 engine it lacks 211~kW. Is there a type-certified engine that closes this gap, and how do all results change with it?
+
+\textbf{Answer.} Yes, and the aircraft stays a twin. The engine is the \textbf{Safran RTM322-01/9A}, certified by EASA with 2,204~kW for 30~seconds \cite{EASA2024E009}. The engine alone is not
+enough: in the unchanged airframe it still lacks 96~kW. It works together with a \textbf{larger, slower and lighter main rotor}. We call this aircraft \textbf{Design~B}.
+
+\begin{table}[!htbp]\centering\small\caption{Main results. The hover margin is for the arrival at the vessel in Mission~1 with one engine failed.}\label{tab:summary}
+\begin{tabularx}{\linewidth}{YR{29mm}R{33mm}R{34mm}}\toprule
+ & Rev.~3.9 & A: engine only & \textbf{B: engine and rotor}\\\midrule
+Engines & 2 $\times$ CT7-8A6 & 2 $\times$ RTM322-01/9A & 2 $\times$ RTM322-01/9A\\
+Main rotor diameter, speed & 16.40~m, 248~rpm & 16.40~m, 248~rpm & 17.16~m, 232~rpm\\
+Hover margin, certificate rating & \textminus211~kW & \textminus96~kW & \textbf{+13~kW}\\
+Hover margin, rating of the Brief & +17~kW & \textminus93~kW & \textbf{+16~kW}\\
+Maximum gross mass & 9,614~kg & 9,457~kg & \textbf{9,439~kg}\\
+Mission~2 passengers, fuel margin & 10, +64~kg & 10, +81~kg & \textbf{10, +92~kg}\\
+Long-range cruise speed & 165~kt & 163~kt & \textbf{160~kt}\\
+Length with rotors turning (limit 20.88~m) & 20.10~m & 20.10~m & \textbf{20.85~m}\\
+Aircraft for the daily service & 9 & 9 & \textbf{10 or 9}, see below\\\bottomrule
+\end{tabularx}\end{table}
+
+Design~B meets every requirement of the Brief that Rev.~3.9 meets, and it does so with both 30-second ratings (Section~\ref{sec:compliance}). It is 175~kg lighter and burns 5~\% less fuel per day.
+The price has four parts:
+\begin{enumerate}
+\item \textbf{Less distance to blade stall.} The most loaded blade section uses 97~\% of its maximum lift in long-range cruise at maximum gross mass, before 90~\%. A turn without stall at this speed is limited to a bank angle of 13$^{\circ}$, before 24$^{\circ}$.
+\item \textbf{One more aircraft in the fleet, or a slightly higher cruise speed.} At exactly the long-range cruise speed one combination of flights is 155~s longer than the 12-hour day, so ten aircraft are needed.
+With Mission~2 flown 1.6~kt faster, nine are enough again, for 2.5~kg of extra fuel per flight.
+\item \textbf{Almost no length left.} The deck limit is 0.03~m away.
+\item \textbf{One condition on the engine.} The continuous power of 1,611~kW needs the manufacturer's modification C3098 (Section~\ref{sec:rtm}). Without it the certificate margin stays positive, but the margin with the rating of the Brief becomes \textminus28~kW.
+\end{enumerate}
+
+\textbf{Three engines.} The lightest option with three engines is 3~$\times$~CTS800-4N: 9,438~kg, with margins of +94~kW (certificate) and +272~kW (Brief). It is our backup. Three of the present CT7-8A6 have more than enough power
+(+1,347~kW), but the aircraft grows to 10,779~kg, carries only 9~passengers in Mission~2, and its rotor stalls in cruise.
+
+\textbf{Recommendation.} If the course accepts only certificate ratings, change to Design~B. If the rating rule of the Brief is enough, Rev.~3.9 can stay, because it has more distance to stall and to the length limit.

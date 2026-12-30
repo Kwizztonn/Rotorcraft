@@ -4,6 +4,7 @@
 //   python -m rotorcraft.app.cli geometry       -> output/team3_geometry.json (Team 3 renders)
 //   node viz/render/render_blocks.js            -> writes assets/renders/{kit,team3}_*.png
 //   node viz/render/render_blocks.js kit_mgb    -> only the named renders
+// TEAM3_GEOMETRY and TEAM3_RENDERS replace the input file and the output folder (design studies).
 //
 // Files are served to the page through page.route (no HTTP server). kit_* renders are a
 // light-twin class model (rotor 11.0 m, skids) that illustrates systems; team3_* renders are
@@ -13,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 
 const VIZ = path.resolve(__dirname, '..');
-const OUT = path.resolve(VIZ, '..', 'assets', 'renders');
+const OUT = path.resolve(process.env.TEAM3_RENDERS || path.join(VIZ, '..', 'assets', 'renders'));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const JOBS = {
   kit_cockpit: 'blok=kokpit&gizle=koltuklar&hedef=2.45,0,1.25&yon=-1,0.18,0.45&mesafe=3.6&fov=38',
@@ -28,7 +29,7 @@ const JOBS = {
   team3_cutaway: 'model=team3&blok=kesit&yon=0.15,-1,0.55&pay=0.82',
   team3_blade: 'model=team3&blok=pala&yon=0,-0.25,1&pay=1.05&fov=20',
 };
-const GEO = path.resolve(VIZ, '..', 'output', 'team3_geometry.json');
+const GEO = path.resolve(process.env.TEAM3_GEOMETRY || path.join(VIZ, '..', 'output', 'team3_geometry.json'));
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });

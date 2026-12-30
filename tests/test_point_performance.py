@@ -1,5 +1,7 @@
 """Point performance: energy-method climb and autorotation, ceilings, V_max (UUM527E-8)."""
 
+import math
+
 import numpy as np
 import pytest
 
@@ -14,19 +16,22 @@ from rotorcraft.common.constants import (
     GAMMA_AIR,
     KNOT_M_S,
     R_AIR_J_KG_K,
+    TAIL_WIND_EFFECTIVENESS,
     TURN_LOAD_FACTOR,
 )
-from rotorcraft.common.exceptions import ModelInputError
+from rotorcraft.common.exceptions import ConvergenceError, ModelInputError
 from rotorcraft.core.aircraft import AircraftModel, level_flight
+from rotorcraft.core.atmosphere import hot_day
 from rotorcraft.core.point_performance import (
     autorotation_descent_m_s,
     ceiling_m,
     climb_rate_m_s,
     max_speed_m_s,
     point_performance_review,
+    tail_hover_margin,
     tip_mach_speed_m_s,
 )
-from rotorcraft.core.sizing import SizedDesign
+from rotorcraft.core.sizing import Design, SizedDesign
 
 
 def test_climb_rate_is_excess_power_over_weight_by_hand() -> None:
@@ -106,3 +111,20 @@ def test_turn_limit_at_vlrc(baseline: SizedDesign) -> None:
         assert level_flight(ac, over, 1830.0, v).rotor.stall_fraction > 0.0
     vne = r["tip_mach_speed_kt"]
     assert vne["cruise"] > (r["cruise"]["vmax_kt"] or 0.0)  # power limits before tip Mach
+
+
+def test_tail_hover_margin_is_usable_minus_required_thrust() -> None:
+    ac, mass = Design().aircraft, 9_614.0
+    margin = tail_hover_margin(ac, mass)(0.0)
+    usable = TAIL_WIND_EFFECTIVENESS * ac.tail.capacity_n(hot_day(0.0).density_kg_m3)
+    assert margin == pytest.approx(usable - level_flight(ac, mass, 0.0, 0.0).tail_thrust_n)
+    assert margin > 0.0  # ADR 0029: the tail rotor holds the calm hover at sea level
+
+
+def test_tail_hover_margin_has_no_hover_where_the_main_rotor_stalls() -> None:
+    ac = Design().aircraft
+    with pytest.raises(ConvergenceError):
+        level_flight(ac, 14_000.0, 6_000.0, 0.0)
+    margin = tail_hover_margin(ac, 14_000.0)
+    assert margin(6_000.0) == -math.inf
+    assert margin(3_000.0) > margin(6_000.0)  # the ceiling search still sees one sign change

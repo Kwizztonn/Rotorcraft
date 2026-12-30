@@ -29,6 +29,7 @@ from typing import NamedTuple
 from rotorcraft.common.constants import (
     CT7_8A6_DRY_MASS_KG,
     CT7_8A6_MCP_KW,
+    CT7_8A6_MCP_OUTPUT_RPM,
     ENGINE_COUNT,
     FUEL_FLOW_INTERCEPT_KG_H,
     FUEL_FLOW_SLOPE_KG_KWH,
@@ -80,15 +81,18 @@ class EngineSpec:
         Dry mass.
     mcp_kw : float
         Maximum continuous power.
+    output_rpm : float
+        Output shaft speed at MCP, rpm (input speed of the main gearbox).
     """
 
     name: str = "CT7-8A6"
     dry_mass_kg: float = CT7_8A6_DRY_MASS_KG
     mcp_kw: float = CT7_8A6_MCP_KW
+    output_rpm: float = CT7_8A6_MCP_OUTPUT_RPM
 
     def __post_init__(self) -> None:
         """Validate catalogue values."""
-        if self.dry_mass_kg <= 0.0 or self.mcp_kw <= 0.0:
+        if not all(value > 0.0 for value in (self.dry_mass_kg, self.mcp_kw, self.output_rpm)):
             raise ModelInputError(f"invalid engine data: {self}")
 
 
@@ -102,7 +106,7 @@ class Ratings(NamedTuple):
     top_aeo_kw : float
         All-engines 5-min take-off power.
     oei30_kw : float
-        30-s OEI power of one engine.
+        30-s OEI power of the engines that remain after one failure (one of two, two of three).
     """
 
     mcp_aeo_kw: float
@@ -126,9 +130,11 @@ class Powerplant:
         return self.engine.mcp_kw * (1.0 - self.installation_loss) * power_lapse(altitude_m)
 
     def ratings(self, altitude_m: float) -> Ratings:
-        """Installed AEO MCP, AEO TOP (1.10 MCP) and OEI 30 s (1.37 MCP)."""
+        """Installed AEO MCP, AEO TOP (1.10 MCP) and OEI 30 s (1.37 MCP, one engine failed)."""
         one = self.installed_mcp_one_kw(altitude_m)
-        return Ratings(self.count * one, self.count * one * TOP_TO_MCP, one * OEI30_TO_MCP)
+        return Ratings(
+            self.count * one, self.count * one * TOP_TO_MCP, (self.count - 1) * one * OEI30_TO_MCP
+        )
 
     def fuel_flow_kg_h(self, installed_kw: float, altitude_m: float) -> float:
         """Total fuel flow of all engines for an installed power at altitude, kg/h."""

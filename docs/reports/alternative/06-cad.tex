@@ -1,0 +1,59 @@
+\section{Geometry and CAD}\label{sec:cad}
+\subsection{Old and new outline}\label{sec:outline}
+Cockpit, cabin, doors, baggage bay, sponsons, fuel cells, landing gear and hub height stay (Figure~\ref{fig:outline}). Four things change: the main rotor, the tail (0.37~m aft), the tail bumper and the engine cowling.
+Table~\ref{tab:cad} is the change list for the Creo model.
+
+\fig[0.8]{alt_outline}{outline}{Side and plan view of Rev.~3.9 (orange) and Design~B (navy).}
+
+\begin{table}[!htbp]\centering\small\caption{Changes for the CAD model. $x$ from the nose, $y$ from the centre plane, $z$ from the ground.}\label{tab:cad}
+\begin{tabularx}{\linewidth}{YR{40mm}R{43mm}}\toprule
+Part & Rev.~3.9 & Design~B\\\midrule
+Main rotor radius & 8.200~m & 8.580~m\\
+Blade chord inboard / tip, twist & 550 / 374~mm, $-18^{\circ}$ & 483 / 328~mm, $-20^{\circ}$\\
+Tail rotor hub, $x$ & 17.05~m & 17.42~m\\
+Boom stations 10 and 11, $x$ & 15.90, 17.30~m & 16.27, 17.67~m\\
+Fin and ventral fin outline & -- & all points +0.37~m in $x$\\
+Lower edge of the ventral fin, $z$ & 1.39~m & 1.43~m\\
+Horizontal tail, leading edge $x$ & 14.40~m & 14.77~m\\
+Tail bumper $x$, $z$ & 17.30, 1.33~m & 17.67, 1.37~m\\
+Frames: stabiliser, fin spar, tail gearbox, $x$ & 14.62, 15.90, 17.05~m & 14.99, 16.27, 17.42~m\\
+Cowling half width, top $z$ & 0.95, 3.85~m & 1.30, 4.00~m\\
+Engine centre $y$, $z$ & $\pm0.62$, 3.47~m & $\pm0.80$, 3.55~m\\
+Engine envelope: diameter, $x$ & 0.40~m, 6.75 to 7.95~m & 0.65~m, 6.75 to 7.93~m\\\midrule
+Fuselage length & 17.30~m & 17.67~m\\
+Length with rotors turning (limit 20.88~m) & 20.10~m & 20.85~m\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Clearances}\label{sec:clearances}
+\begin{table}[!htbp]\centering\small\caption{Clearances.}\label{tab:clearance}
+\begin{tabularx}{\linewidth}{YR{24mm}R{24mm}R{34mm}}\toprule
+ & Rev.~3.9 & Design~B & Limit\\\midrule
+Gap between the rotor discs & 0.31~m & 0.30~m & 0.30~m (team rule)\\
+Blade over the fuselage: at rest & 0.66~m & 0.51~m & --\\
+\hspace{3mm}at the highest flapping in service & 0.57~m & 0.47~m & --\\
+\hspace{3mm}at the flapping stop, 10$^{\circ}$ & 0.27~m & 0.27~m & above 0\\
+Flare angle to bumper contact & 8.3$^{\circ}$ & 8.2$^{\circ}$ & 8$^{\circ}$\\
+Flare angle to tail rotor contact & 8.9$^{\circ}$ & 8.5$^{\circ}$ & after the bumper\\\bottomrule
+\end{tabularx}\end{table}
+
+All limits of Table~\ref{tab:clearance} are kept, but the disc gap and the length use them almost completely. In the 3D model, where the rotor discs have their real tilt and thickness, the length is 20.87~m. A tolerance study of the length is necessary before a design freeze.
+
+\subsection{Engine bay: a finding that also concerns Rev. 3.9}\label{sec:bay}
+Rev.~3.9 draws the engine as a cylinder of 0.40~m. The certificate envelope of the CT7-8A6 is 660~mm wide and 635~mm high \cite{EASA2023CT7}. At the drawn position the real engine would overlap the gearbox mounts, dip 0.05~m into the roof and stick out of the cowling
+at its upper corner (Figure~\ref{fig:bay}, left). \textbf{The engine bay of Rev.~3.9 needs a correction too, with any engine.}
+
+Design~B contains this correction. The engines move 0.18~m outboard and 0.08~m up, and the cowling becomes 0.35~m wider on each side and 0.15~m higher. The certificate envelope then clears the roof by 26~mm and the mounts by 6~mm, and a cylinder of 0.65~m clears the skin by 33~mm.
+The upper outer corner of the rectangular envelope still crosses the skin; the real shape of the engine there is not known to us. The wider cowling overhangs the rounded edge of the roof, so it needs a skirt.
+Its mass (+37~kg) and drag (+0.09~m$^2$) are included in all results.
+
+\fig[0.85]{alt_engine_bay}{bay}{Section through the engines: Rev.~3.9 (left) and Design~B (right).}
+
+\subsection{Drawings and model}\label{sec:drawings}
+Figures~\ref{fig:exterior} to~\ref{fig:cadblade} show the new model and the main drawings. The automatic model check accepts the geometry: all parts are inside the skin, no moving part touches another, and all 14 rows of the packaging check fit.
+The complete drawing set of Design~B, with the coordinate tables for Creo, is in the folder \texttt{deliverables/cad\_engine\_alternative}.
+
+\fig[0.8]{alt_team3_exterior}{exterior}{3D model of Design~B.}
+\fig[1]{alt_team3_cutaway}{cutaway}{Cutaway with the main systems.}
+\sheet{alt_cad_side}{cadside}{Side view with dimensions, Design~B.}
+\sheet{alt_cad_plan}{cadplan}{Plan view with dimensions, Design~B.}
+\sheet{alt_cad_blade}{cadblade}{Main rotor blade, Design~B.}

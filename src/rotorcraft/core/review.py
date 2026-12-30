@@ -15,10 +15,8 @@ from rotorcraft.common.constants import (
     CREW_COUNT,
     CREW_MEMBER_MASS_KG,
     CRUISE_ALTITUDE_M,
-    CT7_8A6_MCP_OUTPUT_RPM,
     D_VALUE_LIMIT_M,
     DAILY_PAX_PER_MISSION,
-    ENGINE_COUNT,
     FLAPPING_STOP_DEG,
     FUEL_DENSITY_KG_L,
     KNOT_M_S,
@@ -164,14 +162,14 @@ def _drivetrain(sized: SizedDesign) -> dict[str, float]:
     rate = pp.ratings(0.0)
     net = {"mcp": net_shaft_kw(rate.mcp_aeo_kw), "top": net_shaft_kw(rate.top_aeo_kw)}
     return {
-        "engine_rpm": CT7_8A6_MCP_OUTPUT_RPM,
+        "engine_rpm": pp.engine.output_rpm,
         "rotor_rpm": r.rpm,
         "tail_rpm": TAIL_RPM,
-        "ratio_main": CT7_8A6_MCP_OUTPUT_RPM / r.rpm,
-        "ratio_tail": CT7_8A6_MCP_OUTPUT_RPM / TAIL_RPM,
+        "ratio_main": pp.engine.output_rpm / r.rpm,
+        "ratio_tail": pp.engine.output_rpm / TAIL_RPM,
         "mast_torque_mcp_nm": torque_nm(net["mcp"], r.rpm),
         "mast_torque_top_nm": torque_nm(net["top"], r.rpm),
-        "engine_torque_mcp_nm": torque_nm(rate.mcp_aeo_kw / pp.count, CT7_8A6_MCP_OUTPUT_RPM),
+        "engine_torque_mcp_nm": torque_nm(rate.mcp_aeo_kw / pp.count, pp.engine.output_rpm),
         "gearboxes": 3,
         "drive_shafts": 2,
     }
@@ -375,7 +373,7 @@ def run_review(design: Design = Design()) -> dict[str, Any]:
     one_float_m3 = floats.sponson_m3 / 2.0
     point = point_performance_review(sized)
     speeds = _speeds(sized)
-    takeoff_kw = ENGINE_COUNT * TOP_TO_MCP * design.powerplant.engine.mcp_kw
+    takeoff_kw = design.powerplant.count * TOP_TO_MCP * design.powerplant.engine.mcp_kw
     stop_moment = flapping["hub_stiffness_nm_deg"] * FLAPPING_STOP_DEG
     return {
         "closure_history": history,

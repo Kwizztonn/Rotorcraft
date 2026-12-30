@@ -1,0 +1,9 @@
+surface,vertex,x_mm,z_mm
+fin,1,16270,2800
+fin,2,16770,4700
+fin,3,17870,4700
+fin,4,17870,2645
+ventral fin,1,17070,2470
+ventral fin,2,17770,2580
+ventral fin,3,17730,1430
+ventral fin,4,17530,1430

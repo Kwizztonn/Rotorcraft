@@ -101,8 +101,8 @@ def radius_payload(sized: SizedDesign, pax_values: list[int]) -> list[dict[str, 
 def hover_ceiling_vs_mass(sized: SizedDesign, masses_kg: list[float]) -> list[dict[str, Any]]:
     """OGE hover ceiling (m) at each mass: TOP power, MCP power and tail-rotor thrust in calm air.
 
-    The two power ceilings do not check the tail rotor. None: above the search top, or, for the
-    tail rotor, no hover at sea level.
+    The two power ceilings do not check the tail rotor. None: above the search top, or no hover at
+    sea level.
     """
     ac, pp = sized.design.aircraft, sized.design.powerplant
     rows = []
@@ -118,7 +118,7 @@ def hover_ceiling_vs_mass(sized: SizedDesign, masses_kg: list[float]) -> list[di
                     return -math.inf  # the rotor cannot produce this thrust here: no hover
                 return available - required
 
-            row[key] = ceiling_m(margin)
+            row[key] = ceiling_m(margin) if margin(0.0) >= 0.0 else None
         tail_margin = tail_hover_margin(ac, m)
         row["tail_m"] = ceiling_m(tail_margin) if tail_margin(0.0) >= 0.0 else None
         rows.append(row)

@@ -1,0 +1,60 @@
+\section{Systems, Fuel and Power Train}\label{sec:systems}
+The architecture of all systems stays as in Rev.~3.9: every important function has two separate paths, and each side has its own engine, cell and generator. Table~\ref{tab:systems} lists what changes in size.
+
+\begin{table}[!htbp]\centering\small\caption{Systems of Design~B against Rev.~3.9.}\label{tab:systems}
+\begin{tabularx}{\linewidth}{L{52mm}R{35mm}R{35mm}Y}\toprule
+Item & Rev.~3.9 & Design~B & Status\\\midrule
+\multicolumn{4}{@{}l}{\emph{Fuel}}\\
+Full tanks, mass & 1,922~kg & 1,853~kg & smaller\\
+Full tanks, volume & 2,359~L & 2,275~L & smaller\\
+Volume of the two cells & 2,404~L & 2,404~L & unchanged\\
+Spare volume & 45~L (1.9~\%) & 129~L (5.4~\%) & better\\
+Filling must stop at, each cell & 1,180~L & 1,138~L & new setting\\
+Centre of the fuel & $x=6.635$~m & $x=6.635$~m & unchanged\\
+Energy in a 50~ft drop, each cell & 144~kJ & 139~kJ & lower\\
+Highest feed, both engines, MCP & 906~kg/h & 841~kg/h & smaller\\
+Fuel system mass & 168~kg & 164~kg & lighter\\\midrule
+\multicolumn{4}{@{}l}{\emph{Electrical and hydraulic}}\\
+Starter-generators & 2 $\times$ 8.4~kW & 2 $\times$ 8.4~kW & check the mounting pad\\
+Peak load: normal / one lost & 8.89 / 5.33~kW & 8.89 / 5.33~kW & unchanged\\
+Accessory power in the hover balance & 45~kW & 45~kW & unchanged\\
+Flight controls and hydraulics & 391~kg & 349~kg & smaller blades\\\midrule
+\multicolumn{4}{@{}l}{\emph{Landing gear and offshore equipment}}\\
+Landing gear mass & 308~kg & 304~kg & lighter\\
+Main wheel load, each & 37.0~kN & 36.5~kN & lower\\
+Main floats, 125~\% of gross mass & 12.0~m$^3$ & 11.8~m$^3$ & smaller\\
+\hspace{3mm}nose / sponson floats & 1.8 / 10.3~m$^3$ & 1.7 / 10.1~m$^3$ & smaller\\
+Float pack, each side (space 154.2~L) & 150.6~L & 148.1~L & fits\\
+Float gas bottle (space 37.7~L) & 35.4~L & 34.8~L & fits\\
+Offshore equipment & 385~kg & 385~kg & unchanged\\\midrule
+Mass of all system groups & 2,311~kg (36.4~\%) & 2,262~kg (36.2~\%) & lighter\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Fuel system}\label{sec:fuel}
+The two sponson cells keep their size, place, pumps, valves, cross-feed and crash protection. The fill stop moves to 1,138~L in each cell. The spare 129~L could also become range: we do not use it, because a larger fuel mass would raise the gross mass.
+The feed line of each engine has a lower flow at all ratings (Table~\ref{tab:ratings}), so the lines and boost pumps of Rev.~3.9 are large enough.
+
+\subsection{Engine ratings and gearbox}\label{sec:powertrain}
+\begin{table}[!htbp]\centering\small\caption{Ratings and fuel flow of one engine at sea level. Installed power is for ISA$+15\,^{\circ}$C.}\label{tab:ratings}
+\begin{tabularx}{\linewidth}{Yrrrrrr}\toprule
+ & \multicolumn{3}{c}{CT7-8A6 (Rev.~3.9)} & \multicolumn{3}{c}{RTM322-01/9A (Design~B)}\\\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Rating & ISA (kW) & Inst. (kW) & (kg/h) & ISA (kW) & Inst. (kW) & (kg/h)\\\midrule
+Continuous (MCP) & 1,736 & 1,541 & 453 & 1,611 & 1,430 & 420\\
+Take-off, 110~\% & 1,910 & 1,695 & 488 & 1,772 & 1,573 & 453\\
+2~min, one engine failed, 126.3~\% & 2,193 & 1,947 & 546 & 2,035 & 1,807 & 507\\
+30~s, one engine failed, 137~\% & 2,378 & 2,112 & 584 & 2,207 & 1,960 & 542\\
+30~s, certificate & 2,122 & 1,884 & -- & 2,204 & 1,957 & --\\\bottomrule
+\end{tabularx}\end{table}
+
+The main gearbox needs a new ratio of \textbf{93.4:1} (before 88.5:1), because the engine turns at 21,675~rpm and the rotor at 232~rpm. The tail drive changes to 18.1:1 (before 18.3:1), and the tail rotor keeps 1,200~rpm.
+The mast torque falls by 1~\%, so mast, housing and gearbox mounts keep their size. The group with gearboxes and shafts is 17~kg lighter. Three details need care:
+\begin{itemize}
+\item The gear drives of the hydraulic pumps on the main gearbox need a new ratio, so that the pumps keep their speed at 232~rpm.
+\item The 2-minute value of the Brief (2,035~kW) is 2~\% above the certificate (1,993~kW). No case of this report uses it.
+\item The tail drive shaft becomes 0.37~m longer. Its critical speed needs a new check.
+\end{itemize}
+
+\subsection{Fire zones, electrical power, hydraulics and ditching}\label{sec:othersystems}
+The two engines stay in separate fire zones beside the gearbox, each with its own firewall, fuel shut-off valve and extinguisher. The wider cowling gives each engine the space that its certificate needs (Section~\ref{sec:bay}).
+The load list of the electrical system does not depend on the engine. The supplier must confirm that the 300~A starter-generator fits the RTM322 and can start it. Both hydraulic systems, the servos and their priority valve stay.
+The ditching concept, the rafts and the exits do not change; only the float volume falls with the mass.

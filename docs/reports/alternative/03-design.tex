@@ -1,0 +1,79 @@
+\section{From the Engine to Design B}\label{sec:design}
+\subsection{Why the engine alone is not enough}\label{sec:A}
+In Design~A only the engine changes. After one failure the RTM322 gives $2{,}204\times0.955\times0.930=1{,}957$~kW, where 0.955 is the installation loss of the Brief and 0.930 the loss on the ISA$+15\,^{\circ}$C day.
+The lighter aircraft needs 2,053~kW to hover on arrival at the vessel. The difference is \textminus96~kW with the certificate and \textminus93~kW with the rule of the Brief, because the RTM322 has less continuous power than the CT7-8A6.
+So the hover power must fall by about 100~kW. A lower mass cannot do this: the passengers and the fuel of Mission~1 are fixed.
+
+\subsection{New main rotor}\label{sec:rotor}
+The induced power falls when the disc grows, and the profile power falls when the blades move more slowly and have less area. The Brief limits the length with turning rotors to 20.88~m.
+With the same tail rotor and the same gap of 0.30~m between the discs, the largest useful diameter is 17.16~m. Table~\ref{tab:rotor} gives the new rotor.
+
+\begin{table}[!htbp]\centering\small\caption{Rotors, gearbox and hover at maximum gross mass, sea level, ISA$+15\,^{\circ}$C.}\label{tab:rotor}
+\begin{tabularx}{\linewidth}{YR{34mm}R{34mm}}\toprule
+ & Rev.~3.9 & Design~B\\\midrule
+Main rotor diameter, disc area & 16.40~m, 211.2~m$^2$ & 17.16~m, 231.3~m$^2$\\
+Blades, thrust-weighted chord $c_e$ & 6, 0.49~m & 6, 0.43~m\\
+Chord inboard / at the tip & 0.550 / 0.374~m & 0.483 / 0.328~m\\
+Linear twist & $-18^{\circ}$ & $-20^{\circ}$\\
+Solidity $\sigma_e$ & 0.114 & 0.096\\
+Rotor speed, tip speed & 248~rpm, 213~m/s & 232~rpm, 208~m/s\\
+Disc loading & 45.5~kg/m$^2$ & 40.8~kg/m$^2$\\
+Blade loading $C_T/\sigma$ & 0.078 & 0.087\\
+Collective pitch & 9.3$^{\circ}$ & 9.6$^{\circ}$\\
+Ideal power, figure of merit & 1,410~kW, 0.739 & 1,311~kW, 0.743\\
+Installed hover power, both engines running & 2,216~kW & 2,053~kW\\
+Mast torque: hover / MCP / take-off & 73.5 / 113.5 / 125.0~kN\,m & 72.6 / 112.4 / 123.8~kN\,m\\
+Lock number, flap and lag frequency (per rev) & 9.20, 1.036, 0.271 & 9.57, 1.034, 0.264\\
+Mass of one blade, polar inertia of the rotor & 78.7~kg, 11,101~kg\,m$^2$ & 72.4~kg, 11,153~kg\,m$^2$\\\midrule
+Tail rotor diameter, blades, speed & 3.38~m, 4, 1,200~rpm & unchanged\\
+Tail rotor thrust and power in calm hover & 7,203~N, 198~kW & 6,866~N, 185~kW\\
+Highest tail rotor demand / usable thrust & 7,678 / 8,307~N & 7,320 / 8,307~N\\
+Tail arm & 10.20~m & 10.57~m\\\bottomrule
+\end{tabularx}\end{table}
+
+We tried other rotors around this one with the full mass loop (Table~\ref{tab:variants}). A faster rotor loses the one-engine margin. A narrower chord, less twist or a smaller diameter keep it, but then the blade stalls in cruise. A slower rotor with a wider chord is heavier, and its rejected take-off is not safe everywhere.
+Only the chosen rotor passes all checks.
+
+\begin{table}[!htbp]\centering\small\caption{Rotors around the chosen one, each with the complete mass loop and the RTM322. The stall number is the used part of the maximum lift at 160~kt, 1,830~m; 1 means stall.}\label{tab:variants}
+\begin{tabularx}{\linewidth}{rrrrrrrY}\toprule
+$D$ (m) & rpm & $c_e$ (m) & Twist & Gross mass & \multicolumn{2}{c}{Hover margin (kW)} & Stall number, result\\\cmidrule(lr){6-7}
+ & & & & (kg) & Brief & Cert. & \\\midrule
+17.16 & 232 & 0.43 & $-20^{\circ}$ & 9,439 & +16 & +13 & 0.97, \textbf{chosen}\\
+17.16 & 216 & 0.49 & $-20^{\circ}$ & 9,549 & \textminus3 & \textminus6 & 1.03, stall\\
+17.16 & 224 & 0.46 & $-20^{\circ}$ & 9,496 & +6 & +3 & 0.99, no safe rejected take-off\\
+17.16 & 240 & 0.43 & $-20^{\circ}$ & 9,467 & \textminus16 & \textminus18 & 0.88, margin too small\\
+17.16 & 232 & 0.40 & $-20^{\circ}$ & 9,355 & +56 & +53 & 1.07, stall\\
+17.16 & 232 & 0.43 & $-18^{\circ}$ & 9,435 & +20 & +17 & 1.02, stall\\
+16.80 & 232 & 0.43 & $-20^{\circ}$ & 9,375 & +19 & +16 & 1.07, stall\\
+\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Mass and centre of gravity}\label{sec:mass}
+The gross mass falls by 175~kg: 106~kg of empty mass and 69~kg of fuel for Mission~1 (Table~\ref{tab:mass}). The cowling grows because a real RTM322 is larger than the engine drawn in Rev.~3.9 (Section~\ref{sec:bay}); this costs 37~kg and is included.
+The fixed part of the mass (avionics, cabin, offshore equipment, allowance for growth) does not change.
+
+\begin{table}[!htbp]\centering\small\caption{Empty mass groups and masses.}\label{tab:mass}
+\begin{tabularx}{\linewidth}{Yrrr}\toprule
+Group & Rev.~3.9 (kg) & Design~B (kg) & Change (kg)\\\midrule
+Fuselage, sponsons, boom and empennage & 1,258.9 & 1,249.5 & \textminus9.4\\
+Main rotor blades and hub & 837.3 & 804.6 & \textminus32.7\\
+Tail rotor & 68.2 & 67.7 & \textminus0.5\\
+Gearboxes, shafts, mast and rotor brake & 1,023.8 & 1,006.4 & \textminus17.4\\
+Engines and installation & 689.8 & 693.1 & +3.3\\
+Landing gear & 307.8 & 304.1 & \textminus3.7\\
+Fuel system & 167.7 & 164.2 & \textminus3.5\\
+Flight controls and hydraulics & 390.7 & 349.1 & \textminus41.6\\
+Avionics, electrical system, APU and wiring & 489.9 & 489.9 & 0.0\\
+Cabin, seats and doors & 570.0 & 570.0 & 0.0\\
+Offshore and emergency equipment & 385.0 & 385.0 & 0.0\\
+Allowance for growth & 165.0 & 165.0 & 0.0\\\midrule
+Empty aircraft & 6,354.1 & 6,248.5 & \textminus105.6\\
+Fuel of Mission~1 & 1,228.7 & 1,159.8 & \textminus68.9\\
+Two pilots, 16 passengers with baggage & 2,031.0 & 2,031.0 & 0.0\\\midrule
+\textbf{Maximum gross mass} & \textbf{9,613.9} & \textbf{9,439.3} & \textbf{\textminus174.6}\\\bottomrule
+\end{tabularx}\end{table}
+
+The CG of the empty aircraft moves 21~mm aft, from $x=6.928$ to 6.949~m, because the tail is longer and the blades are lighter. In all mission cases the CG lies between 6.526 and 6.700~m, so the travel stays 0.17~m
+(Figure~\ref{fig:cg}). The rotor needs 6.6$^{\circ}$ of flapping aft (before 6.3$^{\circ}$) and 0.8$^{\circ}$ to the side; the stops are at 10$^{\circ}$.
+
+\fig[0.78]{alt_cg}{cg}{Centre of gravity of Design~B during both missions.}

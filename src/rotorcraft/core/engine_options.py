@@ -10,12 +10,14 @@ result shows the effect of mass and idle flow only. Values marked UNVERIFIED in 
 are class numbers from the manufacturer's announcements, not certificate data.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from rotorcraft.common.constants import (
     CT7_8A6_DRY_MASS_KG,
     CT7_8A6_MCP_KW,
+    CT7_8A6_MCP_OUTPUT_RPM,
     CT7_FAMILY_MCP_SFC_KG_KWH,
     ENGINE_COUNT,
     INSTALLATION_LOSS,
@@ -42,6 +44,7 @@ class EngineOption:
     basis: str
     count: int = ENGINE_COUNT
     oei30_kw: float | None = None  # published 30 s rating; None where there is none
+    output_rpm: float = CT7_8A6_MCP_OUTPUT_RPM  # gearbox input speed; same as the CT7 if unknown
 
     def __post_init__(self) -> None:
         """One engine must remain after a failure, and it must burn fuel."""
@@ -92,7 +95,7 @@ def option_powerplant(option: EngineOption) -> Powerplant:
     """
     f0, sfc = NDARC_WILLANS_INTERCEPT, option.sfc_kg_kwh
     return Powerplant(
-        EngineSpec(option.name, option.dry_mass_kg, option.mcp_kw),
+        EngineSpec(option.name, option.dry_mass_kg, option.mcp_kw, option.output_rpm),
         option.count,
         flow_intercept_kg_h=option.count * f0 * sfc * option.mcp_kw,
         flow_slope_kg_kwh=(1.0 - f0) * sfc / (1.0 - INSTALLATION_LOSS),
@@ -102,9 +105,8 @@ def option_powerplant(option: EngineOption) -> Powerplant:
 def _closed_row(option: EngineOption, sized: SizedDesign) -> dict[str, Any]:
     ac = sized.design.aircraft
     rate = sized.design.powerplant.ratings(0.0)
-    left = option.count - 1
-    brief = left * rate.oei30_kw
-    published = None if option.oei30_kw is None else left * option.oei30_kw * K_LOSS
+    brief = rate.oei30_kw
+    published = None if option.oei30_kw is None else (option.count - 1) * option.oei30_kw * K_LOSS
     hover = level_flight(ac, sized.mgw_kg, 0.0, 0.0).installed_kw
     deck = max(sized.m1.approach_mass_kg, sized.m2.approach_mass_kg)
     deck_hover = level_flight(ac, deck, 0.0, 0.0).installed_kw
@@ -124,10 +126,12 @@ def _closed_row(option: EngineOption, sized: SizedDesign) -> dict[str, Any]:
     }
 
 
-def engine_options_review(design: Design) -> list[dict[str, Any]]:
+def engine_options_review(
+    design: Design, options: Sequence[EngineOption] = OPTIONS
+) -> list[dict[str, Any]]:
     """Re-size the design with every option; a row without ``mgw_kg`` did not close."""
     rows = []
-    for option in OPTIONS:
+    for option in options:
         row: dict[str, Any] = {
             "name": option.name,
             "count": option.count,

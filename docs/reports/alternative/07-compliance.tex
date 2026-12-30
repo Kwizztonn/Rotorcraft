@@ -1,0 +1,79 @@
+\section{Compliance and Decisions}\label{sec:compliance}
+\subsection{Requirements of the Brief}\label{sec:matrix}
+Table~\ref{tab:matrix} repeats the compliance matrix of the group report for Design~B. No requirement gets worse in status. The hover and landing after an engine failure now hold with the certificate rating too.
+
+\begin{table}[!htbp]\centering\small\caption{Compliance with the Brief \cite[pp.~12--20]{BellVFS2026RFP}. ``Met'': shown by geometry, equipment or content. ``Analysis'': shown by calculation only. ``Concept'': described, not sized.}\label{tab:matrix}
+\begin{tabularx}{\linewidth}{@{}lL{70mm}YYl@{}}\toprule
+Brief & Requirement & Rev.~3.9 & Design~B & Status\\\midrule
+2.2 & Length with rotors turning up to 20.88~m & 20.10~m & 20.85~m & Met\\
+2.2 & Mass on the helideck up to 12,000~kg & 9,202~kg & 9,048~kg & Analysis\\
+2.3 & 16 passengers, 193~km and back, no refuelling & 0~kg left & 0~kg left & Analysis\\
+2.3 & 362~km and back, full tanks, same gross mass & 10 pax, +64~kg & 10 pax, +92~kg & Analysis\\
+2.3 & Reserve: 50~km and 30~minutes at 915~m & 314, 302~kg & 293, 282~kg & Analysis\\
+2.3 & Category A take-off and landing, ratings of the Brief & safe & safe & Analysis\\
+ & \hspace{3mm}the same with the certificate rating & \textbf{not safe} & \textbf{safe} & Analysis\\
+2.4 & 200 passengers per ring and day, 12~h, 40~min & 9 aircraft & 10 (or 9) & Analysis\\
+2.4 & Cost factors, not in dollars & given & Table~\ref{tab:fleet} & Met\\
+2.4 & 16 passengers, reason for the baggage volume & 1.49~m$^3$ & 1.49~m$^3$ & Met\\
+2.4 & CG with all fixed and variable masses & 0.17~m travel & 0.17~m travel & Analysis\\
+2.4 & Six offshore equipment items & 385~kg & 385~kg & Analysis\\
+2.4 & Ditching, rafts and escape, upright and inverted & 12.0~m$^3$ & 11.8~m$^3$ & Concept\\
+2.4 & Cyclic control in hover, 35~kt, any direction & 6.3$^{\circ}$ of 10$^{\circ}$ & 6.6$^{\circ}$ of 10$^{\circ}$ & Analysis\\
+2.4 & Heading in 35~kt, lightest and heaviest mass & 4.1, 6.1~kN & 3.8, 5.7~kN & Analysis\\
+2.4 & One-engine landing, sink rate up to 0.91~m/s & 0.75~m/s & 0.75~m/s & Analysis\\
+2.4 & One-engine landing, rotor speed drop up to 10~\% & 5.4~\% & 5.4~\% & Analysis\\
+ & \hspace{3mm}the same with the certificate rating & \textbf{15.6~\%} & \textbf{5.5~\%} & Analysis\\
+2.4 & Mass limit for a safe one-engine landing & 9,260~kg & 9,105~kg & Analysis\\
+2.4 & Six Design Decision Notifications & done & Table~\ref{tab:ddn} & Met\\
+2.4 & Fuel cells survive a 50~ft (15.24~m) drop & explained & same cells & Met\\
+2.4 & 110, 126.3 and 137~\% ratings, 4.5~\% loss & applied & Table~\ref{tab:ratings} & Met\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Final aircraft parameters}\label{sec:parameters}
+\begin{table}[!htbp]\centering\small\caption{The fifteen parameters of the Brief \cite[p.~21]{BellVFS2026RFP} for Design~B.}\label{tab:final}
+\begin{tabularx}{\linewidth}{rYR{28mm}R{30mm}R{28mm}}\toprule
+No. & Parameter & Rev.~3.9 (SI) & Design~B (SI) & Design~B (US)\\\midrule
+1 & Maximum gross mass & 9,614~kg & 9,439~kg & 20,810~lb\\
+2 & Empty mass & 6,354~kg & 6,248~kg & 13,776~lb\\
+3 & Maximum usable fuel & 1,922~kg & 1,853~kg & 4,086~lb\\
+4 & Passengers with baggage, Mission~1 & 1,850~kg & 1,850~kg & 4,078~lb\\
+5 & Passengers with baggage, Mission~2 & 1,156~kg & 1,156~kg & 2,549~lb\\
+6 & Installed MCP, SL, ISA+15, both engines & 3,083~kW & 2,861~kW & 3,836~hp\\
+7 & Number of engines & 2 & 2 & 2\\
+8 & Installed 5-minute TOP, both engines & 3,391~kW & 3,147~kW & 4,220~hp\\
+9 & Installed 30-second OEI power & 2,112~kW & 1,960~kW & 2,628~hp\\
+10 & Rotor diameter, main / tail & 16.40 / 3.38~m & 17.16 / 3.38~m & 56.30 / 11.09~ft\\
+11 & Number of blades, main / tail & 6 / 4 & 6 / 4 & 6 / 4\\
+12 & Inertia of one main blade, rotor axis & 1,850~kg\,m$^2$ & 1,859~kg\,m$^2$ & 1,371~slug\,ft$^2$\\
+13 & Ideal hover power, main rotor & 1,410~kW & 1,311~kW & 1,758~hp\\
+14 & Hover figure of merit & 0.739 & 0.743 & 0.743\\
+15 & Thrust-weighted chord $c_e$, main / tail & 0.49 / 0.26~m & 0.43 / 0.26~m & 16.9 / 10.2~in\\\bottomrule
+\end{tabularx}\end{table}
+
+Table~\ref{tab:final} replaces the table of final parameters of the group report if the team chooses Design~B.
+
+\subsection{Design Decision Notifications}\label{sec:ddn}
+Table~\ref{tab:ddn} shows which notifications a change to Design~B would reopen.
+\begin{table}[!htbp]\centering\small\caption{Effect on the six Design Decision Notifications (DDN).}\label{tab:ddn}
+\begin{tabularx}{\linewidth}{L{42mm}L{20mm}Y}\toprule
+DDN & Change & What changes\\\midrule
+1 Configuration & no & One main rotor, one tail rotor, two engines\\
+2 Main rotor & \textbf{yes} & Diameter, chord, twist and speed (Table~\ref{tab:rotor}); less distance to stall\\
+3 Tail rotor & small & Same rotor, 0.37~m further aft; lower thrust demand; bumper 40~mm higher\\
+4 Passenger cabin & no & --\\
+5 Fuel tanks & small & Same cells; fill stop 1,138~L; spare volume 129~L\\
+6 Powerplant & \textbf{yes} & RTM322-01/9A, ratings, fuel flow, ratio 93.4:1, engine bay\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Risks and open points}\label{sec:open}
+\begin{enumerate}
+\item \textbf{Retreating-blade stall.} The rotor uses 97~\% of the maximum lift in cruise at maximum gross mass. The calculation uses steady airfoil data; an unsteady calculation and airfoils of a newer generation are the first next step.
+\item \textbf{Thin one-engine margin.} The margins of +13 and +16~kW are smaller than the error of the method. The statistical error of the empty mass alone is about $\pm120$~kg, and 57~kg use up the margin.
+\item \textbf{Length.} 0.03~m remain to the deck limit, and the gap between the rotors is exactly at the team limit.
+\item \textbf{Modification C3098} and the availability of the engine must be confirmed by the manufacturer.
+\item \textbf{Fleet.} Ten aircraft at exactly $V_{LRC}$, or nine with Mission~2 flown 1.6~kt faster.
+\item \textbf{Pitch stability} still depends on the automatic flight control system.
+\item \textbf{Not calculated:} blade bending and vibration of the lighter blade, ground resonance, the critical speed of the longer tail shaft, the bending of the longer tail boom, the detailed cowling and its skirt.
+\end{enumerate}
+
+\textbf{Values without a primary source.} Mass and one-engine rating of the AL5512, all data of the TV7-117V, the second-hand fuel consumption of the RTM322 and the fuel consumption assumed for AL5512 and JFTD12A. None of them is used in Design~B.

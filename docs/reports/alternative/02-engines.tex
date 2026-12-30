@@ -1,0 +1,85 @@
+\section{Engine Search}\label{sec:engines}
+\subsection{Requirement and method}\label{sec:method}
+The critical case is the arrival at the vessel in Mission~1: hover out of ground effect at sea level on the ISA$+15\,^{\circ}$C day with one engine failed. Rev.~3.9 needs 2,095~kW for it. For a twin this means an
+uninstalled 30-second rating of about 2,360~kW. We read the type-certificate data sheets of the engines in this class and closed the Rev.~3.9 aircraft again with each engine: engine mass, power and gearbox
+ratings change, while the rotor and airframe stay. An engine passes only if it holds the hover with \emph{both} ratings: the certificate and 137~\% of its continuous power, as the Brief asks \cite{BellVFS2026RFP}.
+
+The program of Rev.~3.9 calculated all results. Only the inputs in Tables~\ref{tab:rtm}, \ref{tab:rotor} and~\ref{tab:cad} changed; equations, assumptions and checks are the same.
+All results are stored with the project, and automatic tests compare the main numbers of this report with them.
+
+\begin{table}[!htbp]\centering\small\caption{Engines in the unchanged Rev.~3.9 airframe with its 16.40~m rotor. Ratings are uninstalled. The margins are for the Mission~1 arrival with one engine failed.}\label{tab:engines}
+\begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}\toprule
+Engine and source & MCP & 30~s & Gross mass & M2 & \multicolumn{2}{c}{Hover margin (kW)}\\\cmidrule(l){6-7}
+ & (kW) & (kW) & (kg) & pax & Brief & Certificate\\\midrule
+\multicolumn{7}{@{}l}{\emph{Two engines}}\\
+CT7-8A6 (Rev.~3.9) \cite{EASA2023CT7} & 1,736 & 2,122 & 9,614 & 10 & +17 & \textminus211\\
+CT7-8F5 \cite{EASA2023CT7} & 1,604 & 2,031 & 9,472 & 10 & \textminus106 & \textminus254\\
+RTM322-01/9A \cite{EASA2024E009} & 1,566 & 2,204 & 9,414 & 10 & \textminus137 & \textminus85\\
+\textbf{RTM322-01/9A with C3098} \cite{EASA2024E009} & 1,611 & 2,204 & 9,457 & 10 & \textminus93 & \textminus96\\
+Makila 2A1 \cite{EASA2012E006} & 1,303 & 1,776 & 9,303 & 11 & \textminus431 & \textminus439\\
+AL5512 \cite{FAAFSB234,WikipediaT55} & 2,218 & 3,248$^{a}$ & 10,665 & 8 & +328 & +514\\
+JFTD12A-5A \cite{EASA2007E106} & 3,303 & 3,579$^{b}$ & \multicolumn{4}{c}{no solution: the engines are too heavy}\\
+TV7-117V \cite{EngiruTV7117V} & 1,471 & 2,758$^{c}$ & 9,942 & 10 & \textminus404 & +255\\\midrule
+\multicolumn{7}{@{}l}{\emph{Three engines, two of them running after the failure}}\\
+\textbf{CTS800-4N} \cite{EASA232} & 955 & 1,208 & 9,438 & 10 & +272 & +94\\
+PT6C-67E \cite{EASA2021IME022} & 900 & 1,485 & 9,503 & 10 & +118 & +566\\
+PT6C-67A \cite{EASA2021IME022} & 1,024 & 1,749 & 9,635 & 10 & +386 & +1,001\\
+Aneto-1K \cite{EASA2024E009} & 914 & 1,572 & 9,716 & 10 & +92 & +660\\
+CT7-2F1 \cite{EASA2023CT7} & 1,277 & 1,588 & 10,039 & 10 & +893 & +606\\
+CT7-8A6 \cite{EASA2023CT7} & 1,736 & 2,122 & 10,779 & 9 & +1,802 & +1,347\\\bottomrule
+\end{tabularx}
+\begin{flushleft}\footnotesize $^{a}$~30-minute one-engine rating; this value and the dry mass come only from a second-hand source. $^{b}$~Take-off rating. $^{c}$~Trade data; we found no EASA or FAA certificate. Fuel consumption: 0.275~kg/kWh for all
+engines except AL5512 (0.322, assumed), JFTD12A (0.395, assumed) and TV7-117V (0.279, trade data).\end{flushleft}
+\end{table}
+
+\fig[0.88]{alt_screen}{screen}{Gross mass and one-engine hover margin with the certificate rating, Rev.~3.9 airframe and rotor.}
+
+\subsection{Result for two engines}\label{sec:twins}
+Table~\ref{tab:engines} and Figure~\ref{fig:screen} show a gap in the market. Engines of 1,300 to 1,750~kW are too weak for the present rotor, and the next certified size, the AL5512 of the Boeing~234, is too large.
+With two AL5512 the aircraft has enough power, but it grows by 1,051~kg, carries only 8~passengers in Mission~2, and its rotor stalls in cruise (107~\% of the maximum lift).
+The TV7-117V has enough 30-second power, but it has no western certificate that we could find, and it fails the rule of the Brief.
+
+The \textbf{RTM322-01/9A} is the closest certified engine: only 96~kW are missing, and the engine is 14~kg lighter than the CT7-8A6. A change of the rotor can close a gap of this size (Section~\ref{sec:design}).
+We found no certified engine that solves the problem as a simple exchange.
+
+\subsection{Data of the selected engine}\label{sec:rtm}
+\begin{table}[!htbp]\centering\small\caption{RTM322-01/9A against CT7-8A6, uninstalled, sea level, ISA \cite{EASA2024E009,EASA2023CT7}.}\label{tab:rtm}
+\begin{tabularx}{\linewidth}{YR{42mm}R{42mm}}\toprule
+ & CT7-8A6 & RTM322-01/9A\\\midrule
+Maximum continuous power & 1,736~kW & 1,611~kW with C3098\\
+30-second one-engine rating & 2,122~kW & 2,204~kW\\
+2-minute one-engine rating & (not used) & 1,993~kW\\
+30-second rating / continuous power (Brief: 1.37) & 1.22 & 1.37\\
+Dry mass & 245.9~kg & 232.2~kg\\
+Length $\times$ width $\times$ height & 1,239 $\times$ 660 $\times$ 635~mm & 1,181 $\times$ 689 $\times$ 648~mm\\
+Output speed & 21,945~rpm & 21,675~rpm\\\bottomrule
+\end{tabularx}\end{table}
+
+Table~\ref{tab:rtm} shows why this engine fits the question: its certified ratio of 30-second to continuous power is 1.37, the same number that the Brief uses. For Design~B both rules therefore give the same power within 3~kW, and the open question
+``which 30-second rating counts?'' no longer matters.
+
+\textbf{Conditions.} (1)~The continuous power is 1,611~kW only with modification C3098 and an active input signal; without it the certificate gives 1,566~kW. With 1,566~kW Design~B closes at 9,396~kg with +24~kW
+(certificate) and \textminus28~kW (Brief). (2)~Safran must confirm that the engine is available for a new civil helicopter. (3)~The certificate gives no fuel consumption.
+We keep the value of Rev.~3.9, 0.275~kg/kWh. A second-hand value for the RTM322 family, 0.258~kg/kWh, is lower, so our fuel result is on the safe side if that value is right.
+
+\subsection{Three engines}\label{sec:three}
+If the twin is not accepted, the option with the least mass is \textbf{3~$\times$~CTS800-4N} (Table~\ref{tab:three}). It keeps the present rotor and airframe size.
+
+\begin{table}[!htbp]\centering\small\caption{Options with three engines against Design~B.}\label{tab:three}
+\begin{tabularx}{\linewidth}{YR{29mm}R{31mm}R{33mm}}\toprule
+ & Design~B & 3 $\times$ CTS800-4N & 3 $\times$ CT7-8A6\\\midrule
+Gross mass / empty mass & 9,439 / 6,248~kg & 9,438 / 6,268~kg & 10,779 / 7,227~kg\\
+Fuel capacity needed (cells: 2,404~L) & 2,275~L & 2,249~L & 2,860~L: too much\\
+Mission~2 passengers, margin & 10, +92~kg & 10, +100~kg & 9, +67~kg\\
+Hover margin, Brief / certificate & +16 / +13~kW & +272 / +94~kW & +1,802 / +1,347~kW\\
+Category A, both ratings & all safe & all safe & all safe\\
+Used part of the maximum lift, cruise & 0.97 & 0.86 & 1.12: stall\\
+Long-range cruise speed & 160~kt & 161~kt & 177~kt: not usable\\
+Aircraft for the daily service & 10 (or 9) & 10 (or 9) & not calculated\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{3~$\times$~CT7-8A6}, the present engine three times, is far too powerful. The larger engines and gearbox add 1,165~kg, the fuel does not fit into the sponson cells, and the rotor would have to be larger, which the deck limit does not allow.
+The option is not useful.
+
+\textbf{The three-engine numbers are optimistic.} They contain the engine mass, but not the third input of the main gearbox, the wider cowling, a third fire zone, a third fuel feed and the drag of these parts.
+Three engines also mean one third more engine maintenance. For these reasons we prefer the twin.

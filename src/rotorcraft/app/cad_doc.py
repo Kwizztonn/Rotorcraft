@@ -104,8 +104,8 @@ def _steps() -> list[list[str]]:
     ]  # fmt: skip
 
 
-def _intro(doc: DocumentType) -> None:
-    doc.add_heading("Team 3 offshore helicopter: CAD dimensions, Rev. 3.9", 0)
+def _intro(doc: DocumentType, design: str) -> None:
+    doc.add_heading(f"Team 3 offshore helicopter: CAD dimensions, {design}", 0)
     doc.add_paragraph(
         "This document gives the dimensions, positions and drawings that you need to model the "
         "aircraft in CAD. It holds geometry only. The CSV files in the same folder hold the "
@@ -188,8 +188,11 @@ def _csv_files(geo: dict[str, Any], out: Path) -> list[Path]:
     ]
 
 
-def build_cad_doc(data: dict[str, Any], renders: Path, out: Path) -> Path:
-    """Render the CAD figures, write the CSV tables and the DOCX into ``out``; return the DOCX."""
+def build_cad_doc(data: dict[str, Any], renders: Path, out: Path, design: str = "Rev. 3.9") -> Path:
+    """Render the CAD figures, write the CSV tables and the DOCX into ``out``; return the DOCX.
+
+    ``design`` is the name of the design in the title.
+    """
     setup()
     out.mkdir(parents=True, exist_ok=True)
     for draw, name in zip(_FIGURES, DRAWINGS, strict=True):
@@ -197,7 +200,7 @@ def build_cad_doc(data: dict[str, Any], renders: Path, out: Path) -> Path:
     geo = geometry_dict(data)
     _csv_files(geo, out)
     doc = new_document("Team 3 CAD dimensions", "All lengths in mm unless a unit is given")
-    _intro(doc)
+    _intro(doc, design)
     cad_doc_airframe.principal(doc, data)
     cad_doc_airframe.fuselage(doc, geo, out)
     cad_doc_airframe.cabin(doc, geo, data, out)

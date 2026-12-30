@@ -67,7 +67,13 @@ def main(argv: list[str] | None = None) -> None:
         build_figures(data, args.out / "figures") if args.step in ("figures", "deck", "all") else {}
     )
     if args.step in ("report", "all"):
-        pictures = [args.out / "figures", args.out / "cad", _ROOT / "assets" / "renders"]
+        assets = _ROOT / "assets"
+        pictures = [
+            args.out / "figures",
+            args.out / "cad",
+            assets / "renders",
+            assets / "engine_alternative",
+        ]
         docs = _ROOT / "docs"
         LOG.info(
             "Reports written to %s",

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.37.0 — 2026-12-30 (separate study: a certified engine for the 30-second requirement, ADR 0036)
+
+No design value changes; Rev3.9 stays frozen. A fresh `review.json` is identical to the one before the change.
+
+### Added
+- `Team3_Engine_Alternative_Report.pdf`: 14 engine options, Design B (2 x RTM322-01/9A with a 17.16 m rotor) with missions,
+  performance, systems, fuel, CAD, compliance and final parameters, and the options with three engines.
+- `scripts/engine_alternative.py`, `scripts/engine_alternative_drawings.py`, `app/figures_alternative.py`,
+  `assets/engine_alternative.json`, `deliverables/cad_engine_alternative/`; tests of the results and the report numbers.
+
+### Changed
+- The number of engines and the engine output speed are inputs of `EngineSpec`; the power after a failure uses (count - 1)
+  engines. `engine.py` and `certificate_oei30_kw` are critical `targets` (100/100).
+- Cases without a hover ceiling or a tail-rotor solution are reported as such and no longer stop the review.
+- The blade drawing and the 3D label of the engine follow the design; both were fixed to the Rev3.9 values.
+
+### Found, not changed
+- Rev3.9 draws the engine as a cylinder of 0.40 m, but the certificate envelope of the CT7-8A6 is 0.66 x 0.64 m: the engine
+  bay in the Creo model needs a wider cowling.
+
+### UNVERIFIED (none is used in Design B)
+- AL5512 mass and one-engine rating, all TV7-117V data, RTM322 fuel consumption from a second-hand source.
+
 ## 0.36.0 — 2026-12-30 (sources of the unverified values, version of the Brief)
 
 No design value changes; Rev3.9 stays frozen. No checked value was wrong.

@@ -1,5 +1,7 @@
 """Performance envelope: radius-payload, WAT ceilings, V-h limits, power split, span loading."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -12,6 +14,7 @@ from rotorcraft.common.constants import (
     M2_RADIUS_M,
 )
 from rotorcraft.core.closed_form import KAPPA_NOTES
+from rotorcraft.core.engine import Powerplant
 from rotorcraft.core.envelope import (
     hover_ceiling_vs_mass,
     hover_span_loading,
@@ -35,6 +38,18 @@ def test_radius_payload_passes_through_sizing_missions(baseline: SizedDesign) ->
     assert radii == sorted(radii, reverse=True)  # more payload, less radius
     for r in rows:  # take-off never exceeds MGW (1e-6 kg: float round-off of the mass sum)
         assert r["takeoff_kg"] <= baseline.mgw_kg + 1e-6
+
+
+def test_mass_without_hover_at_sea_level_has_no_power_ceiling(baseline: SizedDesign) -> None:
+    pp = Powerplant()
+    weak = replace(pp, engine=replace(pp.engine, mcp_kw=0.71 * pp.engine.mcp_kw))
+    sized = replace(baseline, design=replace(baseline.design, powerplant=weak))
+    light, mgw = hover_ceiling_vs_mass(sized, [8000.0, baseline.mgw_kg])
+    assert light["mcp_m"] > 0.0
+    assert light["top_m"] > light["mcp_m"]
+    # hover at gross mass needs 72 % of the installed continuous power, a little more than is left
+    assert mgw["mcp_m"] is None
+    assert mgw["top_m"] > 0.0
 
 
 def test_hover_ceiling_falls_with_mass_and_top_above_mcp(baseline: SizedDesign) -> None:

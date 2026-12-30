@@ -206,17 +206,18 @@ def _droop_view(ax: Axes) -> None:
 def fig_cad_blade(data: dict[str, Any], path: Path) -> Path:
     """Blade planform 1:50, swept and drooped tip 1:15, twist along the span."""
     rows = blade_stations(data["hover"]["root_chord_m"], data["hover"]["collective_deg"])
-    fig = sheet(168.0, 157.0)
-    span = view(fig, (2.0, 105.0), BLADE_SCALE, (0.0, 8.2), (-0.65, 0.3))
+    span_mm = 1000.0 * MR_RADIUS_M / BLADE_SCALE
+    fig = sheet(span_mm + 4.0, 157.0)
+    span = view(fig, (2.0, 105.0), BLADE_SCALE, (0.0, MR_RADIUS_M), (-0.65, 0.3))
     _span_view(span, rows)
     scale_bar(span, 0.0, -0.6, 1.0)
     fig.text(0.012, 0.99, "Planform, leading edge up", fontsize=10, color=GREY,
              fontweight="bold")  # fmt: skip
-    width = (7.5, 8.4)
-    _tip_view(view(fig, (106.0, 42.0), TIP_SCALE, width, (-0.55, 0.16), "Swept tip, from above"),
+    width, left_mm = (MR_RADIUS_M - 0.7, MR_RADIUS_M + 0.2), span_mm - 58.0
+    _tip_view(view(fig, (left_mm, 42.0), TIP_SCALE, width, (-0.55, 0.16), "Swept tip, from above"),
               rows)  # fmt: skip
     _droop_view(
-        view(fig, (106.0, 13.0), TIP_SCALE, width, (-0.24, 0.02), "Drooped tip, from behind")
+        view(fig, (left_mm, 13.0), TIP_SCALE, width, (-0.24, 0.02), "Drooped tip, from behind")
     )
     r = [q["r"] for q in rows]
     pitch = [q["pitch_deg"] for q in rows]
