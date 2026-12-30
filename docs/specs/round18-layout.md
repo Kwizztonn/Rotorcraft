@@ -20,7 +20,7 @@ starboard, z up from the ground line).
    - The DTIC fuel-system design study and the NTSB S-61N case both link forward under-floor
      tanks to crash damage and post-crash fire.
    - Cell envelope, each side: `FUEL_TANK_BOX_M` = x 5.45-7.85, y 1.43-2.12, z 0.65-1.49 m.
-     The usable fraction 0.90 covers the 2 % expansion space (14 CFR 29.969, UNVERIFIED wording)
+     The usable fraction 0.90 covers the 2 % expansion space (14 CFR 29.969)
      plus the bladder, baffles and unusable fuel (team allowance). That gives about 2500 L usable,
      which must be at least `TANK_DESIGN_CAPACITY_L` = 2430 L (test).
    - The fuel centroid comes from the box (x 6.65, z 1.07, lateral arm 1.775 m), so the fuel sits
@@ -36,8 +36,7 @@ starboard, z up from the ground line).
    - If the gear collapses in a crash it folds aft, away from the cells.
    - Emergency extension is by gravity plus the oleo gas spring. Unlike a forward-retracting gear,
      the airflow does not help it lock down.
-4. **Floats with 25 % reserve buoyancy** (AC 29-2C guidance quoted in a secondary source;
-   UNVERIFIED). This is about 11.8 m^3 in total; the hull buoyancy remains as extra reserve.
+4. **Floats with 25 % reserve buoyancy** (AC 29-2C, MG 10-4, item 5). This is about 11.8 m^3 in total; the hull buoyancy remains as extra reserve.
 5. **Aft-body fairing.**
    - The belly upsweep must keep the flow attached in cruise. The criterion is phi - alpha < 20 deg
      [Seddon2011, §6.6], with alpha the cruise attitude (-6.4 deg at 145 kt, from the trim model).

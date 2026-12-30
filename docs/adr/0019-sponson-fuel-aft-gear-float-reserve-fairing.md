@@ -36,7 +36,7 @@ under-floor tanks to a post-crash fire.
 
 - **Fuel cells in the sponsons (S-92 pattern).**
   - Each cell box is x 5.45-7.85, y 1.43-2.12, z 0.65-1.49 m. 90 % of it is usable: 2 % expansion
-    space (14 CFR 29.969 wording UNVERIFIED) plus bladder, baffles and unusable fuel, a team
+    space (14 CFR 29.969) plus bladder, baffles and unusable fuel, a team
     allowance. That gives 2504 L usable against the 2428 L sized tank.
   - The centroid is x 6.65 m, inside the CG band. Burning the M1 fuel moves the CG by about 2 cm
     (4 cm with the Rev3.4 under-floor tank). The AW139-style aft position would move it by about
@@ -53,7 +53,7 @@ under-floor tanks to a post-crash fire.
     instead would separate the fuel from the CG.
   - The price is that the airflow does not help emergency extension: gravity and the oleo gas
     spring must lock the gear down (CS 29.729 emergency extension).
-- **Floats carry MGW plus 25 % excess buoyancy** [FAAAC29-2C, UNVERIFIED secondary quote]. The
+- **Floats carry MGW plus 25 % excess buoyancy** [FAAAC29-2C, MG 10-4]. The
   hull buoyancy is extra reserve.
 - **Aft-body fairing.**
   - New stations are (8.70, 1.18, 0.80, 3.10), (10.20, 0.84, 1.12, 3.02) and

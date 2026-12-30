@@ -41,7 +41,7 @@ systems and ditching, part-power SFC, MH/FH, ground resonance, CAD hub, V_max li
   - Systems and ditching slides: hydraulics block diagram with the AFDD hydraulic items, and
     float sizing V = m/ρ_sw split so the buoyancy centre sits under the CG (`core/ditching.py`).
     Anti-inversion floats are a 40 kg allowance inside the 165 kg maturity allowance and the
-    rafts 2 × 48 kg (both UNVERIFIED).
+    rafts 2 × 48 kg [SurvitecHeliraft]. The 40 kg have no published source.
 
 ## Consequences
 - MGW 9,650.80 → 9,650.40 kg: the sizing is fuel-driven and the anhedral credit is hover-only.

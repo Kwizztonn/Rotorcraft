@@ -37,7 +37,7 @@ seat row would not help either: M1 is fixed at 16 passengers and M2 runs out of 
 - Seat columns move to ±0.48 / ±0.94 m: aisle 0.52 m ≥ 0.51 m, four seats 2.32 m inside
   the 2.55 m cabin. Seat width, depth and the aisle rule are constants; a test checks the
   rule. Extra-broad passengers (shoulders ≥ 22 in, UK CAA CAP 1145) need seats next to
-  Type III/IV push-out exits [CAACAP1145, UNVERIFIED current text]; the exit layout is not yet sized against this (open item).
+  Type III/IV push-out exits [CAACAP1145]; the exit layout is not yet sized against this (open item).
 
 ## Consequences
 - The lateral CG moves by about 1 mm; the M1/M2 closure is unchanged (seat x unchanged).

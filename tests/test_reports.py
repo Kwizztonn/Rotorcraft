@@ -181,6 +181,25 @@ def test_two_minute_rating_of_the_brief_is_reported() -> None:
 
 
 @pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
+def test_reports_name_the_brief_version_and_the_design_rating() -> None:
+    # Both versions of the Brief set 137 % of MCP for 30 s, so the margin is the design result;
+    # the certificate rating is an additional check with its own (negative) margins.
+    oei = read_json(REVIEW)["oei"]
+    rating = oei["certificate_oei30_kw"]  # installed, sea level, ISA+15
+    rule = oei["landing"]["m1"]["hover_margin_kw"]
+    certified = {m: rating - oei["landing"][m]["hover_kw"] for m in ("m1", "m2")}
+    assert rule > 0.0 > max(certified.values())
+    group, performance = _text("group"), _text("performance")
+    for text in (group, performance):
+        assert re.search(r"Rev\. ?2 (of the Brief, dated|of) 19 November 2026", text)
+        assert "137 \\%" in text
+        assert "additional check" in text
+    assert f"with {rule:.0f} kW of margin in Mission 1" in group
+    fails = f"{-certified['m1']:.0f} kW in Mission 1 and {-certified['m2']:.0f} kW in Mission 2"
+    assert f"the hover with one engine fails by {fails}" in group
+
+
+@pytest.mark.skipif(not REVIEW.exists(), reason="run `python -m rotorcraft.app.cli review` first")
 def test_full_tanks_and_the_spare_cell_volume_stay_apart() -> None:
     # 2,404 L is what the cells hold; full tanks are the Mission 2 fuel, so 45 L stay empty.
     d = read_json(REVIEW)

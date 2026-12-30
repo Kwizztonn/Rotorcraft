@@ -4,8 +4,8 @@ Static load shares follow from moment balance about the other gear point
 (rigid aircraft on level ground): F_front / W = (x_rear - x_cg) / (x_rear - x_front).
 A taildragger puts its mains ahead of the forward CG so that the line from the
 main-wheel contact to the CG leans phi from the vertical, x_main = x_cg,fwd -
-z_cg tan(phi); Raymer asks for 16-25 deg at both the forward and the aft CG
-[Raymer2018, Ch. 11] (a fixed-wing rule, applied here to a helicopter). With the
+z_cg tan(phi); the rule is 15-16 deg at the forward and 25 deg at the aft CG
+[Gudmundsson2014, §13.3.2] (a fixed-wing rule, applied here to a helicopter). With the
 mains at the ground line and the tail wheel touching at height z_t in body axes,
 the aircraft sits nose-up by
 theta = atan2(z_t, x_t - x_main); the extra strut that brings theta down to a

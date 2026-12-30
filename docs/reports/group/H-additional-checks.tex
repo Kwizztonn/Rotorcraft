@@ -5,7 +5,7 @@ This appendix holds first checks and design details that support the main part. 
 An aircraft is statically stable in pitch if a small increase of the angle of attack makes a nose-down moment. We calculated the change of the pitching
 moment with the angle of attack, $\mathrm{d}M/\mathrm{d}\alpha$, with fixed controls and constant speed; it must be negative. The rotor part uses the
 rotor derivatives of Bramwell \cite[Ch.~5]{Bramwell2001}; the fuselage and tail parts follow Prouty \cite[Ch.~8]{Prouty1990} with the lift slope
-of Raymer \cite[Ch.~12]{Raymer2018}. The altitude is 1,830~m on the hot day (ISA+15).
+of a finite wing \cite[Eq.~9]{VTAOE3134}. The altitude is 1,830~m on the hot day (ISA+15).
 
 Table~\ref{tab:H-pitch} shows the result. The fuselage turns the nose further up. The rotor as a whole works against it only a little, and the stabiliser of 3.0~m$^2$ does not
 balance the rest. The aircraft is only stable at the front CG limit below about 95~kt. With an unchanged CG, neutral stability in all cases would need up to 6.5~m$^2$;
@@ -250,7 +250,7 @@ Errors can also come together. More margin needs a lower approach mass, a larger
 The check found six points. The first two are applied in Rev.~3.9; the other four are open.
 \begin{itemize}
 \item \textbf{Hover download.} The drawn plan area under the rotor wake gives 4.7 to 5.0~\% of the weight and not the earlier 3~\% (method: \cite[Ch.~4]{Prouty1990}). \emph{Applied: 5~\%.} The OEI hover margin fell from 67 to 17~kW.
-\item \textbf{Height of the masses.} The mass groups were about 0.2~m too low against the drawing. \emph{Applied: heights from the drawing.} The CG at take-off is now at 2.20~m, the overturn angle rose from 57$^{\circ}$ to 59$^{\circ}$ (limit 63$^{\circ}$ \cite[Ch.~11]{Raymer2018}) and the largest flapping from 6.1$^{\circ}$ to 6.3$^{\circ}$.
+\item \textbf{Height of the masses.} The mass groups were about 0.2~m too low against the drawing. \emph{Applied: heights from the drawing.} The CG at take-off is now at 2.20~m, the overturn angle rose from 57$^{\circ}$ to 59$^{\circ}$ (limit 63$^{\circ}$ \cite[Sec.~13.3.1]{Gudmundsson2014}) and the largest flapping from 6.1$^{\circ}$ to 6.3$^{\circ}$.
 \item \textbf{Fore-and-aft CG.} The mass of the skin is not distributed in detail, so the CG can be 13~mm further forward to 117~mm further aft. Spreading only the shell mass over the skin area gives 87~mm aft.
 \item \textbf{Side area.} The values for side force and yaw moment are low, but twice the area and three times the yaw volume lower the yaw margin only from 15 to 13~\% (calm air, 17.5 and 35~kt). The worst case, a light side wind, stays at 8~\% (Section~\ref{sec:8.4}).
 \item \textbf{Tail rotor.} The limit $C_T/\sigma=0.12$ has no source. A limit of 0.111 would use up the whole yaw margin in a light side wind, and 0.104 also the margin in calm air.

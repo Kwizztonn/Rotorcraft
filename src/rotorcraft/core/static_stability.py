@@ -13,7 +13,7 @@ w = V dalpha / (Omega R), forces divided by rho s A (Omega R)^2. They act at the
 hub: thrust times its arm to the CG, thrust tilt and H-force times the hub
 height, and the hub stiffness times the flapping. The fuselage and the tail
 surfaces follow [Prouty1990, Ch. 8]; surface lift slope of
-[Raymer2018, eq. (12.6)] without sweep and compressibility.
+[VTAOE3134, eq. (9)] without sweep and compressibility.
 
 Not included: speed stability, damping, dynamic modes and the automatic flight
 control system. The trim neglects the airframe moments, as ``flapping_trim`` does.
@@ -115,7 +115,7 @@ class RotorDerivatives(NamedTuple):
 
 
 def surface_lift_slope(aspect: float) -> float:
-    """Low-speed lift slope of an unswept surface, 1/rad [Raymer2018, eq. (12.6)]."""
+    """Low-speed lift slope of an unswept surface, 1/rad [VTAOE3134, eq. (9)]."""
     if not aspect > 0.0:
         raise ModelInputError(f"aspect ratio must be positive, got {aspect}")
     return 2.0 * math.pi * aspect / (2.0 + math.sqrt(aspect**2 + 4.0))

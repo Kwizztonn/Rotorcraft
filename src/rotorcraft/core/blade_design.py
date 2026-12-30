@@ -12,12 +12,11 @@ Tip sweep exists to delay or weaken the shocks of the advancing blade
 [Guillet1984]. It enters here through the simple-sweep (independence)
 principle: the compressibility terms (C_l,max(M), Prandtl-Glauert factor,
 wave drag) use the Mach number normal to the swept quarter-chord line,
-M_n = M cos(Lambda) (textbook statement of the principle not checked for this
-package: UNVERIFIED). At the advancing tip (psi = 90 deg) the radial flow is
-zero, so the normal component is the whole sweep effect there; the model does
-not resolve 3-D tip relief, shock structure, the aft shift of the
-aerodynamic centre (pitching moment, pitch-link load), dynamic stall or BVI
-noise.
+M_n = M cos(Lambda) [Leishman2006, §3.5; Johnson2013, §6.22]. At the advancing
+tip (psi = 90 deg) the radial flow is zero, so the normal component is the
+whole sweep effect there; the model does not resolve 3-D tip relief, shock
+structure, the aft shift of the aerodynamic centre (pitching moment,
+pitch-link load), dynamic stall or BVI noise.
 
 Anhedral droops the tip so the tip vortex passes farther below the following
 blade [Sikorsky1987RD]. The UH-60A anhedral tip (anhedral with taper and

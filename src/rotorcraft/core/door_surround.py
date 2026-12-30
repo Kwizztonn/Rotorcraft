@@ -62,7 +62,7 @@ __all__ = ["IBeam", "door_surround", "f4_mount_load_n"]
 
 _F3, _F4, _F5 = (x for x, what in STRUCTURE_FRAMES_M if "MGB" in what or "aft bulkhead" in what)
 _SHEAR_YIELD = 1.0 / math.sqrt(3.0)  # von Mises shear yield over tensile yield
-_LONG_PLATE_SHEAR_K = 5.34  # long simply supported plate in shear [Timoshenko1961, §9.7]
+_LONG_PLATE_SHEAR_K = 5.34  # long simply supported plate in shear [Stein1949, Table I]
 
 
 @dataclass(frozen=True)

@@ -23,7 +23,8 @@ shape. The Rev3.8 freeze (ADR 0021) stays: no mass, power, fuel or speed changes
    radii: 2,434 L usable, against 2,359 L needed. The plain box gave 2,504 L (ADR 0019).
 6. **Float pack between the cell and the main-gear strut**, x 7.85-8.09 m, not on top of the cell
    (ADR 0019 had no room there). The bay holds 139 L; one stowed sponson float needs about 90 L with
-   a 1 mm fabric, a packing factor of 3 and 207 bar gas bottles (UNVERIFIED team assumptions).
+   a 1 mm fabric, a packing factor of 3 and 207 bar gas bottles (team assumptions; replaced in ADR 0024 by
+   the measured CH-46 pack, bottle pressure as on the S-76 [FAA1996Ditching]).
 7. **Floats sized for fresh water**, 1000 kg/m^3, as the rule asks [FAAAC29-2C, MG 10]: 12.0 m^3
    instead of 11.7 m^3.
 8. **Nose gear retracts aft**, like the main gear, about a trunnion at z 0.95 m. The wheel stows at

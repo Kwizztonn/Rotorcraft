@@ -55,7 +55,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | MCP SFC 0.452 lb/(shp h) | Source [GE2004T700T6A] | T700/T6A1 value used as CT7-family proxy; no CT7-8A6 SFC is published |
 | Part-load shape w/w0 = 0.20 + 0.80 q, referred δ√θ | Source [Johnson2012NDARC, Fig. 18-1] | |
 | Team linear law 95 kg/h + 0.29 kg/kWh | Team | sensitivity only |
-| Driveline efficiency 0.97; accessories 45 kW | Rev2 | 45 kW = starter-generators on the engines and hydraulic pumps on the gearbox accessory pads (team allowance, UNVERIFIED), 2 % of the hover power; see sensitivities |
+| Driveline efficiency 0.97; accessories 45 kW | Rev2 | 45 kW = starter-generators on the engines and hydraulic pumps on the gearbox accessory pads (team estimate), 2 % of the hover power; about 65 hp = 48 kW is expected for the UH-60A [Bousman2001Hover]; see sensitivities |
 
 ## 4. Main rotor and aerodynamics
 
@@ -65,7 +65,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Twist −18°, c_e 0.49 m, taper 0.68 from 0.75R, root cut 0.20R | Team | Rev3 blade sweep (ADR 0003) |
 | UH-60A airfoil layout, SC1095 / SC1094 R8 Clmax | Source [Bousman2003] | NACA 0012 [Leishman2006, Fig. 7.47] and a thin 8 % tip section (Prouty Figs. 6.18, 6.28, read again on 2026-12-30) evaluated and rejected (ADR 0012) |
 | Tip: 20° sweep and 20° anhedral from 0.929R | Source [Guillet1984; Robinson2008BERPIV] | ADR 0012; M_n at V_LRC 165 kt 0.819 vs M_dd 0.814 (+0.6 %, inside Johnson §8.4 5–10 %; ADR 0020) |
-| Anhedral hover credit: induced power × (1.02)^-1.5 | Source [Sikorsky1987RD] | UH-60A flight test, +2 % GW; hover only (bib authors/year UNVERIFIED) |
+| Anhedral hover credit: induced power × (1.02)^-1.5 | Source [Sikorsky1987RD] | UH-60A flight test, +2 % GW; hover only (the NTRS record names no authors) |
 | Drag-divergence Mach 0.814 (SC1095) / 0.798 (SC1094 R8) | Bousman (2003) | replaces the Rev2 value 0.85; with the swept tip M_n 0.819 at V_LRC |
 | CD0 0.0095, CD2 0.011 | Rev2 | +10 % leaves every requirement met (section 10) |
 | κ hover 1.055, κ forward 1.16, wake skew 0.46 | Rev2 | skew: more inflow aft [Leishman2006, Eq. 3.175]; published models give more (Drees 0.88 at V_LRC), small effect (ADR 0029) |
@@ -86,7 +86,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Hub z 3.10 m; bumper at x 17.30 m, z 1.33 m: first contact 8.3° ≥ 8°, disc 8.9° | Source | Prouty1990 Ch. 10 flare angle (ADR 0010) |
 | Rigid gear: oleo stroke and tyre deflection not modelled | Team | stated on the clearance slide (ADR 0010) |
 | Rotor plane 0.45 m to port: 0.10 m clear of the boom; stabiliser 0.16 m outside the disc | Team | geometric check `tail_rotor_gaps_m` (ADR 0017) |
-| Tricycle gear kept; taildragger mains 16° ahead of the fwd CG would tilt the cabin 6.6° | Source | Raymer2018 Ch. 11, range confirmed in secondary sources, section UNVERIFIED (ADR 0017) |
+| Tricycle gear kept; taildragger mains 16° ahead of the fwd CG would tilt the cabin 6.6° | Source | Gudmundsson2014 §13.3.2: 15 or 16° at the forward, 25° at the aft CG (ADR 0017) |
 
 ## 6. Weights and balance
 
@@ -102,7 +102,7 @@ judgement (no source, change only with a reason); **Rev2** = team calibration ca
 | Seat 0.44 × 0.46 m, 0.89 m pitch, aisle ≥ 0.51 m | Team; CS 29.815 [EASACS29] | aisle 0.52 m, 4 seats 2.32 m of 2.55 m (ADR 0016) |
 | Empty/MGW 0.66 vs fleet | Web (manufacturer) | H175 O&G 4,701/7,800 kg = 0.60; S-92A 0.57–0.60 (7,104 kg base empty on 12,564 kg GW-kit MTOW; 7,212 kg offshore on 12,020 kg); heavier than the fleet |
 | Materials: AFDD technology factor 1 | Source [Johnson2012NDARC, §19] | fleet-average (metal, early composite) structure, no composite credit; Systems lecture asks for proven technology [UUM527E-Systems] |
-| Blade 78.7 kg vs UH-60A ≈ 96 kg | UNVERIFIED (NASA report, 1990) | 17 % lighter per area; Lock number 9.2 and KE/P checks pass |
+| Blade 78.7 kg vs UH-60A ≈ 96 kg | Source [Hamade1990TM4239] | 17 % lighter per area; Lock number 9.2 and KE/P checks pass |
 | Drive train (NDARC) 1,023.8 kg = 10.6 % MGW | Source [Johnson2012NDARC, §19-7] | lecture transmission formula 974.7 kg: not underestimated |
 
 ## 7. OEI and safety
@@ -237,7 +237,8 @@ because there the fuel pipes keep the size of the design flow.
 - Ground resonance: regressive lag mode 3.0 Hz computed, the gear/damper check is not done; mast
   bending has a hand check only (`docs/input-audit.md`).
 - Ditching: float volumes from `core/ditching.py`, in fresh water with 25 % excess buoyancy [FAAAC29-2C];
-  anti-inversion floats (40 kg) and raft mass (48 kg) are UNVERIFIED. The float pack (34:1, one 1981
+  raft mass 48 kg [SurvitecHeliraft]; anti-inversion floats (40 kg) are a team allowance without a
+  published value (whole S-76 float system: 52 kg [FAA1996Ditching]). The float pack (34:1, one 1981
   system) fills its bay to about 2 % and needs a supplier quote (ADR 0024).
 - Door: the surround at frame F4 (111.5 kg, inside the maturity allowance) has no check of joints, fatigue,
   lateral-torsional buckling or crash loads. The sill is 190 mm below the sponson top, so an outside sliding

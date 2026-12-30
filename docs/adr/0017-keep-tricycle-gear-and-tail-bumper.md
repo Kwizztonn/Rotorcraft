@@ -23,8 +23,8 @@ drawn fin (1.9 m²) and stabiliser (3.84 m²) did not match the weight-model are
 
 For (b) the mains sit 16° ahead of the forward CG. Raymer asks that both the forward and the
 aft CG fall 16-25° behind the vertical through the main wheels [Raymer2018, Ch. 11]; the range is
-confirmed in two secondary sources, the section number is not (the book was not opened), and it
-is a fixed-wing rule. With z_cg 2.01 m the aft CG sits at 21.0° in the level attitude, inside the
+confirmed by [Gudmundsson2014, §13.3.2] (15 or 16° forward, 25° aft; Raymer's book was not
+opened), and it is a fixed-wing rule. With z_cg 2.01 m the aft CG sits at 21.0° in the level attitude, inside the
 range. In the 6.7° three-point attitude the angles grow to 22.7° / 27.7°, so the aft CG leaves
 the range; with the 0.73 m longer tail strut (3°) they are 19.0° / 24.0°. The AFDD gear mass scales with
 MGW and gear count, so the weight model does not separate the options.

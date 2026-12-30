@@ -143,7 +143,9 @@ FLAPPING_STOP_DEG = 10.0  # proposed flapping stops, up and down (team)
 MAST_OUTER_DIAMETER_M = 0.20  # mast extension tube, team assumption
 MAST_WALL_M = 0.012  # mast extension wall, team assumption
 STEEL_DENSITY_KG_M3 = 7850.0  # alloy steel, mast extension
-MAST_DRAG_COEFFICIENT = 1.0  # exposed mast, subcritical cylinder, high at Re 1e6 [Hoerner1965]
+# Exposed mast, subcritical cylinder [Hoerner1965, Ch. III]; high at Re 1e6, where the measured
+# value falls to about 0.3 [Gowen1953]
+MAST_DRAG_COEFFICIENT = 1.0
 MR_TIP_START = 299.0 / 322.0  # tip cap start, r/R: UH-60A swept tip station [Bousman2003, Table 3]
 MR_TIP_SWEEP_DEG = 20.0  # quarter-chord sweep of the tip cap (UH-60A) [Bousman2003, Table 3]
 MR_TIP_ANHEDRAL_DEG = 20.0  # BERP III anhedral (BERP IV went to 25) [Robinson2008BERPIV]
@@ -181,6 +183,7 @@ SIDE_FORCE_HEIGHT_M = 1.8
 DOWNLOAD_FRACTION = 0.05
 DOWNLOAD_DECAY_SPEED_M_S = 25.0
 DRIVELINE_EFFICIENCY = 0.97
+# Team estimate; about 65 hp (48 kW) is expected for the UH-60A [Bousman2001Hover, p. 8]
 ACCESSORY_POWER_KW = 45.0
 CLIMB_POWER_FACTOR = 1.12  # climb/descent work with anti-torque share
 SERVICE_CEILING_CLIMB_M_S = 0.3  # climb rate that defines the service ceiling [UUM527E-8]
@@ -286,9 +289,10 @@ FLOAT_BOTTLE_Y_M = (1.46, 2.09)
 FLOAT_BOTTLE_Z_M = (1.13, 1.46)
 FLOAT_BOTTLE_GAS_FRACTION = 0.70
 FLOAT_BOTTLE_WHEEL_GAP_M = 0.05  # least gap to the swinging wheel (team)
-LIFE_RAFT_PACKED_KG = 48.0  # 18-person raft, packed; team-cited Survitec 18R (UNVERIFIED)
+LIFE_RAFT_PACKED_KG = 48.0  # Heliraft 18R, 18 persons, packed [SurvitecHeliraft]
 # Two roof-edge inversion-prevention floats: team allowance booked inside the 165 kg maturity
-# allowance (no sourced float mass found; UNVERIFIED), so MGW does not change.
+# allowance, so MGW does not change. No float mass of this type is published; for scale, the whole
+# S-76 flotation system weighs 114 lb = 52 kg [FAA1996Ditching, Table 6].
 ANTI_INVERSION_FLOAT_KG = 40.0
 # Excess buoyancy at maximum weight for emergency flotation [FAAAC29-2C, MG 10-4, item 5]
 FLOAT_RESERVE_BUOYANCY = 0.25
@@ -322,7 +326,7 @@ FUEL_CELL_USABLE_FRACTION = 0.90
 FUEL_X_M = 0.5 * (FUEL_TANK_BOX_M[0] + FUEL_TANK_BOX_M[1])
 FUEL_LATERAL_ARM_M = 0.5 * (FUEL_TANK_BOX_M[2] + FUEL_TANK_BOX_M[3])
 FUEL_Z_M = 0.5 * (FUEL_TANK_BOX_M[4] + FUEL_TANK_BOX_M[5])
-# Largest left-right fuel difference: automatic cross-feed balancing (team assumption, UNVERIFIED)
+# Largest left-right fuel difference: a limit the team sets for the automatic cross-feed
 FUEL_IMBALANCE_LIMIT_KG = 100.0
 # Main gear retracts aft about a trunnion in the sponson, behind the fuel cell (ADR 0019)
 MAIN_GEAR_TRUNNION_Z_M = 1.05
@@ -398,8 +402,8 @@ DOOR_MEMBERS_MM = {
     "edge_roof": (120.0, 60.0, 14.0, 6.0),
     "edge_leg": (80.0, 60.0, 7.0, 3.0),
 }
-# 7050-T7451 plate, 2-3 in: yield 63 ksi minimum, longitudinal [Alro7050]; E, nu and density
-# are handbook values (UNVERIFIED against MMPDS)
+# 7050-T7451 plate, 2-3 in: yield 63 ksi minimum, longitudinal [Alro7050]; nu and density
+# [ASM7050]. E is 1 % below the 71.7 GPa of the same sheet, so the buckling loads are low
 FRAME_YIELD_PA = 63.0 * 6.894757e6
 FRAME_MODULUS_PA = 71.0e9
 FRAME_POISSON_RATIO = 0.33
@@ -413,7 +417,7 @@ TANK_DESIGN_CAPACITY_L = 2430.0  # 2 x 1215 L, Rev3 tank (fuel-system weight inp
 FUEL_TANK_COUNT = 2
 LANDING_GEAR_COUNT = 3  # tricycle
 # Tail-wheel (taildragger) alternative, ADR 0017: mains ahead of the forward CG by the angle
-# from the vertical; Raymer: fwd and aft CG 16-25 deg behind the mains [Raymer2018, Ch. 11]
+# from the vertical; fwd CG 15-16 deg, aft CG 25 deg behind the mains [Gudmundsson2014, §13.3.2]
 TAILDRAGGER_MAIN_ANGLE_DEG = 16.0
 MAX_STATIC_PITCH_DEG = 3.0  # nose-up ground attitude accepted for boarding (team assumption)
 # --- AFDD weight-model inputs [Johnson2012NDARC, §19] -----------------------

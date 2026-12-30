@@ -752,14 +752,14 @@ def f11_group_weights(k: DeckKit, d: Data, figs: Figs, assets: Path) -> None:
         "mass realistic? H175 oil-and-gas empty mass is 4,701 kg on 7,800 kg MTOW (0.60) and S-92A is 0.57-0.60, so "
         "our ratio is above both. AFDD is a fleet regression with technology factor 1, i.e. today's materials mix with "
         "no composite credit; the lecture asks for proven technology, so we keep it. The only lighter item is the "
-        "blade, about 17 % below UH-60A per unit area (UNVERIFIED source).\n"
+        "blade, about 17 % below UH-60A per unit area (96 kg blade, NASA TM-4239).\n"
         "TR: Mi-8 ve UH-60A için gerçek grup ağırlıkları NASA CR-3580'de var. Grafik bunları Rev3 takım bütçesi ve "
         "benimsenen AFDD kütleleriyle karşılaştırıyor. AFDD ile gövde payımız gerçek uçakların %13-14 bandına iniyor, aktarma payı onların %8-9'unun "
         "altından yaklaşık iki puan üstüne çıkıyor; nedeni altı palli göbek torku ve uzun kuyruk şaftı. Boş ağırlık gerçekçi mi? H175 petrol-gaz boş "
         "ağırlığı 7.800 kg MTOW'da 4.701 kg (0,60), S-92A 0,57-0,60; oranımız ikisinden de yüksek. AFDD teknoloji "
         "faktörü 1 olan bir filo regresyonu, yani bugünkü malzeme karışımı, kompozit indirimi yok; ders kanıtlanmış "
         "teknoloji istediği için böyle bırakıyoruz. Tek hafif kalem pal: birim alan başına UH-60A'dan yaklaşık %17 "
-        "hafif (kaynak DOĞRULANMADI).",
+        "hafif (96 kg pal, NASA TM-4239).",
     )
 
 

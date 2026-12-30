@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.36.0 — 2026-12-30 (sources of the unverified values, version of the Brief)
+
+No design value changes; Rev3.9 stays frozen. No checked value was wrong.
+
+### Added
+- Reports: which Brief is used (Rev. 2, 19 Nov 2026) and why the 30-second rating is 137 % of MCP. Both versions of the
+  Brief give 137 % and exclude known engine ratings above MCP, so +17 kW is the design result; the certificate rating
+  (-211 kW in Mission 1, -116 kW in Mission 2) is an additional check. Group A.6 and performance 3 and 6.1, with a test.
+- Sources read for values that were marked UNVERIFIED: life raft 48 kg (Survitec data sheet), UH-60A blade 96 kg
+  (NASA TM-4239), sweep principle (Leishman §3.5, Johnson §6.22), 25 % excess buoyancy (AC 29-2C, MG 10-4), 2 % expansion
+  space (14 CFR 29.969), 7050 density and Poisson's ratio, CAP 1145 action A9.
+- Comparison values for team estimates: accessory power 45 kW (UH-60A about 65 hp = 48 kW), float masses (S-76: 114 lb).
+
+### Changed
+- Books that could not be opened are no longer the cited source of a number: Raymer's gear angles now cite Gudmundsson
+  §13.3, the lift slope the Virginia Tech notes eq. (9), the plate factor 5.34 NACA TN 1851. The values are the same.
+- Speaker note of the empty-mass slide in three decks, edited in place: blade source named. No slide changed.
+
+### Still UNVERIFIED
+- T901 mass and MCP, T408 MCP (rejected engines only); tank position of H225/AS332 and Bell 525 (trade press only);
+  amendment number of CS-29; author and year of DTIC AD0818330; year of the GE data sheet; Prouty chart readings of the
+  rejected 8 % tip (ADR 0012); the scanned equation in ADR 0009.
+- Without a published value, kept as team choices: roof-edge floats 40 kg, fuel difference limit 100 kg.
+
 ## 0.35.0 — 2026-12-30 (audit against the Brief, the task table and the cited sources)
 
 No design value changes; Rev3.9 stays frozen.

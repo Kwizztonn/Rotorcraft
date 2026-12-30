@@ -39,5 +39,10 @@ a known mass and size, and the reserve is small but positive.
 \textbf{Effect on other groups.} \emph{Layout:} two engines at both sides of the gearbox on the roof. \emph{Drive system:} 21,945~rpm at the engine and 113.5~kN\,m at the mast. \emph{Performance:} the arrival mass
 must stay below 9,260~kg for the hover with one engine. \emph{Systems:} 45~kW for generators and hydraulic pumps.
 
-\textbf{Open items.} The certificate gives only 2,122~kW for 30~s, which is 1,884~kW installed; with this value the hover with one engine fails by 211~kW in Mission~1 and 116~kW in Mission~2. The customer must confirm
-which rule applies. The fuel flow uses the published value of the engine family (0.275~kg/kWh), because the maker has not published one for this version.
+\textbf{Which 30-second rating applies.} We follow Rev.~2 of the Brief, dated 19~November 2026 \cite{BellVFS2026RFP}. It does not allow the known engine ratings above continuous power and sets 137~\% of continuous power for 30~s. The course copy of the
+Brief gives the same 110~\% and 137~\%; only the 2-minute rating is missing there. Both versions therefore give the same result: hover with one engine is possible, with 17~kW of margin in Mission~1.
+
+The certificate gives only 2,122~kW for 30~s, which is 1,884~kW installed. With this value the hover with one engine fails by 211~kW in Mission~1 and 116~kW in Mission~2. This is an additional check and not a rule of the Brief.
+We show it because a real aircraft may use only the certified power. It would then need an arrival mass of at most 8,456~kg, a stronger engine or a larger rotor.
+
+\textbf{Open items.} The fuel flow uses the published value of the engine family (0.275~kg/kWh), because the maker has not published one for this version.
