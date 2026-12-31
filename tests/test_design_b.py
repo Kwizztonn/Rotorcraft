@@ -55,6 +55,29 @@ print(json.dumps(design_b.run_stabiliser_full({})))
 """
 
 
+_TIP_PROBE = """
+import json, sys
+sys.path.insert(0, "scripts")
+import design_b
+design_b.set_constants()
+import numpy as np
+from rotorcraft.common.constants import CRUISE_ALTITUDE_M
+from rotorcraft.core.aircraft import level_flight
+from rotorcraft.core.rotor import blade_mesh
+
+design = design_b.make_design()
+review = json.load(open("assets/design_b.json"))["review"]
+trim = level_flight(
+    design.aircraft, review["mgw_kg"], CRUISE_ALTITUDE_M, review["speeds"]["vlrc_m_s"], retain=True
+).rotor.fields
+tip = blade_mesh(design.aircraft.rotor).x >= 0.85
+advancing = trim["vt"] > trim["vt"].mean(axis=1, keepdims=True)
+lift = np.where(advancing & tip[:, None], trim["cl"], np.inf)
+at = np.unravel_index(np.argmin(lift), lift.shape)
+print(json.dumps({"cl": lift[at], "mach": trim["mach"][at], "ratio": trim["load"][at]}))
+"""
+
+
 def _run(code: str) -> dict[str, object]:
     # own process: the scripts change the constants before the first import of core
     run = subprocess.run(
@@ -127,3 +150,12 @@ def test_main_grids_still_hold_the_frozen_design(
     module: str, name: str, design_value: object
 ) -> None:
     assert design_value in getattr(importlib.import_module(f"rotorcraft.core.{module}"), name)
+
+
+def test_report_names_the_negative_lift_of_the_advancing_tip() -> None:
+    # The stall screen of the model looks at the retreating side only (forward._retreating_lift).
+    tip = _run(_TIP_PROBE)
+    text = (ROOT / "docs/reports/design_b/03-aerodynamics.tex").read_text(encoding="utf-8")
+    assert f"$C_l={tip['cl']:.2f}$ at Mach~{tip['mach']:.2f}" in text
+    assert f"is at {100 * tip['ratio']:.0f}~\\% of the negative stall limit" in text
+    assert tip["ratio"] < 1.0  # type: ignore[operator]

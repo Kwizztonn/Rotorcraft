@@ -22,6 +22,16 @@ Mission 1 +16.8 → +13.5 kW (Brief rating) and −211 → −214 kW (certificat
   design), `test_figures_seating.py`; `test_reports.py` checks the text rules and captions of all six reports.
 - The deliverables of Rev4.0 are in `deliverables/reserve_rev4.0/`.
 
+- `deliverables/performance_section/`: the Performance chapter of Design B in three pages for the team's own LaTeX file, with half-width figures
+  (`scripts/performance_section.py`), a dollar estimate for each mission marked as an extra, and `tests/test_performance_section.py`.
+- Review of 2026-12-31 (numbers unchanged): the Design B reports now state the negative lift of the advancing tip at long-range cruise
+  (96 % of the negative stall limit of the model, new test), the D-value of the 3D model with blade-tip corners (20.87 m), the 5 kg left of
+  the growth allowance, the 5 mm between the engine envelope and the gearbox mount line, the pitch instability at the aft CG, the take-off
+  rating of the certificate and the counting of the last airport stop in the fleet size. The empty-mass row of the conclusions names the
+  crew (both designs). `scripts/stabiliser_study.py`: labels "CG at minimum mass" and "Margin of the F4 roof beam" (they named a mass of
+  an older design and a member that is not the smallest margin). `tests/test_cad_tables.py`: the Design B run takes `src` of this checkout.
+  `docs/assumptions.md`: mass of the fuel-flow case brought up to date (9,670 to 9,838 kg).
+
 ### Fixed in all reports (second audit)
 - `stabiliser_full` of Design B compared the design with itself.
 - The fuel consumption of 0.258 kg/kWh for the RTM322 had a wrong source and is removed; no result used it.

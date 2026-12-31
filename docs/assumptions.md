@@ -234,7 +234,7 @@ because there the fuel pipes keep the size of the design flow.
   data (not modelled).
 - V_max is above the μ 0.40 guide for the maximum speed; vibratory loads there are not computed (ADR 0023).
 - CT7-8A6 SFC is a T700 proxy; GE's part-power value for the class is 11.2 % above the model's
-  cruise SFC [Donohie1986ERF]. Re-closed at that SFC: MGW 9,774 to 9,781 kg, M2 9 pax (section 10).
+  cruise SFC [Donohie1986ERF]. Re-closed at that SFC: MGW 9,670 to 9,838 kg, M2 9 pax (section 10).
 - Maintenance: CTM model gives $934 per flight hour (1994 $, a parts-and-labour cost index)
   [Johnson2012NDARC; HarrisScully1998];
   MH/FH from comparable types: H175 1.2, scheduled tasks only [AirbusH175Brochure, p. 11]; S-92 fleet

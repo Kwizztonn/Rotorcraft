@@ -364,7 +364,7 @@ def test_blade_scale_rejects_a_wrong_radius(radius: float) -> None:
 def test_these_tests_hold_for_design_b() -> None:
     """The final design has other constants: run this file with them in its own process."""
     code = (
-        "import sys, pytest; sys.path.insert(0, 'scripts'); import design_b; "
+        "import sys, pytest; sys.path[:0] = ['scripts', 'src']; import design_b; "
         "design_b.set_constants(); "
         "sys.exit(pytest.main(['tests/test_cad_tables.py', '-q', '--no-cov', '-p', 'no:xdist',"
         " '-p', 'no:cacheprovider']))"

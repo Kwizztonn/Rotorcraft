@@ -14517,7 +14517,7 @@
    "larger": 6.727887246840709
   },
   {
-   "item": "CG at 6838 kg, m",
+   "item": "CG at minimum mass, m",
    "design": 6.819702267055169,
    "larger": 6.835780622163246
   },
@@ -14532,7 +14532,7 @@
    "larger": -4.985811918967793
   },
   {
-   "item": "Smallest margin of the door frame",
+   "item": "Margin of the F4 roof beam",
    "design": 0.12254209815942674,
    "larger": 0.120673924883542
   },

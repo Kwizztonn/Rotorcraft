@@ -53,11 +53,11 @@ COMPARED: tuple[tuple[str, tuple[str | int, ...]], ...] = (
     ("Runway take-off distance, m", ("cat_a", "runway", "brief", "takeoff_distance_m")),
     ("CG, front limit, m", ("cg_x_band_m", 0)),
     ("CG, rear limit, m", ("cg_x_band_m", 1)),
-    ("CG at 6838 kg, m", ("cg_minimum_weight", "x_max_m")),
+    ("CG at minimum mass, m", ("cg_minimum_weight", "x_max_m")),
     ("Flapping aft, largest, deg", ("flapping", "aft_deg")),
     ("Body pitch at 135 kt, deg", ("flapping", "cruise135_pitch_deg")),
     (
-        "Smallest margin of the door frame",
+        "Margin of the F4 roof beam",
         ("door_surround", "members", "f4_roof", "margins", "cap"),
     ),
     ("Aircraft in the fleet", ("fleet", "calm", "aircraft")),

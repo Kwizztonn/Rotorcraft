@@ -48,7 +48,7 @@ Stabiliser; fin & 14.64--15.64; 16.27 & 2.62; -- & 4.0~m$^2$ and 3.2~m$^2$, on t
 Tail rotor & 17.42 & 3.10 & At $y=-0.45$~m; the disc clears the main rotor\\\bottomrule
 \end{tabularx}\end{table}
 
-The tail drive shaft follows the top of the boom, 0.15~m below the skin line. Both gears swing aft because a wheel that swings forward would meet the
+The certificate envelope of the engine is 0.689~m wide, so its inner side is only 5~mm from the line of the gearbox mounts at $y=\pm0.45$~m. A firewall and the engine mounts need more; the cowling has 0.16~m free on the outer side, so the engines must move outward in the detail design. The tail drive shaft follows the top of the boom, 0.15~m below the skin line. Both gears swing aft because a wheel that swings forward would meet the
 fuel cell or the rising nose. In an emergency the airflow then does not help to extend them.
 
 \subsection{General Arrangement Drawings}\label{sec:4.6}
@@ -65,7 +65,7 @@ the tail rotor $y_\mathrm{TR}=0.45$~m:
 \begin{equation}
 D=R+\sqrt{(l_\mathrm{TR}+R_\mathrm{TR})^2+y_\mathrm{TR}^2}=8.58+\sqrt{12.26^2+0.45^2}=20.85~\mathrm{m}.\label{eq:4-dvalue}
 \end{equation}
-The rotor disc starts 1.73~m ahead of the nose, and the tail rotor ends at $x=19.11$~m. The margin of 0.03~m is smaller than a normal building tolerance, so the length must be controlled in the detail design. The gross mass of 9,456~kg is 79~\% of the deck limit of 12,000~kg.
+The rotor disc starts 1.73~m ahead of the nose, and the tail rotor ends at $x=19.11$~m. The margin of 0.03~m is smaller than a normal building tolerance, so the length must be controlled in the detail design. The formula uses the nominal radii. With the corners of the blade tips the 3D model measures 20.87~m, so the real margin is 0.01~m. The gross mass of 9,456~kg is 79~\% of the deck limit of 12,000~kg.
 
 \subsection{Geometric Clearances and Maintenance Access}\label{sec:4.8}
 No blade touches the airframe or the other rotor, even with the main blades at their flapping stop. CS~29.661 asks for this clearance
@@ -112,7 +112,7 @@ Tail rotor & 68 & 1.1 & E & $\pm$11\\\midrule
 \end{tabularx}\end{table}
 
 The H175 is near 60~\% with its typical offshore equipment (Section~\ref{sec:2.4}). Our value also contains a crash and retraction penalty
-and the growth allowance. The largest risk is the avionics group, at the low end of its published range.
+and the growth allowance. Of the 165~kg of this allowance, 160~kg are already assigned to the door frame, the roof floats and the outer skins (Appendix~\ref{app:C}), so 5~kg remain. The largest risk is the avionics group, at the low end of its published range.
 Appendix~\ref{app:C} gives all stations, the main items and one example of the equations.
 
 \subsection{Centre of Gravity and Loading Analysis}\label{sec:4.10}
@@ -125,7 +125,7 @@ The calculation covers every fuel state of both missions and, for ten passengers
 that Mission~1 is a line and Mission~2 is a band, because ten passengers can choose their seats. The minimum-weight case (crew and reserve fuel only)
 is at 6.820~m, still ahead of the mast. The largest lateral offset is 0.09~m; it assumes the worst seating, all bags on
 one side and a fuel difference of 100~kg. The vertical CG is at $z=2.15$ to 2.46~m (Appendix~\ref{app:C}). Section~\ref{sec:8.4} shows that the rotor can trim these cases in a 35~kt wind.
-The aircraft is statically stable in yaw; in pitch, with the most forward CG, the 4.0~m$^2$ stabiliser makes it stable up to about 100~kt and nearly neutral in cruise, so the automatic flight control system must help (Appendix~\ref{app:H.1}).
+The aircraft is statically stable in yaw; in pitch, with the most forward CG, the 4.0~m$^2$ stabiliser makes it stable up to about 100~kt and nearly neutral in cruise, so the automatic flight control system must help. With the most aft CG it is unstable in pitch at every speed (Table~\ref{tab:H-pitch}).
 
 \fig[0.72]{b_cg}{4-cg}{CG station from take-off to the airport landing. M1: 16~passengers; M2: 10~passengers with any choice of seats.}
 
