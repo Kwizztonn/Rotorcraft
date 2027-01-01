@@ -8,10 +8,14 @@ import pytest
 
 from rotorcraft.common.constants import (
     CAT_A_CLEARANCE_M,
+    DEVELOPMENT_COST_RANGE_USD_2025,
+    DEVELOPMENT_COST_USD_2025,
     FUEL_DENSITY_KG_L,
     JET_FUEL_USD_2025_PER_GAL,
+    PROFIT_MARKUPS,
 )
 from rotorcraft.common.units import kg_to_lb, litre_to_us_gal, m_s_to_kt
+from rotorcraft.core.cost import break_even_aircraft, profit_per_aircraft_usd
 from rotorcraft.io.results import read_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,7 +114,6 @@ def test_point_performance() -> None:
     tail = p["hover_ceiling_tail_m"]
     assert f"about {round(tail / 10.0) * 10:,.0f} m" in text
     assert f"{B['hover']['installed_kw']:,.0f} kW" in text
-    assert f"{p['sea_level']['min_descent_m_s']:.1f} m/s at 80 kt" in text
 
 
 def test_one_engine_table() -> None:
@@ -166,7 +169,6 @@ def test_cost_in_dollars_adds_up_to_the_daily_cost() -> None:
     )
     assert f"Fuel / maintenance per flight & {' & '.join(flights)}" in text
     assert f"per passenger & {passengers[0]:.0f} & {passengers[1]:.0f}" in text
-    assert f"{passengers[1] / passengers[0]:.1f} times as much" in text
     assert f"{round(day, -3):,.0f} per day" in text
     low, high = (x / 1e6 for x in cost["price_2025_range"])
     assert f"{cost['price_2025'] / 1e6:.1f} million (range {low:.0f} to {high:.0f})" in text
@@ -185,7 +187,7 @@ def test_cost_factors_of_the_brief() -> None:
         assert f"{kg:,.0f} kg ({kg_to_lb(kg):,.0f} lb)" in text
     assert f"{fleet['aircraft']} / {fleet['flight_hours_per_day']:.1f} h" in text
     share = fleet["sorties"][1] * B["m2"]["trip_kg"] / fleet["fuel_per_day_kg"]
-    assert f"burns {100 * share:.0f} % of the daily fuel" in text
+    assert f"but {100 * share:.0f} % of the fuel" in text
 
 
 def _fewest_aircraft(sorties: list[int], cycles_s: list[float], day_s: float) -> int:
@@ -205,6 +207,24 @@ def test_fleet_with_and_without_the_last_stop_at_the_airport() -> None:
     day, stop = 12 * 3600.0, 40 * 60.0
     assert _fewest_aircraft(fleet["sorties"], fleet["cycle_s"], day) == fleet["aircraft"] == 10
     assert _fewest_aircraft(fleet["sorties"], fleet["cycle_s"], day + stop) == 9
-    assert "needs ten aircraft" in text and "without them nine aircraft would be enough" in text
+    assert (
+        "needs ten aircraft" in text
+        and "fail only because the 40 minutes after the last landing count" in text
+    )
     two_each = 2 * sum(fleet["cycle_s"])
     assert f"{two_each // 3600:.0f} h {two_each % 3600 / 60:.0f} min" in text
+
+
+def test_break_even_of_the_manufacturer() -> None:
+    text, price, fleet = _section(HEADINGS[9]), B["cost"]["price_2025"], B["fleet"]["calm"]
+    low, high = PROFIT_MARKUPS
+    profits = [profit_per_aircraft_usd(price, m) / 1e6 for m in (low, high)]
+    sales = [break_even_aircraft(DEVELOPMENT_COST_USD_2025, price, m) for m in (low, high)]
+    fleets = [-(-n // fleet["aircraft"]) for n in sales]  # whole fleets, rounded up
+    assert f"plus {100 * low:.0f} or {100 * high:.0f} % profit" in text
+    assert f"one sale brings {profits[0]:.1f} or {profits[1]:.1f} million" in text
+    assert f"{DEVELOPMENT_COST_USD_2025 / 1e9:.1f} billion dollars (team assumption)" in text
+    assert f"needs {sales[0]} or {sales[1]} sales" in text
+    assert f"which is {fleets[0]} or {fleets[1]} fleets like this one" in text
+    first, last = (x / 1e9 for x in DEVELOPMENT_COST_RANGE_USD_2025)
+    assert f"brackets: {first:.1f} to {last:.1f} billion" in text

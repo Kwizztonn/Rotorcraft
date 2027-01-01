@@ -26,6 +26,7 @@ from rotorcraft.app.charts import (
     ref_v,
     save,
 )
+from rotorcraft.app.charts_ops import break_even_chart
 from rotorcraft.common.constants import (
     CAT_A_CLEARANCE_M,
     CRUISE_ALTITUDE_M,
@@ -180,7 +181,12 @@ def landing(d: Data) -> go.Figure:
     return fig
 
 
-CHARTS = (climb, mission, radius, one_engine, takeoff, landing)
+def break_even(d: Data) -> go.Figure:
+    """Break-even of the manufacturer, as in the group report."""
+    return break_even_chart(d)
+
+
+CHARTS = (climb, mission, radius, one_engine, takeoff, landing, break_even)
 
 
 def main() -> None:

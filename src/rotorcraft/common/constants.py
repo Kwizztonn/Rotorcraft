@@ -64,6 +64,11 @@ OPTIONAL_EQUIPMENT_FACTOR = 1.10  # average addition to the base price [HarrisSc
 CPI_1994 = 148.2  # CPI-U, US city average, 1982-84 = 100, annual average [BLSCPIU2025]
 CPI_2025 = 321.943  # the same index; the 2025 average has no October value [BLSCPIU2025]
 JET_FUEL_USD_2025_PER_GAL = 2.114  # US Gulf Coast spot, annual average [EIAJetFuel2025]
+# Break-even of the manufacturer (design review: profit of 10 to 20 %). Team assumptions: no
+# published development cost of a helicopter of this size could be checked in its source.
+DEVELOPMENT_COST_USD_2025 = 1.0e9
+DEVELOPMENT_COST_RANGE_USD_2025 = (0.6e9, 1.5e9)
+PROFIT_MARKUPS = (0.10, 0.20)  # profit as a share of the production cost of one aircraft
 H175_SCHEDULED_MH_PER_FH = 1.2  # comparable type, scheduled tasks only [AirbusH175Brochure, p. 11]
 PLANNED_MH_PER_FH = 1.5 * H175_SCHEDULED_MH_PER_FH  # team value: 50 % more for repairs
 TOP_TO_MCP = 1.10  # 5-min take-off power = 110 % MCP (DDN 6)

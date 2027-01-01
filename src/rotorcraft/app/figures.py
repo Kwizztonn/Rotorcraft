@@ -65,6 +65,7 @@ FIGURES: dict[str, Callable[[dict[str, Any], Path], Path]] = {
     "yaw_candidates": c3.fig_yaw_candidates,
     "mast": c3.fig_mast,
     "engines": co.fig_engines,
+    "break_even": co.fig_break_even,
     "helicopters": c3.fig_helicopters,
     "layout": fl.fig_layout,
     "cabin_section": fl.fig_cabin_section,

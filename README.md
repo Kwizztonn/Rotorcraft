@@ -50,6 +50,7 @@ the review does not hold (`assets/report_extras.json`, both designs).
 **Performance section.** `deliverables/performance_section/` holds the Performance chapter of Design B in three pages, for a LaTeX file outside this
 repository: `performance_section.tex` (needs only `amsmath`, `graphicx` and `booktabs`), its references and its figures.
 `python scripts/performance_section.py` draws the figures; `tests/test_performance_section.py` compares the numbers with `assets/design_b.json`.
+It gives the cost in dollars and the break-even of the manufacturer (ADR 0039); the development cost there is a team assumption.
 
 **Decks.** No deck shows Design B. The CAD deck `deliverables/cad/Team3_CAD_Dimensions_Rev4.0.pptx` (`cad` step) shows Rev4.0. The other decks in
 `deliverables/` still show Rev3.9 (ADR 0037). `Team3_Design_Review_Rev3.pptx` is a build output (`deck` step, needs `pandoc` for the native

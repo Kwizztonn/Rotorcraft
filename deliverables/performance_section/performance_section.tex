@@ -2,6 +2,7 @@
 % Preamble:     \usepackage{amsmath,graphicx,booktabs}
 % Figures:      copy the folder "figures" next to main.tex
 % References:   copy the entries of performance_refs.bib into your .bib file (or replace the \cite keys)
+% Spare figures in the folder: perf_one_engine, perf_climb, perf_mission
 \section{Performance}\label{sec:performance}
 
 \subsection{Performance Analysis Inputs and Method}
@@ -9,18 +10,18 @@ The required power comes from Section~3, the masses from Section~4 and the engin
 \begin{equation}
 \Delta m_F=\dot m_f(P)\,\Delta t,\qquad V_c=\frac{\eta\,(P_{MCP}-P_{level})}{k\,m\,g},\qquad SR=\frac{V}{\dot m_f}.\label{eq:perf-step}
 \end{equation}
-Here $\Delta m_F$ is the fuel burned in the time $\Delta t$, $\dot m_f$ the fuel flow, $V_c$ the rate of climb, $P_{MCP}$ the maximum continuous power (MCP), $P_{level}$ the power for level flight, $\eta=0.97$ the transmission efficiency, $k=1.12$ an estimated factor for losses in climb, $m\,g$ the weight, $V$ the airspeed and $SR$ the specific range. The best range speed $V_{BR}$ has the highest $SR$, the long-range cruise speed $V_{LRC}$ is the faster speed with 99~\% of it, and the best endurance speed $V_{BE}$ has the lowest fuel flow \cite{UUM527E-8}.
+Here $\Delta m_F$ is the fuel burned in the time $\Delta t$, $\dot m_f$ the fuel flow, $V_c$ the rate of climb, $P_{MCP}$ the maximum continuous power (MCP), $P_{level}$ the power for level flight, $\eta=0.97$ the transmission efficiency, $k=1.12$ an estimated factor for losses in climb, $m\,g$ the weight and $SR$ the specific range at the airspeed $V$. The best range speed $V_{BR}$ has the highest $SR$, the long-range cruise speed $V_{LRC}$ is the faster speed with 99~\% of it, and the best endurance speed $V_{BE}$ has the lowest fuel flow \cite{UUM527E-8}.
 
 \subsection{Hover Climb and Cruise Performance}
-Hover out of ground effect at sea level needs 2,058~kW, 72~\% of MCP. The hover ceiling is 2,930~m with take-off power and 2,326~m with MCP, but the tail rotor thrust limits it to about 1,450~m. The missions hover only at sea level. The best rate of climb is 16.2~m/s at sea level (80~kt) and 11.4~m/s at 1,830~m (90~kt). In cruise at 1,830~m, $V_{BE}$ is 88~kt with 403~kg/h of fuel, $V_{BR}$ is 145~kt with 503~kg/h and $V_{LRC}$ is 160~kt with 558~kg/h. We cruise at $V_{LRC}$, which is 15~kt faster and costs only 1~\% of the range. The power would allow 189~kt at sea level and 184~kt at 1,830~m, but blade stall limits the cruise speed to 165~kt. Without engines the lowest rate of descent is 11.3~m/s at 80~kt.
+Hover out of ground effect at sea level needs 2,058~kW, 72~\% of MCP. The hover ceiling is 2,930~m with take-off power and 2,326~m with MCP, but the tail rotor thrust limits it to about 1,450~m. The missions hover only at sea level. The best rate of climb is 16.2~m/s at sea level (80~kt) and 11.4~m/s at 1,830~m (90~kt). In cruise at 1,830~m, $V_{BE}$ is 88~kt with 403~kg/h of fuel, $V_{BR}$ is 145~kt with 503~kg/h and $V_{LRC}$ is 160~kt with 558~kg/h. We cruise at $V_{LRC}$, which is 15~kt faster and costs only 1~\% of the range. The power would allow 189~kt at sea level and 184~kt at 1,830~m, but blade stall limits the cruise speed to 165~kt.
 
 % ---- Optional pair of figures (about 5 cm). To add it, remove the "%" at the start of the lines below.
 %\begin{figure}[!htbp]
-%\begin{minipage}[t]{0.48\linewidth}\centering
+%\begin{minipage}[t]{0.46\linewidth}\centering
 %\includegraphics[width=\linewidth]{figures/perf_climb.pdf}
 %\caption{Rate of climb, both engines at MCP.}\label{fig:perf-climb}
 %\end{minipage}\hfill
-%\begin{minipage}[t]{0.48\linewidth}\centering
+%\begin{minipage}[t]{0.46\linewidth}\centering
 %\includegraphics[width=\linewidth]{figures/perf_mission.pdf}
 %\caption{Altitude and mass in both missions.}\label{fig:perf-mission}
 %\end{minipage}
@@ -67,21 +68,21 @@ m_{res}=\dot m_f(V_{BR})\frac{50~\mathrm{km}}{V_{BR}}+\dot m_f(V_{BE})\cdot0.5~\
 Passengers and fuel share 3,012~kg. In M2 ten passengers leave 1,856~kg for fuel, which is 2,278~L; the tanks hold 2,404~L. An eleventh passenger would replace 116~kg of fuel, and M2 would land 25~kg below the reserve. Between the two missions each passenger costs about 32~km of radius (Figure~\ref{fig:perf-radius}). M1 limits the gross mass and M2 the tank size.
 
 \begin{figure}[!htbp]
-\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{minipage}[t]{0.46\linewidth}\centering
 \includegraphics[width=\linewidth]{figures/perf_radius.pdf}
-\caption{Passengers against radius, full reserve.}\label{fig:perf-radius}
+\caption{Passengers against radius.}\label{fig:perf-radius}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}\centering
-\includegraphics[width=\linewidth]{figures/perf_one_engine.pdf}
-\caption{Mass limit on one engine, sea level.}\label{fig:perf-oei}
+\begin{minipage}[t]{0.46\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/perf_takeoff.pdf}
+\caption{Take-off height, failure at the TDP.}\label{fig:perf-takeoff}
 \end{minipage}
 \end{figure}
 
 \subsection{Category A and One Engine Inoperative Performance}
-With one engine inoperative (OEI) the aircraft can still hover at the vessel in both missions (Table~\ref{tab:perf-oei}). The M1 margin, 11~kW with the Brief rule and 9~kW with the certificate, is the tightest result of the design. The continuous rating of 1,611~kW needs the engine modification C3098 (Section~5). The largest mass for this hover is 9,105~kg. The 2-minute power of 1,806~kW is not enough, so the hover lasts at most 30~s.
+With one engine inoperative (OEI) the aircraft can still hover at the vessel in both missions (Table~\ref{tab:perf-oei}). The M1 margin, 11~kW with the Brief rule and 9~kW with the certificate, is the tightest result of the design. The continuous rating of 1,611~kW needs the engine modification C3098 (Section~5). The 2-minute power of 1,806~kW is not enough, so the hover lasts at most 30~s.
 
 \begin{table}[!htbp]\centering\small
-\caption{Hover on one engine at sea level: power required against 30-second power.}\label{tab:perf-oei}
+\caption{Hover on one engine at sea level against 30-second power; largest mass 9,105~kg.}\label{tab:perf-oei}
 \begin{tabular}{@{}lrrcc@{}}\toprule
  & Mass & Required & Margin, Brief & Margin, certificate \cite{EASA2024E009}\\
 Flight phase & (kg) & (kW) & (1,960~kW) & (1,957~kW)\\\midrule
@@ -89,16 +90,16 @@ M1, arrival / take-off & 9,064 / 8,987 & 1,948 / 1,927 & +11 / +33 & +9 / +30\\
 M2, arrival / take-off & 8,749 / 8,672 & 1,862 / 1,841 & +97 / +118 & +95 / +115\\\bottomrule
 \end{tabular}\end{table}
 
-At 9,456~kg the aircraft cannot hover on one engine, so it leaves the airport from the runway; from 20~kt one engine carries 9,536~kg (Figure~\ref{fig:perf-oei}). At 10~kt the limit is 8,896~kg, below the arrival mass of M1, so the aircraft must pass this speed quickly; part of this dip comes from joining the hover model and the forward flight model. After an engine failure at the take-off decision point (TDP) it can fly on or land again under 14~CFR Part~29 \cite{CFR14Part29} (Figure~\ref{fig:perf-takeoff}). The runway TDP is at 10~m and 16~m/s, and a rejected take-off stops after 203~m. In M1 the helideck TDP is 13.0~m above the deck. It then dips 1.1~m below the deck and clears its edge by 4.7~m.
+At 9,456~kg the aircraft cannot hover on one engine, so it leaves the airport from the runway; from 20~kt one engine carries 9,536~kg. At 10~kt the limit is 8,896~kg, below the arrival mass of M1, so the aircraft must pass this speed quickly (part of the dip is a model effect). After an engine failure at the take-off decision point (TDP) it can fly on or land again under 14~CFR Part~29 \cite{CFR14Part29} (Figure~\ref{fig:perf-takeoff}). The runway TDP is at 10~m and 16~m/s, and a rejected take-off stops after 203~m. In M1 the helideck TDP is 13.0~m above the deck. It then dips 1.1~m below the deck and clears its edge by 4.7~m.
 
 \begin{figure}[!htbp]
-\begin{minipage}[t]{0.48\linewidth}\centering
-\includegraphics[width=\linewidth]{figures/perf_takeoff.pdf}
-\caption{Take-off height, failure at the TDP.}\label{fig:perf-takeoff}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{minipage}[t]{0.46\linewidth}\centering
 \includegraphics[width=\linewidth]{figures/perf_landing.pdf}
 \caption{M1 landing, failure at the LDP.}\label{fig:perf-landing}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/perf_break_even.pdf}
+\caption{Break-even of the manufacturer.}\label{fig:perf-break-even}
 \end{minipage}
 \end{figure}
 
@@ -106,10 +107,10 @@ At 9,456~kg the aircraft cannot hover on one engine, so it leaves the airport fr
 The landing decision point (LDP) is 16.4~m above the helideck at 24~m/s (47~kt), 132~m before the touchdown point. After a failure there the aircraft can land or fly away (Figure~\ref{fig:perf-landing}). In the continued landing the pilot reacts after 1~s and slows down for 9~s, with a sink rate of 0.75~m/s at touchdown (Brief: 0.91~m/s). The rotors need up to 2,086~kW and one engine gives them 1,857~kW. The energy of the rotor covers the difference; its speed falls to 94~\%, above our limit of 90~\%. In the balked landing the aircraft stays 13.5~m above the deck (rule: 4.6~m).
 
 \subsection{Daily Operations and Fleet Sizing}
-The service needs ten aircraft without spares. For 200~passengers per day to each ring it flies 13~times M1 and 20~times M2. With 40~minutes at the airport one cycle takes 2~h~26~min in M1 and 3~h~36~min in M2, so in 12~hours one aircraft flies up to four M1 or three M2 sorties. Nine aircraft just fail: two sorties of each mission take 12~h~3~min. This counts the 40~minutes after the last landing of the day; without them nine aircraft would be enough.
+The service needs ten aircraft without spares. It flies 13~times M1 and 20~times M2 for 200~passengers per day to each ring. With 40~minutes at the airport a cycle takes 2~h~26~min in M1 and 3~h~36~min in M2, so in 12~hours one aircraft flies up to four M1 or three M2 sorties. Nine fail only because the 40~minutes after the last landing count: two sorties of each mission take 12~h~3~min.
 
 \subsection{Mission Cost Factors}
-Table~\ref{tab:perf-cost} gives the cost factors of the Brief \cite[p.~16]{BellVFS2026RFP}. The main drivers are flight hours, fuel and empty mass. M2 carries half of the passengers but burns 72~\% of the daily fuel.
+Table~\ref{tab:perf-cost} gives the cost factors of the Brief \cite[p.~16]{BellVFS2026RFP}. M2 has half of the passengers but 72~\% of the fuel.
 
 \begin{table}[!htbp]\centering\small
 \caption{Mission cost factors. Values per passenger: daily total divided by 200~passengers.}\label{tab:perf-cost}
@@ -122,15 +123,12 @@ Aircraft in service / flight hours per day & \multicolumn{2}{r@{}}{10 / 73.3~h}\
 Fuel burned per day, all aircraft & \multicolumn{2}{r@{}}{40,951~kg (90,281~lb)}\\
 Maintenance hours per flight hour, assumed \cite{AirbusH175Brochure,Sikorsky2006CSARX} & \multicolumn{2}{r@{}}{1.8 (range 1.2 to 2.5)}\\
 Empty mass & \multicolumn{2}{r@{}}{6,263~kg (13,808~lb)}\\\midrule
-% ---- Dollars, part 1 of 2: to take the dollars out, delete these four rows and part 2
-\multicolumn{3}{@{}l}{\textit{Extra estimate in US dollars of 2025}}\\
+\multicolumn{3}{@{}l}{\textit{US dollars of 2025}}\\
 Fuel / maintenance per flight & 596 / 2,950 & 1,016 / 5,226\\
 Fuel and maintenance per passenger & 230 & 624\\
 Price of one aircraft & \multicolumn{2}{r@{}}{29.6~million (range 24 to 36)}\\
-% ---- end of part 1
 \bottomrule
 \end{tabular}\end{table}
 
-% ---- Dollars, part 2 of 2. The Brief (p. 16) says "cost estimating shall not be dollarized", so this is marked as an extra.
-\textbf{Dollars.} The Brief asks for factors and not for dollars, so the last rows are only an extra. The aircraft price comes from the statistical equation of Harris and Scully \cite{HarrisScully1998} and the maintenance cost from the NDARC model \cite{Johnson2012NDARC}, both raised from 1994 to 2025 with consumer prices \cite{BLSCPIU2025}; fuel costs 2.114~US\$ per US~gallon \cite{EIAJetFuel2025}. Ten aircraft cost 296~million dollars, and fuel and maintenance 171,000 per day; an M2 passenger costs 2.7~times as much as an M1 passenger. Crew, insurance and finance are not included.
-% ---- end of part 2
+\textbf{Dollars.} The price follows the statistical equation of Harris and Scully \cite{HarrisScully1998} and the maintenance cost the NDARC model \cite{Johnson2012NDARC}, both raised from 1994 to 2025 with consumer prices \cite{BLSCPIU2025}; fuel costs 2.114~US\$ per US~gallon \cite{EIAJetFuel2025}. Ten aircraft cost 296~million dollars, and fuel and maintenance 171,000 per day. Crew, insurance and finance are not included.
+\textbf{Break-even.} If the price is the production cost plus 10 or 20~\% profit, one sale brings 2.7 or 4.9~million. A development cost of 1.0~billion dollars (team assumption) then needs 372 or 203~sales, which is 38 or 21~fleets like this one (Figure~\ref{fig:perf-break-even}; brackets: 0.6 to 1.5~billion).

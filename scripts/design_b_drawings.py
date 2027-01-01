@@ -35,6 +35,7 @@ RENDERS = (
 )
 FIGURES_USED = (
     "body_flow",
+    "break_even",
     "cabin_section",
     "cg",
     "clearance",

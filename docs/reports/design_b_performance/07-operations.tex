@@ -28,3 +28,21 @@ Maintenance hours per day & \multicolumn{2}{c}{132} & Range 88 to 183\\\bottomru
 \end{tabularx}\end{table}
 
 The maintenance value is a planning assumption. The lower end is the scheduled maintenance of the H175 \cite[p.~11]{AirbusH175Brochure}; 50~\% more for repairs gives 1.8. The upper end is a fleet average of the S-92 \cite{Sikorsky2006CSARX}.
+
+\textbf{Cost in dollars.} The design review asked for dollars as well. The price of one aircraft follows the statistical equation of Harris and Scully \cite[Eqs.~(7)--(8)]{HarrisScully1998} with the empty mass, the take-off power, the number of blades, two turbine engines and a retractable gear, plus 10~\% for optional equipment. The maintenance cost per flight hour follows the NDARC model \cite{Johnson2012NDARC}. Both are in dollars of 1994 and rise by a factor of 2.17 to 2025 with consumer prices \cite{BLSCPIU2025}. Fuel costs 2.114~US\$ per US~gallon \cite{EIAJetFuel2025}. Table~\ref{tab:7-dollars} gives the result. Maintenance is 84~\% of the hourly sum, so a reliable aircraft saves more money than a small cut in fuel. Crew, insurance, finance, loss of value and spare aircraft are not included.
+
+\begin{table}[!htbp]\centering\small\caption{Cost in US dollars of 2025. Values per passenger: daily total divided by 200~passengers.}\label{tab:7-dollars}
+\begin{tabularx}{\linewidth}{L{62mm}rrY}\toprule
+Item & M1 & M2 & Note\\\midrule
+Fuel per flight & 596 & 1,016 & Fuel burned\\
+Maintenance per flight & 2,950 & 5,226 & 1.51 and 2.68 flight hours\\
+Fuel and maintenance per passenger & 230 & 624 & \\\midrule
+Maintenance / fuel per flight hour & \multicolumn{2}{c}{1,950 / 383} & Average of the day\\
+Fuel and maintenance per day & \multicolumn{2}{c}{171,000} & 62~million per year\\
+Price of one aircraft & \multicolumn{2}{c}{29.6~million} & Range 24 to 36~million\\
+Price of ten aircraft & \multicolumn{2}{c}{296~million} & Without spare aircraft\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Break-even of the manufacturer.} The design review asked how many aircraft must be sold with a profit of 10 to 20~\%. We assume that the price is the production cost plus this profit, that every aircraft costs the same to build, and that development, certification and tooling cost 1.0~billion dollars before the first sale. The last value is an assumption of the team: we found no published development cost that we could check in its source, so Figure~\ref{fig:7-breakeven} also gives the result for 0.6 and 1.5~billion. With 10~\% profit one sale brings 2.7~million and 372~sales pay for the development; with 20~\% it brings 4.9~million and 203~sales are enough. The service of the Brief needs ten aircraft, so this is 38 or 21~fleets of this size. Income from spare parts and support and a lower production cost with experience are not included; both would lower the number.
+
+\fig[0.8]{b_break_even}{7-breakeven}{Result of the manufacturer against the number of aircraft sold, in US dollars of 2025. The points mark the break-even; the numbers in brackets are for a development cost of 0.6 and 1.5~billion.}

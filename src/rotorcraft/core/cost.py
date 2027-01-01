@@ -6,8 +6,13 @@ base price of [HarrisScully1998, eqs. (7)-(8)] in 1994 dollars, plus the average
 share of optional equipment. Consumer prices carry 1994 dollars to 2025
 [BLSCPIU2025], fuel has the 2025 spot price [EIAJetFuel2025]. Crew, insurance,
 depreciation, finance and spares are not included.
+
+The break-even of the manufacturer is a plain balance without a source: the price
+is the production cost of one aircraft plus a profit share of it, every aircraft
+costs the same to build, and the profits of all sales pay the development cost.
 """
 
+import math
 from typing import Any
 
 from rotorcraft.common.constants import (
@@ -27,7 +32,12 @@ from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.common.units import kg_to_lb, kw_to_hp, litre_to_us_gal
 from rotorcraft.core.fleet import FleetPlan, ctm_maintenance_usd_per_fh
 
-__all__ = ["base_price_usd_1994", "cost_review"]
+__all__ = [
+    "base_price_usd_1994",
+    "break_even_aircraft",
+    "cost_review",
+    "profit_per_aircraft_usd",
+]
 
 
 def base_price_usd_1994(empty_kg: float, takeoff_kw: float, blades: int) -> float:
@@ -82,3 +92,37 @@ def cost_review(
         "fuel_2025_per_day": fuel_day,
         "fuel_and_maintenance_2025_per_passenger": (fuel_day + maintenance_day) / passengers,
     }
+
+
+def profit_per_aircraft_usd(price_usd: float, markup: float) -> float:
+    """Profit of one sale, US$, when the price is the production cost times (1 + markup).
+
+    Parameters
+    ----------
+    price_usd : float
+        Selling price of one aircraft, US$.
+    markup : float
+        Profit as a share of the production cost of one aircraft (0.10 for 10 %).
+    """
+    if not (math.isfinite(price_usd) and price_usd > 0.0):
+        raise ModelInputError(f"price must be positive and finite, got {price_usd}")
+    if not (math.isfinite(markup) and markup > 0.0):
+        raise ModelInputError(f"markup must be positive and finite, got {markup}")
+    return price_usd * markup / (1.0 + markup)
+
+
+def break_even_aircraft(development_usd: float, price_usd: float, markup: float) -> int:
+    """Smallest number of sales whose profit pays the development cost.
+
+    Parameters
+    ----------
+    development_usd : float
+        Cost of development, certification and tooling before the first sale, US$.
+    price_usd : float
+        Selling price of one aircraft, US$, in the same price level.
+    markup : float
+        Profit as a share of the production cost of one aircraft.
+    """
+    if not (math.isfinite(development_usd) and development_usd >= 0.0):
+        raise ModelInputError(f"development cost must be finite and >= 0, got {development_usd}")
+    return math.ceil(development_usd / profit_per_aircraft_usd(price_usd, markup))

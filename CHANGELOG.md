@@ -34,6 +34,13 @@ Mission 1 +16.8 → +13.5 kW (Brief rating) and −211 → −214 kW (certificat
 - Performance section: the cost table says that values per passenger are the daily total divided by 200, the one-engine text gives both
   margins (11 kW Brief, 9 kW certificate), and the CPI reference names the table it was read from. Chapter 10 of the Design B report
   names the stop after the last flight. The Design B test probes take `src` of this checkout.
+- Instructor's comments of 2027-01-01 (ADR 0039): cost in dollars in the main text and the break-even of the manufacturer for a profit of
+  10 and 20 % (`core/cost.py`: `profit_per_aircraft_usd`, `break_even_aircraft`; constants `DEVELOPMENT_COST_USD_2025`, its range and
+  `PROFIT_MARKUPS`; chart `break_even`, `b_break_even.pdf`). Design B group report Section 6.10, individual performance report Section 7.2
+  (new dollar table) and `deliverables/performance_section/` (break-even chart in place of the one-engine mass chart, which stays in the
+  folder). The development cost of 1.0 billion US$ is a team assumption. Tests: `tests/test_break_even.py`. In
+  `tests/test_performance_section.py` three text checks were removed or changed with the sentences they checked (autorotation descent,
+  "2.7 times", "without them nine aircraft"); the numbers stay checked in the table rows and the fleet test.
 
 ### Fixed in all reports (second audit)
 - `stabiliser_full` of Design B compared the design with itself.

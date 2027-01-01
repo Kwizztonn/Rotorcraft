@@ -15,6 +15,7 @@ from rotorcraft.app.charts import (
     RED,
     hover_key,
     hover_line,
+    legend_box,
     line,
     new,
     note,
@@ -27,13 +28,19 @@ from rotorcraft.common.constants import (
     CAT_A_NR_FLOOR,
     D_VALUE_LIMIT_M,
     DECK_MASS_LIMIT_KG,
+    DEVELOPMENT_COST_RANGE_USD_2025,
+    DEVELOPMENT_COST_USD_2025,
     HELIDECK_HEIGHT_M,
     OEI_RECOGNITION_S,
     OEI_SINK_LIMIT_M_S,
+    PROFIT_MARKUPS,
 )
 from rotorcraft.common.units import m_s_to_kt
+from rotorcraft.core.cost import break_even_aircraft, profit_per_aircraft_usd
 
 __all__ = [
+    "break_even_chart",
+    "fig_break_even",
     "fig_engines",
     "fig_landing",
     "fig_oei_static",
@@ -235,3 +242,35 @@ def fig_engines(d: Data, path: Path) -> Path:
     )
     fig.update_yaxes(showgrid=False)
     return save(fig, path, 7.4, 4.6)
+
+
+def break_even_chart(d: Data) -> go.Figure:
+    """Draw the result of the manufacturer against the number of aircraft sold, US$ of 2025."""
+    price = d["cost"]["price_2025"]
+    low, high = DEVELOPMENT_COST_RANGE_USD_2025
+    costs = (low, DEVELOPMENT_COST_USD_2025, high)
+    most = break_even_aircraft(DEVELOPMENT_COST_USD_2025, price, min(PROFIT_MARKUPS))
+    sold = np.array([0.0, 1.5 * most])
+    fig = new()
+    labels = ((BLUE, 8, 14, "left"), (ORANGE, -8, -14, "right"))  # below right, above left
+    for markup, (color, dx, dy, anchor) in zip(PROFIT_MARKUPS, labels, strict=True):
+        profit = profit_per_aircraft_usd(price, markup)
+        result = (sold * profit - DEVELOPMENT_COST_USD_2025) / 1e9
+        fig.add_trace(line(sold, result, f"profit {markup:.0%} of the cost", color))
+        first, base, last = (break_even_aircraft(c, price, markup) for c in costs)
+        mark = {"size": 10, "color": color}
+        fig.add_trace(go.Scatter(x=[base], y=[0.0], mode="markers", marker=mark, showlegend=False))
+        text = f"{base} ({first} to {last})"
+        note(fig, base, 0.0, text, color, dx=dx, dy=dy, anchor=anchor)
+    ref_h(fig, 0.0, "", GREY, dash="solid")
+    cost = f"development {DEVELOPMENT_COST_USD_2025 / 1e9:.1f} billion (assumed)"
+    note(fig, 0.6 * sold[1], -1.0, cost, GREY, dx=0, dy=0, anchor="center")
+    fig.update_xaxes(title_text="Aircraft sold", range=[0, sold[1]])
+    fig.update_yaxes(title_text="Result (billion US$)", range=[-1.25, 1.75], dtick=0.5)
+    fig.update_layout(legend=legend_box(0.02, 0.98))
+    return fig
+
+
+def fig_break_even(d: Data, path: Path) -> Path:
+    """Break-even of the manufacturer for both profit shares."""
+    return save(break_even_chart(d), path, 7.2, 3.4)
