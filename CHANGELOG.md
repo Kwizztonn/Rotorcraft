@@ -31,6 +31,9 @@ Mission 1 +16.8 → +13.5 kW (Brief rating) and −211 → −214 kW (certificat
   crew (both designs). `scripts/stabiliser_study.py`: labels "CG at minimum mass" and "Margin of the F4 roof beam" (they named a mass of
   an older design and a member that is not the smallest margin). `tests/test_cad_tables.py`: the Design B run takes `src` of this checkout.
   `docs/assumptions.md`: mass of the fuel-flow case brought up to date (9,670 to 9,838 kg).
+- Performance section: the cost table says that values per passenger are the daily total divided by 200, the one-engine text gives both
+  margins (11 kW Brief, 9 kW certificate), and the CPI reference names the table it was read from. Chapter 10 of the Design B report
+  names the stop after the last flight. The Design B test probes take `src` of this checkout.
 
 ### Fixed in all reports (second audit)
 - `stabiliser_full` of Design B compared the design with itself.

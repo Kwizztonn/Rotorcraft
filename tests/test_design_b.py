@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 _PROBE = """
 import json, sys
-sys.path.insert(0, "scripts")
+sys.path[:0] = ["scripts", "src"]
 import design_b
 design_b.set_constants()
 import rotorcraft.common.constants as const
@@ -39,7 +39,7 @@ print(json.dumps({
 
 _TAIL_PROBE = """
 import json, sys
-sys.path.insert(0, "scripts")
+sys.path[:0] = ["scripts", "src"]
 import design_b, stabiliser_study
 
 def full_case(area_m2, aspect, review, make_design):
@@ -57,7 +57,7 @@ print(json.dumps(design_b.run_stabiliser_full({})))
 
 _TIP_PROBE = """
 import json, sys
-sys.path.insert(0, "scripts")
+sys.path[:0] = ["scripts", "src"]
 import design_b
 design_b.set_constants()
 import numpy as np
@@ -157,5 +157,6 @@ def test_report_names_the_negative_lift_of_the_advancing_tip() -> None:
     tip = _run(_TIP_PROBE)
     text = (ROOT / "docs/reports/design_b/03-aerodynamics.tex").read_text(encoding="utf-8")
     assert f"$C_l={tip['cl']:.2f}$ at Mach~{tip['mach']:.2f}" in text
-    assert f"is at {100 * tip['ratio']:.0f}~\\% of the negative stall limit" in text
-    assert tip["ratio"] < 1.0  # type: ignore[operator]
+    ratio = float(str(tip["ratio"]))
+    assert f"is at {100 * ratio:.0f}~\\% of the negative stall limit" in text
+    assert ratio < 1.0

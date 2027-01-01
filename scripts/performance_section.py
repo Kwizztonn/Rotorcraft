@@ -109,7 +109,8 @@ def one_engine(d: Data) -> go.Figure:
     o = d["oei"]
     pairs = [(k, m) for k, m in zip(o["speeds_kt"], o["mass_limit_kg"], strict=True) if m]
     fig = new()
-    fig.add_trace(line(*zip(*pairs[1:], strict=True), "", GREY, showlegend=False))
+    speeds, limits = zip(*pairs[1:], strict=True)
+    fig.add_trace(line(speeds, limits, "", GREY, showlegend=False))
     fig.add_trace(_dots([pairs[0][0]], [pairs[0][1]], GREY))
     note(fig, *pairs[0], f"hover {pairs[0][1]:,.0f}", GREY, dx=-4, dy=-13)
     speed = m_s_to_kt(o["ldp_speed_m_s"])
@@ -186,6 +187,7 @@ def main() -> None:
     """Draw the charts of the section."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     logging.getLogger("choreographer").setLevel(logging.WARNING)
+    # the short form in assets/ has no curves, so this reads the full review of scripts/design_b.py
     data = read_json(ROOT / "output" / "design_b" / "model_review.json")
     for chart in CHARTS:
         path = save(chart(data), FOLDER / f"perf_{chart.__name__}.png", *SIZE_IN)
