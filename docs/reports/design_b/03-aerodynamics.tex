@@ -108,7 +108,7 @@ P=\frac{1}{\eta}\Bigl(\underbrace{\kappa\,T\,v_i}_{\text{induced}}+\underbrace{P
 \qquad \mu=\frac{V}{\Omega R},\label{eq:3-forward}
 \end{equation}
 where $V$ is the flight speed, $V_c$ the rate of climb, $v_i$ the induced velocity at speed $V$ and $\mu$ the advance ratio.
-Table~\ref{tab:3-power} gives every term and Figure~\ref{fig:3-power} shows the trend at sea level.
+Figure~\ref{fig:3-power} compares the power required with the power available in cruise, and Table~\ref{tab:3-power} gives every term. The engines have about 550~kW in reserve at the cruise speed of 160~kt, and blade stall at 165~kt limits the speed before the power does at 184~kt. As a check, the closed-form equations of the lectures give the main rotor power from 40~kt within 5.8~\% at sea level and 7.2~\% at 1,830~m.
 
 \begin{table}[!htbp]\centering\small
 \caption{Power terms and blade limits at MGW, ISA$+15\,^{\circ}$C. Hover is at sea level, the other columns are at 1,830~m. Section~\ref{sec:6.1} defines the speeds. Best range and long range are flown at the speeds of the mean cruise mass of 9,278~kg (Section~\ref{sec:6.2}); Table~\ref{tab:F-speeds} gives the best speeds at MGW. The endurance speed is rounded: between 85 and 90~kt the power is the same within 1~kW.}\label{tab:3-power}
@@ -124,8 +124,7 @@ Advancing-tip Mach number & 0.60 & 0.74 & 0.83 & 0.85 & 0.89\\
 Peak $C_l/C_{l,\max}$ (limit 1) & 0.55 & 0.85 & 0.91 & 0.97 & 1.15\\\bottomrule
 \end{tabularx}\end{table}
 
-\fig[0.74]{b_power_curve}{3-power}{Power terms against airspeed at MGW, sea level, ISA$+15\,^{\circ}$C. Solid lines: rotor model; circles: hover model;
-dashed lines: closed-form lecture equations at the same thrust and drag area, an independent check. From 40~kt their main rotor power is within 5.8~\% (7.2~\% at 1,830~m).}
+\fig[0.8]{b_power_speeds}{3-power}{Power required and power available against airspeed at MGW, 1,830~m, ISA$+15\,^{\circ}$C. Best endurance, best range and cruise are the speeds of the mean cruise mass of 9,278~kg.}
 
 \textbf{Climb.} At continuous power the best rate of climb is 16.2~m/s at sea level (80~kt) and 11.4~m/s at 1,830~m (90~kt). The climb term is
 raised by 12~\%, an estimate for fuselage and tail loads.

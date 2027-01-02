@@ -41,6 +41,9 @@ Mission 1 +16.8 → +13.5 kW (Brief rating) and −211 → −214 kW (certificat
   folder). The development cost of 1.0 billion US$ is a team assumption. Tests: `tests/test_break_even.py`. In
   `tests/test_performance_section.py` three text checks were removed or changed with the sentences they checked (autorotation descent,
   "2.7 times", "without them nine aircraft"); the numbers stay checked in the table rows and the fleet test.
+- Instructor's comment on Figure 2: the Design B group report shows the power required and available in cruise with the speeds of the
+  aircraft (chart `power_speeds`, `b_power_speeds.pdf`) instead of the power terms; the terms stay in the individual performance report,
+  which shows the new chart as well. `app/charts_perf.py`: `fig_power_speeds`, `stall_speed_kt`. Tests: `tests/test_power_speeds.py`.
 
 ### Fixed in all reports (second audit)
 - `stabiliser_full` of Design B compared the design with itself.

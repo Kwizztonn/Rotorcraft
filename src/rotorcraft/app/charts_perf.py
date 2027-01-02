@@ -39,14 +39,17 @@ from rotorcraft.common.constants import (
     PAX_MASS_KG,
     TAIL_WIND_EFFECTIVENESS,
 )
+from rotorcraft.common.exceptions import ModelInputError
 from rotorcraft.core.blade_design import UH60A_LAYOUT
 
 __all__ = [
     "fig_lift_drag",
+    "fig_power_speeds",
     "fig_radius_payload",
     "fig_span_loading",
     "fig_speed_altitude",
     "fig_wat",
+    "stall_speed_kt",
 ]
 
 Data = dict[str, Any]
@@ -208,3 +211,44 @@ def fig_span_loading(d: Data, path: Path) -> Path:
     fig.update_yaxes(title_text="dT/dr, 6 blades (kN/m)", range=[0, 25], row=1, col=1)
     fig.update_yaxes(title_text="C<sub>l</sub> / C<sub>l,max</sub>", range=[0, 1.15], row=2, col=1)
     return save(fig, path, 7.0, 5.0)
+
+
+def stall_speed_kt(d: Data) -> float:
+    """Slowest airspeed (kt) at which one blade panel reaches its static C_l,max at 1,830 m."""
+    rb = d["retreating_blade"]
+    kt = np.array(rb["speeds_m_s"]) / KNOT_M_S
+    peak = np.max(np.array(rb["panels"]), axis=0)
+    if peak[0] >= 1.0 or peak[-1] < 1.0:
+        raise ModelInputError(f"no stall between {kt[0]:.0f} and {kt[-1]:.0f} kt")
+    k = int(np.argmax(peak >= 1.0))
+    return float(np.interp(1.0, peak[k - 1 : k + 1], kt[k - 1 : k + 1]))
+
+
+def fig_power_speeds(d: Data, path: Path) -> Path:
+    """Power required and available at cruise altitude with the speeds of the aircraft."""
+    p, s = d["point"]["cruise"], d["speeds"]
+    kt, need, have = np.array(p["speeds_kt"]), np.array(p["required_kw"]), p["mcp_kw"]
+    stall, v_lrc = stall_speed_kt(d), s["vlrc_m_s"] / KNOT_M_S
+    fig = new()
+    fig.add_vrect(x0=stall, x1=210.0, fillcolor=RED, opacity=0.08, line_width=0, layer="below")
+    ref_h(fig, have, "", ORANGE, dash="solid")
+    text = f"power available, both engines, continuous: {have:,.0f} kW"
+    note(fig, 20.0, have, text, ORANGE, dx=4, dy=-14)
+    fig.add_trace(line(kt, need, "", BLUE, width=3.4, showlegend=False))
+    note(fig, 30.0, float(np.interp(30.0, kt, need)), "power required", BLUE, dx=12, dy=-8)
+    marks = (
+        (s["vbe_m_s"] / KNOT_M_S, "best endurance", GREY, (0, 22, "center")),
+        (s["vbr_m_s"] / KNOT_M_S, "best range", GREY, (-12, -14, "right")),
+        (v_lrc, "cruise", PURPLE, (-12, -14, "right")),
+        (p["vmax_kt"], "power limit<br>", ORANGE, (10, 26, "left")),
+    )
+    for x, name, color, (dx, dy, anchor) in marks:
+        y = float(np.interp(x, kt, need))
+        mark = {"size": 11, "color": color}
+        fig.add_trace(go.Scatter(x=[x], y=[y], mode="markers", marker=mark, showlegend=False))
+        note(fig, x, y, f"{name} {x:.0f} kt", color, dx=dx, dy=dy, anchor=anchor)
+    ref_v(fig, stall, "", RED)
+    note(fig, stall, 250.0, f"blade stall<br>from {stall:.0f} kt", RED, dx=8, dy=0)
+    fig.update_xaxes(title_text="True airspeed (kt)", range=[20, 210])
+    fig.update_yaxes(title_text="Power (kW)", range=[0, 2900], tickformat=",.0f")
+    return save(fig, path, 7.0, 3.9)

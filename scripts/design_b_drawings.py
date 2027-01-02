@@ -54,6 +54,7 @@ FIGURES_USED = (
     "oei_static",
     "point",
     "power_curve",
+    "power_speeds",
     "radius_payload",
     "seating_m2",
     "specific_range",
